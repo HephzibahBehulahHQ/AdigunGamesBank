@@ -1,5 +1,17 @@
 # Adigun Game Bank — current project status
 
+## World Football match-ball release
+
+[PR #57](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/pull/57)
+merged at `f5e2908b6bc0d5257620131d8a6b502bd5073dba` after its
+[candidate checks](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46263658555)
+passed. The twelve ball panels share one instanced draw. In four
+12-second Chrome samples at 3840 × 2160 on Intel Arc 140T (ANGLE
+D3D11), the draw count fell from 968 to 957 per frame. Both versions
+measured GPU medians of 7.3–7.5 ms and callback p95 of 16.8 ms.
+The [main checks](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46264955719)
+were running when this receipt was written. Publication is pending.
+
 ## World Football stadium production releases
 
 [PR #55](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/pull/55)
