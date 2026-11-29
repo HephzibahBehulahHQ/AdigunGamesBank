@@ -258,10 +258,12 @@ export function moveInDistrict(run, direction, seconds) {
   const steps = Math.ceil(frameTime / .02);
   const distance = (sprint && districtCanSprint(run) ? 6 : 3.5) * frameTime / steps;
   for (let step = 0; step < steps; step++) {
-    const nextX = run.x + x / length * distance;
-    const nextZ = run.z + z / length * distance;
-    if (openAt(nextX, run.z, run)) run.x = nextX;
-    if (openAt(run.x, nextZ, run)) run.z = nextZ;
+    if (!run.riding) {
+      const nextX = run.x + x / length * distance;
+      const nextZ = run.z + z / length * distance;
+      if (openAt(nextX, run.z, run)) run.x = nextX;
+      if (openAt(run.x, nextZ, run)) run.z = nextZ;
+    }
     stepTraffic(run, frameTime / steps);
     stepPedestrians(run, frameTime / steps);
   }

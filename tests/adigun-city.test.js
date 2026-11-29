@@ -2,6 +2,20 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { acceptDistrictContract, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, createDistrictRun, CROSSINGS, DEPOT, DISTRICT, districtTarget, districtWalkingHeight, districtWalkingRoute, exploreDistrict, interactInDistrict, moveInDistrict, nearbyContract, PARK, STATION, STATION_PLATFORM, WORKSHOP } from '../game26/engine.js';
 
+test('street traffic and pedestrians advance while the shuttle owns player movement', () => {
+  const run = createDistrictRun(5);
+  exploreDistrict(run);
+  run.riding = true;
+  const { x, z } = run;
+  const carX = run.traffic[0].x;
+  const walkerX = run.pedestrians[0].x;
+  moveInDistrict(run, { x: 1, z: 1 }, .2);
+  assert.deepEqual([run.x, run.z], [x, z]);
+  assert.notEqual(run.traffic[0].x, carX);
+  assert.notEqual(run.pedestrians[0].x, walkerX);
+  assert.equal(run.seconds, 0);
+});
+
 test('North Station boarding is on a raised platform beside the level street', () => {
   assert.equal(districtWalkingHeight(STATION.x, STATION.z), STATION_PLATFORM.height);
   assert.equal(districtWalkingHeight(STATION.x, STATION_PLATFORM.z1 + .05), 0);

@@ -328,6 +328,7 @@ function frame(time) {
   previousTime = time;
   if (!document.hidden && !modalOpen()) {
     if (ride) {
+      moveInDistrict(run, { x: 0, z: 0 }, elapsed);
       stepShuttle(elapsed);
       scene.draw(run, yaw);
       requestAnimationFrame(frame);

@@ -51,6 +51,12 @@ buffer size only for this setup. Sustained interactive 16K remains open.
 
 ## Adigun City free roam
 
+Traffic and pedestrians continue moving while the shuttle carries the
+player. The boarding and arrival controls remain separate from walking.
+The build and all 21 district tests passed, including a ride simulation
+regression. Chrome completed the three-stop circuit in both motion modes
+with saved arrivals and no page scrolling.
+
 Walking onto North Station's platform now raises the first-person camera
 to the paving height. The boarding sign uses the same ground height and
 the shuttle retains its road-level passenger view. The static build and
