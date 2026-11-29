@@ -66,6 +66,12 @@ on Intel Arc 140T with ANGLE D3D11.
 
 ## World Football draft integration
 
+Careless fouls near goal can now play on for two seconds. A shot or
+five metres of progress uses the advantage. A turnover, stoppage or
+expiry recalls the foul spot. Penalties and card offences still stop
+play. All 54 football tests passed, including recall and shot use.
+The static build and Chrome player camera and shot checks passed.
+
 Shirt textures now include a knit pattern and stitched side panels
 on the existing number map. All 52 football tests and the static build
 passed. Front and side-angle Chrome roster frames were inspected with

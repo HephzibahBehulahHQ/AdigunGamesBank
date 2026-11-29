@@ -91,6 +91,33 @@ function touchline(s) {
   assert.equal(s.restartKick.type, 'Throw-in');
 }
 
+test('an attacking advantage is recalled to the foul spot on a quick turnover', () => {
+  const s = isolatedMatch();
+  Object.assign(get(s, 'a3'), { x: 36, y: 3 });
+  Object.assign(get(s, 'a4'), { x: 40, y: -4 });
+  bodyFoul(s, { x: 30 });
+  assert.equal(s.phase, 'live');
+  assert.equal(s.advantage?.team, 0);
+  assert.equal(s.stats.fouls[1], 1);
+  s.ball.owner = 'a3';
+  stepMatch(s, {}, 1 / 60);
+  assert.equal(s.advantage, null);
+  assert.equal(s.restartKick.type, 'Direct free kick');
+  assert.equal(s.restartKick.team, 0);
+  assert.equal(s.restartKick.x, 30);
+});
+
+test('a shot uses the advantage and play continues', () => {
+  const s = isolatedMatch();
+  Object.assign(get(s, 'a3'), { x: 36, y: 3 });
+  Object.assign(get(s, 'a4'), { x: 40, y: -4 });
+  bodyFoul(s, { x: 30 });
+  assert.equal(s.advantage?.team, 0);
+  assert.equal(shootBall(s, 0, 'h10'), true);
+  assert.equal(s.advantage, null);
+  assert.equal(s.phase, 'live');
+});
+
 test('offside position alone does not stop play; involvement is judged using the kick snapshot even after retreat', () => {
   const s = isolatedMatch(), receiver = passPosition(s);
   assert.ok(s.offside.candidates.includes(receiver.id));
