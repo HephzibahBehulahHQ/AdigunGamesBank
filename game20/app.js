@@ -2,6 +2,7 @@ import { DAYS, STOCKS, makeMarket, transact, advanceDay, netWorth } from "./engi
 
 const $ = selector => document.querySelector(selector);
 const chart = $("#chart");
+const sceneCanvas = $("#market-scene");
 const trade = $("#trade");
 const help = $("#studio-help");
 const result = $("#end-screen");
@@ -10,6 +11,7 @@ const tickers = ["HLG", "QFS", "ORB", "GCM", "MNB"];
 let market = makeMarket();
 let stock = STOCKS[0];
 let opened = false;
+let scene;
 
 $("#stocks").replaceChildren(...STOCKS.map((item, index) => {
   const button = document.createElement("button");
@@ -58,6 +60,10 @@ function draw() {
   }
   for (let day = 0; day <= DAYS; day += 5) {
     context.fillText(String(day), xAt(day) - 4, bottom + 21);
+  }
+  if (scene) {
+    scene.draw(width, height, bottom, values.map((value, index) => [xAt(index), yAt(value)]), stock.color);
+    return;
   }
   context.lineWidth = 2;
   context.strokeStyle = context.fillStyle = stock.color;
@@ -157,5 +163,22 @@ $("#restart").addEventListener("click", reset);
 $("#results-open").addEventListener("click", () => result.showModal());
 $("#book-open").addEventListener("click", () => $("#book").showModal());
 $("#help-open").addEventListener("click", () => help.showModal());
-new ResizeObserver(draw).observe(chart);
+let resized = new ResizeObserver(draw);
+resized.observe(chart);
 render();
+if (window.WebGL2RenderingContext) {
+  import("./scene.js").then(({ createMarketScene }) => {
+    sceneCanvas.hidden = false;
+    scene = createMarketScene(sceneCanvas);
+    resized.disconnect();
+    resized = new ResizeObserver(draw);
+    resized.observe(chart);
+    draw();
+  }).catch(() => { sceneCanvas.hidden = true; });
+  sceneCanvas.addEventListener("stage-lost", () => {
+    scene?.dispose();
+    scene = undefined;
+    sceneCanvas.hidden = true;
+    draw();
+  });
+}
