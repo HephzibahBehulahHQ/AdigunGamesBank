@@ -1,4 +1,4 @@
-import { acceptDistrictContract, CONTRACTS, createDistrictRun, CROSSINGS, DISTRICT, districtCanSprint, districtDeliveryAction, districtShuttleClearance, districtShuttleRoutes, districtShuttleExit, districtSurface, districtTarget, districtWalkingRoute, driveDistrictVehicle, exploreDistrict, interactInDistrict, LANDMARKS, moveInDistrict, nearbyContracts, nearbyLandmark, NORTH_CROSSING, PARK_BEDS, PLAZA_FOUNTAIN, PLAZA_PASSAGE, PLAZA_PAVING, PLAZA_PLANTERS, restoreDistrictContract, restoreDistrictRoam, SHUTTLE_ROUTES, SHUTTLE_STOPS, SOUTH_PLAZA, SPRINT_RESERVE, validParkedShuttle } from './engine.js';
+import { acceptDistrictContract, advanceClinicDrive, CLINIC_DRIVE, CONTRACTS, createDistrictRun, CROSSINGS, DISTRICT, districtCanSprint, districtDeliveryAction, districtDrivingTarget, districtShuttleClearance, districtShuttleRoutes, districtShuttleExit, districtSurface, districtTarget, districtWalkingRoute, driveDistrictVehicle, exploreDistrict, interactInDistrict, LANDMARKS, moveInDistrict, nearbyContracts, nearbyLandmark, NORTH_CROSSING, PARK_BEDS, PLAZA_FOUNTAIN, PLAZA_PASSAGE, PLAZA_PAVING, PLAZA_PLANTERS, restoreDistrictContract, restoreDistrictRoam, SHUTTLE_ROUTES, SHUTTLE_STOPS, SOUTH_PLAZA, SPRINT_RESERVE, validParkedShuttle } from './engine.js';
 import { createDistrictScene } from './scene.js';
 
 const byId = id => document.getElementById(id);
@@ -22,6 +22,7 @@ const discoveriesKey = 'adigun-city-discoveries';
 const roamKey = 'adigun-city-roam';
 const runKey = 'adigun-city-active-run';
 const parkingKey = 'adigun-city-parked-shuttle';
+const clinicDriveKey = 'adigun-city-clinic-driving-best';
 const graphicsKey = 'adigun-city-graphics';
 const audioKey = 'adigun-city-delivery-audio';
 const routeSelect = byId('contract-select');
@@ -411,9 +412,12 @@ function nearParkedShuttle() {
   return run.mission === 'roam' && !run.riding && distanceBetween(run, parkedShuttle) <= 3.5;
 }
 
-function startManualShuttle() {
+function startManualShuttle(clinicTrial = false) {
   saveRoam();
   Object.assign(run, { x: parkedShuttle.x, z: parkedShuttle.z, parkedShuttle: undefined, riding: true, driving: true, shuttleSpeed: 0, shuttleSteering: 0 });
+  run.drivingTrial = clinicTrial ? { seconds: 0, stop: 0 } : undefined;
+  byId('clock').hidden = !clinicTrial;
+  if (clinicTrial) showText('clock', `${CLINIC_DRIVE.time} s`);
   if (run.waypoint?.name === parkedWaypointName) run.waypoint = undefined;
   yaw = parkedShuttle.yaw;
   pitch = 0;
@@ -455,6 +459,7 @@ function interact() {
     byId('offer-contract-choice').hidden = local.length < 2;
     byId('offer-accept').hidden = !local.length;
     byId('offer-drive').hidden = !nearParkedShuttle();
+    byId('offer-drive-trial').hidden = !nearParkedShuttle() || nearbyLandmark(run) !== SOUTH_PLAZA;
     byId('offer-rides').replaceChildren(...routes.map(route => {
       const button = document.createElement('button');
       const destination = route.at(-1).name;
@@ -545,6 +550,7 @@ function finishShuttle() {
   }
   ride = undefined;
   run.riding = run.driving = false;
+  run.drivingTrial = undefined;
   run.shuttleBraking = false;
   byId('vehicle-speed').hidden = true;
   syncShuttleSound();
@@ -583,13 +589,37 @@ function showVehicleSpeed() {
 }
 
 function showDrivingWaypoint() {
-  const target = run.waypoint;
+  const target = districtDrivingTarget(run);
   byId('bearing').hidden = byId('distance').hidden = !target;
-  showText('objective', target?.name ?? 'Driving shuttle');
+  const label = run.drivingTrial?.result === 'complete' ? 'Trial complete' : 'Driving shuttle';
+  showText('objective', target?.name ?? label);
   if (!target) return;
   const bearing = yaw - Math.atan2(target.x - run.x, target.z - run.z);
   byId('bearing').style.transform = `rotate(${bearing}rad)`;
   showText('distance', `${Math.ceil(distanceBetween(run, target))} m`);
+}
+
+function updateDrivingTrial(elapsed) {
+  const trial = run.drivingTrial;
+  if (!trial || trial.result) return;
+  advanceClinicDrive(trial, run, elapsed);
+  if (!trial.result) {
+    showText('clock', `${Math.ceil(CLINIC_DRIVE.time - trial.seconds)} s`);
+    return;
+  }
+  if (trial.result === 'expired') {
+    showText('clock', 'Expired');
+    showText('delivery-announcement', 'Clinic driving trial expired.');
+    return;
+  }
+  let best = trial.seconds;
+  try {
+    const saved = Number(localStorage.getItem(clinicDriveKey));
+    if (saved > 0 && saved < best) best = saved;
+    localStorage.setItem(clinicDriveKey, String(best));
+  } catch {}
+  showText('clock', `${trial.seconds.toFixed(1)} s`);
+  showText('delivery-announcement', `Clinic driving trial complete. Best time ${best.toFixed(1)} seconds.`);
 }
 
 function openMap() {
@@ -603,12 +633,12 @@ function openMap() {
   const x = value => view.width / 2 + value * scale;
   const y = value => view.height / 2 + value * scale;
   const waypoint = run.waypoint;
-  const destination = districtTarget(run) ?? waypoint;
+  const destination = districtTarget(run) ?? (run.driving ? districtDrivingTarget(run) : waypoint);
   const route = destination && !run.driving ? districtWalkingRoute(run, destination) : [];
   const shuttleLeg = run.mission === 'deliver' ? districtShuttleRoutes(run)[0] : undefined;
   const heading = headings[((Math.round(yaw / (Math.PI / 4)) % headings.length) + headings.length) % headings.length];
   const positionSummary = `The cyan arrow marks your position and faces ${heading}.`;
-  byId('waypoint-controls').hidden = run.mission !== 'roam';
+  byId('waypoint-controls').hidden = run.mission !== 'roam' || Boolean(run.drivingTrial && !run.drivingTrial.result);
   parkedWaypointOption.hidden = !run.parkedShuttle;
   waypointSelect.value = waypoint?.name === parkedWaypointName ? parkedWaypointOption.value
     : waypoint ? String(LANDMARKS.indexOf(waypoint)) : '';
@@ -884,6 +914,7 @@ function frame(time) {
     const right = Number(pressed.has('d')) - Number(pressed.has('a')) || stick(pad?.axes[0]);
     if (run.driving) {
       yaw = driveDistrictVehicle(run, yaw, forward, right, sprint || pressed.has('shift') || pad?.buttons[10]?.pressed, elapsed);
+      updateDrivingTrial(elapsed);
       showVehicleSpeed();
       showDrivingWaypoint();
       byId('interact').disabled = Math.abs(run.shuttleSpeed) >= .3 || !districtShuttleExit(run, yaw);
@@ -1164,6 +1195,7 @@ offer.addEventListener('close', () => {
   const selected = Number(offerContract.value);
   if (offer.returnValue === 'accept' && nearbyContracts(run, unlocked).includes(selected)) startContract(selected);
   if (offer.returnValue === 'drive' && nearParkedShuttle()) startManualShuttle();
+  if (offer.returnValue === 'clinic-trial' && nearParkedShuttle() && nearbyLandmark(run) === SOUTH_PLAZA) startManualShuttle(true);
   if (offer.returnValue.startsWith('ride:')) {
     const route = districtShuttleRoutes(run).find(path => path.at(-1).name === offer.returnValue.slice(5));
     if (!route) return;

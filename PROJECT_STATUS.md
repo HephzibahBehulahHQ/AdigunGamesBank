@@ -2,6 +2,12 @@
 
 ## Adigun City manual driving
 
+South Plaza offers a 45-second clinic driving trial. Drivers must pass
+the South avenue checkpoint and stop at the clinic. The result saves
+the best time. Chrome drove the full route using keyboard input and
+finished in 12.2 seconds. All 38 district tests and static build passed,
+including the ordered checkpoint, rolling finish rejection and expiry.
+
 Drivers can select a landmark while the map is open. The HUD shows its
 bearing and straight-line distance, and both cameras render the waypoint
 marker. Chrome selected Park, saw the distance decrease while driving,

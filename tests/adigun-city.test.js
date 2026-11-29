@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { acceptDistrictContract, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, createDistrictRun, CROSSINGS, DEPOT, DISTRICT, districtShuttleClearance, districtTarget, districtWalkingHeight, districtWalkingRoute, driveDistrictVehicle, exploreDistrict, interactInDistrict, moveInDistrict, nearbyContracts, PARK, STATION, STATION_PLATFORM, STATION_RAMP, WORKSHOP } from '../game26/engine.js';
+import { acceptDistrictContract, advanceClinicDrive, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, createDistrictRun, CROSSINGS, DEPOT, DISTRICT, districtShuttleClearance, districtTarget, districtWalkingHeight, districtWalkingRoute, driveDistrictVehicle, exploreDistrict, interactInDistrict, moveInDistrict, nearbyContracts, PARK, STATION, STATION_PLATFORM, STATION_RAMP, WORKSHOP } from '../game26/engine.js';
 
 test('street traffic and pedestrians advance while the shuttle owns player movement', () => {
   const run = createDistrictRun(5);
@@ -27,6 +27,21 @@ test('manual driving stops at a building and backs away', () => {
   const heading = driveDistrictVehicle(run, Math.PI, -1, 1, false, .25);
   assert.ok(run.shuttleSpeed < 0 && run.z > before);
   assert.ok(heading > Math.PI);
+});
+
+test('the clinic trial requires its checkpoint and a stopped finish before expiry', () => {
+  const trial = { stop: 0, seconds: 0 };
+  advanceClinicDrive(trial, { ...CLINIC, shuttleSpeed: 0 }, 1);
+  assert.equal(trial.stop, 0);
+  advanceClinicDrive(trial, { x: 26, z: 35, shuttleSpeed: 8 }, 3);
+  assert.equal(trial.stop, 1);
+  advanceClinicDrive(trial, { ...CLINIC, shuttleSpeed: 8 }, 6);
+  assert.equal(trial.result, undefined);
+  advanceClinicDrive(trial, { ...CLINIC, shuttleSpeed: 0 }, 2);
+  assert.equal(trial.result, 'complete');
+  const late = { stop: 1, seconds: 44 };
+  advanceClinicDrive(late, { ...CLINIC, shuttleSpeed: 0 }, 1);
+  assert.equal(late.result, 'expired');
 });
 
 test('the shuttle fits through the plaza passage using its actual width', () => {

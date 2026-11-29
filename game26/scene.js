@@ -1,5 +1,5 @@
 import { THREE, box, cylinder, createStage, fitStudioCamera, material } from '../shared/three-stage.js';
-import { activeCrossing, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, CROSSINGS, DEPOT, DISTRICT, districtTarget, districtWalkingHeight, LANDMARKS, PARK, PARK_ACCESS, NORTH_CROSSING, PARK_BEDS, PLAZA_FOUNTAIN, PLAZA_PASSAGE, PLAZA_PAVING, PLAZA_PLANTERS, SOUTH_PLAZA, SHUTTLE_ROUTES, SHUTTLE_STOPS, STATION, STATION_PLATFORM, STATION_RAMP, WAREHOUSE, WAREHOUSE_PALLETS, WORKSHOP } from './engine.js';
+import { activeCrossing, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, CROSSINGS, DEPOT, DISTRICT, districtDrivingTarget, districtTarget, districtWalkingHeight, LANDMARKS, PARK, PARK_ACCESS, NORTH_CROSSING, PARK_BEDS, PLAZA_FOUNTAIN, PLAZA_PASSAGE, PLAZA_PAVING, PLAZA_PLANTERS, SOUTH_PLAZA, SHUTTLE_ROUTES, SHUTTLE_STOPS, STATION, STATION_PLATFORM, STATION_RAMP, WAREHOUSE, WAREHOUSE_PALLETS, WORKSHOP } from './engine.js';
 import { makePedestrians } from './pedestrian.js';
 
 function masonryTexture() {
@@ -1244,7 +1244,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
         crate.rotation.z = 0;
       }
     }
-    const waypoint = run.mission === 'roam' && (!run.riding || run.driving) ? run.waypoint : undefined;
+    const waypoint = run.driving ? districtDrivingTarget(run) : run.mission === 'roam' && !run.riding ? run.waypoint : undefined;
     const target = districtTarget(run) ?? waypoint;
     if (target) beacon.position.set(target.x, districtWalkingHeight(target.x, target.z) + .025, target.z);
     beacon.visible = Boolean(waypoint) || run.mission === 'collect' || run.mission === 'deliver';

@@ -36,6 +36,10 @@ export function avenueWalkingHeight(x, z) {
 export const DEPOT = Object.freeze({ name: 'Depot', x: -66, z: 31 });
 export const WORKSHOP = Object.freeze({ name: 'Workshop', x: 67, z: -32 });
 export const CLINIC = Object.freeze({ name: 'Clinic', x: 26, z: -29 });
+export const CLINIC_DRIVE = Object.freeze({ time: 45, stops: Object.freeze([
+  Object.freeze({ name: 'South avenue', x: 26, z: 35, radius: 5 }),
+  Object.freeze({ ...CLINIC, radius: 4 })
+]) });
 export const PARK = Object.freeze({ name: 'Park', x: 47.5, z: 30.5 });
 const parkBlock = DISTRICT.blocks.find(block => block.park);
 export const PARK_ACCESS = Object.freeze({
@@ -299,6 +303,24 @@ export function driveDistrictVehicle(run, heading, throttle, steering, brake, se
   }
   run.shuttleSteering = steering;
   return heading;
+}
+
+export function advanceClinicDrive(trial, run, elapsed) {
+  if (trial.result) return;
+  trial.seconds += elapsed;
+  if (trial.seconds >= CLINIC_DRIVE.time) {
+    trial.result = 'expired';
+    return;
+  }
+  const stop = CLINIC_DRIVE.stops[trial.stop];
+  if (Math.hypot(run.x - stop.x, run.z - stop.z) > stop.radius) return;
+  if (trial.stop === 0) trial.stop = 1;
+  else if (Math.abs(run.shuttleSpeed) < .3) trial.result = 'complete';
+}
+
+export function districtDrivingTarget(run) {
+  const trial = run.drivingTrial;
+  return trial && !trial.result ? CLINIC_DRIVE.stops[trial.stop] : run.waypoint;
 }
 
 export function restoreDistrictRoam(run, checkpoint) {
