@@ -108,7 +108,7 @@ function buildShadedStop(scene) {
 }
 
 export function createRoadScene(canvas) {
-  const stage = createStage({ canvas, position: [0, 24, 24], target: [0, 0, 0] });
+  const stage = createStage({ canvas, position: [0, 24, 24], target: [0, 0, 0], matchViewport: true });
   const { scene, camera, light } = stage;
   scene.background = new THREE.Color('#887060');
   scene.fog = new THREE.FogExp2('#887060', .018);
@@ -153,6 +153,23 @@ export function createRoadScene(canvas) {
   const point = new THREE.Vector3();
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let lastState, walkFrame = 0;
+  let closeView = false;
+  function paint() {
+    if (closeView) {
+      const [innX, innZ] = sites.inn;
+      const target = lastState.phase === 'sheltered'
+        ? { x: innX, y: 0, z: innZ - .55 }
+        : mount.root.position;
+      camera.position.set(target.x + 3.5, target.y + 2.75, target.z + 4.4);
+      camera.lookAt(target.x, target.y + 1, target.z);
+      fitStudioCamera(camera, canvas, { verticalFov: 43, minimumAspect: .8 });
+    } else {
+      camera.position.set(0, 24, 24);
+      camera.lookAt(0, 0, 0);
+      fitStudioCamera(camera, canvas, { verticalFov: 48, minimumAspect: .76 });
+    }
+    stage.render();
+  }
   function moveMount(state, x, z) {
     if (lastState?.stage === state.stage && lastState.place === state.place && state.elapsed >= lastState.elapsed) return;
     cancelAnimationFrame(walkFrame);
@@ -179,13 +196,13 @@ export function createRoadScene(canvas) {
     const walk = time => {
       const progress = reducedMotion.matches ? 1 : THREE.MathUtils.clamp((time - started) / duration, 0, 1);
       place(progress);
-      stage.render();
+      paint();
       walkFrame = progress < 1 ? requestAnimationFrame(walk) : 0;
     };
     walkFrame = requestAnimationFrame(walk);
   }
-  function draw(state) {
-    fitStudioCamera(camera, canvas, { verticalFov: 48, minimumAspect: .76 });
+  function draw(state, close = false) {
+    closeView = close;
     const plan = JOURNEYS[state.stage];
     const late = state.elapsed / plan.daylight;
     scene.background.copy(morning).lerp(evening, late);
@@ -205,7 +222,8 @@ export function createRoadScene(canvas) {
       const closed = roadClosed(state, from, to);
       track.material.color.set(closed ? '#8d6359' : '#e1bd8a');
     }
-    stage.render();
+    paint();
+    if (closeView) return;
     return Object.fromEntries(Object.entries(sites).map(([id, [siteX, siteZ]]) => {
       point.set(siteX, .25, siteZ).project(camera);
       return [id, [(point.x + 1) * 50, (1 - point.y) * 50]];

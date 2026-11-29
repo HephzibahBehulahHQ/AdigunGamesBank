@@ -2,6 +2,13 @@
 
 ## The Samaritan Road development
 
+An optional close camera follows the party and places connected
+destinations in a compact bottom row. The automatic WebGL buffer now
+matches portrait viewport proportions. Chrome touch at 320 × 568
+verified a 320 × 568 drawing buffer and completed all three journeys
+in close view. Normal overview play passed, and forced context loss
+in close view returned to the route map and preserved the journey.
+
 The inn now has an innkeeper and an entrance bench. At handoff the
 traveler leaves the mount and sits beside the innkeeper. A 960 × 540
 Chrome touch fixture verified the roadside, saddle and bench poses

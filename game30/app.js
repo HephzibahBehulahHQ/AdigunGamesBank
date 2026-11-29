@@ -4,9 +4,11 @@ import { campaign } from '../shared/progression.js';
 const $ = id => document.getElementById(id);
 const progress = campaign('samaritan-road');
 const canvas = $('road'), help = $('help'), result = $('result');
+const view = $('camera-view');
 const map = $('route-map'), mapContext = map.getContext('2d');
 let state = createJourney(Math.min(JOURNEYS.length, progress.unlocked) - 1);
 let scene;
+let closeView = false;
 const fallback = { road: [24, 68], ridge: [24, 45], shade: [73, 58], ford: [73, 36], inn: [48, 25] };
 const stops = new Map(Object.entries(SITES).map(([id, name]) => {
   const button = document.createElement('button');
@@ -50,10 +52,12 @@ function drawRouteMap() {
 }
 
 function draw() {
+  view.hidden = !scene;
+  $('studio').dataset.camera = closeView && scene ? 'close' : 'overview';
   map.hidden = Boolean(scene);
   canvas.hidden = !scene;
   if (!scene) drawRouteMap();
-  const positions = scene?.draw(state) ?? fallback;
+  const positions = scene?.draw(state, closeView) ?? fallback;
   for (const [id, { button }] of stops) {
     const [x, y] = positions[id];
     button.style.left = `${x}%`;
@@ -66,16 +70,17 @@ function render() {
   const available = new Map(journeyActions(state).map(action => [action.id, action]));
   const light = plan.daylight - state.elapsed;
   const fordWait = Math.max(0, plan.fordOpens - state.elapsed);
-  const tired = state.passenger && state.phase === 'travel'
-    ? new Map(journeyRoutes(state).filter(route => !route.closed && route.effort > state.stamina)
-      .map(route => [route.id, route.effort]))
-    : new Map();
+  const routes = state.passenger && state.phase === 'travel' ? journeyRoutes(state) : [];
+  const connected = new Set(routes.map(route => route.id));
+  const tired = new Map(routes.filter(route => !route.closed && route.effort > state.stamina)
+    .map(route => [route.id, route.effort]));
   $('light').textContent = `☼ ${light}`;
   $('stamina').textContent = `◆ ${state.stamina}`;
   $('place').textContent = SITES[state.place];
   for (const [id, { button, cost }] of stops) {
     const action = available.get(id);
     button.disabled = !action;
+    button.toggleAttribute('data-connected', connected.has(id));
     if (state.place === id) button.setAttribute('aria-current', 'location');
     else button.removeAttribute('aria-current');
     cost.textContent = action ? `${action.turns}☼ · ${action.effort}◆`
@@ -114,15 +119,24 @@ $('help-open').addEventListener('click', () => {
   $('help-journey').textContent = JOURNEYS[state.stage].title;
   help.showModal();
 });
+view.addEventListener('click', () => {
+  closeView = !closeView;
+  view.setAttribute('aria-pressed', String(closeView));
+  draw();
+});
 result.addEventListener('close', () => {
   state = createJourney(state.stage + Number(result.returnValue === 'next'));
   render();
   dock[0].focus();
 });
 canvas.addEventListener('stage-lost', () => {
+  const cameraFocused = document.activeElement === view;
   scene?.dispose();
   scene = undefined;
+  closeView = false;
+  view.setAttribute('aria-pressed', 'false');
   draw();
+  if (cameraFocused) $('help-open').focus();
 });
 new ResizeObserver(draw).observe(canvas);
 render();
