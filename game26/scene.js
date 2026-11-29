@@ -944,7 +944,8 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     if (currentRun) draw(currentRun, currentYaw, currentPitch);
   }
   function draw(run, yaw, pitch = 0) {
-    const cargoTravel = run === currentRun && crate.visible && run.mission === 'deliver'
+    const carrying = run.mission === 'deliver' && !run.riding;
+    const cargoTravel = run === currentRun && crate.parent === camera && crate.visible && carrying
       ? Math.hypot(run.x - cargoX, run.z - cargoZ)
       : 0;
     currentRun = run;
@@ -959,12 +960,20 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
       updateSpeed(run.shuttleSpeed);
       wheelPivot.rotation.z = run.shuttleSteering ?? 0;
     }
-    crate.visible = run.mission === 'deliver' && !run.riding;
+    const atPickup = run.mission === 'collect';
+    crate.visible = carrying || atPickup;
+    const cargoParent = atPickup ? scene : camera;
+    if (crate.parent !== cargoParent) {
+      cargoParent.add(crate);
+      crate.traverse(object => { object.castShadow = atPickup; });
+    }
     cargoX = run.x;
     cargoZ = run.z;
     if (crate.visible) {
       const strapColor = run.route.fragile ? '#b8822c' : '#293034';
       for (const strap of straps) strap.color.set(strapColor);
+    }
+    if (carrying) {
       if (reducedMotion.matches) {
         cargoStride = cargoSway = 0;
       } else {
@@ -972,10 +981,15 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
         cargoSway += ((cargoTravel > .001 ? 1 : 0) - cargoSway) * .28;
       }
       const sway = cargoSway * (run.route.fragile ? .45 : 1);
-      crate.position.y = -.40 + Math.sin(cargoStride * 2) * .012 * sway;
+      crate.position.set(.22, -.40 + Math.sin(cargoStride * 2) * .012 * sway, -.84);
       crate.rotation.z = Math.sin(cargoStride) * .022 * sway;
     } else {
       cargoStride = cargoSway = 0;
+      if (atPickup) {
+        const pickup = run.route.stops[0];
+        crate.position.set(pickup.x, districtWalkingHeight(pickup.x, pickup.z) + .126, pickup.z);
+        crate.rotation.z = 0;
+      }
     }
     const waypoint = run.mission === 'roam' && !run.riding ? run.waypoint : undefined;
     const target = districtTarget(run) ?? waypoint;

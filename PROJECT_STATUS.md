@@ -60,6 +60,11 @@ completed the new northern route in 29.5 seconds with sprint locked.
 
 ## Adigun City contract resume
 
+The delivery crate is now visible on the ground at each pickup. The
+same model moves into the first-person view on collection. Chrome
+captured the crate on approach to the depot and after a carried-cargo
+reload. The static build and all 21 district tests passed.
+
 Carried cargo now sways with actual walking distance, settles when the
 player stops and stays steady with reduced motion. Fragile cargo has
 smaller sway. Chrome at 680 × 420 showed the amber straps after pickup
