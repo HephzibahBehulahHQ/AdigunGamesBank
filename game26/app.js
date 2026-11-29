@@ -1,4 +1,4 @@
-import { acceptDistrictContract, CONTRACTS, createDistrictRun, CROSSINGS, DISTRICT, districtCanSprint, districtShuttleRoutes, districtTarget, districtWalkingRoute, exploreDistrict, interactInDistrict, LANDMARKS, moveInDistrict, nearbyContract, nearbyLandmark, PARK_BEDS, restoreDistrictRoam } from './engine.js';
+import { acceptDistrictContract, CONTRACTS, createDistrictRun, CROSSINGS, DISTRICT, districtCanSprint, districtShuttleRoutes, districtTarget, districtWalkingRoute, exploreDistrict, interactInDistrict, LANDMARKS, moveInDistrict, nearbyContract, nearbyLandmark, PARK_BEDS, restoreDistrictRoam, SHUTTLE_ROUTES } from './engine.js';
 import { createDistrictScene } from './scene.js';
 
 const byId = id => document.getElementById(id);
@@ -202,7 +202,7 @@ function openMap() {
     : `${positionSummary} There is no active delivery.`;
   const visited = LANDMARKS.filter(({ name }) => discoveries.has(name)).map(({ name }) => name);
   const exploration = run.mission === 'roam'
-    ? ` Discovered ${visited.length}/${LANDMARKS.length}${visited.length ? ` (${visited.join(', ')})` : ''}.`
+    ? ` Shuttle stops: North Station, Clinic and Workshop. Follow the purple line. Discovered ${visited.length}/${LANDMARKS.length}${visited.length ? ` (${visited.join(', ')})` : ''}.`
     : '';
   showText('map-summary', mapSummary + exploration);
   if (ctx) {
@@ -226,6 +226,25 @@ function openMap() {
       ctx.lineTo(x(crossing), y(8));
     }
     ctx.stroke();
+    if (run.mission === 'roam') {
+      ctx.strokeStyle = '#c7a8f6';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      const stops = new Set();
+      for (const path of SHUTTLE_ROUTES) {
+        ctx.moveTo(x(path[0].x), y(path[0].z));
+        for (const stop of path.slice(1)) ctx.lineTo(x(stop.x), y(stop.z));
+        stops.add(path[0]);
+        stops.add(path.at(-1));
+      }
+      ctx.stroke();
+      ctx.fillStyle = ctx.strokeStyle;
+      for (const stop of stops) {
+        ctx.beginPath();
+        ctx.arc(x(stop.x), y(stop.z), 3.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
     if (route.length) {
       ctx.save();
       ctx.strokeStyle = '#ffe7a0';

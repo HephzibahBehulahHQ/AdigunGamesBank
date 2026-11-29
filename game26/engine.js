@@ -92,15 +92,15 @@ export function nearbyLandmark(run) {
 
 const northJunction = { x: 26, z: -54 };
 const eastJunction = { x: 67, z: -54 };
-const shuttleRoutes = [
+export const SHUTTLE_ROUTES = Object.freeze([
   [STATION, northJunction, eastJunction, WORKSHOP],
   [STATION, CLINIC],
   [WORKSHOP, eastJunction, northJunction, CLINIC]
-];
+].map(Object.freeze));
 
 export function districtShuttleRoutes(run) {
   const stop = nearbyLandmark(run);
-  return shuttleRoutes
+  return SHUTTLE_ROUTES
     .filter(route => route[0] === stop || route.at(-1) === stop)
     .map(route => route[0] === stop ? route.slice(1) : route.slice(0, -1).reverse());
 }

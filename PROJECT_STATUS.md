@@ -2,6 +2,12 @@
 
 ## Adigun City free roam
 
+The free roam map shows the shuttle network and boarding stops, using
+the same routes as the ride selector. Chrome verified the stop marker
+and accessible stop names, retained depot discovery after reload, and
+fit the map dialog at 320 × 568 and 680 × 420. The static build and all
+19 district tests passed. This is a checkpoint on the Adigun City branch.
+
 The district shuttle now also stops at the clinic. Riders can choose
 either of the other stops from North Station, the clinic or the workshop.
 The static build and all 19 district tests passed. Chrome at 390 × 844
