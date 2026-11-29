@@ -2,6 +2,12 @@
 
 ## The Samaritan Road development
 
+The close-view characters now have belted, folded tunics, shaped
+sleeves and continuous seated-leg silhouettes. The 320 × 568
+Chrome roadside frame was inspected. The close-camera campaign
+completed all three journeys, the inn handoff pose check passed,
+and all four engine tests passed.
+
 An optional close camera follows the party and places connected
 destinations in a compact bottom row. The automatic WebGL buffer now
 matches portrait viewport proportions. Chrome touch at 320 × 568

@@ -9,6 +9,11 @@ export function makeTravelers(mount, scene, [innX, innZ]) {
   const round = new THREE.SphereGeometry(1, 16, 12);
   const sandals = material('#554135', { roughness: 1 });
   const scarf = material('#b9a589', { roughness: .97 });
+  const eyeWhite = material('#d8c9b5', { roughness: .65 });
+  const eyeDark = material('#362822', { roughness: .48 });
+  const profileMesh = (profile, depth = 1) => new THREE.LatheGeometry(
+    profile.map(point => new THREE.Vector2(...point)), 24
+  ).scale(1, 1, depth);
   const add = (parent, geometry, finish, position, scale) => {
     const part = new THREE.Mesh(geometry, finish);
     part.position.fromArray(position);
@@ -25,25 +30,39 @@ export function makeTravelers(mount, scene, [innX, innZ]) {
     const tunic = material(colors.tunic, { roughness: 1 });
     const wool = material(colors.wool, { roughness: .96 });
     const waist = standing ? .84 : .06;
-    const profile = [[.16, waist - .15], [.17, waist + .06], [.15, waist + .24],
-      [.21, waist + .44], [.17, waist + .54], [.075, waist + .57]];
-    add(root, new THREE.LatheGeometry(profile.map(point => new THREE.Vector2(...point)), 24).scale(1, 1, .73),
-      tunic, [0, 0, 0]);
+    const hem = standing ? [[.227, waist - .48], [.219, waist - .43], [.19, waist - .18]] : [[.173, waist - .15]];
+    const tunicGeometry = profileMesh([...hem, [.165, waist + .06], [.153, waist + .19], [.188, waist + .35],
+      [.206, waist + .44], [.166, waist + .54], [.075, waist + .57]], .77);
+    const cloth = tunicGeometry.getAttribute('position');
+    for (let index = 0; index < cloth.count; index++) {
+      const x = cloth.getX(index), z = cloth.getZ(index), y = cloth.getY(index);
+      const folds = 1 + .045 * Math.cos(9 * Math.atan2(x, z)) * Math.max(0, (waist + .19 - y) / .67);
+      cloth.setXYZ(index, x * folds, y, z * folds);
+    }
+    tunicGeometry.computeVertexNormals();
+    add(root, tunicGeometry, tunic, [0, 0, 0]);
+    const belt = new THREE.TorusGeometry(.155, .013, 8, 24).rotateX(Math.PI / 2).scale(1, 1, .77);
+    add(root, belt, sandals, [0, waist + .18, 0]);
     add(root, head, skin, [0, waist + .563, 0]);
     add(root, round, standing ? scarf : wool, [0, waist + .725, -.036], [.103, .105, .081]);
     const legs = [];
     for (const side of [-1, 1]) {
-      const upperArm = add(root, round, wool, [side * .198, waist + .377, .012], [.067, .18, .07]);
-      upperArm.rotation.z = side * .19;
-      const forearm = add(root, round, skin, [side * .225, waist + .166, .079], [.038, .14, .041]);
-      forearm.rotation.x = -.54;
+      add(root, round, eyeWhite, [side * .0354, waist + .6589, .069], [.011, .007, .008]);
+      add(root, round, eyeDark, [side * .0354, waist + .6589, .076], [.005, .005, .004]);
+      const sleeve = add(root, profileMesh([[.058,-.185],[.064,-.168],[.068,-.049],[.061,.027],[.035,.066]], .93),
+        wool, [side * .179, waist + .445, .006]);
+      sleeve.rotation.z = side * .26;
+      const forearm = add(root, profileMesh([[0,-.244],[.035,-.23],[.028,-.183],[.037,-.102],[.047,-.029],[.047,.026],[0,.045]], .9),
+        skin, [side * .224, waist + .283, .009]);
+      forearm.rotation.x = -.33;
       const leg = new THREE.Group();
       leg.position.set(side * .13, waist - .1, 0);
       root.add(leg);
       const thigh = add(leg, round, tunic, [0, -.19, standing ? 0 : .075], [.084, .24, .086]);
       thigh.rotation.x = standing ? 0 : -.65;
-      add(leg, round, skin, [0, -.53, .03], [.049, .195, .051]);
-      add(leg, round, sandals, [0, -.703, .076], [.064, .04, .113]);
+      const shinDepth = standing ? .03 : .159;
+      add(leg, round, skin, [0, -.47, shinDepth], [.052, .22, .057]);
+      add(leg, round, sandals, [0, standing ? -.703 : -.667, shinDepth + .045], [.064, .04, .113]);
       legs.push(leg);
     }
     return { root, legs };
