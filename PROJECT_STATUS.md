@@ -6,6 +6,9 @@ Unbroken support is the fourth original scenario. The first lapse ends
 this stage. All three engine tests passed. Windows Chrome with 320 × 568
 emulated touch seeded stage-four access, verified the first-lapse loss
 and saved a flawless twelve-watch retry using the WebGL 2 studio.
+A fresh Chrome context then completed all four stages using only the
+touch controls and Next Stage. Reload reopened the fourth stage with
+its one-lapse limit and retained all four completions.
 
 ## Rephidim at Sunset 3D checkpoint
 
