@@ -99,6 +99,18 @@ runs with similar distances showed no gain. The sky shader stays
 as shipped on the branch. No WebGL errors or context loss were
 observed. Sustained 16K remains open.
 
+## Adigun City native 16K asphalt light profiling
+
+Four 12-second fixed-view passes repeated the east-facing avenue test
+on 314058c using visible Chrome, Intel Arc 140T / ANGLE D3D11 and the
+15,360 × 8,640 buffer. The loopback variant skipped only the asphalt
+material's point and spot light loops. GPU medians were 122.3 and
+138.4 ms for the normal scene and 97.2 and 103.1 ms for the variant.
+No GL errors, disjoint queries or context loss occurred. Asphalt
+accounts for part of the local light cost. A performance solution
+also needs to address other lit surfaces. The scene retains its
+original lighting. Sustained native 16K remains open.
+
 ## Adigun City native 16K local light profiling
 
 A fixed dusk view at district coordinates (-37, -7.6), facing east,
