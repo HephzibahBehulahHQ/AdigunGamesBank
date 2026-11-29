@@ -2,6 +2,11 @@
 
 ## Adigun City contract resume
 
+Active deliveries show a first-person slatted cargo crate. Fragile cargo
+uses amber straps. Chrome captured the visible crate after reloading a
+depot pickup, with the Workshop objective and timer intact. The build
+and all 21 district tests passed. The fragile color is not browser-tested.
+
 An active delivery restores its selected contract, last stop, remaining
 time, position and facing after reload. Entering free roam or reaching a
 result clears the active delivery checkpoint. Chrome at 680 × 420 picked

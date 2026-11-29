@@ -652,11 +652,39 @@ function makeShuttleCab(camera) {
   return cab;
 }
 
+function makeCarriedCargo(camera) {
+  const crate = new THREE.Group();
+  crate.position.set(.22, -.40, -.84);
+  crate.rotation.y = -.16;
+  crate.visible = false;
+  camera.add(crate);
+  const timber = ['#705038', '#79573c', '#865e40', '#765236'];
+  for (const [index, color] of timber.entries()) {
+    box(crate, [.101, .037, .28], [-.153 + index * .102, .108, 0], color, { roughness: .87 });
+    box(crate, [.41, .056, .032], [0, .076 - index * .058, -.134], color, { roughness: .87 });
+    box(crate, [.41, .056, .032], [0, .076 - index * .058, .134], color, { roughness: .87 });
+    for (const side of [-1, 1]) {
+      box(crate, [.032, .056, .242], [side * .189, .076 - index * .058, 0], color, { roughness: .87 });
+    }
+  }
+  const straps = [];
+  for (const x of [-.126, .126]) {
+    straps.push(box(crate, [.025, .006, .29], [x, .13, 0], '#293034').material);
+    for (const side of [-1, 1]) {
+      straps.push(box(crate, [.025, .235, .006], [x, 0, .153 * side], '#293034').material);
+    }
+    box(crate, [.038, .012, .027], [x, .136, .087], '#b6b8af', { metalness: .65 });
+  }
+  crate.traverse(object => { object.castShadow = false; });
+  return { crate, straps };
+}
+
 export function createDistrictScene(canvas, { start16K = false } = {}) {
   const stage = createStage({ canvas, position: [0, 1.66, 0], target: [0, 1.4, 1], start16K });
   const { camera, scene } = stage;
   scene.add(camera);
   const cab = makeShuttleCab(camera);
+  const { crate, straps } = makeCarriedCargo(camera);
   scene.background = new THREE.Color('#91aebd');
   scene.fog = new THREE.Fog('#91aebd', 72, 200);
   const { sky, uniforms: skyColors } = districtSky(scene, stage.light);
@@ -800,6 +828,11 @@ export function createDistrictScene(canvas, { start16K = false } = {}) {
       for (const lamp of lamps) lamp.emissiveIntensity = crossings.includes(x) ? 1.6 : 0;
     }
     cab.visible = Boolean(run.riding);
+    crate.visible = run.mission === 'deliver';
+    if (crate.visible) {
+      const strapColor = run.route.fragile ? '#b8822c' : '#293034';
+      for (const strap of straps) strap.color.set(strapColor);
+    }
     const waypoint = run.mission === 'roam' && !run.riding ? run.waypoint : undefined;
     const target = districtTarget(run) ?? waypoint;
     if (target) beacon.position.set(target.x, target === PARK || target === STATION ? .15 : .025, target.z);
