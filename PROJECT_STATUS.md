@@ -2,6 +2,9 @@
 
 ## Adigun City free roam
 
+The shuttle camera now turns smoothly into the next street. Chrome at
+390 × 844 verified both legs and both motion modes after this change.
+
 The Free roam shuttle runs between North Station and East Workshop.
 The ride follows the northern streets in a 3D passenger view and skips
 the motion when reduced motion is enabled. The arrival point is saved.

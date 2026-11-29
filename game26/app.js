@@ -144,13 +144,19 @@ function interact() {
   else scene.draw(run, yaw);
 }
 
-function stepShuttle(distance) {
+function stepShuttle(seconds) {
+  const instant = reducedMotion.matches;
+  let distance = instant ? Infinity : Math.min(seconds, .25) * 10;
+  let heading = yaw;
   while (ride.length) {
     const next = ride[0], length = distanceBetween(run, next);
-    if (length > 0) yaw = Math.atan2(next.x - run.x, next.z - run.z);
+    if (length > 0) heading = Math.atan2(next.x - run.x, next.z - run.z);
     if (length > distance) {
       run.x += (next.x - run.x) * distance / length;
       run.z += (next.z - run.z) * distance / length;
+      const difference = heading - yaw;
+      const turn = Math.atan2(Math.sin(difference), Math.cos(difference));
+      yaw += turn * (1 - Math.exp(-8 * seconds));
       return;
     }
     distance -= length;
@@ -158,6 +164,7 @@ function stepShuttle(distance) {
     run.z = next.z;
     ride.shift();
   }
+  if (instant) yaw = heading;
   ride = undefined;
   run.riding = false;
   byId('map-open').disabled = byId('help-open').disabled = false;
@@ -295,7 +302,7 @@ function frame(time) {
   previousTime = time;
   if (!document.hidden && !modalOpen()) {
     if (ride) {
-      stepShuttle(reducedMotion.matches ? Infinity : Math.min(elapsed, .25) * 10);
+      stepShuttle(elapsed);
       scene.draw(run, yaw);
       requestAnimationFrame(frame);
       return;
