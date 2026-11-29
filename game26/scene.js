@@ -1244,7 +1244,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
         crate.rotation.z = 0;
       }
     }
-    const waypoint = run.mission === 'roam' && !run.riding ? run.waypoint : undefined;
+    const waypoint = run.mission === 'roam' && (!run.riding || run.driving) ? run.waypoint : undefined;
     const target = districtTarget(run) ?? waypoint;
     if (target) beacon.position.set(target.x, districtWalkingHeight(target.x, target.z) + .025, target.z);
     beacon.visible = Boolean(waypoint) || run.mission === 'collect' || run.mission === 'deliver';

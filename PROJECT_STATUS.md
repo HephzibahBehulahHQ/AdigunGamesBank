@@ -2,6 +2,12 @@
 
 ## Adigun City manual driving
 
+Drivers can select a landmark while the map is open. The HUD shows its
+bearing and straight-line distance, and both cameras render the waypoint
+marker. Chrome selected Park, saw the distance decrease while driving,
+and kept the waypoint after exit. All 37 district tests and static build
+passed.
+
 The shuttle now casts a forward beam at dusk in both cameras and shows
 brake lamps during manual braking. Chrome verified the beam in cabin and
 overhead modes, brake lighting and beam shutdown when parked. The dusk

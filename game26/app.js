@@ -423,10 +423,9 @@ function startManualShuttle() {
   labelDrivingControls(true);
   byId('help-open').disabled = true;
   byId('shuttle-view').hidden = false;
-  byId('bearing').hidden = byId('distance').hidden = true;
   byId('interact').hidden = byId('interact').disabled = false;
   showText('interact', 'Exit');
-  showText('objective', 'Driving shuttle');
+  showDrivingWaypoint();
   syncShuttleSound();
   canvas.focus();
 }
@@ -583,6 +582,16 @@ function showVehicleSpeed() {
   byId('vehicle-speed').hidden = !run.riding;
 }
 
+function showDrivingWaypoint() {
+  const target = run.waypoint;
+  byId('bearing').hidden = byId('distance').hidden = !target;
+  showText('objective', target?.name ?? 'Driving shuttle');
+  if (!target) return;
+  const bearing = yaw - Math.atan2(target.x - run.x, target.z - run.z);
+  byId('bearing').style.transform = `rotate(${bearing}rad)`;
+  showText('distance', `${Math.ceil(distanceBetween(run, target))} m`);
+}
+
 function openMap() {
   pressed.clear();
   releaseMouse();
@@ -599,7 +608,7 @@ function openMap() {
   const shuttleLeg = run.mission === 'deliver' ? districtShuttleRoutes(run)[0] : undefined;
   const heading = headings[((Math.round(yaw / (Math.PI / 4)) % headings.length) + headings.length) % headings.length];
   const positionSummary = `The cyan arrow marks your position and faces ${heading}.`;
-  byId('waypoint-controls').hidden = run.mission !== 'roam' || run.driving;
+  byId('waypoint-controls').hidden = run.mission !== 'roam';
   parkedWaypointOption.hidden = !run.parkedShuttle;
   waypointSelect.value = waypoint?.name === parkedWaypointName ? parkedWaypointOption.value
     : waypoint ? String(LANDMARKS.indexOf(waypoint)) : '';
@@ -751,7 +760,8 @@ map.addEventListener('close', () => {
     ? { ...run.parkedShuttle, name: parkedWaypointName }
     : waypointSelect.value === '' ? undefined : LANDMARKS[Number(waypointSelect.value)];
   saveRoam();
-  renderHud();
+  if (run.driving) showDrivingWaypoint();
+  else renderHud();
   scene?.draw(run, yaw, pitch);
 });
 
@@ -875,6 +885,7 @@ function frame(time) {
     if (run.driving) {
       yaw = driveDistrictVehicle(run, yaw, forward, right, sprint || pressed.has('shift') || pad?.buttons[10]?.pressed, elapsed);
       showVehicleSpeed();
+      showDrivingWaypoint();
       byId('interact').disabled = Math.abs(run.shuttleSpeed) >= .3 || !districtShuttleExit(run, yaw);
       scene.draw(run, yaw, pitch);
       syncShuttleSound();
