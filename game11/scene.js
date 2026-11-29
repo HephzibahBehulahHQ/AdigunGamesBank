@@ -159,11 +159,18 @@ function buildStands(scene) {
     seats.setColorAt(index,new THREE.Color(col%22<2?'#D4AF37':row%3===0?'#243b61':'#25518c'));
   });
   seats.receiveShadow=true; scene.add(seats);
+  const masts = new THREE.InstancedMesh(
+    new THREE.CylinderGeometry(.12, .12, 18, 20),
+    material('#526778', { metalness: .7 }), 4
+  );
+  let mastIndex = 0;
   for (const x of [-57,57]) for (const z of [-39,39]) {
-    cylinder(scene,0.12,18,[x,9,z],'#526778',{metalness:0.7});
+    masts.setMatrixAt(mastIndex++, new THREE.Matrix4().makeTranslation(x, 9, z));
     addBox([3.3,1.7,0.35],[x,18,z],'#27384a');
     for(let i=0;i<5;i++) for(let j=0;j<2;j++) addBox([0.46,0.46,0.06],[x-1.3+i*0.65,17.6+j*0.7,z-Math.sign(z)*0.22],'#e8f2fa',{emissive:'#d7e9ff',emissiveIntensity:0.35,roughness:0.2});
   }
+  masts.castShadow = masts.receiveShadow = true;
+  scene.add(masts);
   for(const {items,options} of groups.values()) instancedBoxes(scene,items,options);
 }
 function makePlayer(team, number, keeper = number === 1) {
