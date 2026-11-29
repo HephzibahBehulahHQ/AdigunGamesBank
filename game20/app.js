@@ -3,6 +3,7 @@ import { DAYS, STOCKS, makeMarket, transact, advanceDay, netWorth } from "./engi
 const $ = selector => document.querySelector(selector);
 const chart = $("#chart");
 const sceneCanvas = $("#market-scene");
+const controls = $(".market-controls");
 const trade = $("#trade");
 const help = $("#studio-help");
 const result = $("#end-screen");
@@ -29,7 +30,7 @@ $("#stocks").replaceChildren(...STOCKS.map((item, index) => {
 function draw() {
   const context = chart.getContext("2d");
   if (!context) return;
-  const { width, height } = chart.getBoundingClientRect();
+  const { width, height, top: chartTop } = chart.getBoundingClientRect();
   const density = Math.min(devicePixelRatio, 2);
   chart.width = Math.round(width * density);
   chart.height = Math.round(height * density);
@@ -38,7 +39,7 @@ function draw() {
   const left = 47;
   const right = width - 21;
   const top = 105;
-  const bottom = height - (width <= 600 ? 120 : 77);
+  const bottom = Math.min(height - 77, controls.getBoundingClientRect().top - chartTop - 30);
   if (bottom <= top || right <= left) return;
   const values = market.history[stock.id];
   const low = Math.min(...values) * .94;

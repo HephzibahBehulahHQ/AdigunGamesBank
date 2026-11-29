@@ -1,5 +1,20 @@
 # Adigun Game Bank — current project status
 
+## Market Duel 3D development candidate
+
+[Draft PR #46](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/pull/46)
+renders the selected simulated closing-price history as an extruded WebGL 2
+chart using the same price and day coordinates as the 2D fallback.
+Windows Chrome completed the 30-day order and replay flow, measured
+320 × 568 and 390 × 844 drawing buffers, and verified fallback after deliberate
+context loss. Day 24 frames inspected at 320 × 568 and 1366 × 768 revealed
+the phone hotbar covered some day labels. The candidate now positions the
+chart above the measured hotbar. The 320px keyboard/reflow/axe check passed
+after adding a keyboard skip link to the trading controls.
+
+Next: verify exact candidate CI and production publication. Physical touch,
+4K and expanded progression remain unverified.
+
 ## Universal Game Studio redesign
 
 All 24 studio redesigns are integrated and verified live on **2026-11-29
