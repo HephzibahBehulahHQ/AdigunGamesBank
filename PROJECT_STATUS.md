@@ -6,7 +6,10 @@ Midday queue adds a third authored harvest with a five-turn wait at
 the well. Four engine tests passed. Windows Chrome emulated touch at
 320 × 568 verified the queue countdown and disabled Drink, then delivered
 seven measures in 19 turns and saved the third completion. The browser
-test seeded the first two completions to unlock this scenario.
+test seeded the first two completions to unlock this scenario. A fresh
+Chrome context then completed all three stages using only the touch
+controls and Next Harvest, in 15, 22 and 19 turns. Reload retained the
+third completion and the game stayed within 320 × 568 without scrolling.
 
 ## Debate Arena 3D release candidate
 
