@@ -23,6 +23,24 @@ test('arcade pedestrians follow their own lanes and yield to the player', () => 
   assert.equal(walker.z, 28.35);
 });
 
+test('the central crossing pedestrian activates yielding traffic and clears both lanes', () => {
+  const run = createDistrictRun();
+  const commuter = run.pedestrians[2];
+  const car = run.traffic[0];
+  let yielded = false, crossed = false;
+  for (let frame = 0; frame < 1400; frame++) {
+    moveInDistrict(run, { x: 0, z: 0 }, .02);
+    yielded ||= car.braking && Math.abs(car.x - 26) < 10;
+    for (const vehicle of run.traffic) {
+      assert.ok(Math.abs(vehicle.x - commuter.x) >= CAR.halfLength + .3
+        || Math.abs(vehicle.z - commuter.z) >= CAR.halfWidth + .3);
+    }
+    if (commuter.z > 10.5) { crossed = true; break; }
+  }
+  assert.ok(yielded);
+  assert.ok(crossed);
+});
+
 test('the arcade shortcut opens under the roof and makes the dispatch deadline reachable', () => {
   const blocked = createDistrictRun(3);
   blocked.z = 24;
@@ -196,6 +214,7 @@ test('avenue traffic yields to a pedestrian and resumes when the lane clears', (
 
 test('cars approach marked crossings at a yield when someone waits at the curb', () => {
   const run = createDistrictRun();
+  run.pedestrians.pop();
   const car = run.traffic[0];
   car.x = 17;
   run.traffic[1].x = -38;

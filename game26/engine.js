@@ -58,8 +58,9 @@ export function createDistrictRun(contract = 0) {
   return {
     ...route.start, route, stop: 0, seconds: 0, mission: 'collect',
     pedestrians: [
-      { x: -8.4, z: 28.35, direction: 1, distance: 0, pace: 1.32 },
-      { x: 15.6, z: 31.75, direction: -1, distance: 0, pace: 1.53 }
+      { x: -8.4, z: 28.35, direction: 1, distance: 0, pace: 1.32, axis: 'x', min: -10, max: 19 },
+      { x: 15.6, z: 31.75, direction: -1, distance: 0, pace: 1.53, axis: 'x', min: -10, max: 19 },
+      { x: 27.05, z: -12.8, direction: 1, distance: 0, pace: 1.41, axis: 'z', min: -12.8, max: 12.8 }
     ],
     traffic: [
       { x: -58, z: -4.2, direction: 1, speed: 8 },
@@ -105,13 +106,17 @@ function openAt(x, z, { traffic, pedestrians }) {
 
 function stepPedestrians(run, seconds) {
   for (const person of run.pedestrians) {
-    const next = person.x + person.direction * person.pace * seconds;
-    person.walking = Math.hypot(next - run.x, person.z - run.z) >= RADIUS + WALKER_RADIUS;
+    const { axis } = person;
+    const next = person[axis] + person.direction * person.pace * seconds;
+    const x = axis === 'x' ? next : person.x, z = axis === 'z' ? next : person.z;
+    const vehicleInPath = axis === 'z' && run.traffic.some(car =>
+      Math.abs(car.x - x) < CAR.halfLength + WALKER_RADIUS && Math.abs(car.z - z) < CAR.halfWidth + WALKER_RADIUS);
+    person.walking = !vehicleInPath && Math.hypot(x - run.x, z - run.z) >= RADIUS + WALKER_RADIUS;
     if (!person.walking) continue;
-    const x = Math.max(-10, Math.min(19, next));
-    person.distance += Math.abs(x - person.x);
-    person.x = x;
-    if (x !== next) person.direction *= -1;
+    const position = Math.max(person.min, Math.min(person.max, next));
+    person.distance += Math.abs(position - person[axis]);
+    person[axis] = position;
+    if (position !== next) person.direction *= -1;
   }
 }
 
@@ -122,19 +127,21 @@ export function activeCrossing(run) {
 }
 
 function stepTraffic(run, seconds) {
-  const priorityCrossing = activeCrossing(run);
+  const people = [run, ...run.pedestrians];
+  const priorityCrossings = people.map(activeCrossing).filter(x => x !== undefined);
   for (const car of run.traffic) {
-    const crossing = Math.abs(car.z - run.z) < CAR.halfWidth + RADIUS;
-    const ahead = (run.x - car.x) * car.direction;
     const following = run.traffic.some(other => {
       if (other === car || other.z !== car.z) return false;
       const gap = ((other.x - car.x) * car.direction + 2 * TRAFFIC_EDGE) % (2 * TRAFFIC_EDGE);
       return gap >= 0 && gap < LOOKAHEAD;
     });
-    const crossingAhead = priorityCrossing === undefined ? Infinity : (priorityCrossing - car.x) * car.direction;
-    const crossingEntrance = crossingAhead - CAR.halfLength - AVENUE_WALK.rampHalfWidth;
-    const yielding = (crossing && ahead > 0 && ahead < LOOKAHEAD) ||
-      (crossingEntrance > 0 && crossingAhead < 10);
+    const yielding = people.some(person => {
+      const ahead = (person.x - car.x) * car.direction;
+      return Math.abs(car.z - person.z) < CAR.halfWidth + RADIUS && ahead > 0 && ahead < LOOKAHEAD;
+    }) || priorityCrossings.some(x => {
+      const ahead = (x - car.x) * car.direction;
+      return ahead > CAR.halfLength + AVENUE_WALK.rampHalfWidth && ahead < 10;
+    });
     car.braking = yielding || following;
   }
   for (const car of run.traffic) {

@@ -2,6 +2,14 @@
 
 ## Adigun City free roam
 
+A third pedestrian now walks the central marked crossing. The
+crossing beacons and vehicle yielding respond to this pedestrian,
+who waits for a vehicle already in the lane. The walker keeps to
+one side of the stripes, leaving the player's center route open.
+All 16 district tests passed, including both traffic lanes and Park
+Service. The 960 × 540 Chrome crossing frame was inspected and
+showed the commuter, lit beacon and an approaching car.
+
 Two animated pedestrians now patrol opposite sides of the arcade,
 stop for the player and leave the center passage clear. The CC0
 head derivative and original clothing are documented in the game

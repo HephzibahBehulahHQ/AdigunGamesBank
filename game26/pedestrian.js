@@ -1,5 +1,6 @@
 import { THREE, material } from '../shared/three-stage.js';
 import headMesh from './character-head.json' with { type: 'json' };
+import { avenueWalkingHeight } from './engine.js';
 
 export function makePedestrians(scene) {
   const head = new THREE.BufferGeometry();
@@ -23,7 +24,8 @@ export function makePedestrians(scene) {
   };
   return [
     { skin: '#9b674a', top: '#446360', trousers: '#343b42', height: 1.03 },
-    { skin: '#bf997a', top: '#826052', trousers: '#303942', height: .95 }
+    { skin: '#bf997a', top: '#826052', trousers: '#303942', height: .95 },
+    { skin: '#80543b', top: '#394c67', trousers: '#49403a', height: 1 }
   ].map(({ skin, top, trousers, height }, index) => {
     const root = new THREE.Group();
     root.name = `arcade-pedestrian-${index + 1}`;
@@ -54,8 +56,9 @@ export function makePedestrians(scene) {
     return {
       pose(person, reducedMotion) {
         const swing = person.walking && !reducedMotion ? Math.sin(person.distance * 5.4) * .29 : 0;
-        root.position.set(person.x, .025 + Math.abs(swing) * .07, person.z);
-        root.rotation.y = person.direction * Math.PI / 2;
+        const ground = person.axis === 'x' ? .025 : avenueWalkingHeight(person.x, person.z);
+        root.position.set(person.x, ground + Math.abs(swing) * .07, person.z);
+        root.rotation.y = person.axis === 'x' ? person.direction * Math.PI / 2 : person.direction > 0 ? 0 : Math.PI;
         legs[0].rotation.x = arms[1].rotation.x = swing;
         legs[1].rotation.x = arms[0].rotation.x = -swing;
       }

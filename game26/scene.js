@@ -528,9 +528,9 @@ export function createDistrictScene(canvas) {
   function draw(run, yaw) {
     currentRun = run;
     currentYaw = yaw;
-    const crossing = activeCrossing(run);
+    const crossings = [run, ...run.pedestrians].map(activeCrossing);
     for (const [x, lamps] of crossingBeacons) {
-      for (const lamp of lamps) lamp.emissiveIntensity = x === crossing ? 1.6 : 0;
+      for (const lamp of lamps) lamp.emissiveIntensity = crossings.includes(x) ? 1.6 : 0;
     }
     const waypoint = run.mission === 'roam' ? run.waypoint : undefined;
     const target = districtTarget(run) ?? waypoint;
