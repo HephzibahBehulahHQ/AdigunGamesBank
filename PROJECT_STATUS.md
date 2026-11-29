@@ -2,6 +2,11 @@
 
 ## Adigun City Northbound Glassware
 
+Active saves now restore the remaining inspection time at the register.
+Chrome at 680 × 420 reloaded a seeded North Station run during inspection,
+resumed with 1.22 seconds remaining, and unlocked the clinic. All 28
+district tests and the static build passed. No production deployment.
+
 North Station now requires a two-second glassware inspection within the
 existing delivery deadline. The engine checks verify that the clinic stays
 locked until inspection clears and the delivery can expire at the register.

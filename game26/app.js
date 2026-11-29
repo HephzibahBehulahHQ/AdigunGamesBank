@@ -90,9 +90,9 @@ function saveProgress() {
   }
   try {
     if (run.mission === 'collect' || run.mission === 'deliver') {
-      const { stop, seconds, stamina } = run;
+      const { stop, seconds, stamina, inspection } = run;
       const view = boardingView ?? { x: run.x, z: run.z, yaw, pitch };
-      localStorage.setItem(runKey, JSON.stringify({ contract, ...view, stop, seconds, stamina }));
+      localStorage.setItem(runKey, JSON.stringify({ contract, ...view, stop, seconds, stamina, inspection }));
     } else localStorage.removeItem(runKey);
   } catch {}
 }
@@ -614,6 +614,7 @@ function frame(time) {
       saveProgress();
     } else if (wasInspecting && !run.inspection && run.mission === 'deliver') {
       showText('delivery-announcement', 'Inspection canceled. Return to the register to try again.');
+      saveProgress();
     }
     const localLandmark = nearbyLandmark(run);
     if (localLandmark && !discoveries.has(localLandmark.name)) {

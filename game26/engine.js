@@ -232,9 +232,16 @@ export function restoreDistrictContract(run, checkpoint) {
       checkpoint.stop < 0 || checkpoint.stop >= run.route.stops.length ||
       checkpoint.seconds < 0 || checkpoint.seconds >= run.route.time ||
       (checkpoint.stop === 0 && checkpoint.seconds !== 0)) return false;
+  const inspectionStop = run.route.stops[1];
+  const inspection = checkpoint.stop === 1 && run.route.inspectionSeconds &&
+    Number.isFinite(checkpoint.inspection) && checkpoint.inspection > 0 &&
+    checkpoint.inspection <= run.route.inspectionSeconds &&
+    Math.hypot(checkpoint.x - inspectionStop.x, checkpoint.z - inspectionStop.z) <= INTERACTION_DISTANCE
+    ? checkpoint.inspection : 0;
   Object.assign(run, {
     x: checkpoint.x, z: checkpoint.z, stop: checkpoint.stop, seconds: checkpoint.seconds,
     mission: checkpoint.stop === 0 ? 'collect' : 'deliver',
+    inspection,
     stamina: Number.isFinite(checkpoint.stamina) ? Math.max(0, Math.min(SPRINT_RESERVE, checkpoint.stamina)) : SPRINT_RESERVE
   });
   return true;
