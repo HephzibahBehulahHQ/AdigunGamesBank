@@ -2,6 +2,12 @@
 
 ## Adigun City free roam
 
+Six street lamps now illuminate the curbs and marked crossings at
+dusk. Chrome rendered all four dusk landmark approaches at
+960 × 540 without WebGL errors. The Clinic frame was inspected for
+the illuminated curb and readable signs. Chrome touch switching at
+320 × 568 and all 13 district tests also passed.
+
 The Help menu can switch between Daylight and Dusk during play.
 Dusk changes sky, ambient light, sun angle and vehicle lamp
 emission. Touch selection at 320 × 568 switched both ways without

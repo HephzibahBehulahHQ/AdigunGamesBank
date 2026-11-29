@@ -229,6 +229,25 @@ function addLandmarkSign(scene, landmark) {
   return texture;
 }
 
+function addCrossingStreetlight(scene, crossing, side) {
+  const x = crossing + side * 3.7, z = side * 10.65;
+  const height = 4.7, lampZ = z - side * .92;
+  const steel = '#414c54';
+  cylinder(scene, .075, height, [x, height / 2, z], steel, { metalness: .4 });
+  box(scene, [.07, .07, .92], [x, height, (z + lampZ) / 2], steel, { metalness: .4 });
+  box(scene, [.32, .11, .51], [x, height, lampZ], steel, { roughness: .74 });
+  const lens = box(scene, [.24, .026, .4], [x, height - .059, lampZ], '#d1bc94', {
+    emissive: '#ffdeab', emissiveIntensity: 0, roughness: .46
+  });
+  lens.castShadow = false;
+  const light = new THREE.SpotLight('#ffdfb7', 55, 13, .77, .56, 2);
+  light.visible = false;
+  light.position.set(x, height - .09, lampZ);
+  light.target.position.set(crossing, 0, side * 6.9);
+  scene.add(light, light.target);
+  return { light, lens: lens.material };
+}
+
 function carShell(parent, sections, color, roughness) {
   const positions = [], faces = [];
   const profile = [[0, -.76], [.18, -1], [.76, -1], [1, -.78],
@@ -414,6 +433,7 @@ export function createDistrictScene(canvas) {
   const signFace = new THREE.MeshStandardMaterial({ map: crossingSigns, roughness: .65 });
   const signGeometry = new THREE.PlaneGeometry(.65, .65);
   const crossingBeacons = new Map();
+  const streetlights = [];
   for (const x of CROSSINGS) {
     const lamps = [];
     crossingBeacons.set(x, lamps);
@@ -421,6 +441,7 @@ export function createDistrictScene(canvas) {
       box(scene, [2.9, .009, .42], [x, .002, z], '#e2d6bf', { roughness: .94 });
     }
     for (const side of [-1, 1]) {
+      streetlights.push(addCrossingStreetlight(scene, x, side));
       const postX = x + side * 1.85, postZ = side * 9.4;
       cylinder(scene, .04, 2.58, [postX, 1.29, postZ], '#616e73', { metalness: .35 });
       // Each approach sees a face in front of the post, with the pictogram upright.
@@ -463,6 +484,10 @@ export function createDistrictScene(canvas) {
     sun.intensity = dusk ? 1.15 : 3.2;
     sun.position.set(...(dusk ? [-27, 13, 20] : [-14, 32, 16]));
     for (const { headlamp } of cars) headlamp.emissiveIntensity = dusk ? 2.2 : 0;
+    for (const { light, lens } of streetlights) {
+      light.visible = dusk;
+      lens.emissiveIntensity = dusk ? 1.7 : 0;
+    }
     if (currentRun) draw(currentRun, currentYaw);
   }
   function draw(run, yaw) {
