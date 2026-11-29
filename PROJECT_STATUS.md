@@ -315,6 +315,12 @@ buffer size only for this setup. Sustained interactive 16K remains open.
 
 ## Adigun City free roam
 
+Each traffic car now batches its four tires, rims, hubs and rotating
+spokes by part. Chrome matched viewpoints measured 586 → 541 calls at
+the avenue crossing and 834 → 741 along the avenue. The dusk headlamp
+check, static build and all 26 district tests passed. Native 16K frame
+time for this change was not measured.
+
 The avenue centerline and each zebra crossing now render in instanced
 batches with their original shapes and shadow flags. Matched Chrome
 viewpoints reported 671 → 586 draw calls at the crossing and 948 → 834
