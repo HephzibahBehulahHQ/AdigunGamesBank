@@ -1185,14 +1185,19 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
       for (const lamp of lamps) lamp.emissiveIntensity = crossings.includes(x) ? 1.6 : 0;
     }
     const overhead = run.riding && run.overhead;
+    const parked = !run.riding && run.mission === 'roam' ? run.parkedShuttle : undefined;
     cab.visible = Boolean(run.riding && !overhead);
-    shuttle.group.visible = Boolean(overhead);
+    shuttle.group.visible = Boolean(overhead || parked);
     if (overhead) {
       const roll = Math.sign(run.shuttleSpeed) * Math.hypot(shuttle.group.position.x - run.x, shuttle.group.position.z - run.z) / CAR.wheelRadius;
       for (const wheel of shuttle.wheels) wheel.rotation.z = (wheel.rotation.z - roll) % (2 * Math.PI);
       shuttle.group.position.set(run.x, districtWalkingHeight(run.x, run.z), run.z);
       shuttle.group.rotation.y = yaw - Math.PI / 2;
       shuttle.headlamp.emissiveIntensity = dusk ? 2.2 : 0;
+    } else if (parked) {
+      shuttle.group.position.set(parked.x, districtWalkingHeight(parked.x, parked.z), parked.z);
+      shuttle.group.rotation.y = parked.yaw - Math.PI / 2;
+      shuttle.headlamp.emissiveIntensity = 0;
     }
     if (cab.visible) {
       updateSpeed(Math.abs(run.shuttleSpeed));

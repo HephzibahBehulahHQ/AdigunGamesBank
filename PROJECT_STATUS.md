@@ -2,6 +2,13 @@
 
 ## Adigun City manual driving
 
+Exiting now parks the manual shuttle and places the player beside it
+on a clear side. The parked shuttle is visible on foot, obstructs walking
+and lane traffic, and can be reboarded where it was left after reload.
+Chrome verified driving, parking, reloading and reboarding at the
+same location, plus the unchanged walking entrance to South Plaza.
+All 37 district tests and static build passed.
+
 The driving collision footprint now follows the shuttle's heading and
 width. A clear passage no longer blocks the body because of its length,
 and a rejected turn preserves the previous heading. Tests verified both

@@ -1,4 +1,4 @@
-import { acceptDistrictContract, CONTRACTS, createDistrictRun, CROSSINGS, DISTRICT, districtCanSprint, districtDeliveryAction, districtShuttleClearance, districtShuttleRoutes, districtSurface, districtTarget, districtWalkingRoute, driveDistrictVehicle, exploreDistrict, interactInDistrict, LANDMARKS, moveInDistrict, nearbyContracts, nearbyLandmark, NORTH_CROSSING, PARK_BEDS, PLAZA_FOUNTAIN, PLAZA_PASSAGE, PLAZA_PAVING, PLAZA_PLANTERS, restoreDistrictContract, restoreDistrictRoam, SHUTTLE_ROUTES, SHUTTLE_STOPS, SOUTH_PLAZA, SPRINT_RESERVE } from './engine.js';
+import { acceptDistrictContract, CONTRACTS, createDistrictRun, CROSSINGS, DISTRICT, districtCanSprint, districtDeliveryAction, districtShuttleClearance, districtShuttleRoutes, districtShuttleExit, districtSurface, districtTarget, districtWalkingRoute, driveDistrictVehicle, exploreDistrict, interactInDistrict, LANDMARKS, moveInDistrict, nearbyContracts, nearbyLandmark, NORTH_CROSSING, PARK_BEDS, PLAZA_FOUNTAIN, PLAZA_PASSAGE, PLAZA_PAVING, PLAZA_PLANTERS, restoreDistrictContract, restoreDistrictRoam, SHUTTLE_ROUTES, SHUTTLE_STOPS, SOUTH_PLAZA, SPRINT_RESERVE, validParkedShuttle } from './engine.js';
 import { createDistrictScene } from './scene.js';
 
 const byId = id => document.getElementById(id);
@@ -21,6 +21,7 @@ const bestTimesKey = 'adigun-city-best-times';
 const discoveriesKey = 'adigun-city-discoveries';
 const roamKey = 'adigun-city-roam';
 const runKey = 'adigun-city-active-run';
+const parkingKey = 'adigun-city-parked-shuttle';
 const graphicsKey = 'adigun-city-graphics';
 const audioKey = 'adigun-city-delivery-audio';
 const routeSelect = byId('contract-select');
@@ -47,6 +48,11 @@ try {
 } catch {}
 let unlocked = contract;
 let run = createDistrictRun(contract);
+let parkedShuttle = { x: SOUTH_PLAZA.x + 3, z: 56.5, yaw: Math.PI / 2 };
+try {
+  const saved = JSON.parse(localStorage.getItem(parkingKey));
+  if (validParkedShuttle(saved)) parkedShuttle = saved;
+} catch {}
 let yaw = 0, pitch = 0, dragging = null, dragX = 0, dragY = 0, sprint = false, previousTime;
 let lastTrafficDraw = 0;
 let frameRequest;
@@ -68,6 +74,7 @@ try {
   const checkpoint = JSON.parse(savedRoam);
   if (restoreDistrictRoam(run, checkpoint)) restoreView(checkpoint);
 } catch {}
+if (run.mission === 'roam') run.parkedShuttle = parkedShuttle;
 if (run.mission !== 'roam') {
   try {
     const checkpoint = JSON.parse(localStorage.getItem(runKey));
@@ -174,9 +181,10 @@ function renderHud() {
   }
   const localOffer = nearbyContracts(run, unlocked).length > 0;
   const localRide = districtShuttleRoutes(run).length > 0;
+  const canDrive = nearParkedShuttle();
   const deliveryAction = districtDeliveryAction(run);
-  byId('interact').hidden = !deliveryAction && !localOffer && !localRide;
-  showText('interact', localRide ? 'Stop' : localOffer ? 'Contract' : deliveryAction || 'Interact');
+  byId('interact').hidden = !deliveryAction && !localOffer && !localRide && !canDrive;
+  showText('interact', localRide ? 'Stop' : localOffer ? 'Contract' : canDrive ? 'Drive' : deliveryAction || 'Interact');
   if (!target) {
     navigation = undefined;
     showText('objective', 'Free roam');
@@ -393,10 +401,39 @@ function playDeliveryCue(action) {
   } catch {}
 }
 
+function nearParkedShuttle() {
+  return run.mission === 'roam' && !run.riding && distanceBetween(run, parkedShuttle) <= 3.5;
+}
+
+function startManualShuttle() {
+  saveRoam();
+  Object.assign(run, { x: parkedShuttle.x, z: parkedShuttle.z, parkedShuttle: undefined, riding: true, driving: true, shuttleSpeed: 0, shuttleSteering: 0 });
+  yaw = parkedShuttle.yaw;
+  pitch = 0;
+  pressed.clear();
+  sprint = false;
+  sprintButton.setAttribute('aria-pressed', 'false');
+  labelDrivingControls(true);
+  byId('help-open').disabled = true;
+  byId('shuttle-view').hidden = false;
+  byId('bearing').hidden = byId('distance').hidden = true;
+  byId('interact').hidden = byId('interact').disabled = false;
+  showText('interact', 'Exit');
+  showText('objective', 'Driving shuttle');
+  syncShuttleSound();
+  canvas.focus();
+}
+
 function interact() {
   if (!scene || modalOpen() || ride) return;
   if (run.driving) {
-    if (Math.abs(run.shuttleSpeed) < .3) finishShuttle();
+    const exit = Math.abs(run.shuttleSpeed) < .3 && districtShuttleExit(run, yaw);
+    if (exit) {
+      parkedShuttle = { x: run.x, z: run.z, yaw };
+      try { localStorage.setItem(parkingKey, JSON.stringify(parkedShuttle)); } catch {}
+      Object.assign(run, exit, { parkedShuttle });
+      finishShuttle();
+    }
     return;
   }
   const local = nearbyContracts(run, unlocked);
@@ -411,7 +448,7 @@ function interact() {
     offerContract.value = String(local.at(-1) ?? '');
     byId('offer-contract-choice').hidden = local.length < 2;
     byId('offer-accept').hidden = !local.length;
-    byId('offer-drive').hidden = nearbyLandmark(run) !== SOUTH_PLAZA;
+    byId('offer-drive').hidden = !nearParkedShuttle();
     byId('offer-rides').replaceChildren(...routes.map(route => {
       const button = document.createElement('button');
       const destination = route.at(-1).name;
@@ -422,6 +459,10 @@ function interact() {
     offer.returnValue = '';
     offer.showModal();
     byId('offer-title').focus();
+    return;
+  }
+  if (nearParkedShuttle()) {
+    startManualShuttle();
     return;
   }
   const action = districtDeliveryAction(run);
@@ -809,7 +850,7 @@ function frame(time) {
     if (run.driving) {
       yaw = driveDistrictVehicle(run, yaw, forward, right, sprint || pressed.has('shift') || pad?.buttons[10]?.pressed, elapsed);
       showVehicleSpeed();
-      byId('interact').disabled = Math.abs(run.shuttleSpeed) >= .3;
+      byId('interact').disabled = Math.abs(run.shuttleSpeed) >= .3 || !districtShuttleExit(run, yaw);
       scene.draw(run, yaw, pitch);
       syncShuttleSound();
       frameRequest = requestAnimationFrame(frame);
@@ -1044,6 +1085,7 @@ function enterFreeRoam() {
   pressed.clear();
   try { localStorage.removeItem(runKey); } catch {}
   exploreDistrict(run);
+  run.parkedShuttle = parkedShuttle;
   saveRoam();
   renderHud();
   scene?.draw(run, yaw, pitch);
@@ -1085,24 +1127,7 @@ offerContract.addEventListener('change', () => {
 offer.addEventListener('close', () => {
   const selected = Number(offerContract.value);
   if (offer.returnValue === 'accept' && nearbyContracts(run, unlocked).includes(selected)) startContract(selected);
-  if (offer.returnValue === 'drive' && nearbyLandmark(run) === SOUTH_PLAZA) {
-    saveRoam();
-    Object.assign(run, { x: 5, z: 56.5, riding: true, driving: true, shuttleSpeed: 0, shuttleSteering: 0 });
-    yaw = Math.PI / 2;
-    pitch = 0;
-    pressed.clear();
-    sprint = false;
-    sprintButton.setAttribute('aria-pressed', 'false');
-    labelDrivingControls(true);
-    byId('help-open').disabled = true;
-    byId('shuttle-view').hidden = false;
-    byId('bearing').hidden = byId('distance').hidden = true;
-    byId('interact').hidden = byId('interact').disabled = false;
-    showText('interact', 'Exit');
-    showText('objective', 'Driving shuttle');
-    syncShuttleSound();
-    canvas.focus();
-  }
+  if (offer.returnValue === 'drive' && nearParkedShuttle()) startManualShuttle();
   if (offer.returnValue.startsWith('ride:')) {
     const route = districtShuttleRoutes(run).find(path => path.at(-1).name === offer.returnValue.slice(5));
     if (!route) return;

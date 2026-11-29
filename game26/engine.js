@@ -251,6 +251,19 @@ function walkable(x, z, radius = RADIUS) {
   });
 }
 
+export function districtShuttleExit(run, yaw) {
+  for (const offset of [Math.PI / 2, -Math.PI / 2, 0, Math.PI]) {
+    const distance = Math.abs(Math.sin(offset)) > .5 ? 1.6 : 2.75;
+    const x = run.x + Math.sin(yaw + offset) * distance;
+    const z = run.z + Math.cos(yaw + offset) * distance;
+    if (openAt(x, z, run)) return { x, z };
+  }
+}
+
+export function validParkedShuttle(parked) {
+  return parked && [parked.x, parked.z, parked.yaw].every(Number.isFinite) && walkable(parked.x, parked.z);
+}
+
 export function driveDistrictVehicle(run, heading, throttle, steering, brake, seconds) {
   const elapsed = Math.min(.25, Math.max(0, seconds));
   if (!elapsed) return heading;
@@ -317,8 +330,13 @@ export function restoreDistrictContract(run, checkpoint) {
   return true;
 }
 
-function openAt(x, z, { traffic, pedestrians }) {
+function openAt(x, z, { traffic, pedestrians, parkedShuttle }) {
+  const dx = x - parkedShuttle?.x, dz = z - parkedShuttle?.z;
+  const axisX = Math.sin(parkedShuttle?.yaw), axisZ = Math.cos(parkedShuttle?.yaw);
+  const parkedInPath = parkedShuttle && Math.abs(dx * axisX + dz * axisZ) < CAR.halfLength + RADIUS &&
+    Math.abs(dx * axisZ - dz * axisX) < CAR.halfWidth + RADIUS;
   return walkable(x, z)
+    && !parkedInPath
     && !traffic.some(car => Math.abs(car.x - x) < CAR.halfLength + RADIUS && Math.abs(car.z - z) < CAR.halfWidth + RADIUS)
     && !pedestrians.some(person => Math.hypot(person.x - x, person.z - z) < RADIUS + WALKER_RADIUS);
 }
@@ -421,8 +439,9 @@ function stepTraffic(run, seconds) {
         leaderSpeed = other.speed;
       }
     }
-    if (run.driving && Math.abs(car.z - run.z) < CAR.halfLength + CAR.halfWidth) {
-      const shuttleGap = (run.x - car.x) * car.direction;
+    const shuttle = run.driving ? run : run.parkedShuttle;
+    if (shuttle && Math.abs(car.z - shuttle.z) < CAR.halfLength + CAR.halfWidth) {
+      const shuttleGap = (shuttle.x - car.x) * car.direction;
       if (shuttleGap >= 0 && shuttleGap < nearest) {
         nearest = shuttleGap;
         leaderSpeed = 0;
