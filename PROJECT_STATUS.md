@@ -7,6 +7,12 @@ and counter-rotates with the stride. The existing leg rig still handles
 foot placement. All 22 football rules and rendering tests passed,
 including reduced-motion and paused poses. The static build passed and
 a 1280 × 720 Chrome broadcast running frame was inspected.
+Windows Chrome then completed full club and international matches on the
+same candidate. The club test inspected a 3840 × 2160 drawing buffer before
+playing at adaptive resolution and verified a shot, pause and substitution.
+The international fixture verified a shot and pause, then finished 0–2
+against Merova. That run exercised defeat feedback and did not unlock
+campaign progression.
 
 ## World Football idle rendering
 
