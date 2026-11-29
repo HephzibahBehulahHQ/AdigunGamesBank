@@ -90,6 +90,7 @@ export const CONTRACTS = Object.freeze([
   { title: 'Warehouse inventory', start: { x: -44, z: -53 }, stops: [WAREHOUSE, STATION, WORKSHOP], time: 32, shuttleLeg: 1, inspectionSeconds: 1.25,
     instructions: 'Pick up at West Warehouse. Walk or ride to North Station, then stay near the register until inspection finishes. Deliver to East Workshop before time expires.' },
   { title: 'Cross-district supplies', start: { x: -66, z: 24 }, stops: [DEPOT, ARCADE, WAREHOUSE], time: 66, endurance: true,
+    medalTimes: Object.freeze({ gold: 54, silver: 60 }),
     instructions: 'Collect supplies at West Depot, check in at the arcade and deliver to West Warehouse. Save some sprint stamina for the northern streets. Release sprint to recover while walking or standing.' }
 ].map(route => Object.freeze({ ...route, start: Object.freeze(route.start), stops: Object.freeze(route.stops) })));
 

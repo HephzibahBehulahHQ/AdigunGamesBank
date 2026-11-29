@@ -484,7 +484,13 @@ function conclude(title) {
       try { localStorage.setItem(bestTimesKey, JSON.stringify(bestTimes)); } catch {}
     }
     showText('result-time', `Time ${elapsed.toFixed(1)} s · Best ${bestTimes[contract].toFixed(1)} s`);
+    const medals = run.route.medalTimes;
+    if (medals) {
+      const medal = time => time <= medals.gold ? 'Gold' : time <= medals.silver ? 'Silver' : 'Bronze';
+      showText('result-medal', `${medal(elapsed)} · Best ${medal(bestTimes[contract])}`);
+    }
   }
+  byId('result-medal').hidden = !delivered || !run.route.medalTimes;
   const next = delivered && contract + 1 < CONTRACTS.length;
   if (next && unlocked < contract + 1) {
     unlocked = contract + 1;
@@ -676,7 +682,9 @@ sprintButton.addEventListener('click', () => {
 });
 byId('help-open').addEventListener('click', () => {
   pressed.clear();
-  showText('route-help', run.mission === 'roam' ? 'Choose a contract here when you are ready for a delivery.' : run.route.instructions);
+  const medals = run.route.medalTimes;
+  const goals = medals ? ` Gold in ${medals.gold} seconds, Silver in ${medals.silver} seconds, or Bronze before the deadline.` : '';
+  showText('route-help', run.mission === 'roam' ? 'Choose a contract here when you are ready for a delivery.' : run.route.instructions + goals);
   showText('contract-action', run.mission === 'roam' ? 'Accept selected contract' : 'Restart selected contract');
   routeSelect.replaceChildren(...CONTRACTS.map(({ title }, index) => {
     const best = bestTimes[index];

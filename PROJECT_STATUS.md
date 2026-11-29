@@ -2,6 +2,12 @@
 
 ## Adigun City cross-district supplies
 
+Cross-district Supplies now awards Gold at 54 seconds, Silver at 60,
+and Bronze for other on-time deliveries. The result shows the medal
+earned and the best medal from the saved time. Chrome touch verified
+all three results from seeded final stops, including retaining Gold
+after slower runs. The build and all 23 district tests passed.
+
 The ninth authored contract runs from West Depot through the arcade to
 West Warehouse. An endurance meter drains during sprint and recovers
 when sprint is released. The engine completed the route in 54.0 of 66
