@@ -9,6 +9,14 @@ after recovery. The static build and camera/redraw checks passed. A
 separate Intel Arc 140T run still reported an actual 15,360 × 8,640
 buffer with zero WebGL errors. Sustained 16K remains unverified.
 
+At draft `8d8ecd2`, a 30-second international match sample after an
+eight-second warmup ran at 15,360 × 8,640 in headful Windows Chrome 158
+on Intel Arc 140T (ANGLE D3D11). The timed scene submitted 339 usable
+GPU samples at 44.1 ms median and 146.5 ms p95. It delivered 344 animation
+callbacks with 50.0 ms median and 274.9 ms p95 callback intervals. The
+buffer stayed native and reported no context loss, WebGL errors or
+disjoint timer results. This hardware does not meet the sustained target.
+
 The player-model draft incorporates main revision
 `0aa19096e1ba24cc15f4b4086013444c196c6ae7` and retains the corner restart
 rules and painted arcs. The shared renderer preserves APEX portrait
