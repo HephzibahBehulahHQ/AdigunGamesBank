@@ -2,6 +2,15 @@ import { THREE, material, box, cylinder, line3 } from '../shared/three-stage.js'
 import { FIELD } from './engine.js';
 import headMesh from './player-head.json' with { type: 'json' };
 
+const LEG = Object.freeze({ hipHeight: .84, thigh: .37, shin: .37, toeOffset: .055, bootHeight: .048, bootLength: .145 });
+
+function soleHeight(hip, knee) {
+  const angle = hip + knee;
+  const cos = Math.cos(angle), sin = Math.sin(angle);
+  const center = LEG.hipHeight - LEG.thigh * Math.cos(hip) - LEG.shin * cos - LEG.toeOffset * sin;
+  return center - Math.hypot(LEG.bootHeight * cos, LEG.bootLength * sin);
+}
+
 function createHeadGeometry() {
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(headMesh.positions, 3));
@@ -54,7 +63,7 @@ export function buildFootballScene(stage) {
     sleeve: tailoredFabric([[0,-.185],[.076,-.184],[.082,-.176],[.093,-.051],[.092,.027],[.065,.068],[0,.073]], .93),
     cuff: tailoredFabric([[0,-.148],[.094,-.146],[.099,-.134],[.104,-.038],[.105,.042],[0,.045]], .92),
     collar: new THREE.TorusGeometry(.082, .01, 8, 24).rotateX(Math.PI / 2),
-    boot: new THREE.SphereGeometry(1, 16, 10).scale(.066, .048, .145)
+    boot: new THREE.SphereGeometry(1, 24, 16).scale(.066, LEG.bootHeight, LEG.bootLength)
   };
   scene.background = new THREE.Color('#8fa6b3');
   scene.fog = new THREE.Fog('#8fa6b3', 150, 290);
@@ -126,13 +135,18 @@ export function buildFootballScene(stage) {
         const m = models.get(p.id), speed = Math.hypot(p.vx, p.vy);
         m.root.visible = true;
         m.kit.color.set(p.keeper ? (p.team === 0 ? '#D4AF37' : '#22D3EE') : shirts[p.team]);
-        const moving = state.phase === 'live' ? Math.min(1, speed / 4.8) : 0;
-        const gait = p.running * 3.1, swing = Math.sin(gait) * 0.65 * moving;
-        m.root.position.set(p.x, reducedMotion ? 0 : Math.abs(Math.sin(gait)) * 0.025 * moving, p.y);
+        const moving = state.phase === 'live' ? Math.min(1, speed / 4.8) * (reducedMotion ? .6 : 1) : 0;
+        const stride = Math.sin(p.running * 3.1);
+        const swing = stride * .65 * moving;
+        const leftKnee = Math.max(0, -stride) * .85 * moving;
+        const rightKnee = Math.max(0, stride) * .85 * moving;
+        // Anchor the lower rendered sole at pitch height as the legs bend.
+        const lowerSole = Math.min(soleHeight(swing, leftKnee), soleHeight(-swing, rightKnee));
+        m.root.position.set(p.x, -lowerSole, p.y);
         m.root.rotation.y = Math.atan2(p.facingX, p.facingY);
         m.leftHip.rotation.x = swing; m.rightHip.rotation.x = -swing;
-        m.leftKnee.rotation.x = Math.max(0, -Math.sin(gait)) * 0.85 * moving;
-        m.rightKnee.rotation.x = Math.max(0, Math.sin(gait)) * 0.85 * moving;
+        m.leftKnee.rotation.x = leftKnee;
+        m.rightKnee.rotation.x = rightKnee;
         m.leftArm.rotation.x = -swing * 0.8; m.rightArm.rotation.x = swing * 0.8;
         if (p.throwTime > 0 || (state.restartKick?.type === 'Throw-in' && state.restartKick.takerId === p.id)) {
           m.leftArm.rotation.x = m.rightArm.rotation.x = -2.8;
@@ -231,12 +245,12 @@ function makePlayer(face, kitGeometry, team, number, keeper = number === 1) {
   }
   const hips=[],knees=[],arms=[];
   for(const sign of [-1,1]) {
-    const hip=new THREE.Group();hip.position.set(sign*0.115,0.84,0);root.add(hip);hips.push(hip);
+    const hip=new THREE.Group();hip.position.set(sign*0.115,LEG.hipHeight,0);root.add(hip);hips.push(hip);
     mesh(hip,new THREE.CylinderGeometry(0.085,0.073,0.37,10),skin,[0,-0.18,0]);
     mesh(hip,kitGeometry.cuff,shorts,[0,0,0]);
-    const knee=new THREE.Group();knee.position.y=-0.37;hip.add(knee);knees.push(knee);
+    const knee=new THREE.Group();knee.position.y=-LEG.thigh;hip.add(knee);knees.push(knee);
     mesh(knee,new THREE.CylinderGeometry(0.071,0.048,0.37,10),sock,[0,-0.18,0]);
-    mesh(knee,kitGeometry.boot,boot,[0,-0.37,0.055]);
+    mesh(knee,kitGeometry.boot,boot,[0,-LEG.shin,LEG.toeOffset]).name = 'football-boot';
     const arm=new THREE.Group();arm.position.set(sign*0.242,1.411,0);arm.rotation.z=-sign*0.12;root.add(arm);arms.push(arm);
     mesh(arm,kitGeometry.sleeve,kit,[0,0,0]);
     mesh(arm,new THREE.CylinderGeometry(0.062,0.049,0.24,10),skin,[0,-0.29,0.018]);
