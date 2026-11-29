@@ -7,6 +7,8 @@ const help = byId('help');
 const result = byId('result');
 const offer = byId('offer');
 const offerContract = byId('offer-contract');
+const lighting = byId('lighting');
+const quality = byId('quality');
 const map = byId('district-map');
 const sprintButton = byId('sprint');
 const pressed = new Set();
@@ -16,6 +18,7 @@ const bestTimesKey = 'adigun-city-best-times';
 const discoveriesKey = 'adigun-city-discoveries';
 const roamKey = 'adigun-city-roam';
 const runKey = 'adigun-city-active-run';
+const graphicsKey = 'adigun-city-graphics';
 const routeSelect = byId('contract-select');
 const headings = ['south', 'southeast', 'east', 'northeast', 'north', 'northwest', 'west', 'southwest'];
 const waypointSelect = byId('waypoint-select');
@@ -406,12 +409,20 @@ function graphicsUnavailable() {
 }
 
 canvas.addEventListener('stage-lost', graphicsUnavailable);
+let graphics;
+try { graphics = JSON.parse(localStorage.getItem(graphicsKey)); } catch {}
+lighting.value = graphics?.lighting === 'dusk' ? 'dusk' : 'day';
 try {
   scene = createDistrictScene(canvas, {
     start16K: new URLSearchParams(location.search).get('render') === '16k',
-    qualitySelect: byId('quality'),
+    qualitySelect: quality,
     status: byId('render-status')
   });
+  scene.setLighting(lighting.value);
+  if (!quality.disabled && ['1080', '4k'].includes(graphics?.quality)) {
+    quality.value = graphics.quality;
+    quality.dispatchEvent(new Event('change'));
+  }
 } catch {
   graphicsUnavailable();
 }
@@ -460,9 +471,16 @@ canvas.addEventListener('pointermove', event => {
 canvas.addEventListener('lostpointercapture', () => { dragging = null; });
 byId('interact').addEventListener('click', interact);
 byId('map-open').addEventListener('click', openMap);
-const lighting = byId('lighting');
-lighting.value = 'day';
-lighting.addEventListener('change', () => scene?.setLighting(lighting.value));
+function saveGraphics() {
+  const resolution = quality.disabled ? graphics?.quality ?? 'auto' : quality.value;
+  graphics = { lighting: lighting.value, quality: resolution };
+  try { localStorage.setItem(graphicsKey, JSON.stringify(graphics)); } catch {}
+}
+lighting.addEventListener('change', () => {
+  scene?.setLighting(lighting.value);
+  saveGraphics();
+});
+quality.addEventListener('change', saveGraphics);
 sprintButton.addEventListener('click', () => {
   sprint = !sprint;
   sprintButton.setAttribute('aria-pressed', String(sprint));

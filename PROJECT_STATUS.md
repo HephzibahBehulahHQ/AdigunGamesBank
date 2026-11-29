@@ -41,6 +41,11 @@ and all 21 district tests passed.
 
 ## Adigun City native 16K measurement
 
+Graphics preferences now persist. Chrome touch reloaded with Dusk and
+1080p selected and confirmed an actual 1920 × 1080 buffer. Switching
+lighting in native 16K preserved the ordinary resolution preference.
+The static build and 21 district tests passed.
+
 Automatic resolution now matches Adigun City's visible canvas and caps
 the long edge at 2560 pixels. Chrome touch at device scale factor 2
 measured 781 × 1688 in portrait and 1688 × 781 after rotation, both matching
