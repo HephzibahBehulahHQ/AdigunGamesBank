@@ -1,4 +1,5 @@
 import { advanceShelterPlan, createShelterPlan, DEADLINE, PATHS, RESIDENTS, STOPS } from './engine.js';
+import { createThebezScene } from './scene.js';
 
 const byId = id => document.getElementById(id);
 const canvas = byId('district');
@@ -7,6 +8,20 @@ const result = byId('result');
 const advance = byId('advance');
 const allocations = {};
 let state = createShelterPlan();
+const town = byId('town');
+let scene;
+try {
+  scene = createThebezScene(town);
+  scene.onResize(draw);
+} catch {
+  town.hidden = true;
+}
+town.addEventListener('stage-lost', () => {
+  scene?.dispose();
+  scene = undefined;
+  town.hidden = true;
+  draw();
+});
 
 function available(path) {
   const otherAssignments = PATHS.filter(other => other.from === path.from && other !== path)
@@ -40,6 +55,39 @@ function draw() {
     canvas.height = bufferHeight;
   }
   ctx.setTransform(density, 0, 0, density, 0, 0);
+  ctx.clearRect(0, 0, width, height);
+  const projected = scene?.draw(allocations);
+  if (!projected) drawGround(width, height);
+
+  const half = Math.min(width * .26, 210);
+  const center = width / 2;
+  const points = projected ?? {
+    market: [center - half, height * .72],
+    terraces: [center + half, height * .72],
+    courtyard: [center - half, height * .47],
+    stair: [center + half, height * .47],
+    shelter: [center, height * .24]
+  };
+  PATHS.forEach(({ id, from, to }, index) => {
+    const count = allocations[id] ?? 0;
+    const [x0, y0] = points[from], [x1, y1] = points[to];
+    if (!projected) {
+      ctx.strokeStyle = count ? '#ffda92' : '#c7a883';
+      ctx.lineWidth = count ? 4 : 1.5;
+      ctx.beginPath();
+      ctx.moveTo(x0, y0);
+      ctx.lineTo(x1, y1);
+      ctx.stroke();
+    }
+    const t = index === 1 || index === 2 ? .39 : .55;
+    textBox(String(index + 1), x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, count ? '#705130' : '#26252c');
+  });
+  for (const [stop, [x, y]] of Object.entries(points)) {
+    textBox(`${STOPS[stop]} · ${state.groups[stop]}`, x, y, stop === 'shelter' ? '#574638' : '#252831');
+  }
+}
+
+function drawGround(width, height) {
   const ground = ctx.createRadialGradient(width * .5, height * .53, 0, width * .5, height * .53, Math.max(width, height) * .64);
   ground.addColorStop(0, '#6d5640');
   ground.addColorStop(1, '#232a32');
@@ -56,31 +104,6 @@ function draw() {
       else ctx.lineTo(x, y);
     }
     ctx.stroke();
-  }
-
-  const half = Math.min(width * .26, 210);
-  const center = width / 2;
-  const points = {
-    market: [center - half, height * .72],
-    terraces: [center + half, height * .72],
-    courtyard: [center - half, height * .47],
-    stair: [center + half, height * .47],
-    shelter: [center, height * .24]
-  };
-  PATHS.forEach(({ id, from, to }, index) => {
-    const count = allocations[id] ?? 0;
-    const [x0, y0] = points[from], [x1, y1] = points[to];
-    ctx.strokeStyle = count ? '#ffda92' : '#c7a883';
-    ctx.lineWidth = count ? 4 : 1.5;
-    ctx.beginPath();
-    ctx.moveTo(x0, y0);
-    ctx.lineTo(x1, y1);
-    ctx.stroke();
-    const t = index === 1 || index === 2 ? .39 : .55;
-    textBox(String(index + 1), x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, count ? '#705130' : '#26252c');
-  });
-  for (const [stop, [x, y]] of Object.entries(points)) {
-    textBox(`${STOPS[stop]} · ${state.groups[stop]}`, x, y, stop === 'shelter' ? '#574638' : '#252831');
   }
 }
 

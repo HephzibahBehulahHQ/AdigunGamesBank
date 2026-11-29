@@ -1,7 +1,8 @@
 html, body, #studio { width: 100vw; height: 100vh; margin: 0; padding: 0; overflow: hidden; }
 body { background: #161d24; color: #fff3db; font: 15px system-ui, sans-serif; }
 #studio { position: fixed; inset: 0; height: 100dvh; isolation: isolate; }
-#district { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; }
+#town, #district { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; }
+#district { z-index: 2; }
 .hud, .dock, #help-open { position: absolute; z-index: 3; }
 .hud { top: 16px; left: 16px; display: flex; gap: 5px; pointer-events: none; }
 .hud span, button, dialog { background: #221f25f5; border: 1px solid #bb9b72; color: inherit; }
