@@ -2,6 +2,11 @@
 
 ## Adigun City pedestrian transitions
 
+The short hairline now follows the original head mesh via a separate
+material group. This removes the overlapping hair sphere. Chrome
+verified third-person cargo and returning to first person. Inspected
+the third-person frame. All 46 district tests and the static build passed.
+
 Character clothing now follows separate knee and elbow joints.
 Chrome verified a third-person turn with cargo, then switched back to
 first person and verified camera-relative placement. Inspected the

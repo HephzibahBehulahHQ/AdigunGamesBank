@@ -5,7 +5,17 @@ import { districtWalkingHeight } from './engine.js';
 export function makePedestrians(scene) {
   const head = new THREE.BufferGeometry();
   head.setAttribute('position', new THREE.Float32BufferAttribute(headMesh.positions, 3));
-  head.setIndex(headMesh.indices);
+  const face = [], scalp = [];
+  for (let index = 0; index < headMesh.indices.length; index += 3) {
+    const triangle = headMesh.indices.slice(index, index + 3);
+    const centerY = triangle.reduce((sum, vertex) => sum + headMesh.positions[vertex * 3 + 1], 0) / 3;
+    const centerZ = triangle.reduce((sum, vertex) => sum + headMesh.positions[vertex * 3 + 2], 0) / 3;
+    const hairline = .149 + .37 * centerZ;
+    (centerY > hairline ? scalp : face).push(...triangle);
+  }
+  head.setIndex([...face, ...scalp]);
+  head.addGroup(0, face.length, 0);
+  head.addGroup(face.length, scalp.length, 1);
   head.computeVertexNormals();
   const round = new THREE.SphereGeometry(1, 16, 12);
   const shoes = material('#342e2c', { roughness: .83 });
@@ -46,8 +56,7 @@ export function makePedestrians(scene) {
       add(root, cloth([[.173, 1.04], [.178, 1.11]], .74), tape, [0, 0, 0]);
       add(root, cloth([[.181, 1.16], [.188, 1.23]], .74), tape, [0, 0, 0]);
     }
-    add(root, head, skinTone, [0, 1.465, 0]);
-    add(root, round, shortHair, [0, 1.61, -.027], [.09,.068,.081]);
+    add(root, head, [skinTone, shortHair], [0, 1.465, 0]);
     const legs = [], arms = [];
     for (const side of [-1, 1]) {
       const leg = new THREE.Group();
