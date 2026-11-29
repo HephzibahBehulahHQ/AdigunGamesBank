@@ -163,10 +163,11 @@ function asphaltMap() {
   return texture;
 }
 
-function storefront(scene, { name, x, z, direction, color }) {
+function storefront(scene, { name, x, z, direction, color, rotation = direction * Math.PI / 2, scale = 1 }) {
   const front = new THREE.Group();
   front.position.set(x, 0, z);
-  front.rotation.y = direction * Math.PI / 2;
+  front.rotation.y = rotation;
+  front.scale.setScalar(scale);
   scene.add(front);
   box(front, [6.9, 3.4, .08], [0, 1.7, 0], '#373c41');
   box(front, [2.25, 2.65, .09], [0, 1.325, .055], '#203641');
@@ -196,15 +197,15 @@ function storefront(scene, { name, x, z, direction, color }) {
   return texture;
 }
 
-function addLandmarkSign(scene, landmark) {
+function addLandmarkSign(scene, landmark, eastArcade = false) {
   const side = Math.sign(landmark.z);
   const arcade = landmark === ARCADE;
-  const x = arcade ? -12.7 : landmark.x - side * 2.3;
-  const z = arcade ? ARCADE.z - 2.6 : side * 11;
+  const x = arcade ? (eastArcade ? 21.7 : -12.7) : landmark.x - side * 2.3;
+  const z = arcade ? ARCADE.z + (eastArcade ? 2.6 : -2.6) : side * 11;
   const ground = avenueWalkingHeight(x, z);
   const post = new THREE.Group();
   post.position.set(x, ground, z);
-  post.rotation.y = arcade ? -Math.PI / 2 : side > 0 ? Math.PI : 0;
+  post.rotation.y = arcade ? (eastArcade ? Math.PI / 2 : -Math.PI / 2) : side > 0 ? Math.PI : 0;
   scene.add(post);
   cylinder(post, .038, 2.02, [0, 1.01, -.05], '#66727a', { metalness: .35 });
   box(post, [1.44, .46, .045], [0, 2.02, 0], '#33464a', { metalness: .28 });
@@ -431,6 +432,7 @@ export function createDistrictScene(canvas) {
   });
   const { x: arcadeX, z: arcadeZ } = ARCADE;
   box(scene, [31.4, .08, 7], [arcadeX, -.015, arcadeZ], '#8c8679', { roughness: .96 });
+  const arcadeLights = [];
   for (const side of [-1, 1]) {
     box(scene, [31.1, .28, .38], [arcadeX, 3.1, arcadeZ + side * 3.4], '#535753', { metalness: .28 });
     for (const entry of [-10.8, -.5, 9.5, 19.8]) {
@@ -440,6 +442,18 @@ export function createDistrictScene(canvas) {
   for (let slat = -10.8; slat <= 19.9; slat += .73) {
     box(scene, [.24, .18, 7.12], [slat, 3.18, arcadeZ], '#746b57', { roughness: .88 });
   }
+  for (const x of [-7, 4.5, 16]) {
+    box(scene, [.53, .15, .34], [x, 3.06, arcadeZ], '#444740', { metalness: .32 });
+    const lens = box(scene, [.45, .052, .27], [x, 2.976, arcadeZ], '#d7c9aa', {
+      emissive: '#ffd59b', emissiveIntensity: 0, roughness: .6
+    });
+    lens.castShadow = false;
+    const light = new THREE.PointLight('#ffd59b', 32, 8.5, 2);
+    light.position.set(x, 2.87, arcadeZ);
+    light.visible = false;
+    scene.add(light);
+    arcadeLights.push({ light, lens: lens.material });
+  }
   for (let x = -67; x <= 67; x += 6) {
     if (CROSSINGS.every(crossing => Math.abs(crossing - x) > 2.8)) box(scene, [3, .008, .13], [x, 0, 0], '#dcd1a7');
   }
@@ -448,7 +462,7 @@ export function createDistrictScene(canvas) {
   const signFace = new THREE.MeshStandardMaterial({ map: crossingSigns, roughness: .65 });
   const signGeometry = new THREE.PlaneGeometry(.65, .65);
   const crossingBeacons = new Map();
-  const streetlights = [];
+  const streetlights = [...arcadeLights];
   for (const x of CROSSINGS) {
     const lamps = [];
     crossingBeacons.set(x, lamps);
@@ -477,9 +491,12 @@ export function createDistrictScene(canvas) {
   const signs = [
     storefront(scene, { name: 'WEST DEPOT', x: DISTRICT.blocks[1].x0 - .07, z: DEPOT.z, direction: -1, color: '#dfb067' }),
     storefront(scene, { name: 'EAST WORKSHOP', x: DISTRICT.blocks[4].x1 + .07, z: WORKSHOP.z, direction: 1, color: '#86c5ae' }),
-    storefront(scene, { name: 'DISTRICT CLINIC', x: DISTRICT.blocks[2].x1 + .07, z: CLINIC.z, direction: 1, color: '#a8cfed' })
+    storefront(scene, { name: 'DISTRICT CLINIC', x: DISTRICT.blocks[2].x1 + .07, z: CLINIC.z, direction: 1, color: '#a8cfed' }),
+    storefront(scene, { name: 'ARCADE DISPATCH', x: arcadeX, z: arcadeZ - 3.43, rotation: 0, color: '#dfb067', scale: .76 }),
+    storefront(scene, { name: 'ARCADE REPAIR', x: 12.5, z: arcadeZ + 3.43, rotation: Math.PI, color: '#8fb5a6', scale: .76 })
   ];
   for (const landmark of LANDMARKS) signs.push(addLandmarkSign(scene, landmark));
+  signs.push(addLandmarkSign(scene, ARCADE, true));
   const beacon = makeBeacon(scene, DEPOT, '#ffe7a0');
   const waypointPin = new THREE.Mesh(new THREE.OctahedronGeometry(.42),
     new THREE.MeshBasicMaterial({ color: '#ffe7a0' }));

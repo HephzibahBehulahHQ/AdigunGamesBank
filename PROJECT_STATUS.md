@@ -2,6 +2,12 @@
 
 ## Adigun City free roam
 
+The arcade now has two distinct storefronts, signs at both entrances,
+and three ceiling lamps that switch on at dusk. The 960 × 540 Chrome
+east entrance was inspected under dusk lighting. All 14 district tests
+passed, and Chrome touch at 320 × 568 switched lighting both ways
+without page scroll or errors.
+
 The central south block now has a traversable arcade and a fifth
 discoverable landmark. The fourth contract, Arcade Dispatch, uses
 the passage between pickup, Park and West Depot. All 14 district
