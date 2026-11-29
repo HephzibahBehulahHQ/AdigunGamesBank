@@ -9,8 +9,16 @@ Inspection announcements now say checkpoint so they apply at
 both South Plaza and North Station. Chrome WebGL2 at 680 × 420
 completed an on-foot delivery with Silver in 15.7 of 20 seconds
 using a seeded unlocked contract. All 43 district tests and static
-build passed. Gold, normal unlock progression and native 16K
-performance for the new contract are NOT TESTED.
+build passed.
+
+The results screen now starts the next unlocked contract at its
+authored spawn. Chrome completed Workshop Service Dispatch from
+a seeded unlock of that preceding contract, verified the new unlock
+was saved, then used Next to start at the Arcade and earned Gold in
+12.2 seconds. A separate seeded daylight run completed the full
+survey at 15,360 × 8,640 in 15.8 seconds for Silver. These runs
+do not qualify sustained 16K frame delivery. All 43 district tests
+and the static build passed.
 
 ## Adigun City avenue entrances
 

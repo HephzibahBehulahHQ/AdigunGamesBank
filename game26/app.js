@@ -1337,7 +1337,7 @@ result.addEventListener('close', () => {
     enterFreeRoam();
     return;
   }
-  if (result.returnValue === 'next') startContract(contract + 1);
+  if (result.returnValue === 'next') restartContract(contract + 1);
   else restartContract(contract);
 });
 offerContract.addEventListener('change', () => {
