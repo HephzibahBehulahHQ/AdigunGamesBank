@@ -52,6 +52,19 @@ test('the shuttle fits through the plaza passage using its actual width', () => 
   assert.ok(run.z < 34 && run.x > 3.39 && run.x < 3.41);
 });
 
+test('grass reduces shuttle acceleration, traction and braking', () => {
+  const start = x => Object.assign(createDistrictRun(), { x, z: 15, riding: true, driving: true, shuttleSpeed: 0 });
+  const paved = start(26), grass = start(36);
+  driveDistrictVehicle(paved, 0, 1, 0, false, .25);
+  driveDistrictVehicle(grass, 0, 1, 0, false, .25);
+  assert.ok(grass.shuttleSpeed < paved.shuttleSpeed);
+  paved.shuttleSpeed = grass.shuttleSpeed = 4;
+  const pavedTurn = driveDistrictVehicle(paved, 0, 0, 1, true, .25);
+  const grassTurn = driveDistrictVehicle(grass, 0, 0, 1, true, .25);
+  assert.ok(Math.abs(grassTurn) < Math.abs(pavedTurn));
+  assert.ok(grass.shuttleSpeed > paved.shuttleSpeed);
+});
+
 test('lane traffic stops with a bumper gap behind the manual shuttle', () => {
   const run = createDistrictRun();
   exploreDistrict(run);

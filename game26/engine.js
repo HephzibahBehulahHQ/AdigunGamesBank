@@ -273,16 +273,18 @@ export function driveDistrictVehicle(run, heading, throttle, steering, brake, se
   if (!elapsed) return heading;
   const steps = Math.ceil(elapsed / .025);
   const step = elapsed / steps;
-  const targetSpeed = brake ? 0 : throttle * (throttle < 0 ? 3 : 10);
-  const acceleration = brake ? 8 : throttle ? 3.4 : 2.2;
   const radius = CAR.halfWidth;
   const axleOffset = CAR.halfLength - radius;
   run.shuttleBraking = Boolean(brake);
   for (let index = 0; index < steps; index++) {
     moveInDistrict(run, { x: 0, z: 0 }, step);
+    const grass = districtSurface(run.x, run.z) === 'grass';
+    const grip = grass ? .65 : 1;
+    const targetSpeed = brake ? 0 : throttle * (throttle < 0 ? 3 : grass ? 5 : 10);
+    const acceleration = (brake ? 8 : throttle ? 3.4 : 2.2) * grip;
     run.shuttleSpeed += Math.max(-acceleration * step, Math.min(acceleration * step, targetSpeed - run.shuttleSpeed));
     const distance = run.shuttleSpeed * step;
-    const nextHeading = heading - steering * Math.max(-1, Math.min(1, run.shuttleSpeed / 3)) * 1.45 * step;
+    const nextHeading = heading - steering * Math.max(-1, Math.min(1, run.shuttleSpeed / 3)) * 1.45 * grip * step;
     const alongX = Math.sin(nextHeading), alongZ = Math.cos(nextHeading);
     const x = run.x + alongX * distance, z = run.z + alongZ * distance;
     // Overlapping front, centre and rear circles follow the visible body.

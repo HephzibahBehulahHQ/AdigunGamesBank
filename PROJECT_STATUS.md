@@ -2,6 +2,11 @@
 
 ## Adigun City manual driving
 
+The shuttle now loses traction and forward speed on park grass. Tests
+compare acceleration, steering and braking across paved and grass
+surfaces. All 39 district tests and static build passed. Chrome completed
+the paved clinic trial in 12.2 seconds and verified retry.
+
 On `0b1b1b9`, visible Chrome / ANGLE D3D11 completed the full clinic
 trial through simulated standard-gamepad input at native 15,360 × 8,640.
 The timed route finished in 13.0 seconds by day and 26.3 seconds at dusk.
