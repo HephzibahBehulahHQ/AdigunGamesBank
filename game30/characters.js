@@ -78,6 +78,10 @@ export function makeTravelers(mount, scene, [innX, innZ]) {
   return {
     arrange(state, mounting = 1) {
       bandage.visible = state.bound === true;
+      guide.root.position.set(.69, 0, .24);
+      guide.root.rotation.set(0, 0, 0);
+      guide.forearms[0].rotation.x = -.33;
+      if (state.place === 'road') guide.legs.forEach(leg => { leg.rotation.x = 0; });
       const sheltered = state.phase === 'sheltered';
       const parent = sheltered ? scene : mount;
       if (passenger.root.parent !== parent) parent.add(passenger.root);
@@ -104,6 +108,19 @@ export function makeTravelers(mount, scene, [innX, innZ]) {
           leg.rotation.x = sheltered ? -.99 : -1.39;
         });
       }
+    },
+    tend(progress) {
+      const approach = THREE.MathUtils.smoothstep(progress, 0, .34) *
+        (1 - THREE.MathUtils.smoothstep(progress, .72, 1));
+      const reach = THREE.MathUtils.smoothstep(progress, .27, .45) *
+        (1 - THREE.MathUtils.smoothstep(progress, .61, .77));
+      guide.root.position.set(.69 - 1.99 * approach, -.18 * reach,
+        .24 + .9 * Math.sin(Math.PI * approach) + .27 * approach);
+      guide.root.rotation.set(.42 * reach, 2.2 * approach, 0);
+      guide.forearms[0].rotation.x = -.33 - .68 * reach;
+      guide.legs[0].rotation.x = -.75 * reach;
+      guide.legs[1].rotation.x = .75 * reach;
+      bandage.visible = progress >= .57;
     },
     stride(phase, amplitude) {
       const swing = Math.sin(phase) * amplitude;

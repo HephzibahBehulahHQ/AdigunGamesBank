@@ -2,6 +2,11 @@
 
 ## The Samaritan Road development
 
+Roadside Care now animates the Samaritan approaching and tending the
+traveler before the bandage appears. Reduced motion applies the final
+pose immediately. Chrome touch at 320 × 568 verified the tending and
+mounting sequence in both motion modes and completed all five journeys.
+
 Roadside Care is the fifth journey. It adapts Luke 10:34 by requiring
 the player to bind the traveler's wounds before lifting him onto the
 mount. The time spent on care affects the ford route. All seven engine

@@ -271,12 +271,15 @@ export function createRoadScene(canvas) {
       assistFrame = 0;
       const assisted = previous?.stage === state.stage && !previous.passenger && state.passenger
         && previous.place === state.place;
-      if (assisted && !reducedMotion.matches) {
-        travelers.arrange(state, 0);
+      const bound = previous?.stage === state.stage && !previous.bound && state.bound;
+      if ((assisted || bound) && !reducedMotion.matches) {
+        travelers.arrange(state, assisted ? 0 : 1);
+        const pose = assisted ? progress => travelers.arrange(state, progress) : travelers.tend;
+        pose(0);
         const started = performance.now();
         const assist = time => {
-          const progress = reducedMotion.matches ? 1 : THREE.MathUtils.clamp((time - started) / 525, 0, 1);
-          travelers.arrange(state, progress);
+          const progress = reducedMotion.matches ? 1 : THREE.MathUtils.clamp((time - started) / (bound ? 1100 : 525), 0, 1);
+          pose(progress);
           paint();
           assistFrame = progress < 1 ? requestAnimationFrame(assist) : 0;
         };
