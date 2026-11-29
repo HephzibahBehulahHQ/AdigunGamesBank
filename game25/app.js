@@ -1,4 +1,5 @@
 import { advanceWatch, createWatch, STAGES, supportNeeded, WATCHES } from './engine.js';
+import { campaign } from '../shared/progression.js';
 
 const byId = id => document.getElementById(id);
 const canvas = byId('terrain');
@@ -8,10 +9,12 @@ const readouts = ['aaron-demand', 'hur-demand'].map(byId);
 const advance = byId('advance');
 const help = byId('studio-help');
 const result = byId('result');
+const stageSelect = byId('stage-select');
+const progress = campaign('rephidim');
 const plate = new Image();
 plate.addEventListener('load', draw);
 plate.src = new URL('./rephidim.jpg', import.meta.url);
-let state = createWatch();
+let state = createWatch(Math.min(progress.unlocked, STAGES.length) - 1);
 const support = [false, false];
 
 function draw() {
@@ -77,6 +80,7 @@ advance.addEventListener('click', () => {
   render();
   if (state.phase !== 'playing') {
     const won = state.phase === 'won';
+    if (won) progress.complete(state.stage + 1);
     const finalStage = state.stage === STAGES.length - 1;
     byId('result-title').textContent = won ? (finalStage ? 'Held until sunset' : `${STAGES[state.stage]} cleared`) : 'Support gave way';
     byId('next-stage').hidden = !won || finalStage;
@@ -89,7 +93,24 @@ result.addEventListener('close', () => {
   render();
   advance.focus();
 });
-byId('help-open').addEventListener('click', () => help.showModal());
+byId('help-open').addEventListener('click', () => {
+  stageSelect.replaceChildren(...STAGES.map((name, index) => {
+    const option = new Option(name, index, false, index === state.stage);
+    option.disabled = index >= progress.unlocked;
+    return option;
+  }));
+  help.returnValue = '';
+  help.showModal();
+});
+help.addEventListener('close', () => {
+  if (help.returnValue !== 'stage') return;
+  const stage = Number(stageSelect.value);
+  if (!Number.isInteger(stage) || stage < 0 || stage >= Math.min(progress.unlocked, STAGES.length)) return;
+  state = createWatch(stage);
+  support.fill(false);
+  render();
+  advance.focus();
+});
 addEventListener('resize', draw);
 render();
 draw();

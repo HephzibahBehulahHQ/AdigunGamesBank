@@ -28,7 +28,11 @@
     <p>Aaron and Hur sustain Moses on the hill at Rephidim. Select either helper to brace his side during the next watch. An unselected helper rests and recovers strength.</p>
     <p>The A and H readouts show the strength available on each side and what the next watch requires. Amber signals a projected lapse. Each brace uses two helper energy and adds three strength. Keep both sides supported through twelve watches per stage. Later stages change when each side needs the most support. Two lapses end the attempt.</p>
     <p>The watches and energy rules are original gameplay inspired by <a href="https://ebible.org/eng-web/EXO17.htm">Exodus 17:8–13</a>.</p>
-    <form method="dialog"><button>Close</button></form>
+    <form method="dialog">
+      <label>Stage <select id="stage-select"></select></label>
+      <button value="close">Close</button>
+      <button value="stage">Start selected stage</button>
+    </form>
   </dialog>
   <dialog id="result" aria-labelledby="result-title">
     <h2 id="result-title"></h2>
