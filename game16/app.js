@@ -93,6 +93,7 @@ new ResizeObserver(drawChart).observe($("#chart"));
 const circuit = $("#race-circuit");
 const chartToggle = $("#chart-toggle");
 const replayLap = $("#replay-lap");
+const replayFinish = $("#replay-finish");
 const graphicsControls = $("#graphics-controls");
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const chartElements = [$("#chart"), $("#chart-legend")];
@@ -101,6 +102,7 @@ let showChart = false;
 
 function updateCircuit() {
   replayLap.hidden = !circuitScene || race.lap === 0 || reducedMotion.matches;
+  replayFinish.hidden = replayLap.hidden;
   if (circuitScene && !showChart) circuitScene.update(race, standings(race));
 }
 
@@ -116,15 +118,17 @@ function showRaceView() {
 }
 
 reducedMotion.addEventListener('change', updateCircuit);
-replayLap.addEventListener('click', () => {
+function startReplay(trackside) {
   if (!circuitScene || reducedMotion.matches || !race.lap) return;
   showChart = false;
   chartToggle.setAttribute('aria-pressed', 'false');
   showRaceView();
   $("#studio-help").close();
   (race.finished ? $("#race-replay") : $("#run-lap")).focus();
-  circuitScene.replay(race, standings(race));
-});
+  circuitScene.replay(race, standings(race), trackside);
+}
+replayLap.addEventListener('click', () => startReplay(false));
+replayFinish.addEventListener('click', () => startReplay(true));
 
 try {
   circuitScene = createRaceScene({ canvas: circuit, colors, qualitySelect: $("#race-quality"), status: $("#race-render-status") });
@@ -141,6 +145,7 @@ try {
     chartToggle.hidden = true;
     graphicsControls.hidden = true;
     replayLap.hidden = true;
+    replayFinish.hidden = true;
     showRaceView();
   });
 } catch {

@@ -169,7 +169,7 @@ test('Billionaire Challenge can bank during feedback and restart without stale a
   await expect(page.locator('#best')).toHaveText('£100');
 });
 
-test('APEX Strategy renders a 3D circuit, preserves its lap chart and completes a race', async ({ page }) => {
+test('APEX Strategy renders a 3D circuit, preserves its lap chart and completes a race', async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/game16/');
   const circuit = page.locator('#race-circuit');
@@ -204,6 +204,13 @@ test('APEX Strategy renders a 3D circuit, preserves its lap chart and completes 
   await expect(page.locator('#lap-label')).toHaveText('1/10');
   await page.getByRole('button', { name: 'Run lap 2', exact: true }).click();
   await expect(circuit).not.toHaveAttribute('data-replaying', 'true');
+  await page.getByRole('button', { name: 'Help', exact: true }).click();
+  await page.getByRole('button', { name: 'Replay finish straight' }).click();
+  await expect(circuit).toHaveAttribute('data-camera', 'trackside');
+  await page.waitForTimeout(1600);
+  await page.screenshot({ path: testInfo.outputPath('apex-finish-straight.png') });
+  await expect(circuit).not.toHaveAttribute('data-camera', 'trackside');
+  await expect(page.locator('#lap-label')).toHaveText('2/10');
   for (let lap = 3; lap <= 10; lap++) {
     await page.getByRole('button', { name: 'Run lap ' + lap, exact: true }).click();
   }

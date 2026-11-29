@@ -147,6 +147,7 @@ function makeCar(scene, color) {
 export function createRaceScene({ canvas, colors, qualitySelect, status }) {
   const stage = createStage({ canvas, qualitySelect, status, position: [42, 88, 84], matchViewport: true });
   const scene = stage.scene;
+  const overview = stage.camera.position.clone();
   scene.background = new THREE.Color('#172c45');
   scene.fog = new THREE.Fog('#172c45', 130, 265);
   const terrain = box(scene, [620, .5, 620], [0, -.28, 0], '#334538', { roughness: 1 });
@@ -185,7 +186,10 @@ export function createRaceScene({ canvas, colors, qualitySelect, status }) {
 
   function paint() {
     if (!latest) return;
-    fitStudioCamera(stage.camera, canvas, { verticalFov: 50, minimumAspect: 1.25 });
+    const trackside = canvas.dataset.camera === 'trackside';
+    fitStudioCamera(stage.camera, canvas, trackside
+      ? { verticalFov: 44, minimumAspect: .8 }
+      : { verticalFov: 50, minimumAspect: 1.25 });
     stage.render();
   }
 
@@ -200,6 +204,9 @@ export function createRaceScene({ canvas, colors, qualitySelect, status }) {
   function stopReplay() {
     cancelAnimationFrame(frame);
     delete canvas.dataset.replaying;
+    delete canvas.dataset.camera;
+    stage.camera.position.copy(overview);
+    stage.camera.lookAt(0, 0, 0);
   }
 
   function update(race, order) {
@@ -221,7 +228,7 @@ export function createRaceScene({ canvas, colors, qualitySelect, status }) {
     paint();
   }
 
-  function replay(race, order) {
+  function replay(race, order, trackside = false) {
     update(race, order);
     const finishers = order.filter(driver => Number.isFinite(driver.lapTime));
     if (!finishers.length) return;
@@ -229,6 +236,12 @@ export function createRaceScene({ canvas, colors, qualitySelect, status }) {
     const lastTime = Math.max(...finishers.map(driver => driver.lapTime));
     const start = performance.now();
     canvas.dataset.replaying = 'true';
+    if (trackside) {
+      canvas.dataset.camera = 'trackside';
+      stage.camera.position.set(finishPoint.x - finishDirection.x * 6 - finishDirection.z * 16,
+        5.2, finishPoint.z - finishDirection.z * 6 + finishDirection.x * 16);
+      stage.camera.lookAt(finishPoint.x - finishDirection.x * 4, .2, finishPoint.z - finishDirection.z * 4);
+    }
     function animate(time) {
       const elapsed = Math.min(1, (time - start) / duration);
       if (elapsed === 1) {
@@ -237,7 +250,10 @@ export function createRaceScene({ canvas, colors, qualitySelect, status }) {
       }
       finishers.forEach((driver, index) => {
         const progress = Math.min(1, elapsed * lastTime / driver.lapTime);
-        place(cars.get(driver.id), finish + progress - .028 * index * (1 - progress),
+        const fraction = trackside
+          ? finish + (progress - .91) * .09 - .009 * index
+          : finish + progress - .028 * index * (1 - progress);
+        place(cars.get(driver.id), fraction,
           (index - (finishers.length - 1) / 2) * 1.4);
       });
       paint();
