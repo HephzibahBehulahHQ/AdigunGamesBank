@@ -19,6 +19,13 @@ at 995 draws per frame. GPU median/p95 was 39.2/185.1 ms and the
 callback p95 was 400.1 ms, with zero WebGL errors or context losses.
 Sustained native 16K remains unverified.
 
+A 30-second Chrome run from `4bafc24` kept the same 15,360 × 8,640
+buffer on the Arc 140T and returned 308 GPU samples. GPU median/p95 was
+42.8/198.9 ms and callback median/p95 was 41.8/358.3 ms. No WebGL
+errors, context losses or timer disjoints occurred. The 1280 × 720
+viewport capture of the native render was inspected. Those frame times
+fall short of sustained 16K on this hardware.
+
 ## World Football stadium production releases
 
 [PR #55](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/pull/55)
