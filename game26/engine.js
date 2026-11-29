@@ -101,11 +101,14 @@ export const CONTRACTS = Object.freeze([
     instructions: 'Collect the dispatch at North Station, check in at the clinic, then take the central crossing to the park before the deadline.' },
   { title: 'Northbound glassware', start: { x: 67, z: -39 }, stops: [WORKSHOP, STATION, CLINIC], time: 33, fragile: true, inspectionSeconds: 2,
     instructions: 'Collect the replacement glass at East Workshop. Stay at the North Station register until the glass passes inspection, then carry it to the clinic. Walk while carrying the glass.' },
-  { title: 'Warehouse inventory', start: { x: -44, z: -53 }, stops: [WAREHOUSE, STATION, WORKSHOP], time: 32, shuttleLeg: 1, inspectionSeconds: 1.25,
+  { title: 'Warehouse inventory', start: { x: -44, z: -53 }, stops: [WAREHOUSE, STATION, WORKSHOP], time: 32, shuttleLegs: Object.freeze([1]), inspectionSeconds: 1.25,
     instructions: 'Pick up at West Warehouse. Walk or ride to North Station, then stay near the register until inspection finishes. Deliver to East Workshop before time expires.' },
   { title: 'Cross-district supplies', start: { x: -66, z: 24 }, stops: [DEPOT, ARCADE, WAREHOUSE], time: 66, endurance: true,
     medalTimes: Object.freeze({ gold: 54, silver: 60 }),
-    instructions: 'Collect supplies at West Depot, check in at the arcade and deliver to West Warehouse. Save some sprint stamina for the northern streets. Release sprint to recover while walking or standing.' }
+    instructions: 'Collect supplies at West Depot, check in at the arcade and deliver to West Warehouse. Save some sprint stamina for the northern streets. Release sprint to recover while walking or standing.' },
+  { title: 'Maintenance relay', start: { x: 26, z: -55 }, stops: [STATION, CLINIC, WORKSHOP], time: 26,
+    shuttleLegs: Object.freeze([1, 2]),
+    instructions: 'Collect the maintenance kit at North Station and have it signed at the clinic before taking it to East Workshop. Board the shuttle at either handoff or take the street on foot. The clock runs throughout the ride.' }
 ].map(route => Object.freeze({ ...route, start: Object.freeze(route.start), stops: Object.freeze(route.stops) })));
 
 export function createDistrictRun(contract = 0) {
@@ -156,7 +159,7 @@ export const SHUTTLE_ROUTES = Object.freeze([
 export const SHUTTLE_STOPS = Object.freeze([...new Set(SHUTTLE_ROUTES.flatMap(route => [route[0], route.at(-1)]))]);
 
 export function districtShuttleRoutes(run) {
-  const carrying = run.mission === 'deliver' && run.stop === run.route.shuttleLeg;
+  const carrying = run.mission === 'deliver' && run.route.shuttleLegs?.includes(run.stop);
   const origin = carrying ? run.route.stops[run.stop - 1] : undefined;
   const stop = origin && Math.hypot(run.x - origin.x, run.z - origin.z) <= INTERACTION_DISTANCE ? origin : nearbyLandmark(run);
   return SHUTTLE_ROUTES

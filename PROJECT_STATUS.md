@@ -1,5 +1,14 @@
 # Adigun Game Bank — current project status
 
+## Adigun City Maintenance Relay
+
+The tenth authored contract offers two shuttle legs under a single
+26-second timer, from North Station through the clinic to East Workshop.
+Chrome WebGL2 at 680 × 420 completed both rides, the clinic sign-off and
+final delivery through public controls in 19.2 seconds. This browser test
+pre-unlocked contract 10 and did not cover its on-foot route. Static build
+and all 28 district tests passed. No production deployment.
+
 ## Adigun City native 16K color clear
 
 At `1cf0844`, the zero-contribution shader guard was also tested with
