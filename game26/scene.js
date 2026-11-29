@@ -588,6 +588,42 @@ function districtSky(scene, sun) {
   return { sky, uniforms };
 }
 
+function addNorthStreetMarkings(scene) {
+  const sections = new Set();
+  const markings = [];
+  for (const path of SHUTTLE_ROUTES) {
+    for (const [index, from] of path.slice(0, -1).entries()) {
+      const to = path[index + 1];
+      const key = [`${from.x},${from.z}`, `${to.x},${to.z}`].sort().join('|');
+      if (sections.has(key)) continue;
+      sections.add(key);
+      const length = Math.hypot(to.x - from.x, to.z - from.z);
+      const yaw = Math.atan2(to.x - from.x, to.z - from.z);
+      for (let distance = 3; distance < length - 2; distance += 4.5) {
+        const fraction = distance / length;
+        const x = from.x + fraction * (to.x - from.x);
+        const z = from.z + fraction * (to.z - from.z);
+        for (const edge of [-2.2, 2.2]) {
+          markings.push({ x: x + Math.cos(yaw) * edge, z: z - Math.sin(yaw) * edge, yaw });
+        }
+      }
+    }
+  }
+  const paint = new THREE.InstancedMesh(
+    new THREE.PlaneGeometry(.105, 1.7), material('#c8c5ae', { roughness: .94 }), markings.length
+  );
+  const transform = new THREE.Object3D();
+  transform.rotation.order = 'YXZ';
+  for (const [index, { x, z, yaw }] of markings.entries()) {
+    transform.position.set(x, -.006, z);
+    transform.rotation.set(-Math.PI / 2, yaw, 0);
+    transform.updateMatrix();
+    paint.setMatrixAt(index, transform.matrix);
+  }
+  paint.receiveShadow = true;
+  scene.add(paint);
+}
+
 function buildNorthStation(scene, block, masonry, streetlights) {
   const width = block.x1 - block.x0, depth = block.z1 - block.z0;
   const x = (block.x0 + block.x1) / 2, z = (block.z0 + block.z1) / 2;
@@ -738,6 +774,7 @@ export function createDistrictScene(canvas, { start16K = false } = {}) {
     if (CROSSINGS.every(crossing => Math.abs(crossing - x) > 2.8)) box(scene, [3, .008, .13], [x, 0, 0], '#dcd1a7');
   }
   addAvenueSidewalks(scene);
+  addNorthStreetMarkings(scene);
   const crossingSigns = crossingSignMap();
   const signFace = new THREE.MeshStandardMaterial({ map: crossingSigns, roughness: .65 });
   const signGeometry = new THREE.PlaneGeometry(.65, .65);

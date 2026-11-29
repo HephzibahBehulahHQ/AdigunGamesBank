@@ -90,6 +90,11 @@ buffer size only for this setup. Sustained interactive 16K remains open.
 
 ## Adigun City free roam
 
+The northern streets now have paired dashed pavement markings built from
+the shuttle routes. The markings share an instanced mesh. The build and
+21 district tests passed. Chrome at 390 × 844 completed the three-stop
+ride circuit in both motion modes after the change.
+
 Traffic and pedestrians continue moving while the shuttle carries the
 player. The boarding and arrival controls remain separate from walking.
 The build and all 21 district tests passed, including a ride simulation

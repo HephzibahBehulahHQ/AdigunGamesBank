@@ -103,7 +103,7 @@ const northJunction = { x: 26, z: -54 };
 const eastJunction = { x: 67, z: -54 };
 export const SHUTTLE_ROUTES = Object.freeze([
   [STATION, northJunction, eastJunction, WORKSHOP],
-  [STATION, CLINIC],
+  [STATION, northJunction, CLINIC],
   [WORKSHOP, eastJunction, northJunction, CLINIC]
 ].map(Object.freeze));
 
