@@ -1,5 +1,14 @@
 # Adigun Game Bank — current project status
 
+## Adigun City asphalt draw order
+
+The renderer now shades asphalt after opaque street objects so depth
+can reject hidden fragments. Four alternating native 16K dusk walks
+on Intel Arc 140T / ANGLE D3D11 reduced GPU median from 149.1–154.3 ms
+to 121.7–122.4 ms. The walks covered different distances and stalls
+remain. The final source passed all 40 district tests, static build and
+Chrome crossing checks, including an inspected dusk frame.
+
 ## Adigun City third-person walking
 
 On `a1d4760`, paired dusk walks in visible Chrome on Intel Arc 140T /
