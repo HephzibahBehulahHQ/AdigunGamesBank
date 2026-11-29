@@ -59,6 +59,9 @@ and still shows rigid silhouettes that need further character work.
 The shirt sleeves now use narrower, rounded profiles with the shoulder
 pivots seated closer to the torso. Twenty-seven pose and rules tests,
 the static build and a 960 × 540 Chrome roster inspection passed.
+The relaxed pose now keeps hands outside the shorts, and the goalkeeper
+spreads both arms when preparing for a loose ball. Twenty-eight pose and
+rules tests passed, and a Chrome roster close-up showed clear hand placement.
 
 The shirt, shoulders and head now share a torso pivot that leans forward
 and counter-rotates with the stride. The existing leg rig still handles

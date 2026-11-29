@@ -82,3 +82,20 @@ test('running flexes the two elbows independently and shares anatomical forearm 
   visual.update(match, 0);
   assert.ok(elbows.every(elbow => elbow.rotation.x === -.27));
 });
+
+test('resting hands clear the shorts and the goalkeeper spreads both arms', () => {
+  const visual = buildFootballScene({ scene: new THREE.Scene() });
+  const match = createMatch(1, 'international');
+  const keeper = match.players.find(player => player.id === 'h1');
+  const root = visual.playerRoots.find(model => model.userData.playerId === keeper.id);
+  const hands = [];
+  root.traverse(mesh => { if (mesh.name === 'player-hand') hands.push(mesh); });
+  const separation = () => hands.map(hand => root.worldToLocal(hand.getWorldPosition(new THREE.Vector3())).x);
+  visual.update(match, 0);
+  const resting = separation();
+  assert.ok(resting[0] < -.27 && resting[1] > .27);
+  Object.assign(match.ball, { owner: null, x: keeper.x + 5, y: keeper.y });
+  visual.update(match, 0);
+  const spread = separation();
+  assert.ok(spread[0] < resting[0] - .2 && spread[1] > resting[1] + .2);
+});

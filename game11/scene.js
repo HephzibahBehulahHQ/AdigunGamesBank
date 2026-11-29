@@ -315,11 +315,11 @@ export function buildFootballScene(stage) {
         if (p.throwTime > 0 || (state.restartKick?.type === 'Throw-in' && state.restartKick.takerId === p.id)) {
           m.leftArm.rotation.x = m.rightArm.rotation.x = -2.8;
           m.leftElbow.rotation.x = m.rightElbow.rotation.x = -.27;
-          m.leftArm.rotation.z = 0.15; m.rightArm.rotation.z = -0.15;
+          m.leftArm.rotation.z = -0.15; m.rightArm.rotation.z = 0.15;
         } else if (p.keeper && Math.hypot(state.ball.x - p.x, state.ball.y - p.y) < 12 && !state.ball.owner) {
-          m.leftArm.rotation.z = 0.65; m.rightArm.rotation.z = -0.65;
+          m.leftArm.rotation.z = -0.65; m.rightArm.rotation.z = 0.65;
           m.leftElbow.rotation.x = m.rightElbow.rotation.x = -.38;
-        } else { m.leftArm.rotation.z = 0.12; m.rightArm.rotation.z = -0.12; }
+        } else { m.leftArm.rotation.z = -0.16; m.rightArm.rotation.z = 0.16; }
       }
       football.position.set(state.ball.x, state.ball.z, state.ball.y);
       const owner = state.players.find(p => p.id === state.ball.owner);
@@ -461,7 +461,7 @@ function makePlayer(face, kitGeometry, team, number, keeper = number === 1) {
     const knee=new THREE.Group();knee.position.y=-LEG.thigh;hip.add(knee);knees.push(knee);
     mesh(knee,kitGeometry.shin,sock,[0,0,0]);
     mesh(knee,kitGeometry.boot,boot,[0,-LEG.shin,LEG.toeOffset]).name = 'football-boot';
-    const arm=new THREE.Group();arm.position.set(sign*.217,1.406,0);arm.rotation.z=-sign*.12;upperBody.add(arm);arms.push(arm);
+    const arm=new THREE.Group();arm.position.set(sign*.217,1.406,0);upperBody.add(arm);arms.push(arm);
     mesh(arm,kitGeometry.sleeve,kit,[0,0,0]);
     mesh(arm,kitGeometry.upperArm,skin,[0,0,0]);
     const elbow = new THREE.Group();
@@ -470,7 +470,7 @@ function makePlayer(face, kitGeometry, team, number, keeper = number === 1) {
     arm.add(elbow);
     elbows.push(elbow);
     mesh(elbow,kitGeometry.forearm,skin,[0,0,0]).name = 'forearm';
-    mesh(elbow,kitGeometry.hand,skin,[0,-.278,.006]);
+    mesh(elbow,kitGeometry.hand,skin,[0,-.278,.006]).name = 'player-hand';
   }
   return { root,torso,kit,shirt,leftHip:hips[0],rightHip:hips[1],leftKnee:knees[0],rightKnee:knees[1],
     leftArm:arms[0],rightArm:arms[1],leftElbow:elbows[0],rightElbow:elbows[1] };
