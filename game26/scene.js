@@ -921,7 +921,9 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     sky.position.copy(camera.position);
     camera.lookAt(run.x + Math.sin(yaw), camera.position.y - .08, run.z + Math.cos(yaw));
     fitStudioCamera(camera, canvas, { verticalFov: 61, minimumAspect: .85 });
-    if (dusk) {
+    // Native 16K benefits from rejecting lights before shading. At ordinary
+    // resolutions a stable light count avoids rebuilding shaders during travel.
+    if (dusk && start16K) {
       camera.updateMatrixWorld();
       viewProjection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
       lightFrustum.setFromProjectionMatrix(viewProjection);

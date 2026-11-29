@@ -46,6 +46,14 @@ and all 21 district tests passed.
 
 ## Adigun City native 16K measurement
 
+Ordinary graphics modes retain a stable dusk light count. The native 16K
+entry still culls lights for its higher per-pixel cost. The same 4K dusk
+ride on Intel Arc 140T completed in 8.1 seconds, with callback p99 66.8 ms
+and three gaps over 250 ms, compared with the previous 21.6 seconds,
+1533.3 ms and twelve gaps. GPU median rose from 7.4 to 13.7 ms. This is
+one candidate run and still includes a 916.6 ms maximum callback gap.
+Static build, 21 tests and Chrome touch lighting passed.
+
 On `8a6afb4`, the visible Chrome North Station → Workshop ride completed
 and saved arrival in daylight and dusk at 3840 × 2160 on Intel Arc 140T
 (ANGLE D3D11), with no GL errors or context loss. The daylight ride
