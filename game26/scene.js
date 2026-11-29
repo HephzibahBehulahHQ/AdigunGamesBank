@@ -1,5 +1,5 @@
-import { THREE, box, createStage, fitStudioCamera } from '../shared/three-stage.js';
-import { DEPOT, DISTRICT, WORKSHOP } from './engine.js';
+import { THREE, box, cylinder, createStage, fitStudioCamera } from '../shared/three-stage.js';
+import { CAR, DEPOT, DISTRICT, WORKSHOP } from './engine.js';
 
 function buildBlock(scene, block, index) {
   const width = block.x1 - block.x0, depth = block.z1 - block.z0;
@@ -98,13 +98,32 @@ function storefront(scene, { name, x, z, direction, color }) {
   return texture;
 }
 
+function avenueCar(scene, color) {
+  const group = new THREE.Group();
+  const body = box(group, [2 * CAR.halfLength, .68, 2 * CAR.halfWidth], [0, .6, 0],
+    color, { metalness: .42, roughness: .35 });
+  body.castShadow = true;
+  box(group, [1.94, .53, 1.54], [-.25, 1.11, 0], '#263b47', { metalness: .62, roughness: .24 });
+  box(group, [1.7, .12, 1.62], [-.28, 1.42, 0], color);
+  for (const side of [-1, 1]) {
+    box(group, [.04, .17, .48], [CAR.halfLength, .7, side * .55], '#f4e8c6');
+    box(group, [.04, .17, .48], [-CAR.halfLength, .7, side * .55], '#c7343f');
+    for (const x of [-1.28, 1.3]) {
+      const tyre = cylinder(group, .32, .2, [x, .32, side * .83], '#202125', { roughness: .92 });
+      tyre.rotation.x = Math.PI / 2;
+    }
+  }
+  scene.add(group);
+  return group;
+}
+
 export function createDistrictScene(canvas) {
   const stage = createStage({ canvas, position: [0, 1.66, 0], target: [0, 1.4, 1] });
   const { camera, scene } = stage;
   scene.background = new THREE.Color('#91aebd');
   scene.fog = new THREE.Fog('#91aebd', 72, 200);
   const asphalt = asphaltMap();
-  const ground = box(scene, [146, .35, 118], [0, -.185, 0], '#b4b9b7', { map: asphalt, roughness: .98 });
+  const ground = box(scene, [240, .35, 170], [0, -.185, 0], '#b4b9b7', { map: asphalt, roughness: .98 });
   ground.receiveShadow = true;
   DISTRICT.blocks.forEach((block, index) => {
     const width = block.x1 - block.x0, length = block.z1 - block.z0;
@@ -120,12 +139,17 @@ export function createDistrictScene(canvas) {
   ];
   const depot = makeBeacon(scene, DEPOT, '#ffe7a0');
   const workshop = makeBeacon(scene, WORKSHOP, '#80f0d6');
+  const cars = ['#8b333d', '#344a6d', '#b6b8af', '#456658'].map(color => avenueCar(scene, color));
   let currentRun, currentYaw;
   function draw(run, yaw) {
     currentRun = run;
     currentYaw = yaw;
     depot.visible = run.mission === 'collect';
     workshop.visible = run.mission === 'deliver';
+    run.traffic.forEach((car, index) => {
+      cars[index].position.set(car.x, 0, car.z);
+      cars[index].rotation.y = car.direction === 1 ? 0 : Math.PI;
+    });
     camera.position.set(run.x, 1.66, run.z);
     camera.lookAt(run.x + Math.sin(yaw), 1.58, run.z + Math.cos(yaw));
     fitStudioCamera(camera, canvas, { verticalFov: 61, minimumAspect: .85 });

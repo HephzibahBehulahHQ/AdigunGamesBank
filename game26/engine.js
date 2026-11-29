@@ -17,18 +17,47 @@ export const WORKSHOP = Object.freeze({ x: 67, z: -32 });
 const RADIUS = .4;
 const INTERACTION_DISTANCE = 2;
 export const DELIVERY_SECONDS = 42;
+export const CAR = Object.freeze({ halfLength: 2.15, halfWidth: .92 });
+const TRAFFIC_EDGE = 77;
+const LOOKAHEAD = 7;
 
 export function createDistrictRun() {
-  return { x: -66, z: 20, seconds: 0, mission: 'collect' };
+  return {
+    x: -66, z: 20, seconds: 0, mission: 'collect',
+    traffic: [
+      { x: -58, z: -4.2, direction: 1, speed: 8 },
+      { x: 13, z: -4.2, direction: 1, speed: 8 },
+      { x: 57, z: 4.2, direction: -1, speed: 8 },
+      { x: -13, z: 4.2, direction: -1, speed: 8 }
+    ]
+  };
 }
 
-function openAt(x, z) {
+function openAt(x, z, traffic) {
   if (Math.abs(x) > DISTRICT.halfWidth - RADIUS || Math.abs(z) > DISTRICT.halfLength - RADIUS) return false;
+  if (traffic.some(car => Math.abs(car.x - x) < CAR.halfLength + RADIUS && Math.abs(car.z - z) < CAR.halfWidth + RADIUS)) return false;
   return !DISTRICT.blocks.some(block => {
     const dx = Math.max(block.x0 - x, x - block.x1, 0);
     const dz = Math.max(block.z0 - z, z - block.z1, 0);
     return Math.hypot(dx, dz) < RADIUS;
   });
+}
+
+function stepTraffic(run, seconds) {
+  for (const car of run.traffic) {
+    const crossing = Math.abs(car.z - run.z) < 2;
+    const ahead = (run.x - car.x) * car.direction;
+    const following = run.traffic.some(other => {
+      if (other === car || other.z !== car.z) return false;
+      const gap = ((other.x - car.x) * car.direction + 2 * TRAFFIC_EDGE) % (2 * TRAFFIC_EDGE);
+      return gap >= 0 && gap < LOOKAHEAD;
+    });
+    const yielding = crossing && ahead > 0 && ahead < LOOKAHEAD;
+    const acceleration = yielding || following ? -10 : 2.6;
+    car.speed = Math.max(0, Math.min(8, car.speed + acceleration * seconds));
+    car.x += car.speed * car.direction * seconds;
+    if (Math.abs(car.x) > TRAFFIC_EDGE) car.x = -TRAFFIC_EDGE * car.direction;
+  }
 }
 
 export function moveInDistrict(run, direction, seconds) {
@@ -42,8 +71,9 @@ export function moveInDistrict(run, direction, seconds) {
   for (let step = 0; step < steps; step++) {
     const nextX = run.x + x / length * distance;
     const nextZ = run.z + z / length * distance;
-    if (openAt(nextX, run.z)) run.x = nextX;
-    if (openAt(run.x, nextZ)) run.z = nextZ;
+    if (openAt(nextX, run.z, run.traffic)) run.x = nextX;
+    if (openAt(run.x, nextZ, run.traffic)) run.z = nextZ;
+    stepTraffic(run, frameTime / steps);
   }
   if (run.mission === 'deliver') {
     run.seconds = Math.min(DELIVERY_SECONDS, run.seconds + frameTime);

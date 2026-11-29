@@ -38,3 +38,15 @@ test('the delivery clock expires even when standing still', () => {
   assert.equal(run.mission, 'expired');
   assert.equal(interactInDistrict(run), false);
 });
+
+test('avenue traffic yields to a pedestrian and resumes when the lane clears', () => {
+  const run = createDistrictRun();
+  const car = run.traffic[0];
+  run.x = car.x + 6.5;
+  run.z = car.z;
+  move(run, 0, 0, 8);
+  assert.equal(car.speed, 0);
+  assert.ok(run.x - car.x > 2.55);
+  move(run, 0, 1, 4);
+  assert.ok(car.speed > 0);
+});

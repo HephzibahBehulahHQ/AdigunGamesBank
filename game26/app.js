@@ -11,6 +11,7 @@ const pressed = new Set();
 const keys = new Set(['w', 'a', 's', 'd', 'q', 'e', 'shift', 'f', 'm']);
 let run = createDistrictRun();
 let yaw = 0, dragging = null, dragX = 0, sprint = false, previousTime;
+let lastTrafficDraw = 0;
 let scene;
 
 function renderHud() {
@@ -87,7 +88,10 @@ function frame(time) {
       sprint: sprint || pressed.has('shift')
     }, elapsed);
     renderHud();
-    if (forward || right || turn) scene.draw(run, yaw);
+    if (forward || right || turn || time - lastTrafficDraw >= 33) {
+      scene.draw(run, yaw);
+      lastTrafficDraw = time;
+    }
     if (run.mission === 'expired') conclude('Delivery time expired');
   }
   requestAnimationFrame(frame);
