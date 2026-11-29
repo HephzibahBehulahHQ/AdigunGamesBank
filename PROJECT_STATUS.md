@@ -1,5 +1,17 @@
 # Adigun Game Bank — current project status
 
+## Adigun City native 16K measurement
+
+The development build accepts `?render=16k` for hardware verification.
+The default still uses the ordinary studio context. `node test-results/adigun-city-native16k.mjs`
+measured two 12-second idle street views in visible Windows Chrome on
+Intel Arc 140T (ANGLE D3D11). Both had a 15,360 × 8,640 drawing buffer,
+zero WebGL errors, zero disjoint timers and no context loss. Daylight
+GPU median/p95 was 55.6/61.5 ms. Dusk was 147.5/166.6 ms. The 1280 × 720
+display capture of the native render was inspected. The build, 20 tests,
+and ordinary-resolution Chrome station smoke passed. This verifies the
+buffer size only for this setup. Sustained interactive 16K remains open.
+
 ## Adigun City free roam
 
 Walking onto North Station's platform now raises the first-person camera

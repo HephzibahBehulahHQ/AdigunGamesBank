@@ -652,8 +652,8 @@ function makeShuttleCab(camera) {
   return cab;
 }
 
-export function createDistrictScene(canvas) {
-  const stage = createStage({ canvas, position: [0, 1.66, 0], target: [0, 1.4, 1] });
+export function createDistrictScene(canvas, { start16K = false } = {}) {
+  const stage = createStage({ canvas, position: [0, 1.66, 0], target: [0, 1.4, 1], start16K });
   const { camera, scene } = stage;
   scene.add(camera);
   const cab = makeShuttleCab(camera);
