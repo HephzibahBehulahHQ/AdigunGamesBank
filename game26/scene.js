@@ -80,6 +80,33 @@ function buildBlock(scene, block, index, masonry) {
   scene.add(windows, frames);
 }
 
+function crossingSignMap() {
+  const sign = document.createElement('canvas');
+  sign.width = sign.height = 128;
+  const ctx = sign.getContext('2d');
+  ctx.fillStyle = '#264b68';
+  ctx.fillRect(0, 0, 128, 128);
+  ctx.strokeStyle = '#f3eee0';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(5, 5, 118, 118);
+  ctx.fillStyle = '#f3eee0';
+  for (let x = 23; x <= 95; x += 18) ctx.fillRect(x, 91, 10, 13);
+  ctx.beginPath();
+  ctx.arc(69, 31, 8, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.lineWidth = 7;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(62, 45); ctx.lineTo(57, 66); ctx.lineTo(42, 84);
+  ctx.moveTo(57, 66); ctx.lineTo(74, 83);
+  ctx.moveTo(62, 45); ctx.lineTo(79, 61); ctx.lineTo(90, 60);
+  ctx.moveTo(62, 46); ctx.lineTo(48, 59); ctx.lineTo(37, 62);
+  ctx.stroke();
+  const texture = new THREE.CanvasTexture(sign);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
+
 function makeBeacon(scene, destination, color) {
   const marker = new THREE.Mesh(new THREE.RingGeometry(.77, 1.02, 40),
     new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide }));
@@ -300,9 +327,20 @@ export function createDistrictScene(canvas) {
   for (let x = -67; x <= 67; x += 6) {
     if (CROSSINGS.every(crossing => Math.abs(crossing - x) > 2.8)) box(scene, [3, .008, .13], [x, 0, 0], '#dcd1a7');
   }
+  const crossingSigns = crossingSignMap();
+  const signFace = new THREE.MeshStandardMaterial({ map: crossingSigns, side: THREE.DoubleSide, roughness: .65 });
+  const signGeometry = new THREE.PlaneGeometry(.65, .65);
   for (const x of CROSSINGS) {
     for (let z = -7.5; z <= 7.5; z += 1) {
       box(scene, [2.9, .009, .42], [x, .002, z], '#e2d6bf', { roughness: .94 });
+    }
+    for (const side of [-1, 1]) {
+      const postX = x + side * 1.85, postZ = side * 9.4;
+      cylinder(scene, .04, 2.35, [postX, 1.175, postZ], '#616e73', { metalness: .35 });
+      const sign = new THREE.Mesh(signGeometry, signFace);
+      sign.position.set(postX, 2.15, postZ + side * .05);
+      sign.rotation.y = side < 0 ? Math.PI : 0;
+      scene.add(sign);
     }
   }
   const signs = [
@@ -343,6 +381,7 @@ export function createDistrictScene(canvas) {
     stage.dispose();
     asphalt.dispose();
     masonry.dispose();
+    crossingSigns.dispose();
     for (const sign of signs) sign.dispose();
   } };
 }

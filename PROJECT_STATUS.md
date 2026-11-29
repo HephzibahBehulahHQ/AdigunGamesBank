@@ -27,6 +27,10 @@ Keep Exploring. The timer and delivery marker cleared.
 
 ## Adigun City traffic signal checkpoint
 
+All three marked crossings now have pedestrian signs on both approaches.
+A 960 × 540 Chrome street-level fixture drew the signs with zero WebGL
+errors. The 320 × 568 map heading and waypoint flow also passed.
+
 Vehicle brake lights now respond to the same braking state used when
 traffic yields to the player or slows behind another car. Eight district
 engine tests passed and Chrome drew both lamp states at 960 × 540 with
