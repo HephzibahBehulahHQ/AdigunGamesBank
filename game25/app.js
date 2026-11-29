@@ -1,4 +1,4 @@
-import { advanceWatch, createWatch, supportNeeded } from './engine.js';
+import { advanceWatch, createWatch, STAGES, supportNeeded, WATCHES } from './engine.js';
 
 const byId = id => document.getElementById(id);
 const canvas = byId('terrain');
@@ -48,9 +48,9 @@ function draw() {
 }
 
 function render() {
-  const demand = supportNeeded(state.turn);
+  const demand = supportNeeded(state.turn, state.stage);
   const available = state.moses.map((strength, side) => strength + (support[side] ? 3 : 0));
-  byId('watch').textContent = `${Math.min(state.turn + 1, 12)}/12`;
+  byId('watch').textContent = `${Math.min(state.turn + 1, WATCHES)}/${WATCHES}`;
   byId('lapses').textContent = `${state.lapses}/2`;
   helpers.forEach((button, side) => {
     const name = side === 0 ? 'Aaron' : 'Hur';
@@ -63,7 +63,7 @@ function render() {
   });
   advance.disabled = state.phase !== 'playing';
   byId('status').textContent = state.phase === 'playing'
-    ? `Watch ${state.turn + 1}. ${state.lapses} lapses. Aaron’s side has ${available[0]}, needs ${demand[0]}. Hur’s side has ${available[1]}, needs ${demand[1]}.`
+    ? `${STAGES[state.stage]}. Watch ${state.turn + 1}. ${state.lapses} lapses. Aaron’s side has ${available[0]}, needs ${demand[0]}. Hur’s side has ${available[1]}, needs ${demand[1]}.`
     : `Run finished after ${state.turn} watches with ${state.lapses} lapses.`;
 }
 
@@ -76,12 +76,16 @@ advance.addEventListener('click', () => {
   support.fill(false);
   render();
   if (state.phase !== 'playing') {
-    byId('result-title').textContent = state.phase === 'won' ? 'Held until sunset' : 'Support gave way';
+    const won = state.phase === 'won';
+    const finalStage = state.stage === STAGES.length - 1;
+    byId('result-title').textContent = won ? (finalStage ? 'Held until sunset' : `${STAGES[state.stage]} cleared`) : 'Support gave way';
+    byId('next-stage').hidden = !won || finalStage;
+    result.returnValue = '';
     result.showModal();
   }
 });
 result.addEventListener('close', () => {
-  state = createWatch();
+  state = createWatch(result.returnValue === 'next' ? state.stage + 1 : state.stage);
   render();
   advance.focus();
 });
