@@ -1,4 +1,4 @@
-import { contractCount, createDistrictRun, DISTRICT, districtTarget, interactInDistrict, moveInDistrict, PARK_BEDS } from './engine.js';
+import { contractCount, createDistrictRun, CROSSINGS, DISTRICT, districtTarget, interactInDistrict, moveInDistrict, PARK_BEDS } from './engine.js';
 import { createDistrictScene } from './scene.js';
 
 const byId = id => document.getElementById(id);
@@ -66,6 +66,14 @@ function openMap() {
       ctx.arc(x(bed.x), y(bed.z), bed.radius * scale, 0, Math.PI * 2);
       ctx.fill();
     }
+    ctx.strokeStyle = '#ddc8a8';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (const crossing of CROSSINGS) {
+      ctx.moveTo(x(crossing), y(-8));
+      ctx.lineTo(x(crossing), y(8));
+    }
+    ctx.stroke();
     for (const [point, color] of [[run, '#92f3f0'], [destination, '#ffe7a0']]) {
       ctx.fillStyle = color;
       ctx.beginPath();

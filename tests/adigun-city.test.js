@@ -82,3 +82,16 @@ test('avenue traffic yields to a pedestrian and resumes when the lane clears', (
   move(run, 0, 1, 4);
   assert.ok(car.speed > 0);
 });
+
+test('cars approach marked crossings at a yield when someone waits at the curb', () => {
+  const run = createDistrictRun();
+  const car = run.traffic[0];
+  car.x = 17;
+  run.traffic[1].x = -38;
+  Object.assign(run, { x: 26, z: -9 });
+  move(run, 0, 0, 4);
+  assert.equal(car.speed, 0);
+  assert.ok(car.x + 2.15 < 26);
+  move(run, 0, -1, 2);
+  assert.ok(car.speed > 0);
+});

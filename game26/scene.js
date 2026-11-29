@@ -1,5 +1,5 @@
 import { THREE, box, cylinder, createStage, fitStudioCamera } from '../shared/three-stage.js';
-import { CAR, CLINIC, DEPOT, DISTRICT, districtTarget, PARK_BEDS, WORKSHOP } from './engine.js';
+import { CAR, CLINIC, CROSSINGS, DEPOT, DISTRICT, districtTarget, PARK_BEDS, WORKSHOP } from './engine.js';
 
 function masonryTexture() {
   const image = document.createElement('canvas');
@@ -293,7 +293,14 @@ export function createDistrictScene(canvas) {
     pavement.receiveShadow = true;
     buildBlock(scene, block, index, masonry);
   });
-  for (let x = -67; x <= 67; x += 6) box(scene, [3, .008, .13], [x, 0, 0], '#dcd1a7');
+  for (let x = -67; x <= 67; x += 6) {
+    if (CROSSINGS.every(crossing => Math.abs(crossing - x) > 2.8)) box(scene, [3, .008, .13], [x, 0, 0], '#dcd1a7');
+  }
+  for (const x of CROSSINGS) {
+    for (let z = -7.5; z <= 7.5; z += 1) {
+      box(scene, [2.9, .009, .42], [x, .002, z], '#e2d6bf', { roughness: .94 });
+    }
+  }
   const signs = [
     storefront(scene, { name: 'WEST DEPOT', x: DISTRICT.blocks[1].x0 - .07, z: DEPOT.z, direction: -1, color: '#dfb067' }),
     storefront(scene, { name: 'EAST WORKSHOP', x: DISTRICT.blocks[4].x1 + .07, z: WORKSHOP.z, direction: 1, color: '#86c5ae' }),

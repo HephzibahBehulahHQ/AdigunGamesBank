@@ -16,6 +16,7 @@ export const PARK_BEDS = Object.freeze([
   Object.freeze({ x: 40, z: 29.5, radius: 4.1 }),
   Object.freeze({ x: 55, z: 31.5, radius: 4.2 })
 ]);
+export const CROSSINGS = Object.freeze([-66, 26, 67]);
 
 export const DEPOT = Object.freeze({ name: 'Depot', x: -66, z: 31 });
 export const WORKSHOP = Object.freeze({ name: 'Workshop', x: 67, z: -32 });
@@ -63,6 +64,9 @@ function openAt(x, z, traffic) {
 }
 
 function stepTraffic(run, seconds) {
+  const priorityCrossing = Math.abs(run.z) <= 10.5
+    ? CROSSINGS.find(x => Math.abs(x - run.x) <= 1.45)
+    : undefined;
   for (const car of run.traffic) {
     const crossing = Math.abs(car.z - run.z) < 2;
     const ahead = (run.x - car.x) * car.direction;
@@ -71,7 +75,9 @@ function stepTraffic(run, seconds) {
       const gap = ((other.x - car.x) * car.direction + 2 * TRAFFIC_EDGE) % (2 * TRAFFIC_EDGE);
       return gap >= 0 && gap < LOOKAHEAD;
     });
-    const yielding = crossing && ahead > 0 && ahead < LOOKAHEAD;
+    const crossingAhead = priorityCrossing === undefined ? Infinity : (priorityCrossing - car.x) * car.direction;
+    const yielding = (crossing && ahead > 0 && ahead < LOOKAHEAD) ||
+      (crossingAhead > 0 && crossingAhead < 10);
     const acceleration = yielding || following ? -10 : 2.6;
     car.speed = Math.max(0, Math.min(8, car.speed + acceleration * seconds));
     car.x += car.speed * car.direction * seconds;
