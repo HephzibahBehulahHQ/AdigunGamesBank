@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { advanceShelterPlan, createShelterPlan, DEADLINE, PATHS, RESIDENTS, SCENARIOS } from '../game28/engine.js';
+import { advanceShelterPlan, createShelterPlan, DEADLINE, passageLimits, PATHS, RESIDENTS, SCENARIOS } from '../game28/engine.js';
 
 test('a shelter plan conserves residents and finishes with everyone sheltered', () => {
   let plan = createShelterPlan();
@@ -39,7 +39,7 @@ test('each scenario admits a complete plan under its own bottlenecks', () => {
       const key = JSON.stringify([state.round, ...Object.values(state.groups)]);
       if (seen.has(key)) return false;
       seen.add(key);
-      const [aMax, bMax, cMax, dMax, courtMax, stairMax] = scenario.limits;
+      const [aMax, bMax, cMax, dMax, courtMax, stairMax] = passageLimits(state);
       for (let a = Math.min(state.groups.market, aMax); a >= 0; a--) {
         for (let b = Math.min(state.groups.market - a, bMax); b >= 0; b--) {
           for (let c = Math.min(state.groups.terraces, cMax); c >= 0; c--) {

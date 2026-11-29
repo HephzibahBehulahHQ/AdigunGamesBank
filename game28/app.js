@@ -1,4 +1,4 @@
-import { advanceShelterPlan, createShelterPlan, PATHS, SCENARIOS, STOPS } from './engine.js';
+import { advanceShelterPlan, createShelterPlan, passageLimits, PATHS, SCENARIOS, STOPS } from './engine.js';
 import { createThebezScene } from './scene.js';
 import { campaign } from '../shared/progression.js';
 
@@ -30,7 +30,7 @@ town.addEventListener('stage-lost', () => {
 function available(path, index) {
   const otherAssignments = PATHS.filter(other => other.from === path.from && other !== path)
     .reduce((sum, other) => sum + (allocations[other.id] ?? 0), 0);
-  return Math.min(SCENARIOS[state.stage].limits[index], state.groups[path.from] - otherAssignments);
+  return Math.min(passageLimits(state)[index], state.groups[path.from] - otherAssignments);
 }
 
 const tiles = PATHS.map((path, index) => {
@@ -60,7 +60,8 @@ function draw() {
   }
   ctx.setTransform(density, 0, 0, density, 0, 0);
   ctx.clearRect(0, 0, width, height);
-  const projected = scene?.draw(allocations);
+  const limits = passageLimits(state);
+  const projected = scene?.draw(allocations, limits);
   if (!projected) drawGround(width, height);
 
   const half = Math.min(width * .26, 210);
@@ -76,7 +77,7 @@ function draw() {
     const count = allocations[id] ?? 0;
     const [x0, y0] = points[from], [x1, y1] = points[to];
     if (!projected) {
-      ctx.strokeStyle = count ? '#ffda92' : '#c7a883';
+      ctx.strokeStyle = count ? '#ffda92' : limits[index] === 0 ? '#806b65' : '#c7a883';
       ctx.lineWidth = count ? 4 : 1.5;
       ctx.beginPath();
       ctx.moveTo(x0, y0);
@@ -84,7 +85,8 @@ function draw() {
       ctx.stroke();
     }
     const t = index === 1 || index === 2 ? .39 : .55;
-    textBox(String(index + 1), x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, count ? '#705130' : '#26252c');
+    textBox(limits[index] === 0 ? `×${index + 1}` : String(index + 1),
+      x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, count ? '#705130' : '#26252c');
   });
   for (const [stop, [x, y]] of Object.entries(points)) {
     textBox(`${STOPS[stop]} · ${state.groups[stop]}`, x, y, stop === 'shelter' ? '#574638' : '#252831');
@@ -131,7 +133,8 @@ function render() {
     const capacity = available(path, index);
     count.textContent = assigned;
     button.disabled = capacity === 0 || state.phase !== 'planning';
-    button.setAttribute('aria-label', `Passage ${index + 1}, ${STOPS[path.from]} to ${STOPS[path.to]}. ${assigned} of ${capacity} assigned`);
+    const description = passageLimits(state)[index] === 0 ? 'Closed this round' : `${assigned} of ${capacity} assigned`;
+    button.setAttribute('aria-label', `Passage ${index + 1}, ${STOPS[path.from]} to ${STOPS[path.to]}. ${description}`);
     button.title = `${STOPS[path.from]} → ${STOPS[path.to]}`;
   });
   advance.disabled = state.phase !== 'planning';

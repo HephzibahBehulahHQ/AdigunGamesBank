@@ -54,7 +54,7 @@ export function createThebezScene(canvas) {
   const point = new THREE.Vector3();
   let assignment;
   let refresh;
-  function draw(allocations) {
+  function draw(allocations, limits) {
     assignment = allocations;
     const { clientWidth: width, clientHeight: height } = canvas;
     const density = Math.min(devicePixelRatio, 2, 2560 / Math.max(width, height));
@@ -70,7 +70,9 @@ export function createThebezScene(canvas) {
     const halfHeight = halfWidth / Math.max(.01, aspect);
     Object.assign(camera, { left: -halfWidth, right: halfWidth, top: halfHeight, bottom: -halfHeight });
     camera.updateProjectionMatrix();
-    paths.forEach((path, index) => path.material.color.set(allocations[PATHS[index].id] ? '#ffd384' : '#b7906b'));
+    paths.forEach((path, index) => {
+      path.material.color.set(allocations[PATHS[index].id] ? '#ffd384' : limits[index] === 0 ? '#65514a' : '#b7906b');
+    });
     stage.renderer.render(scene, camera);
     return Object.fromEntries(Object.entries(stops).map(([id, [x, z]]) => {
       const y = id === 'shelter' ? 5.7 : 1.5;
