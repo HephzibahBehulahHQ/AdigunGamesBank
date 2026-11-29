@@ -8,7 +8,12 @@ and merged at `50dd7b0c170ef3f7a6b41c267141828582e9ba5a`.
 Ten local resilience tests covered both campaign keys and failed or silent
 international writes with a valid club save present.
 [Main CI](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46235846405)
-and production verification are pending.
+and [publication](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46236783995)
+passed. On 2026-11-29, the production studio markup, stylesheet, game script
+and scene matched the build manifest and inspected source. In a 390 × 844
+Windows Chrome guest trial, the club-to-international switch, WebGL 2
+kickoff, shot and zero page scrolling passed. A qualifying win and save
+were not exercised in production.
 
 ## APEX Strategy 3D production release
 
