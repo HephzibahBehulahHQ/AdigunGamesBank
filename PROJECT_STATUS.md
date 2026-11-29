@@ -12,6 +12,13 @@ measured GPU medians of 7.3–7.5 ms and callback p95 of 16.8 ms.
 The [main checks](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46264955719)
 were running when this receipt was written. Publication is pending.
 
+The realistic-player draft integrated the release at `369c1b2`.
+All 49 football tests and the static build passed. A visible 12-second
+Chrome sample on the same adapter held a 15,360 × 8,640 drawing buffer
+at 995 draws per frame. GPU median/p95 was 39.2/185.1 ms and the
+callback p95 was 400.1 ms, with zero WebGL errors or context losses.
+Sustained native 16K remains unverified.
+
 ## World Football stadium production releases
 
 [PR #55](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/pull/55)
