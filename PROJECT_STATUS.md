@@ -1,5 +1,28 @@
 # Adigun Game Bank — current project status
 
+## Synapse Sprint production release
+
+The 3D conversion in [PR #44](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/pull/44)
+is live at revision `a6d4933c801c23c319ac8771b57312156894342c`.
+[Main CI](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46225273161)
+and [Cloudflare publication](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46226154120)
+passed. On 2026-11-29, the production script checked matching SHA-256
+for the studio markup, stylesheet, gameplay script and WebGL scene. Windows
+Chrome completed a recall round through the normal guest trial at 390 × 844
+and verified level 2 and best score 1 persisted after reload.
+
+## Adigun City clinic relay checkpoint
+
+In the scoped development branch, completing the workshop delivery unlocks
+the clinic relay. Players collect at the workshop and reach the clinic and
+depot in order under one 58-second deadline. Five engine tests passed at
+`986eb20`. Windows Chrome completed both relay stops through keyboard
+controls, reaching the clinic with 44 seconds remaining. At `8252d16`,
+Chrome verified both route switches at 390 × 844 using a seeded unlock
+fixture. The unlocked route persists, and both routes remain replayable.
+Public release, production-quality environments and expanded progression
+remain open.
+
 ## Universal Game Studio redesign
 
 All 24 studio redesigns are integrated and verified live on **2026-11-29
