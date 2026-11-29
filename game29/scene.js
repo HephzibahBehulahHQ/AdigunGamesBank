@@ -6,6 +6,38 @@ const sites = {
   ridge: [4.5, -5.2], far: [-4.3, -9.1]
 };
 
+function makeReaperBundles(scene) {
+  const [x, z] = sites.ridge;
+  const stem = new THREE.CylinderGeometry(.018, .018, .88, 5);
+  const ear = new THREE.ConeGeometry(.058, .29, 6);
+  const straw = material('#b78a48', { roughness: .98 });
+  const grain = material('#d7b575', { roughness: .94 });
+  const cord = material('#705432', { roughness: 1 });
+  return Array.from({ length: 3 }, (_, bundleIndex) => {
+    const bundle = new THREE.Group();
+    bundle.position.set(x + .15 + bundleIndex * .76, .24, z - .7);
+    bundle.rotation.y = -.22 + bundleIndex * .19;
+    for (let index = 0; index < 9; index++) {
+      const stalk = new THREE.Group();
+      const angle = index * 2.4;
+      stalk.position.set(Math.cos(angle) * .11, Math.sin(angle) * .067, 0);
+      stalk.rotation.x = Math.PI / 2;
+      stalk.rotation.z = Math.cos(angle) * .12;
+      stalk.add(new THREE.Mesh(stem, straw));
+      const head = new THREE.Mesh(ear, grain);
+      head.position.y = .48 + Math.sin(angle) * .085;
+      stalk.add(head);
+      bundle.add(stalk);
+    }
+    const tie = new THREE.Mesh(new THREE.TorusGeometry(.126, .023, 6, 14), cord);
+    tie.scale.y = .67;
+    bundle.add(tie);
+    bundle.visible = false;
+    scene.add(bundle);
+    return bundle;
+  });
+}
+
 export function createHarvestScene(canvas) {
   const stage = createStage({ canvas, position: [0, 25, 19], target: [0, 0, 0], shadows: false });
   const { camera, scene, renderer, light } = stage;
@@ -54,6 +86,7 @@ export function createHarvestScene(canvas) {
     new THREE.MeshBasicMaterial({ color: '#ffe4a1', side: THREE.DoubleSide }));
   marker.rotation.x = -Math.PI / 2;
   scene.add(marker);
+  const bundles = makeReaperBundles(scene);
   const point = new THREE.Vector3();
   let lastState;
   function draw(state) {
@@ -68,7 +101,13 @@ export function createHarvestScene(canvas) {
     canvas.dataset.resolution = `${gl.drawingBufferWidth}x${gl.drawingBufferHeight}`;
     fitStudioCamera(camera, canvas, { verticalFov: 51, minimumAspect: .69 });
     const plan = HARVESTS[state.stage];
-    for (const { id, heads } of rows) heads.count = state.turn < plan.ripe[id] ? 80 : state.grain[id] * 6;
+    const { bundle } = plan;
+    const remaining = bundle && state.turn >= bundle.turn ? Math.min(bundle.grain, state.grain[bundle.place]) : 0;
+    for (const { id, heads } of rows) {
+      const looseGrain = state.grain[id] - (id === bundle?.place ? remaining : 0);
+      heads.count = state.turn < plan.ripe[id] ? 80 : looseGrain * 6;
+    }
+    bundles.forEach((sheaf, index) => { sheaf.visible = index < remaining; });
     const [x, z] = sites[state.place];
     marker.position.set(x, .143, z + 1.48);
     light.intensity = 3.2 - 1.75 * state.turn / plan.turns;

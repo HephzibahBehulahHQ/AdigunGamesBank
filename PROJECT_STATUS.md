@@ -2,6 +2,12 @@
 
 ## Ruth at the Harvest progression
 
+The fourth harvest now shows tied sheaves on the ridge when the
+scheduled grain becomes available. The sheaf count follows the
+remaining grain. Chrome touch completed all four harvests at
+320 × 568 and 960 × 540, and the turn 11 and 12 field frames were
+inspected. All five engine tests passed.
+
 Grain left by the reapers adds a fourth playable harvest based on
 Ruth 2:15–16. Three measures arrive at the ridge on turn 12 and the
 player needs eight measures at home. Five engine tests passed.
