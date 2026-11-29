@@ -72,7 +72,7 @@ function repeatMasonry(geometry, width, height, depth) {
 
 const blockHeight = index => 8 + index % 3 * 3;
 
-function buildBlock(scene, block, index, masonry, glass, occupiedGlass) {
+function buildBlock(scene, block, index, masonry, glass, occupiedGlass, entrances) {
   const width = block.x1 - block.x0, depth = block.z1 - block.z0;
   const x = (block.x0 + block.x1) / 2, z = (block.z0 + block.z1) / 2;
   const height = blockHeight(index);
@@ -102,21 +102,11 @@ function buildBlock(scene, block, index, masonry, glass, occupiedGlass) {
   const entranceSide = block.z1 === -13 ? 1 : block.z0 === 13 ? -1 : 0;
   const entranceColumn = Math.floor(width / 7);
   if (entranceSide) {
-    const entranceX = block.x0 + 2 + entranceColumn * 3.5;
-    const entranceZ = entranceSide > 0 ? block.z1 : block.z0;
-    const at = (height, offset) => [entranceX, height, entranceZ + entranceSide * offset];
-    const frame = '#414b4c';
-    box(scene, [2.18, 2.54, .11], at(1.38, .055), frame, { metalness: .35 });
-    for (const side of [-1, 1]) {
-      const [doorX, doorY, doorZ] = at(1.17, .12);
-      box(scene, [.94, 2.05, .05], [doorX + side * .51, doorY, doorZ],
-        '#395461', { roughness: .28, metalness: .32 });
-      box(scene, [.045, .31, .045], [doorX + side * .11, 1.02, doorZ + entranceSide * .045],
-        '#a7aaa0', { metalness: .65 });
-    }
-    box(scene, [1.96, .18, .05], at(2.43, .12), '#7c9298', { roughness: .35, metalness: .38 });
-    box(scene, [2.48, .11, .72], at(2.67, .34), frame, { metalness: .4 });
-    box(scene, [2.24, .045, .42], at(.13, .18), '#827e70', { roughness: .94 });
+    entrances.push({
+      x: block.x0 + 2 + entranceColumn * 3.5,
+      z: entranceSide > 0 ? block.z1 : block.z0,
+      side: entranceSide
+    });
   }
   let instance = 0;
   const addWindow = floor => {
@@ -146,6 +136,30 @@ function buildBlock(scene, block, index, masonry, glass, occupiedGlass) {
   }
   frames.count = instance;
   scene.add(windows, occupied, frames);
+}
+
+function addAvenueEntrances(scene, entrances) {
+  const parts = [
+    { size: [2.18, 2.54, .11], offset: [0], y: 1.38, depth: .055, color: '#414b4c', metalness: .35 },
+    { size: [.94, 2.05, .05], offset: [-.51, .51], y: 1.17, depth: .12, color: '#395461', roughness: .28, metalness: .32 },
+    { size: [.045, .31, .045], offset: [-.11, .11], y: 1.02, depth: .165, color: '#a7aaa0', metalness: .65 },
+    { size: [1.96, .18, .05], offset: [0], y: 2.43, depth: .12, color: '#7c9298', roughness: .35, metalness: .38 },
+    { size: [2.48, .11, .72], offset: [0], y: 2.67, depth: .34, color: '#414b4c', metalness: .4 },
+    { size: [2.24, .045, .42], offset: [0], y: .13, depth: .18, color: '#827e70', roughness: .94 }
+  ];
+  const position = new THREE.Matrix4();
+  for (const { size, offset, y, depth, color, roughness = .65, metalness = .1 } of parts) {
+    const batch = new THREE.InstancedMesh(new THREE.BoxGeometry(...size),
+      material(color, { roughness, metalness }), entrances.length * offset.length);
+    let instance = 0;
+    for (const entrance of entrances) {
+      for (const x of offset) {
+        batch.setMatrixAt(instance++, position.makeTranslation(entrance.x + x, y, entrance.z + entrance.side * depth));
+      }
+    }
+    batch.castShadow = batch.receiveShadow = true;
+    scene.add(batch);
+  }
 }
 
 function addRooftopEquipment(scene) {
@@ -1245,6 +1259,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   addOverlookMeadow(scene);
   const updateFountain = addSouthPlaza(scene);
   const stationLights = [];
+  const entrances = [];
   let stationSign, warehouseSign;
   DISTRICT.blocks.forEach((block, index) => {
     if (block.station) {
@@ -1263,8 +1278,9 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     const pavement = box(scene, [width + 2, .11, length + 2],
       [(block.x0 + block.x1) / 2, .047, (block.z0 + block.z1) / 2], '#aaa69b', { roughness: .95 });
     pavement.receiveShadow = true;
-    buildBlock(scene, block, index, masonry, glass, occupiedGlass);
+    buildBlock(scene, block, index, masonry, glass, occupiedGlass, entrances);
   });
+  addAvenueEntrances(scene, entrances);
   addRooftopEquipment(scene);
   addWorkshopBay(scene);
   const { x: arcadeX, z: arcadeZ } = ARCADE;

@@ -7,7 +7,17 @@ with glazing, handles, transoms, canopies and thresholds. Ground-floor
 window batches leave room for the doorways. Inspected the west avenue
 entrance at 960 × 540 in Chrome WebGL2 with no page errors. All 43
 district tests and the static build passed. The doors are facade
-details. Interior access and native 16K performance are NOT TESTED.
+details and do not open.
+
+Entrance parts now share six instanced meshes. At 15,360 × 8,640
+in Chrome on Intel Arc 140T / ANGLE D3D11, four alternating fixed
+dusk runs compared b76aa4c with the batched candidate. A sampled
+render reported 1045 calls for the original and 1001 for the
+candidate. GPU medians were 134.3, 123.8, 130.0 and 120.9 ms in run
+order, with no consistent frame-time gain. No WebGL errors or
+context loss occurred. All 43 district tests and the static build
+passed. The 960 × 540 Chrome entrance frame was inspected again.
+Sustained native 16K remains open.
 
 ## Adigun City Workshop service task
 
