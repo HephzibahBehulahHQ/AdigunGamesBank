@@ -15,7 +15,10 @@ merged at `594d07f32fea3869be873ece1cd00f355c756f22` after
 Chrome measured Player follow rising from its 9-metre kickoff height
 to over 11 metres after a shot on desktop and portrait. The
 [main workflow](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46268595099)
-was running when recorded. Publication is pending.
+and [Cloudflare publication](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46269667222)
+passed. The live studio, style, app and renderer hashes matched the
+published revision. Chrome at 390 × 844 verified both camera choices,
+a guest shot, reduced-motion fallback and no page scrolling.
 
 ## World Football match-ball release
 
@@ -62,6 +65,12 @@ the 4K GPU median measured 8.6–9.1 ms versus 13.2–13.3 ms on its base
 on Intel Arc 140T with ANGLE D3D11.
 
 ## World Football draft integration
+
+At `951ba39`, desktop Chrome on Intel Arc 140T accepted the native
+16K option from the match guide, switched to Player follow, recorded a
+keyboard shot, froze the clock on pause and advanced it on resume. The
+15,360 × 8,640 buffer remained active with low-latency mode and no WebGL
+errors or context loss. This verifies the interactive path on one adapter.
 
 The native 16K context now requests low-latency presentation. A matched
 12-second reference/candidate/candidate/reference comparison on Intel
