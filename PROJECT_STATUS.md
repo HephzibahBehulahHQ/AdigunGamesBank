@@ -192,6 +192,13 @@ Sustained native 16K remains open.
 
 ## Adigun City automatic shuttle pause
 
+Timed automatic rides now save the current route segment, position,
+remaining clock state and camera. The boarding snapshot is the fallback
+if a transit record is absent or invalid. Chrome reloaded after opening
+the in-ride map, resumed at the matching route distance and finished
+Workshop Service Dispatch in 20.9 seconds. All 46 district tests and
+the static build passed. Free-roam ride reload remains unverified.
+
 Automatic rides now show remaining distance in the HUD. Chrome
 verified it decreased during travel and matched the paused map.
 Workshop Service Dispatch finished in 21.0 seconds. All 46 district

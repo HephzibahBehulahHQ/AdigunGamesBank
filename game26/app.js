@@ -87,6 +87,7 @@ let frameRequest;
 let scene;
 let navigation;
 let ride;
+let rideDestination;
 let arrivalPause = 0;
 let boardingView;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -116,6 +117,7 @@ if (run.mission !== 'roam') {
         run = candidate;
         contract = checkpoint.contract;
         restoreView(checkpoint);
+        restoreAutomaticRide(checkpoint);
       }
     }
   } catch {}
@@ -130,8 +132,14 @@ function saveProgress() {
   try {
     if (run.mission === 'collect' || run.mission === 'deliver') {
       const { stop, seconds, stamina, inspection, cargoStress, servicePanel } = run;
-      const view = boardingView ?? { x: run.x, z: run.z, yaw, pitch };
-      localStorage.setItem(runKey, JSON.stringify({ contract, ...view, stop, seconds, stamina, inspection, cargoStress, servicePanel }));
+      const view = { x: run.x, z: run.z, yaw, pitch };
+      const transit = ride && boardingView ? {
+        ...view, seconds, remaining: ride.length, speed: run.shuttleSpeed,
+        arrivalPause, overhead: Boolean(run.overhead)
+      } : undefined;
+      localStorage.setItem(runKey, JSON.stringify({
+        contract, ...view, stop, seconds, stamina, inspection, cargoStress, servicePanel, ...boardingView, transit
+      }));
     } else localStorage.removeItem(runKey);
   } catch {}
 }
@@ -600,6 +608,43 @@ function remainingShuttleMetres() {
   return ride?.length ? Math.ceil(distanceBetween(run, ride[0]) + walkingLength(ride)) : 0;
 }
 
+function restoreAutomaticRide(checkpoint) {
+  const state = checkpoint.transit;
+  if (!state || run.mission !== 'deliver' ||
+      ![state.x, state.z, state.yaw, state.seconds, state.speed, state.arrivalPause].every(Number.isFinite) ||
+      !Number.isInteger(state.remaining) || state.remaining < 0 ||
+      state.seconds < run.seconds || state.seconds >= run.route.time ||
+      state.speed < 0 || state.speed > 10 || state.arrivalPause < 0 || state.arrivalPause > .35) return;
+  const route = districtShuttleRoutes(run)[0];
+  if (!route || state.remaining > route.length) return;
+  const index = route.length - state.remaining;
+  const from = route[index - 1] ?? run;
+  const to = route[index] ?? route.at(-1);
+  if (distanceFromSegment(state, from, to) > .12) return;
+  boardingView = { x: run.x, z: run.z, yaw, pitch, seconds: run.seconds };
+  ride = route.slice(index);
+  rideDestination = route.at(-1);
+  arrivalPause = state.arrivalPause;
+  Object.assign(run, { x: state.x, z: state.z, seconds: state.seconds, riding: true,
+    shuttleSpeed: state.speed, shuttleSteering: 0, overhead: state.overhead === true });
+  restoreView(state);
+}
+
+function renderAutomaticRide() {
+  pauseRide.setAttribute('aria-label', 'Pause shuttle');
+  byId('shuttle-view').hidden = false;
+  byId('shuttle-view').setAttribute('aria-pressed', String(Boolean(run.overhead)));
+  byId('walk-view').hidden = true;
+  byId('help-open').disabled = true;
+  document.querySelector('.controls').hidden = true;
+  byId('bearing').hidden = true;
+  byId('distance').hidden = false;
+  byId('clock').hidden = run.mission !== 'deliver';
+  showText('clock', `${Math.ceil(run.route.time - run.seconds)} s`);
+  showText('distance', `↦ ${remainingShuttleMetres()} m`);
+  showText('objective', `Shuttle to ${rideDestination.name}`);
+}
+
 function stepShuttle(seconds) {
   const instant = reducedMotion.matches;
   const elapsed = Math.min(seconds, .25);
@@ -660,6 +705,7 @@ function finishShuttle() {
     sprintButton.setAttribute('aria-pressed', 'false');
   }
   ride = undefined;
+  rideDestination = undefined;
   run.riding = run.driving = false;
   run.drivingTrial = undefined;
   run.shuttleBraking = false;
@@ -1262,7 +1308,8 @@ function initializeScene() {
     byId('shuttle-view').hidden = !run.riding;
     pauseRide.hidden = false;
     byId('graphics-error').hidden = true;
-    if (!run.riding) renderHud();
+    if (ride) renderAutomaticRide();
+    else if (!run.riding) renderHud();
     scene.draw(run, yaw, pitch);
     frameRequest = requestAnimationFrame(frame);
   } catch {
@@ -1465,22 +1512,15 @@ offer.addEventListener('close', () => {
     if (!route) return;
     saveProgress();
     ride = route;
-    pauseRide.setAttribute('aria-label', 'Pause shuttle');
-    if (run.mission === 'deliver') boardingView = { x: run.x, z: run.z, yaw, pitch };
+    rideDestination = route.at(-1);
+    if (run.mission === 'deliver') boardingView = { x: run.x, z: run.z, yaw, pitch, seconds: run.seconds };
     arrivalPause = .35;
     run.shuttleSpeed = 0;
     run.shuttleSteering = 0;
     run.riding = true;
-    byId('shuttle-view').hidden = false;
-    byId('walk-view').hidden = true;
+    renderAutomaticRide();
     syncShuttleSound();
     pressed.clear();
-    byId('help-open').disabled = true;
-    document.querySelector('.controls').hidden = true;
-    byId('bearing').hidden = true;
-    byId('distance').hidden = false;
-    showText('distance', `↦ ${remainingShuttleMetres()} m`);
-    showText('objective', `Shuttle to ${route.at(-1).name}`);
     showText('delivery-announcement', `Boarded the shuttle to ${route.at(-1).name}.`);
     canvas.focus();
   }
