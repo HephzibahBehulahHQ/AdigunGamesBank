@@ -5,6 +5,7 @@ const byId = id => document.getElementById(id);
 const canvas = byId('district');
 const help = byId('help');
 const result = byId('result');
+const driveResult = byId('drive-result');
 const offer = byId('offer');
 const offerContract = byId('offer-contract');
 const lighting = byId('lighting');
@@ -95,7 +96,7 @@ if (run.mission !== 'roam') {
     }
   } catch {}
 }
-const modalOpen = () => help.open || result.open || map.open || offer.open;
+const modalOpen = () => help.open || result.open || map.open || offer.open || driveResult.open;
 
 function saveProgress() {
   if (run.mission === 'roam') {
@@ -415,7 +416,7 @@ function nearParkedShuttle() {
 function startManualShuttle(clinicTrial = false) {
   saveRoam();
   Object.assign(run, { x: parkedShuttle.x, z: parkedShuttle.z, parkedShuttle: undefined, riding: true, driving: true, shuttleSpeed: 0, shuttleSteering: 0 });
-  run.drivingTrial = clinicTrial ? { seconds: 0, stop: 0 } : undefined;
+  run.drivingTrial = clinicTrial ? { seconds: 0, stop: 0, start: parkedShuttle } : undefined;
   byId('clock').hidden = !clinicTrial;
   if (clinicTrial) showText('clock', `${CLINIC_DRIVE.time} s`);
   if (run.waypoint?.name === parkedWaypointName) run.waypoint = undefined;
@@ -607,20 +608,45 @@ function updateDrivingTrial(elapsed) {
     showText('clock', `${Math.ceil(CLINIC_DRIVE.time - trial.seconds)} s`);
     return;
   }
-  if (trial.result === 'expired') {
-    showText('clock', 'Expired');
-    showText('delivery-announcement', 'Clinic driving trial expired.');
-    return;
-  }
-  let best = trial.seconds;
+  const complete = trial.result === 'complete';
+  let best;
   try {
     const saved = Number(localStorage.getItem(clinicDriveKey));
-    if (saved > 0 && saved < best) best = saved;
-    localStorage.setItem(clinicDriveKey, String(best));
+    if (saved > 0 && Number.isFinite(saved)) best = saved;
+    if (complete) {
+      best = Math.min(best ?? Infinity, trial.seconds);
+      localStorage.setItem(clinicDriveKey, String(best));
+    }
   } catch {}
-  showText('clock', `${trial.seconds.toFixed(1)} s`);
-  showText('delivery-announcement', `Clinic driving trial complete. Best time ${best.toFixed(1)} seconds.`);
+  const title = complete ? 'Clinic driving trial complete' : 'Clinic driving trial expired';
+  const time = complete ? `${trial.seconds.toFixed(1)} s` : '';
+  showText('clock', time || 'Expired');
+  showText('delivery-announcement', `${title}.`);
+  showText('drive-result-title', title);
+  showText('drive-result-time', [time, best ? `Best ${best.toFixed(1)} s` : ''].filter(Boolean).join(' · '));
+  byId('drive-result-time').hidden = !time && !best;
+  pressed.clear();
+  sprint = false;
+  sprintButton.setAttribute('aria-pressed', 'false');
+  driveResult.returnValue = '';
+  driveResult.showModal();
+  byId('drive-result-title').focus();
+  syncShuttleSound();
 }
+
+driveResult.addEventListener('close', () => {
+  const trial = run.drivingTrial;
+  if (!trial || !run.driving) return;
+  if (driveResult.returnValue === 'retry') {
+    Object.assign(run, { x: trial.start.x, z: trial.start.z, shuttleSpeed: 0, shuttleSteering: 0, shuttleBraking: false });
+    yaw = trial.start.yaw;
+    run.drivingTrial = { start: trial.start, seconds: 0, stop: 0 };
+    showText('clock', `${CLINIC_DRIVE.time} s`);
+    showDrivingWaypoint();
+    scene?.draw(run, yaw, pitch);
+  }
+  canvas.focus();
+});
 
 function openMap() {
   pressed.clear();
@@ -834,7 +860,7 @@ function readGamepad() {
   const buttons = pad?.buttons.map(button => button.pressed) ?? [];
   const tapped = index => buttons[index] && !previousPadButtons[index];
   if (!document.hidden && pad) {
-    const dialog = [help, result, map, offer].find(panel => panel.open);
+    const dialog = [help, result, map, offer, driveResult].find(panel => panel.open);
     if (dialog) {
       if (tapped(1)) (dialog.querySelector('button[value="close"]') ?? dialog.querySelector('button[value="explore"]'))?.click();
       else if (tapped(0) && dialog.contains(document.activeElement) && document.activeElement.tagName === 'BUTTON') {

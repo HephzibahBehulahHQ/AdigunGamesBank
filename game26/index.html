@@ -72,6 +72,14 @@
     <p id="result-medal" hidden></p>
     <form method="dialog"><button value="next" id="next-contract" hidden>Start clinic relay</button> <button value="retry">Restart delivery</button> <button value="explore">Keep exploring</button></form>
   </dialog>
+  <dialog id="drive-result" aria-labelledby="drive-result-title">
+    <h2 id="drive-result-title" tabindex="-1"></h2>
+    <p id="drive-result-time"></p>
+    <form method="dialog">
+      <button value="retry">Retry from South Plaza</button>
+      <button value="close">Keep driving</button>
+    </form>
+  </dialog>
   <dialog id="offer" aria-labelledby="offer-title" aria-describedby="offer-brief">
     <h2 id="offer-title" tabindex="-1"></h2>
     <label id="offer-contract-choice" hidden>Local contract <select id="offer-contract"></select></label>

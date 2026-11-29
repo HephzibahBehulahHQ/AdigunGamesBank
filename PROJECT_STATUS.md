@@ -2,6 +2,12 @@
 
 ## Adigun City manual driving
 
+The clinic trial now opens a results dialog with the recorded time,
+personal best and a retry from the original South Plaza starting point.
+Chrome passed the full keyboard drive, verified the results, retried at
+the original position with 45 seconds and retained the best time.
+All 38 district tests and static build passed.
+
 South Plaza offers a 45-second clinic driving trial. Drivers must pass
 the South avenue checkpoint and stop at the clinic. The result saves
 the best time. Chrome drove the full route using keyboard input and
