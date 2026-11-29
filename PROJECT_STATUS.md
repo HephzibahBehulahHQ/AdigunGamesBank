@@ -2,6 +2,13 @@
 
 ## Adigun City delivery timing
 
+Shuttle travel now catches up after long frames using collision-checked
+steps of at most 50 ms, simulating up to one second per frame. In Chrome,
+a shuttle cruising at 10 m/s advanced 6.50 m across an induced 650 ms
+stall, then finished the clinic–plaza round trip. Static build and all
+33 district tests passed. A real native 16K dusk run on Intel Arc 140T
+still expired before Workshop, so the performance hold remains.
+
 On `62d31c4`, Chrome on Intel Arc 140T / ANGLE D3D11 held the native
 15,360 × 8,640 drawing buffer in both Maintenance Relay runs. The
 daylight two-shuttle route completed in 18.0 of 26 seconds. At dusk,

@@ -721,13 +721,21 @@ function frame(time) {
   const pad = readGamepad();
   if (!document.hidden && !modalOpen()) {
     if (ride) {
-      moveInDistrict(run, { x: 0, z: 0 }, elapsed);
+      // Keep automatic travel and crossing traffic in sync through long frames.
+      const idle = { x: 0, z: 0 };
+      const simulated = Math.min(elapsed, 1);
+      const steps = Math.max(1, Math.ceil(simulated / .05));
+      const step = simulated / steps;
+      for (let index = 0; index < steps && run.mission !== 'expired'; index++) {
+        moveInDistrict(run, idle, step);
+        if (ride && run.mission !== 'expired') stepShuttle(step);
+      }
+      moveInDistrict(run, idle, elapsed - simulated);
       if (run.mission === 'expired') {
-        finishShuttle();
+        if (ride) finishShuttle();
         conclude('Delivery time expired');
       } else {
         if (run.mission === 'deliver') showText('clock', `${Math.ceil(run.route.time - run.seconds)} s`);
-        stepShuttle(elapsed);
         if (ride && boardingView && time >= nextSave) {
           saveProgress();
           nextSave = time + 2000;
