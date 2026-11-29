@@ -90,9 +90,9 @@ function saveProgress() {
   }
   try {
     if (run.mission === 'collect' || run.mission === 'deliver') {
-      const { stop, seconds, stamina, inspection } = run;
+      const { stop, seconds, stamina, inspection, cargoStress } = run;
       const view = boardingView ?? { x: run.x, z: run.z, yaw, pitch };
-      localStorage.setItem(runKey, JSON.stringify({ contract, ...view, stop, seconds, stamina, inspection }));
+      localStorage.setItem(runKey, JSON.stringify({ contract, ...view, stop, seconds, stamina, inspection, cargoStress }));
     } else localStorage.removeItem(runKey);
   } catch {}
 }
@@ -150,11 +150,15 @@ function renderHud() {
   const target = delivery ?? run.waypoint;
   byId('bearing').hidden = byId('distance').hidden = !target;
   byId('clock').hidden = !delivering;
-  byId('stamina').hidden = !delivering || !run.route.endurance;
+  byId('stamina').hidden = !delivering || !(run.route.endurance || run.route.cargoSprintLimit);
   if (delivering && run.route.endurance) {
     const percent = Math.round(run.stamina / SPRINT_RESERVE * 100);
     showText('stamina', `⚡ ${percent}%`);
     byId('stamina').setAttribute('aria-label', `Stamina ${percent}%`);
+  } else if (delivering && run.route.cargoSprintLimit) {
+    const percent = Math.ceil(100 * (1 - run.cargoStress / run.route.cargoSprintLimit));
+    showText('stamina', `◈ ${percent}%`);
+    byId('stamina').setAttribute('aria-label', `Packing integrity ${percent}%`);
   }
   const walkingOnly = !districtCanSprint(run);
   if (sprintButton.disabled !== walkingOnly) {
@@ -794,6 +798,7 @@ function frame(time) {
       lastTrafficDraw = time;
     }
     if (run.mission === 'expired') conclude('Delivery time expired');
+    if (run.mission === 'cargo-damaged') conclude('Porcelain damaged');
     if (time >= nextSave) {
       saveProgress();
       nextSave = time + 2000;

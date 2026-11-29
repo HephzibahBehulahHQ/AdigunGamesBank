@@ -122,13 +122,16 @@ export const CONTRACTS = Object.freeze([
     instructions: 'Collect the maintenance kit at North Station and have it signed at the clinic before taking it to East Workshop. Board the shuttle at either handoff or take the street on foot. The clock runs throughout the ride.' },
   { title: 'Community supply transfer', start: { x: 5, z: 54 }, stops: [SOUTH_PLAZA, PARK, CLINIC, STATION], time: 43,
     shuttleLegs: Object.freeze([3]), medalTimes: Object.freeze({ gold: 34, silver: 39 }),
-    instructions: 'Collect the sealed supply kit at South Plaza. Approach the park from the south, check in at the park and clinic, then deliver to North Station. The clinic shuttle can carry your kit on the last leg.' }
+    instructions: 'Collect the sealed supply kit at South Plaza. Approach the park from the south, check in at the park and clinic, then deliver to North Station. The clinic shuttle can carry your kit on the last leg.' },
+  { title: 'Porcelain courier', start: { x: 5, z: 54 }, stops: [SOUTH_PLAZA, ARCADE, DEPOT], time: 44, cargoSprintLimit: 6,
+    medalTimes: Object.freeze({ gold: 37, silver: 40 }),
+    instructions: 'Collect the porcelain at South Plaza. Take the passage to the arcade, then go around the depot block to deliver. Sprinting permanently wears the packing. Walk to preserve it and finish before the timer runs out.' }
 ].map(route => Object.freeze({ ...route, start: Object.freeze(route.start), stops: Object.freeze(route.stops) })));
 
 export function createDistrictRun(contract = 0) {
   const route = CONTRACTS[contract] ?? CONTRACTS[0];
   return {
-    ...route.start, route, stop: 0, seconds: 0, mission: 'collect', stamina: SPRINT_RESERVE,
+    ...route.start, route, stop: 0, seconds: 0, mission: 'collect', stamina: SPRINT_RESERVE, cargoStress: 0,
     pedestrians: [
       { x: -8.4, z: 28.35, direction: 1, distance: 0, pace: 1.32, axis: 'x', min: -10, max: 19 },
       { x: 15.6, z: 31.75, direction: -1, distance: 0, pace: 1.53, axis: 'x', min: -10, max: 19 },
@@ -233,7 +236,7 @@ export function nearbyContracts(run, unlocked) {
 export function acceptDistrictContract(run, contract) {
   const route = CONTRACTS[contract];
   if (!['roam', 'delivered'].includes(run.mission) || !Number.isInteger(contract) || !route) return false;
-  Object.assign(run, { route, stop: 0, seconds: 0, mission: 'collect', waypoint: undefined, stamina: SPRINT_RESERVE });
+  Object.assign(run, { route, stop: 0, seconds: 0, mission: 'collect', waypoint: undefined, stamina: SPRINT_RESERVE, cargoStress: 0 });
   return true;
 }
 
@@ -274,6 +277,8 @@ export function restoreDistrictContract(run, checkpoint) {
     x: checkpoint.x, z: checkpoint.z, stop: checkpoint.stop, seconds: checkpoint.seconds,
     mission: checkpoint.stop === 0 ? 'collect' : 'deliver',
     inspection,
+    cargoStress: Number.isFinite(checkpoint.cargoStress) && checkpoint.cargoStress >= 0 &&
+      checkpoint.cargoStress < run.route.cargoSprintLimit ? checkpoint.cargoStress : 0,
     stamina: Number.isFinite(checkpoint.stamina) ? Math.max(0, Math.min(SPRINT_RESERVE, checkpoint.stamina)) : SPRINT_RESERVE
   });
   return true;
@@ -439,6 +444,13 @@ export function moveInDistrict(run, direction, seconds) {
   }
   if (run.mission === 'deliver') {
     run.seconds = Math.min(run.route.time, run.seconds + seconds);
+    if (run.route.cargoSprintLimit && sprintTime && (x || z)) {
+      run.cargoStress += sprintTime;
+      if (run.cargoStress + 1e-8 >= run.route.cargoSprintLimit) {
+        run.mission = 'cargo-damaged';
+        return;
+      }
+    }
     if (run.seconds >= run.route.time) {
       run.mission = 'expired';
       run.inspection = 0;

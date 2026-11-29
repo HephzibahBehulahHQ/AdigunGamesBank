@@ -168,6 +168,21 @@ function move(run, x, z, frames) {
   for (let frame = 0; frame < frames; frame++) moveInDistrict(run, { x, z, sprint: true }, .25);
 }
 
+test('porcelain packing wears while sprinting and does not recover while walking', () => {
+  const run = createDistrictRun(11);
+  Object.assign(run, { x: 5, z: 58 });
+  assert.ok(interactInDistrict(run));
+  move(run, 0, -1, 12);
+  assert.equal(run.cargoStress, 3);
+  moveInDistrict(run, { x: 0, z: -1 }, .25);
+  assert.equal(run.cargoStress, 3);
+  move(run, 0, 0, 2);
+  assert.equal(run.cargoStress, 3);
+  move(run, 0, -1, 12);
+  assert.equal(run.mission, 'cargo-damaged');
+  assert.equal(interactInDistrict(run), false);
+});
+
 test('South Plaza stays reachable while the fountain blocks the central route', () => {
   const run = createDistrictRun();
   exploreDistrict(run);

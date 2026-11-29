@@ -62,6 +62,14 @@ clinic arrival without mouse or keyboard input or browser errors.
 
 ## Adigun City South Plaza
 
+Porcelain Courier is the twelfth contract. The run uses the passage to
+the arcade and finishes at West Depot. Sprinting wears the packing and
+can end the delivery. The four-pill HUD shows packing integrity and the
+active checkpoint saves it. Chrome completed the walking route in 39.9
+of 44 seconds. All 34 district tests and static build passed, including
+engine coverage of packing wear and failure. Browser reload, failure
+and the Gold target remain unverified.
+
 A six-metre pedestrian passage now connects the arcade directly to the
 plaza. The two building footprints, walking collision and map agree on
 the opening. Chrome at 960 × 540 walked straight through from under the

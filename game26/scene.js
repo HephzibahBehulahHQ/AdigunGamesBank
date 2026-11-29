@@ -1208,7 +1208,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     cargoX = run.x;
     cargoZ = run.z;
     if (crate.visible) {
-      const strapColor = run.route.fragile ? '#b8822c' : '#293034';
+      const strapColor = run.route.fragile || run.route.cargoSprintLimit ? '#b8822c' : '#293034';
       for (const strap of straps) strap.color.set(strapColor);
     }
     if (carrying) {
