@@ -6,6 +6,8 @@ const argument = $("#argument");
 const result = $("#result");
 const finish = $("#finish");
 const help = $("#studio-help");
+const canvas = $("#score-stage");
+let scoreStage;
 let game = makeDebate();
 let currentResult = result;
 
@@ -32,6 +34,7 @@ function renderMetrics(selector, score) {
 }
 
 function render() {
+  scoreStage?.show(game.history[0]);
   $("#round").textContent = game.round;
   $("#player-wins").textContent = game.wins.player;
   $("#ai-wins").textContent = game.wins.ai;
@@ -115,3 +118,15 @@ function reset() {
 $("#restart").addEventListener("click", reset);
 $("#again").addEventListener("click", reset);
 render();
+if (window.WebGL2RenderingContext) {
+  import("./scene.js").then(({ createScoreStage }) => {
+    canvas.hidden = false;
+    scoreStage = createScoreStage(canvas);
+    scoreStage.show(game.history[0]);
+  }).catch(() => { canvas.hidden = true; });
+  canvas.addEventListener("stage-lost", () => {
+    scoreStage?.dispose();
+    scoreStage = undefined;
+    canvas.hidden = true;
+  });
+}
