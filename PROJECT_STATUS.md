@@ -1,14 +1,33 @@
 # Adigun Game Bank — current project status
 
-## APEX Strategy 3D integration
+## World Football campaign save fix
+
+[PR #51](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/pull/51)
+passed [candidate CI](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46234679869)
+and merged at `50dd7b0c170ef3f7a6b41c267141828582e9ba5a`.
+Ten local resilience tests covered both campaign keys and failed or silent
+international writes with a valid club save present.
+[Main CI](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46235846405)
+and [publication](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46236783995)
+passed. On 2026-11-29, the production studio markup, stylesheet, game script
+and scene matched the build manifest and inspected source. In a 390 × 844
+Windows Chrome guest trial, the club-to-international switch, WebGL 2
+kickoff, shot and zero page scrolling passed. A qualifying win and save
+were not exercised in production.
+
+## APEX Strategy 3D production release
 
 [PR #42](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/pull/42)
 passed [candidate CI](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46233553272)
 and merged at `7c12585ee350727f123328eb298209894b347794`.
 [Main CI](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46234580269)
-and production verification are pending. The candidate rendered an actual
-3840 × 2160 drawing buffer in Windows Chrome. Sustained performance remains
-unverified.
+and [publication](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46235719427)
+passed. The production markup, stylesheet, game script, scene and shared
+renderer matched the build manifest and inspected source. On 2026-11-29,
+a 390 × 844 Windows Chrome guest trial verified the native WebGL 2 buffer,
+trackside replay, all ten laps, restart and zero page scrolling. The
+candidate also rendered an actual 3840 × 2160 buffer in Chrome. Sustained
+high-resolution performance remains unverified.
 
 ## Last Signal 3D production release
 
