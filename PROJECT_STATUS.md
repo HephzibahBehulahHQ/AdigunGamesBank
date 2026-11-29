@@ -1,5 +1,37 @@
 # Adigun Game Bank — current project status
 
+## APEX Strategy 3D integration
+
+[PR #42](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/pull/42)
+passed [candidate CI](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46233553272)
+and merged at `7c12585ee350727f123328eb298209894b347794`.
+[Main CI](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46234580269)
+and production verification are pending. The candidate rendered an actual
+3840 × 2160 drawing buffer in Windows Chrome. Sustained performance remains
+unverified.
+
+## Last Signal 3D production release
+
+[PR #50](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/pull/50)
+published the WebGL terrain at revision
+`18cbf0de711e3c884ac5641f395d9872959a77ac`.
+[Main CI](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46233288670)
+and [publication](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46234207419)
+passed. On 2026-11-29 the production manifest and source matched the studio
+markup, CSS, game script and scene. A Windows Chrome guest trial verified
+the native 390 × 844 WebGL 2 buffer, touch input and zero page scrolling.
+
+## Billionaire Challenge 3D production release
+
+[PR #49](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/pull/49)
+published the WebGL prize ladder at revision
+`8b0241706b2d49e1154c1dad3a6ae2b774219a01`.
+[Main CI](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46231519238)
+and [publication](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46232452233)
+passed. Production markup, CSS, game script and scene matched the verified
+manifest. In a 320 × 568 Windows Chrome guest trial, £100 was banked on
+the active prize rung and remained after reload.
+
 ## Debate Arena 3D production release
 
 [PR #48](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/pull/48)

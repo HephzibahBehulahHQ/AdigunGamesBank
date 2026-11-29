@@ -5,7 +5,8 @@ import { buildFootballScene } from './scene.js';
 
 const $ = id => document.getElementById(id);
 const canvas = $('pitch'), held = new Set();
-const saves = { club: campaign('football'), international: campaign('football-international') };
+const campaignIds = { club: 'football', international: 'football-international' };
+const saves = { club: campaign(campaignIds.club), international: campaign(campaignIds.international) };
 let save = saves.club;
 let match = createMatch(save.unlocked), queued = {}, touchSprint = false, lastTime = null, lastUI = -1, lastTactical = -1, lastEvent = -1, lastRoster = -1, recorded = false;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -28,7 +29,8 @@ function message(text) {
 }
 function progressSaved() {
   try {
-    const stored = JSON.parse(globalThis.localStorage.getItem('adigun.campaign.v1.football') || 'null');
+    const id = campaignIds[match.config.competition];
+    const stored = JSON.parse(globalThis.localStorage.getItem(`adigun.campaign.v1.${id}`) || 'null');
     return validCampaignSave(stored) && stored.completed >= save.completed;
   } catch { return false; }
 }

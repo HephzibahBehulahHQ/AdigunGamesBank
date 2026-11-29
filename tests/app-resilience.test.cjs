@@ -35,7 +35,7 @@ async function loadApp(game, { writeFails = false, readFails = false, completed 
   };
   const context = vm.createContext({
     ...football, ...bible, ...circuits, validLevel, validCampaignSave,
-    createMatch(level) { const state = football.createMatch(level); if (completed) { state.phase = 'fulltime'; state.qualified = true; state.winner = 'home'; state.score = [1, 0]; } return state; },
+    createMatch(level, competition) { const state = football.createMatch(level, competition); if (completed) { state.phase = 'fulltime'; state.qualified = true; state.winner = 'home'; state.score = [1, 0]; } return state; },
     createGame(level) { const state = bible.createGame(level); if (completed) { state.phase = 'won'; state.hits = 3; state.throws = 3; } return state; },
     campaign: (id, supplied) => campaign(id, supplied || storage),
     localStorage: storage, window,
@@ -64,6 +64,24 @@ async function loadApp(game, { writeFails = false, readFails = false, completed 
     }
   };
 }
+
+test('international football confirms its own save without trusting a club save', async () => {
+  const key = 'adigun.campaign.v1.football-international';
+  const clubKey = 'adigun.campaign.v1.football';
+  for (const silentWriteKeys of [[], [key]]) {
+    const app = await loadApp('game11', { completed: true, silentWriteKeys });
+    app.get('competition').value = 'international';
+    app.trigger('competition', 'change');
+    assert.ok(app.values.has(clubKey));
+    if (silentWriteKeys.length) {
+      assert.equal(app.values.has(key), false);
+      assert.match(app.get('overlay-copy').textContent, /session only/);
+    } else {
+      assert.equal(JSON.parse(app.values.get(key)).completed, 1);
+      assert.match(app.get('overlay-copy').textContent, /saved on this device/);
+    }
+  }
+});
 
 test('Electronicer retains and redraws its renderer after a cached history return', async () => {
   const app = await loadApp('game3');
