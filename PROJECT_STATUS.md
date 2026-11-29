@@ -18,6 +18,9 @@ fixture rendered the pin on and off with zero WebGL errors.
 The district map now shows heading with a cyan arrow and a compass
 direction in its text. Chrome at 320 × 568 verified that turning east
 updated the direction, and waypoint selection and movement still worked.
+A separate 320 × 568 Chrome emulated-touch run set and cleared a waypoint,
+held the Forward control, verified movement on the map, and returned to
+the workshop contract without page scrolling.
 
 ## Adigun City traffic signal checkpoint
 
