@@ -1,5 +1,14 @@
 # Adigun Game Bank — current project status
 
+## Adigun City contract resume
+
+An active delivery restores its selected contract, last stop, remaining
+time, position and facing after reload. Entering free roam or reaching a
+result clears the active delivery checkpoint. Chrome at 680 × 420 picked
+up at the depot, reloaded with the Workshop target and elapsed time intact,
+then verified that free roam cleared the checkpoint. The static build
+and all 21 district tests passed.
+
 ## Adigun City native 16K measurement
 
 Rebuilt exact-culling revision `6e0701a` and compared two dusk rides to

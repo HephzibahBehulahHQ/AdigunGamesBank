@@ -146,6 +146,19 @@ export function restoreDistrictRoam(run, checkpoint) {
   return true;
 }
 
+export function restoreDistrictContract(run, checkpoint) {
+  if (!checkpoint || ![checkpoint.x, checkpoint.z, checkpoint.yaw, checkpoint.seconds].every(Number.isFinite) ||
+      !walkable(checkpoint.x, checkpoint.z) || !Number.isInteger(checkpoint.stop) ||
+      checkpoint.stop < 0 || checkpoint.stop >= run.route.stops.length ||
+      checkpoint.seconds < 0 || checkpoint.seconds >= run.route.time ||
+      (checkpoint.stop === 0 && checkpoint.seconds !== 0)) return false;
+  Object.assign(run, {
+    x: checkpoint.x, z: checkpoint.z, stop: checkpoint.stop, seconds: checkpoint.seconds,
+    mission: checkpoint.stop === 0 ? 'collect' : 'deliver'
+  });
+  return true;
+}
+
 function openAt(x, z, { traffic, pedestrians }) {
   return walkable(x, z)
     && !traffic.some(car => Math.abs(car.x - x) < CAR.halfLength + RADIUS && Math.abs(car.z - z) < CAR.halfWidth + RADIUS)

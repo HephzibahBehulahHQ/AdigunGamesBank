@@ -1,4 +1,4 @@
-import { acceptDistrictContract, CONTRACTS, createDistrictRun, CROSSINGS, DISTRICT, districtCanSprint, districtShuttleRoutes, districtTarget, districtWalkingRoute, exploreDistrict, interactInDistrict, LANDMARKS, moveInDistrict, nearbyContract, nearbyLandmark, PARK_BEDS, restoreDistrictRoam, SHUTTLE_ROUTES } from './engine.js';
+import { acceptDistrictContract, CONTRACTS, createDistrictRun, CROSSINGS, DISTRICT, districtCanSprint, districtShuttleRoutes, districtTarget, districtWalkingRoute, exploreDistrict, interactInDistrict, LANDMARKS, moveInDistrict, nearbyContract, nearbyLandmark, PARK_BEDS, restoreDistrictContract, restoreDistrictRoam, SHUTTLE_ROUTES } from './engine.js';
 import { createDistrictScene } from './scene.js';
 
 const byId = id => document.getElementById(id);
@@ -14,6 +14,7 @@ const contractKey = 'adigun-city-contract';
 const bestTimesKey = 'adigun-city-best-times';
 const discoveriesKey = 'adigun-city-discoveries';
 const roamKey = 'adigun-city-roam';
+const runKey = 'adigun-city-active-run';
 const routeSelect = byId('contract-select');
 const headings = ['south', 'southeast', 'east', 'northeast', 'north', 'northwest', 'west', 'southwest'];
 const waypointSelect = byId('waypoint-select');
@@ -45,13 +46,39 @@ let navigation;
 let ride;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let savedRoam;
-let nextRoamSave = 0;
+let nextSave = 0;
 try {
   savedRoam = localStorage.getItem(roamKey);
   const checkpoint = JSON.parse(savedRoam);
   if (restoreDistrictRoam(run, checkpoint)) yaw = checkpoint.yaw % (Math.PI * 2);
 } catch {}
+if (run.mission !== 'roam') {
+  try {
+    const checkpoint = JSON.parse(localStorage.getItem(runKey));
+    if (Number.isInteger(checkpoint?.contract) && checkpoint.contract >= 0 && checkpoint.contract <= unlocked) {
+      const candidate = createDistrictRun(checkpoint.contract);
+      if (restoreDistrictContract(candidate, checkpoint)) {
+        run = candidate;
+        contract = checkpoint.contract;
+        yaw = checkpoint.yaw % (Math.PI * 2);
+      }
+    }
+  } catch {}
+}
 const modalOpen = () => help.open || result.open || map.open || offer.open;
+
+function saveProgress() {
+  if (run.mission === 'roam') {
+    saveRoam();
+    return;
+  }
+  try {
+    if (run.mission === 'collect' || run.mission === 'deliver') {
+      const { x, z, stop, seconds } = run;
+      localStorage.setItem(runKey, JSON.stringify({ contract, x, z, yaw, stop, seconds }));
+    } else localStorage.removeItem(runKey);
+  } catch {}
+}
 
 function saveRoam() {
   if (run.mission !== 'roam' || ride) return;
@@ -148,7 +175,10 @@ function interact() {
   if (!interactInDistrict(run)) return;
   renderHud();
   if (run.mission === 'delivered') conclude('Delivery complete');
-  else scene.draw(run, yaw);
+  else {
+    saveProgress();
+    scene.draw(run, yaw);
+  }
 }
 
 function stepShuttle(seconds) {
@@ -300,6 +330,7 @@ map.addEventListener('close', () => {
 
 function conclude(title) {
   pressed.clear();
+  saveProgress();
   byId('result-title').textContent = title;
   const delivered = run.mission === 'delivered';
   byId('result-time').hidden = !delivered;
@@ -354,9 +385,9 @@ function frame(time) {
       lastTrafficDraw = time;
     }
     if (run.mission === 'expired') conclude('Delivery time expired');
-    if (run.mission === 'roam' && time >= nextRoamSave) {
-      saveRoam();
-      nextRoamSave = time + 2000;
+    if (time >= nextSave) {
+      saveProgress();
+      nextSave = time + 2000;
     }
   }
   requestAnimationFrame(frame);
@@ -388,9 +419,9 @@ addEventListener('keydown', event => {
 });
 addEventListener('keyup', event => pressed.delete(event.key.toLowerCase()));
 addEventListener('blur', () => pressed.clear());
-addEventListener('pagehide', saveRoam);
+addEventListener('pagehide', saveProgress);
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) saveRoam();
+  if (document.hidden) saveProgress();
   previousTime = undefined;
   pressed.clear();
 });
@@ -448,12 +479,14 @@ function restartContract(nextContract) {
   yaw = 0;
   sprint = false;
   sprintButton.setAttribute('aria-pressed', 'false');
+  saveProgress();
   scene?.draw(run, yaw);
   renderHud();
   canvas.focus();
 }
 function enterFreeRoam() {
   pressed.clear();
+  try { localStorage.removeItem(runKey); } catch {}
   exploreDistrict(run);
   saveRoam();
   renderHud();
@@ -467,6 +500,7 @@ function startContract(nextContract) {
     return;
   }
   contract = nextContract;
+  saveProgress();
   renderHud();
   scene?.draw(run, yaw);
   canvas.focus();
