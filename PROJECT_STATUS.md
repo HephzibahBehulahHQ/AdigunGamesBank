@@ -192,12 +192,19 @@ Sustained native 16K remains open.
 
 ## Adigun City automatic shuttle pause
 
+Free-roam shuttle rides now restore their destination, route position,
+camera mode and walking waypoint after reload. Chrome verified the
+Clinic to South Plaza ride, overhead view, preserved South Overlook
+waypoint and return to Clinic. Timed ride recovery also passed again,
+with Workshop Service Dispatch finishing in 21.1 seconds.
+All 46 district tests and the static build passed.
+
 Timed automatic rides now save the current route segment, position,
 remaining clock state and camera. The boarding snapshot is the fallback
 if a transit record is absent or invalid. Chrome reloaded after opening
 the in-ride map, resumed at the matching route distance and finished
 Workshop Service Dispatch in 20.9 seconds. All 46 district tests and
-the static build passed. Free-roam ride reload remains unverified.
+the static build passed.
 
 Automatic rides now show remaining distance in the HUD. Chrome
 verified it decreased during travel and matched the paused map.

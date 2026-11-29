@@ -105,6 +105,7 @@ try {
     restoreView(checkpoint);
     if (checkpoint.waypoint === parkedWaypointName) run.waypoint = { ...parkedShuttle, name: parkedWaypointName };
     if (checkpoint.waypoint === WORKSHOP_SERVICE_POINT.name) run.waypoint = WORKSHOP_SERVICE_POINT;
+    restoreAutomaticRide(checkpoint);
   }
 } catch {}
 if (run.mission === 'roam') run.parkedShuttle = parkedShuttle;
@@ -133,12 +134,9 @@ function saveProgress() {
     if (run.mission === 'collect' || run.mission === 'deliver') {
       const { stop, seconds, stamina, inspection, cargoStress, servicePanel } = run;
       const view = { x: run.x, z: run.z, yaw, pitch };
-      const transit = ride && boardingView ? {
-        ...view, seconds, remaining: ride.length, speed: run.shuttleSpeed,
-        arrivalPause, overhead: Boolean(run.overhead)
-      } : undefined;
       localStorage.setItem(runKey, JSON.stringify({
-        contract, ...view, stop, seconds, stamina, inspection, cargoStress, servicePanel, ...boardingView, transit
+        contract, ...view, stop, seconds, stamina, inspection, cargoStress, servicePanel,
+        ...boardingView, transit: automaticRideCheckpoint(view)
       }));
     } else localStorage.removeItem(runKey);
   } catch {}
@@ -152,8 +150,9 @@ function recordLandmark() {
 }
 
 function saveRoam() {
-  if (run.mission !== 'roam' || run.riding) return;
-  const data = JSON.stringify({ x: run.x, z: run.z, yaw: yaw % (Math.PI * 2), pitch, waypoint: run.waypoint?.name });
+  if (run.mission !== 'roam' || (run.riding && !ride)) return;
+  const view = { x: run.x, z: run.z, yaw: yaw % (Math.PI * 2), pitch };
+  const data = JSON.stringify({ ...view, ...boardingView, waypoint: run.waypoint?.name, transit: automaticRideCheckpoint(view) });
   if (data === savedRoam) return;
   try {
     localStorage.setItem(roamKey, data);
@@ -608,14 +607,25 @@ function remainingShuttleMetres() {
   return ride?.length ? Math.ceil(distanceBetween(run, ride[0]) + walkingLength(ride)) : 0;
 }
 
+function automaticRideCheckpoint(view) {
+  if (!ride || !boardingView) return undefined;
+  return {
+    ...view, seconds: run.seconds, remaining: ride.length, speed: run.shuttleSpeed,
+    arrivalPause, overhead: Boolean(run.overhead), destination: rideDestination.name
+  };
+}
+
 function restoreAutomaticRide(checkpoint) {
   const state = checkpoint.transit;
-  if (!state || run.mission !== 'deliver' ||
-      ![state.x, state.z, state.yaw, state.seconds, state.speed, state.arrivalPause].every(Number.isFinite) ||
+  const timed = run.mission === 'deliver';
+  if (!state || (!timed && run.mission !== 'roam') ||
+      ![state.x, state.z, state.yaw, state.speed, state.arrivalPause].every(Number.isFinite) ||
       !Number.isInteger(state.remaining) || state.remaining < 0 ||
-      state.seconds < run.seconds || state.seconds >= run.route.time ||
+      (timed && (!Number.isFinite(state.seconds) || state.seconds < run.seconds || state.seconds >= run.route.time)) ||
       state.speed < 0 || state.speed > 10 || state.arrivalPause < 0 || state.arrivalPause > .35) return;
-  const route = districtShuttleRoutes(run)[0];
+  const routes = districtShuttleRoutes(run);
+  const route = timed && state.destination === undefined ? routes[0]
+    : routes.find(path => path.at(-1).name === state.destination);
   if (!route || state.remaining > route.length) return;
   const index = route.length - state.remaining;
   const from = route[index - 1] ?? run;
@@ -625,7 +635,7 @@ function restoreAutomaticRide(checkpoint) {
   ride = route.slice(index);
   rideDestination = route.at(-1);
   arrivalPause = state.arrivalPause;
-  Object.assign(run, { x: state.x, z: state.z, seconds: state.seconds, riding: true,
+  Object.assign(run, { x: state.x, z: state.z, seconds: timed ? state.seconds : run.seconds, riding: true,
     shuttleSpeed: state.speed, shuttleSteering: 0, overhead: state.overhead === true });
   restoreView(state);
 }
@@ -1513,7 +1523,7 @@ offer.addEventListener('close', () => {
     saveProgress();
     ride = route;
     rideDestination = route.at(-1);
-    if (run.mission === 'deliver') boardingView = { x: run.x, z: run.z, yaw, pitch, seconds: run.seconds };
+    boardingView = { x: run.x, z: run.z, yaw, pitch, seconds: run.seconds };
     arrivalPause = .35;
     run.shuttleSpeed = 0;
     run.shuttleSteering = 0;
