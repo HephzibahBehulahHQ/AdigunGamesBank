@@ -192,6 +192,14 @@ Sustained native 16K remains open.
 
 ## Adigun City western shuttle corridor
 
+On 8e1aa74, visible Chrome on Intel Arc 140T / ANGLE D3D11
+completed Overlook Survey Equipment in 15.6 seconds, unlocked
+Clinic Instrument Transfer through the results screen, and earned
+Gold in 30.2 seconds. The drawing buffer remained 15,360 × 8,640.
+A new regression test covers the inspection gate before the second
+shuttle. All 47 district tests passed. Sustained frame delivery is
+still unverified.
+
 Clinic Instrument Transfer is the fifteenth authored contract. It
 uses fragile cargo, a South Plaza inspection and two shuttle legs
 under one deadline. Chrome started with the contract unlocked, checked
