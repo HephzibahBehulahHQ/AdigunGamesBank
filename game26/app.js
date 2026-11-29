@@ -35,6 +35,7 @@ try {
 } catch {}
 const freeWorkshopPanel = restoreWorkshopPanel(savedWorkshop?.panel);
 let panel = freeWorkshopPanel;
+let workshopViewDirty = false;
 let workshopPowered = legacyWorkshopPower || savedWorkshop?.powered === true || freeWorkshopPanel.step === 2;
 
 function saveWorkshop() {
@@ -962,6 +963,8 @@ function openWorkshopPanel(activePanel) {
   pressed.clear();
   releaseMouse();
   panel = activePanel;
+  run.workshopServicing = activePanel !== freeWorkshopPanel;
+  workshopViewDirty = true;
   renderWorkshopPanel();
   workshopPanel.returnValue = '';
   workshopPanel.showModal();
@@ -978,6 +981,8 @@ function openFreeWorkshopPanel() {
 
 workshopPanel.addEventListener('close', () => {
   panel = freeWorkshopPanel;
+  run.workshopServicing = false;
+  workshopViewDirty = false;
   previousTime = undefined;
   canvas.focus();
 });
@@ -1004,6 +1009,7 @@ byId('workshop-confirm').addEventListener('click', () => {
   if (panel.step === 2) {
     workshopPowered = true;
     scene?.setWorkshopPower(true);
+    workshopViewDirty = true;
   }
   saveWorkshop();
   renderWorkshopPanel();
@@ -1012,6 +1018,7 @@ byId('workshop-confirm').addEventListener('click', () => {
 
 function frame(time) {
   if (!scene) return;
+  if (workshopViewDirty && workshopPanel.open) workshopViewDirty = !scene.draw(run, yaw, pitch);
   syncStreetSound(time);
   const elapsed = previousTime === undefined ? 0 : (time - previousTime) / 1000;
   previousTime = time;

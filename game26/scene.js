@@ -1313,8 +1313,9 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
       pendingFrame = undefined;
     }
     const inspecting = Boolean(run.inspection);
+    const servicing = Boolean(run.workshopServicing);
     workshopLight.visible = dusk && panelLamp.material.emissiveIntensity > 0;
-    const carrying = run.mission === 'deliver' && !run.riding && !inspecting;
+    const carrying = run.mission === 'deliver' && !run.riding && !inspecting && !servicing;
     const sameRun = run === lastDrawnRun;
     const movement = sameRun ? Math.hypot(run.x - cargoX, run.z - cargoZ) : 0;
     const cargoTravel = crate.parent === camera && crate.visible && carrying ? movement : 0;
@@ -1362,7 +1363,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
       updateSpeed(Math.abs(run.shuttleSpeed));
       wheelPivot.rotation.z = run.shuttleSteering ?? 0;
     }
-    const placed = run.mission === 'collect' || run.mission === 'delivered' || inspecting;
+    const placed = run.mission === 'collect' || run.mission === 'delivered' || inspecting || servicing;
     crate.visible = carrying || placed;
     const cargoParent = placed ? scene : player.root.visible && carrying ? player.root : camera;
     if (crate.parent !== cargoParent) {
@@ -1393,8 +1394,10 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     } else {
       cargoStride = cargoSway = 0;
       if (placed) {
-        const stop = inspecting ? inspectionShelf : districtTarget(run);
-        crate.position.set(stop.x, (inspecting ? inspectionShelf.y : districtWalkingHeight(stop.x, stop.z)) + .126, stop.z);
+        const bench = WORKSHOP_BAY_SOLIDS[2];
+        const stop = servicing ? { x: (bench.x0 + bench.x1) / 2, y: .904, z: (bench.z0 + bench.z1) / 2 - .65 }
+          : inspecting ? inspectionShelf : districtTarget(run);
+        crate.position.set(stop.x, (stop.y ?? districtWalkingHeight(stop.x, stop.z)) + .126, stop.z);
         crate.rotation.z = 0;
       }
     }
@@ -1445,6 +1448,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
       pendingFrame = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
       gl.flush();
     }
+    return true;
   }
   const resize = new ResizeObserver(() => { if (currentRun) draw(currentRun, currentYaw, currentPitch); });
   resize.observe(canvas);

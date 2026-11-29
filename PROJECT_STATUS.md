@@ -2,6 +2,12 @@
 
 ## Adigun City Workshop service task
 
+The service kit now sits on the bench while the courier works at the
+panel. A scene refresh displays the bench and power state without
+advancing the delivery clock. Chrome verified the kit on the bench,
+back in hand when leaving the panel, and handed over after 21.3 seconds.
+All 42 district tests and static build passed.
+
 Workshop Service Dispatch now routes the player into the covered bay
 for the panel checks and back to the entrance for handover. The shuttle
 still stops at the entrance. Chrome completed pickup, shuttle travel,
