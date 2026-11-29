@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Shelter at Thebez</title>
+  <link rel="stylesheet" href="studio.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+<main id="studio" aria-label="The Shelter at Thebez">
+  <canvas id="district" aria-hidden="true"></canvas>
+  <div class="hud" aria-label="Shelter progress">
+    <span title="Round">◷ <b id="round"></b></span>
+    <span title="Residents sheltered">⌂ <b id="sheltered"></b></span>
+  </div>
+  <button id="help-open" aria-label="Help" aria-haspopup="dialog">?</button>
+  <div class="dock" aria-label="Passage assignments">
+    <div id="routes"></div>
+    <button id="advance" aria-label="Advance round" title="Advance round">→</button>
+  </div>
+  <p id="status" class="sr-only" role="status"></p>
+  <dialog id="help" aria-labelledby="help-title">
+    <h1 id="help-title">The Shelter at Thebez</h1>
+    <p>In <a href="https://ebible.org/eng-web/JDG09.htm">Judges 9:50–51</a>, residents flee to a tower. This original scenario imagines the routes they might take. The map, people counts and timetable are gameplay.</p>
+    <p>Each numbered passage matches a tile. Press a tile to add one resident up to that passage’s capacity. Press it again at capacity to clear it. The map shows how many residents remain at each stop.</p>
+    <p>Advance the round to move your assigned residents. They can travel one passage per round. Get all 24 to the shelter within six rounds.</p>
+    <form method="dialog"><button>Close</button></form>
+  </dialog>
+  <dialog id="result" aria-labelledby="result-title">
+    <h2 id="result-title"></h2>
+    <p id="result-count"></p>
+    <form method="dialog"><button id="retry">Try again</button></form>
+  </dialog>
+</main>
+</body>
+</html>
