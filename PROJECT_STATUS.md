@@ -2,6 +2,12 @@
 
 ## Adigun City Northbound Glassware
 
+Pickup, check-in and delivery now play distinct original audio cues.
+The Help checkbox saves the player's sound preference. Chrome touch
+completed Northbound Glassware in 29.1 seconds and verified the expected
+Web Audio oscillator sequence for all three actions. The static build
+and all 21 district tests passed. Speaker output was not measured.
+
 The delivery map lists completed, current and upcoming stops and marks
 them on the district map. At 320 × 568 Chrome touch verified the itinerary
 before and after a North Station check-in and no dialog overflow. The

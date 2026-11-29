@@ -9,6 +9,7 @@ const offer = byId('offer');
 const offerContract = byId('offer-contract');
 const lighting = byId('lighting');
 const quality = byId('quality');
+const audioEnabled = byId('delivery-audio');
 const map = byId('district-map');
 const sprintButton = byId('sprint');
 const pressed = new Set();
@@ -20,6 +21,7 @@ const discoveriesKey = 'adigun-city-discoveries';
 const roamKey = 'adigun-city-roam';
 const runKey = 'adigun-city-active-run';
 const graphicsKey = 'adigun-city-graphics';
+const audioKey = 'adigun-city-delivery-audio';
 const routeSelect = byId('contract-select');
 const headings = ['south', 'southeast', 'east', 'northeast', 'north', 'northwest', 'west', 'southwest'];
 const waypointSelect = byId('waypoint-select');
@@ -161,6 +163,35 @@ function showText(id, value) {
   if (node.textContent !== value) node.textContent = value;
 }
 
+let deliveryAudio;
+function playDeliveryCue(action) {
+  if (!audioEnabled.checked || !globalThis.AudioContext) return;
+  try {
+    deliveryAudio ??= new AudioContext();
+    const context = deliveryAudio;
+    const cues = { 'Pick up': [330], 'Check in': [330, 440], Deliver: [440, 554, 659] };
+    const play = () => {
+      if (!audioEnabled.checked) return;
+      for (const [index, frequency] of cues[action].entries()) {
+        const start = context.currentTime + index * .07;
+        const oscillator = context.createOscillator();
+        const gain = context.createGain();
+        oscillator.type = 'sine';
+        oscillator.frequency.value = frequency;
+        gain.gain.setValueAtTime(.001, start);
+        gain.gain.exponentialRampToValueAtTime(.065, start + .012);
+        gain.gain.exponentialRampToValueAtTime(.001, start + .12);
+        oscillator.connect(gain).connect(context.destination);
+        oscillator.onended = () => { oscillator.disconnect(); gain.disconnect(); };
+        oscillator.start(start);
+        oscillator.stop(start + .13);
+      }
+    };
+    if (context.state === 'running') play();
+    else context.resume().then(play).catch(() => {});
+  } catch {}
+}
+
 function interact() {
   if (!scene || modalOpen() || ride) return;
   const local = nearbyContracts(run, unlocked);
@@ -186,7 +217,9 @@ function interact() {
     byId('offer-title').focus();
     return;
   }
-  if (!interactInDistrict(run)) return;
+  const action = districtDeliveryAction(run);
+  if (!action || !interactInDistrict(run)) return;
+  playDeliveryCue(action);
   renderHud();
   if (run.mission === 'delivered') conclude('Delivery complete');
   else {
@@ -433,6 +466,10 @@ function graphicsUnavailable() {
 canvas.addEventListener('stage-lost', graphicsUnavailable);
 let graphics;
 try { graphics = JSON.parse(localStorage.getItem(graphicsKey)); } catch {}
+try { audioEnabled.checked = localStorage.getItem(audioKey) !== 'off'; } catch {}
+audioEnabled.addEventListener('change', () => {
+  try { localStorage.setItem(audioKey, audioEnabled.checked ? 'on' : 'off'); } catch {}
+});
 lighting.value = graphics?.lighting === 'dusk' ? 'dusk' : 'day';
 try {
   scene = createDistrictScene(canvas, {
