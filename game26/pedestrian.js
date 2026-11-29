@@ -138,7 +138,7 @@ export function makePedestrians(scene) {
     let strideWeight = 0;
     return {
       root,
-      pose(person, reducedMotion, elapsed) {
+      pose(person, reducedMotion, elapsed, observer) {
         const blend = reducedMotion || elapsed === undefined ? 1 : 1 - Math.exp(-16 * elapsed);
         const strideTarget = person.walking && !reducedMotion ? 1 : 0;
         strideWeight += (strideTarget - strideWeight) * blend;
@@ -148,6 +148,16 @@ export function makePedestrians(scene) {
         const heading = person.yaw ?? (person.axis === 'x' ? person.direction * Math.PI / 2 : person.direction > 0 ? 0 : Math.PI);
         const turn = heading - root.rotation.y;
         root.rotation.y += Math.atan2(Math.sin(turn), Math.cos(turn)) * blend;
+        let glance = 0;
+        if (person.lookTowardPlayer && observer && !reducedMotion) {
+          const dx = observer.x - person.x, dz = observer.z - person.z;
+          const angle = Math.atan2(dx, dz) - root.rotation.y;
+          const relative = Math.atan2(Math.sin(angle), Math.cos(angle));
+          if (dx * dx + dz * dz < 3.2 ** 2 && Math.abs(relative) < Math.PI / 2) {
+            glance = THREE.MathUtils.clamp(relative, -.65, .65);
+          }
+        }
+        headDetail.rotation.y += (glance - headDetail.rotation.y) * blend;
         for (const [index, { hip, knee }] of legs.entries()) {
           const stride = index === 0 ? swing : -swing;
           hip.rotation.x = stride;

@@ -2,6 +2,11 @@
 
 ## Adigun City pedestrian transitions
 
+The workshop technician now glances toward a nearby player in front
+of the bench. Chrome verified the head turn, a stationary torso and
+neutral pose in reduced-motion mode. All 46 district tests and the
+static build passed.
+
 Both head detail levels now use the same vertex color shading for
 the cheeks, ears and jaw. Inspected the workshop technician close-up
 in Chrome WebGL2. All 46 district tests and the static build passed.

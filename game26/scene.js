@@ -1595,7 +1595,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
       tailLamp.emissiveIntensity = car.braking ? 1.8 : dusk ? .45 : .05;
       for (const wheel of wheels) wheel.rotation.z = car.wheelAngle;
     });
-    run.pedestrians.forEach((person, index) => walkers[index].pose(person, reducedMotion.matches, poseElapsed));
+    run.pedestrians.forEach((person, index) => walkers[index].pose(person, reducedMotion.matches, poseElapsed, run.riding ? undefined : run));
     const groundHeight = run.riding ? 0 : districtWalkingHeight(run.x, run.z);
     if (overhead) camera.position.set(run.x - 5 * Math.sin(yaw), 16, run.z - 5 * Math.cos(yaw));
     else if (player.root.visible) camera.position.set(run.x - follow * Math.sin(yaw), groundHeight + 2.45, run.z - follow * Math.cos(yaw));
