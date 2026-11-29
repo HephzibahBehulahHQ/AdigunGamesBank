@@ -2,6 +2,13 @@
 
 ## Adigun City Workshop service task
 
+On `31592e6`, visible Windows Chrome on Intel Arc 140T / ANGLE D3D11
+completed the dusk Workshop Service Dispatch at 15,360 × 8,640 in
+28.0 of 38 seconds. The fixture verified pickup, shuttle travel, the
+kit on the bench during service, and return to handover with no page
+errors. This is one complete native-buffer playthrough. Sustained
+presentation and frame-time qualification remain open.
+
 The service kit now sits on the bench while the courier works at the
 panel. A scene refresh displays the bench and power state without
 advancing the delivery clock. Chrome verified the kit on the bench,
