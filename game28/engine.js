@@ -16,9 +16,16 @@ export const PATHS = Object.freeze([
 ].map(Object.freeze));
 export const DEADLINE = 6;
 export const RESIDENTS = 24;
+export const SCENARIOS = Object.freeze([
+  { title: 'The first groups', market: 13, terraces: 11, rounds: DEADLINE, limits: [4, 2, 2, 4, 3, 4] },
+  { title: 'Narrow stair', market: 11, terraces: 9, rounds: 6, limits: [4, 2, 3, 3, 3, 2] },
+  { title: 'Crowded courtyard', market: 15, terraces: 11, rounds: 7, limits: [3, 4, 2, 4, 2, 4] }
+].map(scenario => Object.freeze({ ...scenario, limits: Object.freeze(scenario.limits) })));
 
-export function createShelterPlan() {
-  return { round: 0, phase: 'planning', groups: { market: 13, terraces: 11, courtyard: 0, stair: 0, shelter: 0 } };
+export function createShelterPlan(stage = 0) {
+  const scenario = SCENARIOS[stage];
+  if (!Number.isInteger(stage) || !scenario) throw new RangeError('Unknown shelter scenario.');
+  return { stage, round: 0, phase: 'planning', groups: { market: scenario.market, terraces: scenario.terraces, courtyard: 0, stair: 0, shelter: 0 } };
 }
 
 export function advanceShelterPlan(state, allocation) {
@@ -28,7 +35,9 @@ export function advanceShelterPlan(state, allocation) {
   }
   const departures = {};
   const arrivals = {};
-  for (const { id, from, to, limit } of PATHS) {
+  const scenario = SCENARIOS[state.stage];
+  for (const [index, { id, from, to }] of PATHS.entries()) {
+    const limit = scenario.limits[index];
     const count = allocation[id] ?? 0;
     if (!Number.isInteger(count) || count < 0 || count > limit) throw new RangeError('Passage capacity exceeded.');
     departures[from] = (departures[from] ?? 0) + count;
@@ -39,6 +48,6 @@ export function advanceShelterPlan(state, allocation) {
     stop, state.groups[stop] + (arrivals[stop] ?? 0) - (departures[stop] ?? 0)
   ]));
   const round = state.round + 1;
-  const phase = groups.shelter === RESIDENTS ? 'sheltered' : round === DEADLINE ? 'incomplete' : 'planning';
-  return { groups, round, phase };
+  const phase = groups.shelter === scenario.market + scenario.terraces ? 'sheltered' : round === scenario.rounds ? 'incomplete' : 'planning';
+  return { stage: state.stage, groups, round, phase };
 }

@@ -25,13 +25,13 @@
     <h1 id="help-title">The Shelter at Thebez</h1>
     <p>In <a href="https://ebible.org/eng-web/JDG09.htm">Judges 9:50–51</a>, residents flee to a tower. This original scenario imagines the routes they might take. The map, people counts and timetable are gameplay.</p>
     <p>Each numbered passage matches a tile. Press a tile to add one resident up to that passage’s capacity. Press it again at capacity to clear it. The map shows how many residents remain at each stop.</p>
-    <p>Advance the round to move your assigned residents. They can travel one passage per round. Get all 24 to the shelter within six rounds.</p>
+    <p>Advance the round to move your assigned residents. They can travel one passage per round. Get everyone to the shelter before the round limit. Later scenarios change which passages can carry the most people.</p>
     <form method="dialog"><button>Close</button></form>
   </dialog>
   <dialog id="result" aria-labelledby="result-title">
     <h2 id="result-title"></h2>
     <p id="result-count"></p>
-    <form method="dialog"><button id="retry">Try again</button></form>
+    <form method="dialog"><button id="retry" value="retry">Try again</button> <button id="continue" value="next" hidden>Next scenario</button></form>
   </dialog>
 </main>
 </body>

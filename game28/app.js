@@ -1,4 +1,4 @@
-import { advanceShelterPlan, createShelterPlan, DEADLINE, PATHS, RESIDENTS, STOPS } from './engine.js';
+import { advanceShelterPlan, createShelterPlan, PATHS, SCENARIOS, STOPS } from './engine.js';
 import { createThebezScene } from './scene.js';
 
 const byId = id => document.getElementById(id);
@@ -23,10 +23,10 @@ town.addEventListener('stage-lost', () => {
   draw();
 });
 
-function available(path) {
+function available(path, index) {
   const otherAssignments = PATHS.filter(other => other.from === path.from && other !== path)
     .reduce((sum, other) => sum + (allocations[other.id] ?? 0), 0);
-  return Math.min(path.limit, state.groups[path.from] - otherAssignments);
+  return Math.min(SCENARIOS[state.stage].limits[index], state.groups[path.from] - otherAssignments);
 }
 
 const tiles = PATHS.map((path, index) => {
@@ -38,7 +38,7 @@ const tiles = PATHS.map((path, index) => {
   button.append(number, count);
   button.addEventListener('click', () => {
     const current = allocations[path.id] ?? 0;
-    allocations[path.id] = current >= available(path) ? 0 : current + 1;
+    allocations[path.id] = current >= available(path, index) ? 0 : current + 1;
     render();
   });
   byId('routes').append(button);
@@ -124,16 +124,17 @@ function render() {
   PATHS.forEach((path, index) => {
     const { button, count } = tiles[index];
     const assigned = allocations[path.id] ?? 0;
-    const capacity = available(path);
+    const capacity = available(path, index);
     count.textContent = assigned;
     button.disabled = capacity === 0 || state.phase !== 'planning';
     button.setAttribute('aria-label', `Passage ${index + 1}, ${STOPS[path.from]} to ${STOPS[path.to]}. ${assigned} of ${capacity} assigned`);
     button.title = `${STOPS[path.from]} → ${STOPS[path.to]}`;
   });
   advance.disabled = state.phase !== 'planning';
-  byId('round').textContent = `${state.round}/${DEADLINE}`;
-  byId('sheltered').textContent = `${state.groups.shelter}/${RESIDENTS}`;
-  byId('status').textContent = `Round ${state.round} of ${DEADLINE}. ${Object.entries(state.groups).map(([stop, count]) => `${STOPS[stop]} ${count}`).join('. ')}.`;
+  const scenario = SCENARIOS[state.stage];
+  byId('round').textContent = `${state.round}/${scenario.rounds}`;
+  byId('sheltered').textContent = `${state.groups.shelter}/${scenario.market + scenario.terraces}`;
+  byId('status').textContent = `${scenario.title}. Round ${state.round} of ${scenario.rounds}. ${Object.entries(state.groups).map(([stop, count]) => `${STOPS[stop]} ${count}`).join('. ')}.`;
   draw();
 }
 
@@ -143,12 +144,15 @@ advance.addEventListener('click', () => {
   render();
   if (state.phase !== 'planning') {
     byId('result-title').textContent = state.phase === 'sheltered' ? 'Everyone reached shelter' : 'The route plan ran out of rounds';
-    byId('result-count').textContent = `${state.groups.shelter} of ${RESIDENTS} residents reached the tower.`;
+    const scenario = SCENARIOS[state.stage];
+    byId('result-count').textContent = `${state.groups.shelter} of ${scenario.market + scenario.terraces} residents reached the tower.`;
+    byId('continue').hidden = state.phase !== 'sheltered' || state.stage + 1 === SCENARIOS.length;
+    result.returnValue = '';
     result.showModal();
   }
 });
 result.addEventListener('close', () => {
-  state = createShelterPlan();
+  state = createShelterPlan(result.returnValue === 'next' ? state.stage + 1 : state.stage);
   render();
   tiles[0].button.focus();
 });
