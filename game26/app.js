@@ -1,4 +1,4 @@
-import { acceptDistrictContract, CONTRACTS, createDistrictRun, CROSSINGS, DISTRICT, districtCanSprint, districtDeliveryAction, districtShuttleRoutes, districtTarget, districtWalkingRoute, exploreDistrict, interactInDistrict, LANDMARKS, moveInDistrict, nearbyContracts, nearbyLandmark, PARK_BEDS, restoreDistrictContract, restoreDistrictRoam, SHUTTLE_ROUTES, SHUTTLE_STOPS, SPRINT_RESERVE } from './engine.js';
+import { acceptDistrictContract, CONTRACTS, createDistrictRun, CROSSINGS, DISTRICT, districtCanSprint, districtDeliveryAction, districtShuttleRoutes, districtTarget, districtWalkingRoute, exploreDistrict, interactInDistrict, LANDMARKS, moveInDistrict, nearbyContracts, nearbyLandmark, NORTH_CROSSING, PARK_BEDS, restoreDistrictContract, restoreDistrictRoam, SHUTTLE_ROUTES, SHUTTLE_STOPS, SPRINT_RESERVE } from './engine.js';
 import { createDistrictScene } from './scene.js';
 
 const byId = id => document.getElementById(id);
@@ -388,6 +388,8 @@ function openMap() {
       ctx.moveTo(x(crossing), y(-8));
       ctx.lineTo(x(crossing), y(8));
     }
+    ctx.moveTo(x(NORTH_CROSSING.x), y(NORTH_CROSSING.z0));
+    ctx.lineTo(x(NORTH_CROSSING.x), y(NORTH_CROSSING.z1));
     ctx.stroke();
     if (run.mission === 'roam') {
       ctx.strokeStyle = '#c7a8f6';

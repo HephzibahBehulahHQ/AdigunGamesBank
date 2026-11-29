@@ -20,6 +20,7 @@ export const PARK_BEDS = Object.freeze([
   Object.freeze({ x: 55, z: 31.5, radius: 4.2 })
 ]);
 export const CROSSINGS = Object.freeze([-66, 26, 67]);
+export const NORTH_CROSSING = Object.freeze({ x: 26, z0: -53.25, z1: -48.8, laneZ: -51.1 });
 export const AVENUE_WALK = Object.freeze({ roadEdge: 8, outerEdge: 11.4, height: .10, rampStart: .006, rampHalfWidth: 1.45 });
 
 export function avenueWalkingHeight(x, z) {
@@ -114,7 +115,7 @@ export function createDistrictRun(contract = 0) {
       { x: 13, z: -4.2, direction: 1, speed: 8 },
       { x: 57, z: 4.2, direction: -1, speed: 8 },
       { x: -13, z: 4.2, direction: -1, speed: 8 },
-      { x: -29, z: -51.1, direction: 1, speed: 8 }
+      { x: -29, z: NORTH_CROSSING.laneZ, direction: 1, speed: 8 }
     ].map(car => ({ ...car, braking: false, wheelAngle: 0 }))
   };
 }
@@ -277,7 +278,12 @@ export function activeCrossing(run) {
 function stepTraffic(run, seconds) {
   const people = [run, ...run.pedestrians];
   const priorityCrossings = people.map(activeCrossing).filter(x => x !== undefined);
+  const north = NORTH_CROSSING;
+  const northWaiting = people.some(person =>
+    Math.abs(person.x - north.x) <= AVENUE_WALK.rampHalfWidth &&
+    person.z >= north.z0 - .6 && person.z <= north.z1 + .6);
   for (const car of run.traffic) {
+    const laneCrossings = car.z === north.laneZ ? (northWaiting ? [north.x] : []) : priorityCrossings;
     const following = run.traffic.some(other => {
       if (other === car || other.z !== car.z) return false;
       const gap = ((other.x - car.x) * car.direction + 2 * TRAFFIC_EDGE) % (2 * TRAFFIC_EDGE);
@@ -286,10 +292,10 @@ function stepTraffic(run, seconds) {
     const yielding = people.some(person => {
       const ahead = (person.x - car.x) * car.direction;
       return Math.abs(car.z - person.z) < CAR.halfWidth + RADIUS && ahead > 0 && ahead < LOOKAHEAD;
-    }) || (Math.abs(car.z) < AVENUE_WALK.roadEdge && priorityCrossings.some(x => {
+    }) || laneCrossings.some(x => {
       const ahead = (x - car.x) * car.direction;
       return ahead > CAR.halfLength + AVENUE_WALK.rampHalfWidth && ahead < 10;
-    }));
+    });
     car.braking = yielding || following;
   }
   for (const car of run.traffic) {

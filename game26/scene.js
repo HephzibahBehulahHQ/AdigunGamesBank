@@ -1,5 +1,5 @@
 import { THREE, box, cylinder, createStage, fitStudioCamera, material } from '../shared/three-stage.js';
-import { activeCrossing, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, CROSSINGS, DEPOT, DISTRICT, districtTarget, districtWalkingHeight, LANDMARKS, PARK, PARK_ACCESS, PARK_BEDS, SHUTTLE_ROUTES, SHUTTLE_STOPS, STATION, STATION_PLATFORM, STATION_RAMP, WAREHOUSE, WAREHOUSE_PALLETS, WORKSHOP } from './engine.js';
+import { activeCrossing, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, CROSSINGS, DEPOT, DISTRICT, districtTarget, districtWalkingHeight, LANDMARKS, PARK, PARK_ACCESS, NORTH_CROSSING, PARK_BEDS, SHUTTLE_ROUTES, SHUTTLE_STOPS, STATION, STATION_PLATFORM, STATION_RAMP, WAREHOUSE, WAREHOUSE_PALLETS, WORKSHOP } from './engine.js';
 import { makePedestrians } from './pedestrian.js';
 
 function masonryTexture() {
@@ -634,6 +634,11 @@ function addNorthStreetMarkings(scene) {
   }
   paint.receiveShadow = true;
   scene.add(paint);
+  const { x, z0, z1 } = NORTH_CROSSING;
+  for (let z = z0 + .25; z < z1; z += .65) {
+    const stripe = box(scene, [2.55, .008, .34], [x, -.005, z], '#d9d7c8', { roughness: .94 });
+    stripe.castShadow = false;
+  }
 }
 
 const inspectionShelf = { x: STATION.x + 2.3, y: 1.07, z: STATION_PLATFORM.z0 + .25 };

@@ -39,13 +39,16 @@ test('warehouse pallets block walking while the central pickup remains open', ()
   assert.ok(run.z < -57.8);
 });
 
-test('northern traffic yields locally and ignores the avenue crossing', () => {
+test('northern traffic yields at North Station and ignores the avenue crossing', () => {
   const run = createDistrictRun();
   const northCar = run.traffic.at(-1);
   northCar.x = 19;
   Object.assign(run, { x: 26, z: -9 });
   moveInDistrict(run, { x: 0, z: 0 }, .1);
   assert.equal(northCar.braking, false);
+  Object.assign(run, { x: 26, z: -53.5 });
+  moveInDistrict(run, { x: 0, z: 0 }, .1);
+  assert.equal(northCar.braking, true);
   Object.assign(run, { x: 24, z: northCar.z });
   moveInDistrict(run, { x: 0, z: 0 }, .1);
   assert.equal(northCar.braking, true);

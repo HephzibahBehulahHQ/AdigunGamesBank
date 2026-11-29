@@ -35,6 +35,12 @@ dialog, screen-reader play or production deployment.
 
 ## Adigun City West Warehouse
 
+The North Station approach now has a marked pedestrian crossing on the
+street and district map. The north-road car yields to waiting players
+at that crossing while keeping its lane rules separate from the avenue.
+Chrome captured the crossing in daylight and dusk. Build and all 25
+district tests passed, including the curb-yield regression.
+
 The northern east-west road now carries a car on a lane outside the
 shuttle path. It yields locally and ignores pedestrian calls on the
 avenue. The road edge markings enclose both paths. Chrome completed
