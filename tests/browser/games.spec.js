@@ -53,6 +53,22 @@ test('Electronicer fuse trips, stays open and can be repaired without a false le
   await page.getByRole('button', { name: 'Power on', exact: true }).click(); await expect(page.locator('#meter-current')).toHaveText('15.000 mA');
 });
 
+test('football switches fixture and keeps club and international progression separate', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('adigun.campaign.v1.football', JSON.stringify({ version: 1, unlocked: 3, completed: 2 }));
+  });
+  await page.goto('/game11/');
+  await page.locator('#help-open').click();
+  await expect(page.locator('#level')).toHaveValue('3');
+  await page.getByLabel('Competition').selectOption('international');
+  await expect(page.locator('#home-team')).toHaveText('Adigun National XI');
+  await expect(page.locator('#opponent')).toHaveText('Merova');
+  await expect(page.locator('#level')).toHaveValue('1');
+  await page.getByLabel('Competition').selectOption('club');
+  await expect(page.locator('#home-team')).toHaveText('Adigun XI');
+  await expect(page.locator('#level')).toHaveValue('3');
+});
+
 test('football renders 4K, accepts movement/shot input, pauses and reaches a full-time result', async ({ page }) => {
   test.setTimeout(300000);
   const errors = []; page.on('pageerror', error => errors.push(error.message));

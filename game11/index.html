@@ -15,7 +15,7 @@
 <main class="game-viewport" id="studio">
   <h1 class="sr-only">World Football</h1>
   <div class="game-play-surface viewport" id="match-viewport">
-          <canvas id="pitch" tabindex="0" aria-label="3D football pitch. You control the highlighted Adigun XI player." aria-describedby="instructions situation"></canvas>
+          <canvas id="pitch" tabindex="0" aria-label="3D football pitch. You control the highlighted home player." aria-describedby="instructions situation"></canvas>
           <div class="match-overlay" id="match-overlay"><h2 id="overlay-title">Your match starts here.</h2><p id="overlay-copy">Read the objective, then press Kick off.</p></div>
         </div>
   <div class="football-readouts" aria-label="Match readings">
@@ -42,7 +42,8 @@
   <dialog id="studio-help" aria-labelledby="help-title">
     <form method="dialog"><button class="football-close" aria-label="Close help" autofocus>×</button></form>
     <h2 id="help-title">Match guide and squad</h2>
-    <p>Adigun XI vs <span id="opponent">Copper Coast XI</span> · Possession: <span id="possession">Adigun XI</span></p>
+    <p><span id="home-team">Adigun XI</span> vs <span id="opponent">Copper Coast XI</span> · Possession: <span id="possession">Adigun XI</span></p>
+    <label>Competition <select id="competition"><option value="club">Club</option><option value="international">International</option></select></label>
     <div class="toolbar">
       <label for="level">Campaign level <input id="level" type="number" min="1" max="1" value="1" aria-describedby="campaign-status"></label>
       <button id="load-level" type="button">Load level</button>

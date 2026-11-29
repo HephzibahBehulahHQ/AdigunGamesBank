@@ -63,6 +63,7 @@ export function buildFootballScene(stage) {
   return {
     playerRoots,
     update(state, dt, reducedMotion = false) {
+      const shirts = state.config.competition === 'international' ? ['#f2eee2', '#96283f'] : ['#2563EB', '#ef7022'];
       for (const model of models.values()) model.root.visible = false;
       for (const p of state.players) {
         if (p.active === false || p.redCard) continue;
@@ -72,7 +73,7 @@ export function buildFootballScene(stage) {
         }
         const m = models.get(p.id), speed = Math.hypot(p.vx, p.vy);
         m.root.visible = true;
-        m.kit.color.set(p.keeper ? (p.team === 0 ? '#D4AF37' : '#22D3EE') : (p.team === 0 ? '#2563EB' : '#ef7022'));
+        m.kit.color.set(p.keeper ? (p.team === 0 ? '#D4AF37' : '#22D3EE') : shirts[p.team]);
         const moving = state.phase === 'live' ? Math.min(1, speed / 4.8) : 0;
         const gait = p.running * 3.1, swing = Math.sin(gait) * 0.65 * moving;
         m.root.position.set(p.x, reducedMotion ? 0 : Math.abs(Math.sin(gait)) * 0.025 * moving, p.y);
