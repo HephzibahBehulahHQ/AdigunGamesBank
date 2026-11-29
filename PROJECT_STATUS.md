@@ -5,7 +5,9 @@
 If WebGL is unavailable, a full-viewport trail profile shows the same
 distance and gate lean as the 3D scene. A 390 × 844 Windows Chrome test
 forced WebGL loss mid-ascent while paused, inspected the fallback frame,
-and resumed movement with the existing controls and state.
+and resumed movement with the existing controls and state. A separate
+Chrome run denied WebGL at startup and verified movement, pause and
+resume directly in the fallback.
 
 ## Samson ascent pause
 
