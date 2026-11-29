@@ -908,7 +908,10 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   scene.add(camera);
   const { cab, updateSpeed, texture: speedometer, wheelPivot } = makeShuttleCab(camera);
   const { crate, straps } = makeCarriedCargo(camera);
-  scene.background = new THREE.Color('#91aebd');
+  // The camera-centered sky covers every pixel left by opaque geometry.
+  // Native 16K can skip clearing the color buffer and still clear depth.
+  if (start16K) stage.renderer.autoClearColor = false;
+  scene.background = start16K ? null : new THREE.Color('#91aebd');
   scene.fog = new THREE.Fog('#91aebd', 72, 200);
   const { sky, uniforms: skyColors } = districtSky(scene, stage.light);
   const asphalt = asphaltMap();
@@ -1038,8 +1041,8 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     nextShadowUpdate = 0;
     dusk = mode === 'dusk';
     occupiedGlass.emissiveIntensity = dusk ? 1.2 : 0;
-    scene.background.set(dusk ? '#554e6e' : '#91aebd');
-    scene.fog.color.copy(scene.background);
+    scene.fog.color.set(dusk ? '#554e6e' : '#91aebd');
+    scene.background?.copy(scene.fog.color);
     ambient.color.set(dusk ? '#adc5ec' : '#d9eeff');
     ambient.intensity = dusk ? .95 : 2.3;
     sun.color.set(dusk ? '#ffc09b' : '#fff4df');

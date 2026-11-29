@@ -1,5 +1,16 @@
 # Adigun Game Bank — current project status
 
+## Adigun City native 16K color clear
+
+Native 16K now lets the camera-centered sky fill the background while
+clearing depth each frame. Four alternating 12-second stationary avenue
+runs in Windows Chrome on Intel Arc 140T / ANGLE D3D11 measured median GPU
+times of 52.3 and 48.1 ms with color clear versus 45.0 and 42.9 ms without it.
+All four used 15,360 × 8,640 buffers. The comparison was daytime only.
+The final code passed all 28 district tests, the static build, and Chrome
+native 16K context recovery during an active delivery. Sustained gameplay
+performance remains unqualified. No production deployment.
+
 ## Adigun City Northbound Glassware
 
 Active saves now restore the remaining inspection time at the register.
