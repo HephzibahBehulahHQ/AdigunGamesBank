@@ -29,6 +29,20 @@ test('manual driving stops at a building and backs away', () => {
   assert.ok(heading > Math.PI);
 });
 
+test('lane traffic stops with a bumper gap behind the manual shuttle', () => {
+  const run = createDistrictRun();
+  exploreDistrict(run);
+  const car = run.traffic[0];
+  Object.assign(run, { x: -30, z: car.z + 1.8, riding: true, driving: true, shuttleSpeed: 0 });
+  Object.assign(car, { x: -37.1, speed: 8 });
+  for (let frame = 0; frame < 8; frame++) driveDistrictVehicle(run, Math.PI / 2, 0, 0, true, .25);
+  assert.equal(car.speed, 0);
+  assert.ok(run.x - car.x >= 2 * CAR.halfLength + .54);
+  run.z -= 5;
+  driveDistrictVehicle(run, Math.PI / 2, 0, 0, true, .25);
+  assert.ok(car.speed > 0);
+});
+
 test('endurance deliveries slow to walking pace when sprint stamina is exhausted', () => {
   const run = createDistrictRun(8);
   Object.assign(run, { x: DEPOT.x, z: DEPOT.z });

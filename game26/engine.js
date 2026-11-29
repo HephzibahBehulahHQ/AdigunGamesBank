@@ -377,7 +377,8 @@ function stepPedestrians(run, seconds) {
     const x = axis === 'x' ? next : person.x, z = axis === 'z' ? next : person.z;
     const vehicleInPath = axis === 'z' && run.traffic.some(car =>
       Math.abs(car.x - x) < CAR.halfLength + WALKER_RADIUS && Math.abs(car.z - z) < CAR.halfWidth + WALKER_RADIUS);
-    person.walking = !vehicleInPath && Math.hypot(x - run.x, z - run.z) >= RADIUS + WALKER_RADIUS;
+    const playerClearance = (run.driving ? CAR.halfLength : RADIUS) + WALKER_RADIUS;
+    person.walking = !vehicleInPath && Math.hypot(x - run.x, z - run.z) >= playerClearance;
     if (!person.walking) continue;
     const position = Math.max(person.min, Math.min(person.max, next));
     person.distance += Math.abs(position - person[axis]);
@@ -393,7 +394,7 @@ export function activeCrossing(run) {
 }
 
 function stepTraffic(run, seconds) {
-  const people = [run, ...run.pedestrians];
+  const people = run.driving ? run.pedestrians : [run, ...run.pedestrians];
   const priorityCrossings = people.map(activeCrossing).filter(x => x !== undefined);
   const north = NORTH_CROSSING;
   const northWaiting = people.some(person =>
@@ -409,6 +410,13 @@ function stepTraffic(run, seconds) {
       if (gap < nearest) {
         nearest = gap;
         leaderSpeed = other.speed;
+      }
+    }
+    if (run.driving && Math.abs(car.z - run.z) < CAR.halfLength + CAR.halfWidth) {
+      const shuttleGap = (run.x - car.x) * car.direction;
+      if (shuttleGap >= 0 && shuttleGap < nearest) {
+        nearest = shuttleGap;
+        leaderSpeed = 0;
       }
     }
     const yielding = people.some(person => {

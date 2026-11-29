@@ -2,6 +2,12 @@
 
 ## Adigun City manual driving
 
+Lane traffic now queues behind the manual shuttle when it overlaps a
+lane, and pedestrians give its body extra clearance. The engine test
+verified stopping with the bumper gap and resuming once the shuttle
+clears the lane. All 36 district tests, static build and the Chrome
+touch driving fixture passed.
+
 Free roam now offers a drivable district shuttle at South Plaza, with
 forward and reverse, speed-dependent steering, braking and a stationary
 exit. It reuses the cabin and overhead camera. Chrome at 960 × 540
