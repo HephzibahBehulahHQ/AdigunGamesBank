@@ -15,23 +15,48 @@ function soleHeight(hip, knee) {
   return center - Math.hypot(LEG.bootHeight * cos, LEG.bootLength * sin);
 }
 
-function createHeadGeometry() {
+function createHeadGeometry(positions = headMesh.positions, indices = headMesh.indices) {
   const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute('position', new THREE.Float32BufferAttribute(headMesh.positions, 3));
-  geometry.setIndex(headMesh.indices);
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setIndex(indices);
   geometry.computeVertexNormals();
   geometry.computeBoundingSphere();
   return geometry;
 }
 
+function simplifyHead(cellSize) {
+  const clusters = new Map(), mapping = [], positions = [];
+  for (let offset = 0; offset < headMesh.positions.length; offset += 3) {
+    const coordinates = headMesh.positions.slice(offset, offset + 3);
+    const key = coordinates.map(value => Math.round(value / cellSize)).join(',');
+    if (!clusters.has(key)) clusters.set(key, { index: clusters.size, total: [0, 0, 0], count: 0 });
+    const cluster = clusters.get(key);
+    coordinates.forEach((value, axis) => { cluster.total[axis] += value; });
+    cluster.count++;
+    mapping.push(cluster.index);
+  }
+  for (const { total, count } of clusters.values()) positions.push(...total.map(value => value / count));
+  const indices = [], faces = new Set();
+  for (let offset = 0; offset < headMesh.indices.length; offset += 3) {
+    const [a, b, c] = headMesh.indices.slice(offset, offset + 3).map(index => mapping[index]);
+    if (a === b || b === c || a === c) continue;
+    const key = [a, b, c].sort((x, y) => x - y).join(',');
+    if (faces.has(key)) continue;
+    faces.add(key);
+    indices.push(a, b, c);
+  }
+  return createHeadGeometry(positions, indices);
+}
+
 function createScalp(head) {
   const normals = head.getAttribute('normal');
-  const positions = headMesh.positions.map((value, index) => value + normals.array[index] * .0016);
+  const positions = head.getAttribute('position').array.map((value, index) => value + normals.array[index] * .0016);
   const scalp = new THREE.BufferGeometry();
   scalp.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   const indices = [];
-  for (let offset = 0; offset < headMesh.indices.length; offset += 3) {
-    const triangle = headMesh.indices.slice(offset, offset + 3);
+  const source = head.getIndex().array;
+  for (let offset = 0; offset < source.length; offset += 3) {
+    const triangle = source.subarray(offset, offset + 3);
     if (triangle.every(index => {
       const y = positions[index * 3 + 1], z = positions[index * 3 + 2];
       return y > .132 + Math.max(0, z) * .65;
@@ -201,10 +226,10 @@ function paintLine(scene, points, height, paint) {
 
 /** All geometry and kit designs are original procedural artwork for this game. */
 export function buildFootballScene(stage) {
-  const { scene } = stage;
-  const head = createHeadGeometry();
+  const { scene, camera } = stage;
+  const head = createHeadGeometry(), distantHead = simplifyHead(.006);
   const face = {
-    head, scalp: createScalp(head),
+    head, scalp: createScalp(head), distantHead, distantScalp: createScalp(distantHead),
     eye: new THREE.SphereGeometry(.0126, 12, 8),
     iris: new THREE.SphereGeometry(.0055, 10, 6).scale(1, 1, .56),
     white: material('#e7dfd0', { roughness: .38, metalness: 0 }),
@@ -307,6 +332,7 @@ export function buildFootballScene(stage) {
         if (part.isInstancedMesh) part.dispose();
       });
       turfMap.dispose();
+      for (const geometry of [face.head, face.scalp, face.distantHead, face.distantScalp]) geometry.dispose();
       for (const texture of jerseyMaps.values()) texture?.dispose();
       jerseyMaps.clear();
     },
@@ -322,6 +348,12 @@ export function buildFootballScene(stage) {
         }
         const m = models.get(p.id), speed = Math.hypot(p.vx, p.vy);
         m.root.visible = true;
+        if (camera) {
+          const distance = Math.hypot(camera.position.x - p.x, camera.position.y - 1.55, camera.position.z - p.y);
+          const distant = distance > (m.head.geometry === face.head ? 34 : 30);
+          m.head.geometry = distant ? face.distantHead : face.head;
+          if (m.scalp) m.scalp.geometry = distant ? face.distantScalp : face.scalp;
+        }
         for (const { hand, glove } of m.hands) {
           hand.visible = !p.keeper;
           glove.visible = p.keeper;
@@ -525,9 +557,9 @@ function makePlayer(face, kitGeometry, team, number, keeper = number === 1) {
   const head = mesh(upperBody,face.head,skin,[0,1.562,0]);
   head.name = 'anatomical-head';
   head.scale.set(.97 + (number % 4) * .02, .98 + ((number + team) % 3) * .02, 1);
-  if ((number + team * 2) % 5) {
-    mesh(head,face.scalp,face.hair[(number + team) % face.hair.length],[0,0,0]);
-  }
+  const scalp = (number + team * 2) % 5
+    ? mesh(head,face.scalp,face.hair[(number + team) % face.hair.length],[0,0,0])
+    : undefined;
   const eyeTransform = new THREE.Matrix4();
   for (const [geometry, surface, depth] of [[face.eye, face.white, .069], [face.iris, face.pupil, .079]]) {
     const pair = new THREE.InstancedMesh(geometry, surface, 2);
@@ -560,7 +592,7 @@ function makePlayer(face, kitGeometry, team, number, keeper = number === 1) {
     thumb.rotation.z = -sign * .32;
     hands.push({ hand, glove });
   }
-  return { root,torso,kit,shirt,hands,leftHip:hips[0],rightHip:hips[1],leftKnee:knees[0],rightKnee:knees[1],
+  return { root,head,scalp,torso,kit,shirt,hands,leftHip:hips[0],rightHip:hips[1],leftKnee:knees[0],rightKnee:knees[1],
     leftArm:arms[0],rightArm:arms[1],leftElbow:elbows[0],rightElbow:elbows[1] };
 }
 

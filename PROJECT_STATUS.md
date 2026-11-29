@@ -2,6 +2,14 @@
 
 ## World Football draft integration
 
+World Football now uses a 3,855-triangle head beyond the distant
+camera threshold and restores the original 7,748-triangle head for
+close views. The scalp follows the selected mesh and the thresholds
+avoid frequent switches. All 48 football tests passed, including
+head geometry switching. The static build and Chrome roster and
+keeper catch renders passed. Native 16K timing remains pending for
+this change.
+
 The skinned limbs now use 20 radial segments instead of 32. Across
 22 starting players, the limb meshes drop from 37,752 to 24,024
 vertices and from 67,584 to 42,240 indexed triangles. Forty-seven

@@ -27,6 +27,23 @@ test('different player builds and head proportions keep standing boots on the sa
   for (const root of visual.playerRoots) assert.ok(Math.abs(lowestBootVertex(root)) < .003);
 });
 
+test('the broadcast camera switches to a simpler head and close views restore the original', () => {
+  const camera = new THREE.PerspectiveCamera();
+  const match = createMatch(1);
+  const player = match.players[0];
+  const visual = buildFootballScene({ scene: new THREE.Scene(), camera });
+  const head = visual.playerRoots[0].getObjectByName('anatomical-head');
+  camera.position.set(player.x, 1.55, player.y + 5);
+  visual.update(match, 0);
+  const original = head.geometry;
+  camera.position.y = 70;
+  visual.update(match, 0);
+  assert.ok(head.geometry.index.count < original.index.count * .7);
+  camera.position.set(player.x, 1.55, player.y + 5);
+  visual.update(match, 0);
+  assert.equal(head.geometry, original);
+});
+
 test('the lower boot stays at pitch height through the standing and sprint poses', () => {
   const visual = buildFootballScene({ scene: new THREE.Scene() });
   const match = createMatch(1, 'international');
