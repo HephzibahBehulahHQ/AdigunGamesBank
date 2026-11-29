@@ -2,6 +2,16 @@
 
 ## Adigun City native 16K measurement
 
+Rebuilt exact-culling revision `6e0701a` and compared two dusk rides to
+the workshop in the same Chrome context, with a return to North Station
+between them. Both completed and saved arrival at native 15,360 × 8,640
+on Intel Arc 140T (ANGLE D3D11) without GL errors or context loss.
+`node test-results/adigun-city-native16k-ride-cache.mjs` measured first
+GPU median/p95 43.2/305.7 ms and repeat 42.0/140.7 ms. Callback p95 fell
+from 1091.6 to 366.8 ms, but programs still increased from 152 to 185
+during the repeat. Cache reuse alone leaves both cold and warm travel
+short of sustained interactive 16K. No renderer change in this checkpoint.
+
 Trialed padding the visible point and spot light counts to powers of two
 with zero-intensity lights. The same instrumented native 16K dusk ride
 finished with 65 programs versus the prior 92. GPU p95 fell from 326.7
