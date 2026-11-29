@@ -196,7 +196,14 @@ The terrain outside the district now uses continuous field colors
 between the road edge and hills. Inspected the east-facing boundary
 and West Depot views in Chrome WebGL2. The playable boundary remains
 at 72 m on each axis. All 47 district tests and the static build
-passed. Native 16K frame timing for the terrain is NOT TESTED.
+passed.
+
+On 22c7ae5, four alternating 8-second fixed dusk views from the
+east edge used 15,360 × 8,640 in Chrome on Intel Arc 140T / ANGLE
+D3D11. GPU medians were 21.4, 21.7, 23.1 and 21.5 ms in run order.
+Draw counts included different shadow-update frames and were not
+used for comparison. No WebGL errors, disjoint queries or context
+loss occurred. Sustained native 16K gameplay remains open.
 
 ## Adigun City western shuttle corridor
 
