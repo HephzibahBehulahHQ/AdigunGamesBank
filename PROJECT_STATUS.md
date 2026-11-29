@@ -6,9 +6,16 @@ The shuttle now offers an optional overhead camera with a visible
 vehicle, animated wheels and a ride-only floating control. Switch with
 the camera button, V, or the gamepad's top face button. Chrome at
 960 × 540 switched views by click and keyboard, completed the clinic–plaza
-round trip, and produced an inspected overhead frame. The gamepad camera
-binding and native 16K overhead performance remain untested. All 33
-district tests and static build passed.
+round trip, and produced an inspected overhead frame. Simulated gamepad
+input toggled both ways, including holding the button without retriggering.
+Physical controller testing remains open. All 33 district tests and
+static build passed.
+
+On `278e8bb`, Chrome on Intel Arc 140T / ANGLE D3D11 completed the North
+Station–Workshop ride in overhead view at native 15,360 × 8,640 in both
+light modes without GL errors or context loss. Median/p95 GPU time was
+59.3/66.2 ms by day and 99.1/375.9 ms at dusk. Browser frame interval
+p95 was 150.1 and 675.1 ms. Sustained native 16K remains unqualified.
 
 ## Adigun City delivery timing
 
