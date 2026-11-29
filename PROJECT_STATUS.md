@@ -246,7 +246,11 @@ Unexercised concurrent-writer/interrupted-push and other policy recovery scenari
 
 ## Remaining acceptance and external dependencies
 
-- **Catalog:** nine existing legacy 2D conversions remain; the broader 2,000-title target is open. Level-generator coverage does not establish separate titles or 10,000 human playtests.
+- **Catalog:** the 2026-11-29 inventory of `data/games.json` identifies eight
+  legacy 2D games: Cortex Prime, Synapse Sprint, Billionaire Challenge, APEX
+  Strategy, Debate Arena, Casefile, Market Duel and Last Signal. The other
+  16 are marked 3D, including API-dependent AI Arena. These are catalog
+  classifications. Production art and performance qualification remain open.
 - **Bible:** David and Genesis 6–9 do not complete Genesis–Revelation or the requested Moses/Samson/Abimelech coverage.
 - **Live AI:** API host, server-side provider credentials, active model IDs, independent judge configuration and a real Adigun AI endpoint are required. No replay-as-live substitution or client keys.
 - **Native consoles:** platform-holder developer access, approved tooling/SDKs, licensing and certification are required. Browser games and the separate Godot Node2D suite are not native PlayStation releases.
@@ -256,6 +260,11 @@ Policy remains **HB-AI-ENGINEERING-001 v2.0**, `d42d4e04ac6ab77ebafa1d4fccb724a4
 
 ## Next bounded action
 
-The 24-title studio layout rollout is complete. Apply the studio release rules
-to future titles. The broader product acceptance items above remain open.
+The 24-title studio layout rollout is complete. The first expansion slice is
+a playable Moses chapter based on Exodus 17:8–13, with a distinct support and
+coordination mechanic, passage attribution, keyboard and touch controls and
+the Universal Game Studio layout. The current Bible routes remain available
+while this slice is developed. World Football is the starting point for the
+club and international match presentation. Its current art and documented 4K
+build do not establish realistic human presentation or hardware-qualified 16K.
 Full-project finish time is **unknown**, ETA **pending**.
