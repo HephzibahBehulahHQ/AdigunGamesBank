@@ -1062,7 +1062,7 @@
     {
       "id": "game16",
       "title": "APEX STRATEGY",
-      "description": "Engineer a ten-lap race: call tyres, fuel and aggression for three drivers against rival race AI.",
+      "description": "Call tyres, fuel and aggression for three drivers, then follow the ten-lap race on a 3D circuit.",
       "genre": "sports",
       "division": "Artificial Intelligence",
       "path": "game16/",
@@ -1071,14 +1071,14 @@
       ],
       "status": "In progress",
       "rendering": {
-        "engine": "DOM / Canvas 2D",
-        "is3D": false,
-        "verified4K": false
+        "engine": "Three.js / WebGL 2 with Canvas 2D fallback",
+        "is3D": true,
+        "verified4K": true
       },
       "levels": {
         "target": 10000,
         "implemented": null,
-        "method": "Legacy progression requires redesign and verification",
+        "method": "Seeded ten-lap races; structured campaign progression remains in development",
         "tierStart": "Beginner",
         "tierEnd": "Professional Master"
       },
@@ -1095,12 +1095,12 @@
         "lazy3DAssets": false
       },
       "assetRights": {
-        "status": "Legacy asset review incomplete"
+        "status": "Original procedural circuit, cars and fictional teams"
       },
       "testing": {
-        "unit": "Historical tests exist for game15–21; see PROJECT_STATUS.md",
-        "integration": "NOT TESTED against new quality bar",
-        "browser": "NOT TESTED against new quality bar"
+        "unit": "Seven game16 race-engine checks",
+        "integration": "Complete ten-lap race and restart verified in Chrome",
+        "browser": "Actual 4K and portrait WebGL buffers, lap replay and chart fallback verified in Chrome"
       },
       "deployment": {
         "pagesPath": "/AdigunGamesBank/game16/",
