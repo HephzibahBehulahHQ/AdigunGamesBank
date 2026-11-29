@@ -33,6 +33,11 @@ export const DEPOT = Object.freeze({ name: 'Depot', x: -66, z: 31 });
 export const WORKSHOP = Object.freeze({ name: 'Workshop', x: 67, z: -32 });
 export const CLINIC = Object.freeze({ name: 'Clinic', x: 26, z: -29 });
 export const PARK = Object.freeze({ name: 'Park', x: 47.5, z: 30.5 });
+const parkBlock = DISTRICT.blocks.find(block => block.park);
+export const PARK_ACCESS = Object.freeze({
+  x0: PARK.x - 2.35, x1: PARK.x + 2.35,
+  z0: AVENUE_WALK.outerEdge, z1: parkBlock.z0, height: .137
+});
 export const ARCADE = Object.freeze({ name: 'Arcade', x: 4.5, z: 30 });
 export const STATION = Object.freeze({ name: 'North Station', x: 26, z: -60 });
 export const STATION_PLATFORM = Object.freeze({ x0: 20, x1: 33, z0: -63, z1: -59.6, height: .117 });
@@ -40,6 +45,14 @@ export const STATION_RAMP = Object.freeze({ x0: STATION.x - 1.35, x1: STATION.x 
 export const LANDMARKS = Object.freeze([DEPOT, CLINIC, WORKSHOP, PARK, ARCADE, STATION]);
 
 export function districtWalkingHeight(x, z) {
+  if (x >= PARK_ACCESS.x0 && x <= PARK_ACCESS.x1 && z >= PARK_ACCESS.z0 && z <= PARK_ACCESS.z1) {
+    const progress = (z - PARK_ACCESS.z0) / (PARK_ACCESS.z1 - PARK_ACCESS.z0);
+    return AVENUE_WALK.height + progress * (PARK_ACCESS.height - AVENUE_WALK.height);
+  }
+  if (x >= parkBlock.x0 && x <= parkBlock.x1 && z >= parkBlock.z0 && z <= parkBlock.z1) {
+    if (Math.abs(z - (PARK.z - 10)) <= 1.8) return .142;
+    return x >= PARK_ACCESS.x0 && x <= PARK_ACCESS.x1 ? PARK_ACCESS.height : .11;
+  }
   const platform = STATION_PLATFORM;
   if (x >= platform.x0 && x <= platform.x1 && z >= platform.z0 && z <= platform.z1) return platform.height;
   const ramp = STATION_RAMP;

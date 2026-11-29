@@ -1,5 +1,5 @@
 import { THREE, box, cylinder, createStage, fitStudioCamera, material } from '../shared/three-stage.js';
-import { activeCrossing, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, CROSSINGS, DEPOT, DISTRICT, districtTarget, districtWalkingHeight, LANDMARKS, PARK, PARK_BEDS, SHUTTLE_ROUTES, STATION, STATION_PLATFORM, STATION_RAMP, WORKSHOP } from './engine.js';
+import { activeCrossing, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, CROSSINGS, DEPOT, DISTRICT, districtTarget, districtWalkingHeight, LANDMARKS, PARK, PARK_ACCESS, PARK_BEDS, SHUTTLE_ROUTES, STATION, STATION_PLATFORM, STATION_RAMP, WORKSHOP } from './engine.js';
 import { makePedestrians } from './pedestrian.js';
 
 function masonryTexture() {
@@ -508,6 +508,17 @@ function addPark(scene, block) {
   crossPaving.offset.y = (block.z1 - (z - 10 + 1.8)) / .96;
   box(scene, [4.7, .03, length], [x, .122, z], '#fffaf1', { map: paving, roughness: .94 }).receiveShadow = true;
   box(scene, [width, .034, 3.6], [x, .125, z - 10], '#fffaf1', { map: crossPaving, roughness: .94 }).receiveShadow = true;
+  const access = PARK_ACCESS;
+  const approachGeometry = new THREE.BufferGeometry();
+  approachGeometry.setAttribute('position', new THREE.Float32BufferAttribute([
+    access.x0, AVENUE_WALK.height, access.z0, access.x0, access.height, access.z1,
+    access.x1, access.height, access.z1, access.x1, AVENUE_WALK.height, access.z0
+  ], 3));
+  approachGeometry.setIndex([0, 1, 2, 0, 2, 3]);
+  approachGeometry.computeVertexNormals();
+  const approach = new THREE.Mesh(approachGeometry, material('#d3cab8', { roughness: .94 }));
+  approach.receiveShadow = true;
+  scene.add(approach);
   addParkGrass(scene, block, x, z - 10);
   for (const [index, bed] of PARK_BEDS.entries()) {
     cylinder(scene, bed.radius, .37, [bed.x, .29, bed.z], '#a69880', { roughness: 1 });
@@ -908,7 +919,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     }
     const waypoint = run.mission === 'roam' && !run.riding ? run.waypoint : undefined;
     const target = districtTarget(run) ?? waypoint;
-    if (target) beacon.position.set(target.x, target === PARK || target === STATION ? .15 : .025, target.z);
+    if (target) beacon.position.set(target.x, districtWalkingHeight(target.x, target.z) + .025, target.z);
     beacon.visible = Boolean(waypoint) || run.mission === 'collect' || run.mission === 'deliver';
     waypointPin.visible = Boolean(waypoint);
     if (waypoint) waypointPin.position.set(waypoint.x, 2.1, waypoint.z);

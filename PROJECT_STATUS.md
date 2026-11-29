@@ -147,6 +147,12 @@ buffer size only for this setup. Sustained interactive 16K remains open.
 
 ## Adigun City free roam
 
+The park entrance now joins the avenue sidewalk to the main paved path.
+Walking height follows the park surfaces and the delivery marker sits
+above the paving. Chrome showed the continuous approach at street level
+and completed Clinic Glassware in 23.5 seconds. The static build and all
+21 district tests passed.
+
 A pedestrian patrols the west side of North Station's platform and
 yields to the player. The route stays clear of the boarding ramp. Chrome
 showed the pedestrian on the platform and opened the station menu from
