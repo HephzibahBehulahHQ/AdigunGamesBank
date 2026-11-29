@@ -36,6 +36,7 @@ try {
 const freeWorkshopPanel = restoreWorkshopPanel(savedWorkshop?.panel);
 let panel = freeWorkshopPanel;
 let workshopViewDirty = false;
+let resultViewDirty = false;
 let workshopPowered = legacyWorkshopPower || savedWorkshop?.powered === true || freeWorkshopPanel.step === 2;
 
 function saveWorkshop() {
@@ -534,9 +535,11 @@ function interact() {
     showText('delivery-announcement', `${action === 'Pick up' ? 'Cargo collected.' : 'Check-in complete.'} Next stop: ${districtTarget(run).name}.`);
   }
   renderHud();
-  scene.draw(run, yaw, pitch);
-  if (run.mission === 'delivered') conclude('Delivery complete');
-  else saveProgress();
+  const rendered = scene.draw(run, yaw, pitch);
+  if (run.mission === 'delivered') {
+    resultViewDirty = !rendered;
+    conclude('Delivery complete');
+  } else saveProgress();
 }
 
 function stepShuttle(seconds) {
@@ -1042,6 +1045,7 @@ byId('workshop-confirm').addEventListener('click', () => {
 function frame(time) {
   if (!scene) return;
   if (workshopViewDirty && workshopPanel.open) workshopViewDirty = !scene.draw(run, yaw, pitch);
+  if (resultViewDirty && result.open) resultViewDirty = !scene.draw(run, yaw, pitch);
   syncStreetSound(time);
   const elapsed = previousTime === undefined ? 0 : (time - previousTime) / 1000;
   previousTime = time;
@@ -1347,6 +1351,7 @@ help.addEventListener('close', () => {
   }
 });
 result.addEventListener('close', () => {
+  resultViewDirty = false;
   if (result.returnValue === 'explore') {
     enterFreeRoam();
     return;

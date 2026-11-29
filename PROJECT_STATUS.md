@@ -2,6 +2,13 @@
 
 ## Adigun City Overlook Survey Equipment
 
+The carried crate now appears at the plaza during inspection and on the
+field bench after delivery. The results view retries its render if the
+GPU was busy. Visible Chrome / ANGLE D3D11 completed a seeded survey
+at 15,360 × 8,640 in 15.5 seconds (Silver), with loopback instrumentation
+confirming both crate positions and no page errors. All 45 district
+tests and the static build passed. Sustained native 16K remains open.
+
 A field bench with an equipment case and plan now marks the survey
 handoff. The model and pedestrian collision share the bench footprint.
 Chrome inspected the bench and completed the survey in 15.5 seconds

@@ -1115,11 +1115,6 @@ function addSurveyBench(scene) {
     box(scene, [.09, .89, .61], [x + .81 * side, .455, z], '#454e4e', { metalness: .48 });
   }
   box(scene, [x1 - x0, .09, z1 - z0], [x, .95, z], '#847966', { roughness: .76 });
-  box(scene, [.79, .26, .49], [x + .45, 1.13, z], '#525a46', { roughness: .81 });
-  box(scene, [.82, .055, .51], [x + .45, 1.28, z], '#65705a', { roughness: .76 });
-  for (const side of [-1, 1]) {
-    box(scene, [.05, .08, .035], [x + .45 + .24 * side, 1.24, z - .26], '#b3ae9d', { metalness: .64 });
-  }
   const plan = box(scene, [.56, .012, .39], [x - .45, 1.006, z - .04], '#cac2ac', { roughness: .95 });
   plan.rotation.y = -.19;
 }
@@ -1545,8 +1540,13 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
       cargoStride = cargoSway = 0;
       if (placed) {
         const bench = WORKSHOP_BAY_SOLIDS[2];
+        const surveyBench = OVERLOOK_SURVEY_BENCH;
+        const target = districtTarget(run);
         const stop = servicing ? { x: (bench.x0 + bench.x1) / 2, y: .904, z: (bench.z0 + bench.z1) / 2 - .65 }
-          : inspecting ? inspectionShelf : districtTarget(run);
+          : inspecting && target === STATION ? inspectionShelf
+          : run.mission === 'delivered' && target === SOUTH_OVERLOOK
+            ? { x: surveyBench.x1 - .5, y: .995, z: (surveyBench.z0 + surveyBench.z1) / 2 }
+            : target;
         crate.position.set(stop.x, (stop.y ?? districtWalkingHeight(stop.x, stop.z)) + .126, stop.z);
         crate.rotation.z = 0;
       }
