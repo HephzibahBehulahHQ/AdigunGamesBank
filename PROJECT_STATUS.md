@@ -2,6 +2,13 @@
 
 ## The Samaritan Road development
 
+Between Floods adds a fourth journey with a ford that reopens at
+turn five and floods again at turn ten. Both legs must finish by
+closure. The route and HUD show the closing countdown. Five engine
+tests passed, including the exact closing boundary. Chrome touch
+completed all four journeys in close view from a fresh save at
+320 × 568, verified the two countdown displays and retained progress.
+
 The party now rejoins the selected trail, follows its center, and
 pulls aside on arrival. The mount's facing follows the route curve.
 Chrome touch confirmed intermediate steps within 0.1 scene units of

@@ -11,8 +11,9 @@ after nightfall and unlock the next journey on success.
 In After the Rain, the ford opens too late for the inn handoff, so the
 player rests the mount in the shade before taking the ridge. In The
 Long Descent, the ridge is closed and the player waits for the ford.
-Daylight, stamina, route
-geometry and closures are original game mechanics. The adapted episode
+Between Floods adds a closing time. Both ford legs must fit in the
+open window. Daylight, stamina, route geometry and closures are
+original game mechanics. The adapted episode
 is [Luke 10:25–37, World English Bible Classic](https://ebible.org/eng-web/LUK10.htm).
 The game includes no quoted Scripture or invented character dialogue.
 
@@ -29,7 +30,7 @@ original to this chapter.
 [Source mesh](https://github.com/makehumancommunity/makehuman/blob/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/3dobjs/base.obj)
 [Bundled asset license](https://github.com/makehumancommunity/makehuman/blob/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/LICENSE.md#c-the-license-for-the-bundled-assets)
 Desktop Windows Chrome with touch emulation at 320 × 568 completed all
-three journeys, verified reload progression, and reported no page errors
+four journeys, verified reload progression, and reported no page errors
 or page scrolling. The drawing buffer was not measured for a 4K claim.
 `node --test tests/samaritan-road.test.js` verifies solvability,
 nightfall, route closures, rest and the explicit inn handoff.

@@ -1,5 +1,5 @@
 import { THREE, box, createStage, cylinder, fitStudioCamera, material } from '../shared/three-stage.js';
-import { JOURNEYS, roadClosed, ROADS } from './engine.js';
+import { fordFlooded, JOURNEYS, roadClosed, ROADS } from './engine.js';
 import { makeMount } from './mount.js';
 import { makeTravelers } from './characters.js';
 
@@ -121,11 +121,11 @@ export function createRoadScene(canvas) {
   shadowCamera.updateProjectionMatrix();
   light.shadow.normalBias = .022;
   buildHillside(scene);
-  const roads = ROADS.map(([from, to]) => {
+  const roads = ROADS.map(([from, to, turns]) => {
     const [x, z] = sites[from], [u, v] = sites[to];
     const track = box(scene, [Math.hypot(u - x, v - z), .045, .64], [(x + u) / 2, .045, (z + v) / 2], '#e1bd8a');
     track.rotation.y = -Math.atan2(v - z, u - x);
-    return { from, to, track };
+    return { from, to, turns, track };
   });
   buildInn(scene);
   buildShadedStop(scene);
@@ -226,15 +226,14 @@ export function createRoadScene(canvas) {
     light.color.copy(highSun).lerp(lowSun, late);
     light.intensity = THREE.MathUtils.lerp(3.2, .83, late);
     light.position.set(-14 - 12 * late, 32 - 21 * late, 16);
-    const fordClosed = state.elapsed < plan.fordOpens;
-    water.position.y = fordClosed ? .08 : -.045;
+    water.position.y = fordFlooded(state) ? .08 : -.045;
     const [x, z] = sites[state.place];
     marker.position.set(x, .09, z);
     moveMount(state, x, z);
     travelers.arrange(state);
     lastState = state;
-    for (const { from, to, track } of roads) {
-      const closed = roadClosed(state, from, to);
+    for (const { from, to, turns, track } of roads) {
+      const closed = roadClosed(state, from, to, turns);
       track.material.color.set(closed ? '#8d6359' : '#e1bd8a');
     }
     paint();

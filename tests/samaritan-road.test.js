@@ -39,7 +39,18 @@ test('after the rain the mount needs a shaded rest before going over the ridge',
   assert.equal(viaRidge.elapsed, JOURNEYS[1].daylight);
 });
 
-test('all three authored journeys are solvable and waiting can end the day', () => {
+test('a ford leg arriving at closure is legal, but a later departure is blocked', () => {
+  const ready = ['assist', 'shade', 'rest'].reduce(advanceJourney, createJourney(3));
+  const ford = ['wait', 'ford'].reduce(advanceJourney, ready);
+  assert.equal(ford.elapsed, 8);
+  const arrived = advanceJourney(ford, 'inn');
+  assert.equal(arrived.elapsed, 10);
+  assert.equal(advanceJourney(arrived, 'handoff').phase, 'sheltered');
+  const delayed = advanceJourney(ford, 'wait');
+  assert.equal(advanceJourney(delayed, 'inn'), delayed);
+});
+
+test('all authored journeys are solvable and waiting can end the day', () => {
   for (const [stage, plan] of JOURNEYS.entries()) {
     let frontier = [createJourney(stage)];
     let sheltered = false;

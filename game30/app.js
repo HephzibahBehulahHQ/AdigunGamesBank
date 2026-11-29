@@ -40,8 +40,8 @@ function drawRouteMap() {
   };
   mapContext.lineWidth = 3;
   mapContext.lineCap = 'round';
-  for (const [from, to] of ROADS) {
-    const closed = roadClosed(state, from, to);
+  for (const [from, to, turns] of ROADS) {
+    const closed = roadClosed(state, from, to, turns);
     mapContext.setLineDash(closed ? [7, 7] : []);
     mapContext.strokeStyle = closed ? '#dda18a' : '#e5c695';
     mapContext.beginPath();
@@ -70,13 +70,16 @@ function render() {
   const available = new Map(journeyActions(state).map(action => [action.id, action]));
   const light = plan.daylight - state.elapsed;
   const fordWait = Math.max(0, plan.fordOpens - state.elapsed);
+  const fordRemaining = plan.fordCloses === undefined ? null : Math.max(0, plan.fordCloses - state.elapsed);
   const routes = state.passenger && state.phase === 'travel' ? journeyRoutes(state) : [];
   const connected = new Set(routes.map(route => route.id));
+  const closed = new Set(routes.filter(route => route.closed).map(route => route.id));
   const tired = new Map(routes.filter(route => !route.closed && route.effort > state.stamina)
     .map(route => [route.id, route.effort]));
   $('light').textContent = `☼ ${light}`;
   $('stamina').textContent = `◆ ${state.stamina}`;
-  $('place').textContent = SITES[state.place];
+  $('place').textContent = state.place === 'ford' && fordRemaining !== null && fordRemaining > 0
+    ? `Ford · ${fordRemaining}☼` : SITES[state.place];
   for (const [id, { button, cost }] of stops) {
     const action = available.get(id);
     button.disabled = !action;
@@ -85,11 +88,18 @@ function render() {
     else button.removeAttribute('aria-current');
     cost.textContent = action ? `${action.turns}☼ · ${action.effort}◆`
       : id === 'ford' && fordWait ? `Opens in ${fordWait}`
-        : id === 'ridge' && plan.blockedRidge ? 'Closed'
+        : closed.has(id) || (id === 'ridge' && plan.blockedRidge) ? 'Closed'
           : tired.has(id) ? `Needs ${tired.get(id)}◆` : '';
+    if (id === 'ford' && !fordWait && fordRemaining !== null) {
+      const window = fordRemaining ? `Closes in ${fordRemaining}` : 'Flooded';
+      cost.textContent += cost.textContent ? ` · ${window}` : window;
+    }
   }
   for (const button of dock) button.hidden = !available.has(button.dataset.action);
   $('status').textContent = `${plan.title}. ${SITES[state.place]}. ${light} daylight turns. ${state.stamina} stamina.${fordWait ? ` The ford opens in ${fordWait} turns.` : ''}`;
+  if (!fordWait && fordRemaining !== null) {
+    $('status').textContent += fordRemaining ? ` The ford closes in ${fordRemaining} turns.` : ' The ford has flooded again.';
+  }
   for (const [id, effort] of tired) $('status').textContent += ` ${SITES[id]} needs ${effort} stamina.`;
   draw();
 }

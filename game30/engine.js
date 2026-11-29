@@ -10,7 +10,8 @@ export const SITES = Object.freeze({
 export const JOURNEYS = Object.freeze([
   Object.freeze({ title: 'The roadside', daylight: 10, stamina: 7, fordOpens: 0, blockedRidge: false }),
   Object.freeze({ title: 'After the rain', daylight: 11, stamina: 5, fordOpens: 8, blockedRidge: false }),
-  Object.freeze({ title: 'The long descent', daylight: 13, stamina: 5, fordOpens: 7, blockedRidge: true })
+  Object.freeze({ title: 'The long descent', daylight: 13, stamina: 5, fordOpens: 7, blockedRidge: true }),
+  Object.freeze({ title: 'Between floods', daylight: 13, stamina: 5, fordOpens: 5, fordCloses: 10, blockedRidge: true })
 ]);
 
 export const ROADS = Object.freeze([
@@ -28,10 +29,16 @@ export function createJourney(stage = 0) {
     rested: false, passenger: false, denarii: INN_PAYMENT, phase: 'travel' };
 }
 
-export function roadClosed(state, from, to) {
+export function fordFlooded(state) {
   const plan = JOURNEYS[state.stage];
+  return state.elapsed < plan.fordOpens || state.elapsed >= (plan.fordCloses ?? Infinity);
+}
+
+export function roadClosed(state, from, to, turns) {
+  const plan = JOURNEYS[state.stage];
+  const touchesFord = from === 'ford' || to === 'ford';
   return (plan.blockedRidge && (from === 'ridge' || to === 'ridge'))
-    || (state.elapsed < plan.fordOpens && (from === 'ford' || to === 'ford'));
+    || (touchesFord && (fordFlooded(state) || state.elapsed + turns > (plan.fordCloses ?? Infinity)));
 }
 
 export function journeyRoutes(state) {
@@ -40,7 +47,7 @@ export function journeyRoutes(state) {
     if (state.place !== from && state.place !== to) continue;
     routes.push({
       id: state.place === from ? to : from,
-      turns, effort, closed: roadClosed(state, from, to)
+      turns, effort, closed: roadClosed(state, from, to, turns)
     });
   }
   return routes;
