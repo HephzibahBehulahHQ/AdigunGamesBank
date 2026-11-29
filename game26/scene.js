@@ -711,7 +711,30 @@ function makeShuttleCab(camera) {
   for (const inset of [-.087, 0, .087]) {
     box(cab, [.046, .047, .012], [.40 + inset, -.454, -.722], '#7bb5b1', { emissive: '#244748', emissiveIntensity: .5 });
   }
-  return cab;
+  const gauge = document.createElement('canvas');
+  gauge.width = 192;
+  gauge.height = 88;
+  const ink = gauge.getContext('2d');
+  const texture = new THREE.CanvasTexture(gauge);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  const display = new THREE.Mesh(new THREE.PlaneGeometry(.29, .133), new THREE.MeshBasicMaterial({ map: texture }));
+  display.position.set(-.14, -.385, -.79);
+  cab.add(display);
+  let shown;
+  function updateSpeed(metresPerSecond) {
+    const speed = Math.round(metresPerSecond * 3.6);
+    if (shown === speed) return;
+    shown = speed;
+    ink.fillStyle = '#102629';
+    ink.fillRect(0, 0, gauge.width, gauge.height);
+    ink.fillStyle = '#b6f1de';
+    ink.font = '700 63px monospace';
+    ink.fillText(String(speed).padStart(2, '0'), 13, 65);
+    ink.font = '600 22px system-ui';
+    ink.fillText('km/h', 101, 58);
+    texture.needsUpdate = true;
+  }
+  return { cab, updateSpeed, texture };
 }
 
 function makeCarriedCargo(camera) {
@@ -748,7 +771,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   let nextShadowUpdate = 0;
   if (start16K) sunShadow.autoUpdate = false;
   scene.add(camera);
-  const cab = makeShuttleCab(camera);
+  const { cab, updateSpeed, texture: speedometer } = makeShuttleCab(camera);
   const { crate, straps } = makeCarriedCargo(camera);
   scene.background = new THREE.Color('#91aebd');
   scene.fog = new THREE.Fog('#91aebd', 72, 200);
@@ -900,6 +923,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
       for (const lamp of lamps) lamp.emissiveIntensity = crossings.includes(x) ? 1.6 : 0;
     }
     cab.visible = Boolean(run.riding);
+    if (cab.visible) updateSpeed(run.shuttleSpeed);
     crate.visible = run.mission === 'deliver';
     cargoX = run.x;
     cargoZ = run.z;
@@ -964,6 +988,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     asphalt.dispose();
     masonry.dispose();
     crossingSigns.dispose();
+    speedometer.dispose();
     for (const sign of signs) sign.dispose();
   } };
 }

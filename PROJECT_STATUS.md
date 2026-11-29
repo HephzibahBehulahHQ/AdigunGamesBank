@@ -165,6 +165,11 @@ buffer size only for this setup. Sustained interactive 16K remains open.
 
 ## Adigun City free roam
 
+The passenger dashboard now shows actual shuttle speed in km/h. Chrome
+at 390 × 844 captured the gauge in the cab and verified readings above
+30 km/h on the straight and below 10 km/h before arrival. The static
+build and 21 district tests passed.
+
 The shuttle now accelerates out of each stop, brakes for turns, and
 slows before arrival. Reduced motion still uses immediate arrival.
 Chrome completed the three-stop circuit in both modes and verified saved
