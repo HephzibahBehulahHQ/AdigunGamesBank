@@ -90,6 +90,12 @@ buffer size only for this setup. Sustained interactive 16K remains open.
 
 ## Adigun City free roam
 
+A ramp now joins North Station's platform to the shuttle street. The
+walking camera and 3D surface use the same slope, with the yellow edge
+marking interrupted at the entrance. Chrome captured the platform in
+daylight and dusk and verified the station menu from the street approach.
+The build and all 21 district tests passed, including ramp heights.
+
 The northern streets now have paired dashed pavement markings built from
 the shuttle routes. The markings share an instanced mesh. The build and
 21 district tests passed. Chrome at 390 × 844 completed the three-stop

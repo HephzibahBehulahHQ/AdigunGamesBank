@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { acceptDistrictContract, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, createDistrictRun, CROSSINGS, DEPOT, DISTRICT, districtTarget, districtWalkingHeight, districtWalkingRoute, exploreDistrict, interactInDistrict, moveInDistrict, nearbyContracts, PARK, STATION, STATION_PLATFORM, WORKSHOP } from '../game26/engine.js';
+import { acceptDistrictContract, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, createDistrictRun, CROSSINGS, DEPOT, DISTRICT, districtTarget, districtWalkingHeight, districtWalkingRoute, exploreDistrict, interactInDistrict, moveInDistrict, nearbyContracts, PARK, STATION, STATION_PLATFORM, STATION_RAMP, WORKSHOP } from '../game26/engine.js';
 
 test('street traffic and pedestrians advance while the shuttle owns player movement', () => {
   const run = createDistrictRun(5);
@@ -18,7 +18,10 @@ test('street traffic and pedestrians advance while the shuttle owns player movem
 
 test('North Station boarding is on a raised platform beside the level street', () => {
   assert.equal(districtWalkingHeight(STATION.x, STATION.z), STATION_PLATFORM.height);
-  assert.equal(districtWalkingHeight(STATION.x, STATION_PLATFORM.z1 + .05), 0);
+  const midpoint = (STATION_PLATFORM.z1 + STATION_RAMP.endZ) / 2;
+  assert.ok(Math.abs(districtWalkingHeight(STATION.x, midpoint) - STATION_PLATFORM.height / 2) < 1e-9);
+  assert.equal(districtWalkingHeight(STATION.x, STATION_RAMP.endZ), 0);
+  assert.equal(districtWalkingHeight(STATION_RAMP.x1 + .05, midpoint), 0);
   assert.equal(districtWalkingHeight(STATION_PLATFORM.x1 + .05, STATION.z), 0);
   assert.equal(districtWalkingHeight(26, 10), avenueWalkingHeight(26, 10));
 });

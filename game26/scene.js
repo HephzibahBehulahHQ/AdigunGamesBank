@@ -1,5 +1,5 @@
 import { THREE, box, cylinder, createStage, fitStudioCamera, material } from '../shared/three-stage.js';
-import { activeCrossing, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, CROSSINGS, DEPOT, DISTRICT, districtTarget, districtWalkingHeight, LANDMARKS, PARK, PARK_BEDS, SHUTTLE_ROUTES, STATION, STATION_PLATFORM, WORKSHOP } from './engine.js';
+import { activeCrossing, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, CROSSINGS, DEPOT, DISTRICT, districtTarget, districtWalkingHeight, LANDMARKS, PARK, PARK_BEDS, SHUTTLE_ROUTES, STATION, STATION_PLATFORM, STATION_RAMP, WORKSHOP } from './engine.js';
 import { makePedestrians } from './pedestrian.js';
 
 function masonryTexture() {
@@ -644,7 +644,22 @@ function buildNorthStation(scene, block, masonry, streetlights) {
   }
   paving.receiveShadow = true;
   scene.add(paving);
-  box(scene, [width - .1, .014, .14], [x, .125, block.z1 + 3.12], '#d8b86a').castShadow = false;
+  const ramp = STATION_RAMP;
+  const rampGeometry = new THREE.BufferGeometry();
+  rampGeometry.setAttribute('position', new THREE.Float32BufferAttribute([
+    ramp.x0, STATION_PLATFORM.height, STATION_PLATFORM.z1,
+    ramp.x0, 0, ramp.endZ,
+    ramp.x1, 0, ramp.endZ,
+    ramp.x1, STATION_PLATFORM.height, STATION_PLATFORM.z1
+  ], 3));
+  rampGeometry.setIndex([0, 1, 2, 0, 2, 3]);
+  rampGeometry.computeVertexNormals();
+  const accessRamp = new THREE.Mesh(rampGeometry, material('#a79c8b', { roughness: .95 }));
+  accessRamp.receiveShadow = true;
+  scene.add(accessRamp);
+  for (const [left, right] of [[block.x0, ramp.x0], [ramp.x1, block.x1]]) {
+    box(scene, [right - left - .05, .014, .14], [(left + right) / 2, .125, block.z1 + 3.12], '#d8b86a').castShadow = false;
+  }
   box(scene, [width, .14, 1.1], [x, 2.75, block.z1 + .51], '#454c50', { metalness: .2 }).castShadow = true;
   for (const offset of [-3.1, 0, 3.1]) {
     const lightZ = block.z1 + .66;
