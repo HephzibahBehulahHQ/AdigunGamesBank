@@ -18,12 +18,34 @@ const stage = createStage({canvas,qualitySelect:$('quality'),status:$('render-st
 const renderMode = $('render-mode');
 renderMode.textContent = requested16K ? 'Return to standard rendering' : 'Try native 16K';
 const visual = buildFootballScene(stage), raycaster = new THREE.Raycaster();
+const cameraView = $('match-camera');
+let broadcastActive = false, cameraX = 0, cameraZ = 0;
 const activePhases = ['live','goal','restart'];
 const actionButtons = ['pass','shoot','switch','tackle','sprint','up','down','left','right'];
 
 function clearInput() { held.clear(); queued = {}; touchSprint = false; $('sprint').setAttribute('aria-pressed','false'); }
 function focusPitch() { if (!$('studio-help').open) canvas.focus({preventScroll:true}); }
-function paintPitch() { fitStudioCamera(stage.camera, canvas); stage.render(); }
+function paintPitch(seconds = 0) {
+  const camera = stage.camera;
+  const broadcast = cameraView.value === 'broadcast' && !reducedMotion.matches;
+  if (broadcast) {
+    const player = match.players.find(candidate => candidate.id === match.controlledId) ?? match.ball;
+    const x = Math.max(-39, Math.min(39, .66 * match.ball.x + .34 * player.x));
+    const z = Math.max(-23, Math.min(23, .66 * match.ball.y + .34 * player.y));
+    const blend = broadcastActive ? 1 - Math.exp(-5 * seconds) : 1;
+    cameraX += (x - cameraX) * blend;
+    cameraZ += (z - cameraZ) * blend;
+    camera.position.set(cameraX, 20, cameraZ + 28);
+    camera.lookAt(cameraX, .4, cameraZ);
+  } else if (broadcastActive) {
+    camera.position.set(0, 58, 65);
+    camera.lookAt(0, 0, 0);
+  }
+  if (broadcastActive !== broadcast) canvas.dataset.camera = broadcast ? 'broadcast' : 'wide';
+  broadcastActive = broadcast;
+  fitStudioCamera(camera, canvas);
+  stage.render();
+}
 let noticeTimer;
 function message(text) {
   const notice = $('message');
@@ -221,7 +243,7 @@ function frame(time) {
   },seconds);
   if(seconds>0)queued={};
   visual.update(match,activePhases.includes(match.phase)?seconds:0,reducedMotion.matches);
-  updateUI(before!==match.phase);paintPitch();requestAnimationFrame(frame);
+  updateUI(before!==match.phase);paintPitch(seconds);requestAnimationFrame(frame);
 }
 brief();updateUI(true);visual.update(match,0,reducedMotion.matches);paintPitch();requestAnimationFrame(frame);
 window.addEventListener('pagehide',event=>{
