@@ -48,16 +48,31 @@ function makeCar(scene, color) {
 }
 
 export function createRaceScene(canvas, colors) {
-  const stage = createStage({ canvas, position: [42, 88, 84] });
+  const stage = createStage({ canvas, position: [42, 88, 84], matchViewport: true });
   const scene = stage.scene;
   scene.background = new THREE.Color('#172c45');
   scene.fog = new THREE.Fog('#172c45', 130, 265);
-  const terrain = box(scene, [216, .5, 186], [0, -.28, 0], '#354455', { roughness: 1 });
+  const terrain = box(scene, [620, .5, 620], [0, -.28, 0], '#334538', { roughness: 1 });
   terrain.receiveShadow = true;
   surface(scene, -5.6, 5.6, 0, '#374357');
   const asphalt = surface(scene, -4.8, 4.8, .019, '#222b39');
   surface(scene, -4.66, -4.43, .035, '#f7f3df');
   surface(scene, 4.43, 4.66, .035, '#f7f3df');
+  surface(scene, -5.55, -4.82, .012, '#aab5bc');
+  surface(scene, 4.82, 5.55, .012, '#aab5bc');
+  box(scene, [27, .03, 6.5], [3, 0, -16], '#686d71');
+  const paddock = box(scene, [26, 2.7, 6], [2, 1.35, -10], '#7f9bad', { roughness: .64 });
+  paddock.castShadow = true;
+  box(scene, [27.2, .25, 7.2], [2, 2.82, -10], '#d3d8db');
+  for (let bay = 0; bay < 8; bay++) {
+    box(scene, [2.45, 2.05, .06], [-9.25 + bay * 3.2, 1.05, -13.03], '#202d36');
+    box(scene, [2.38, .22, .08], [-9.25 + bay * 3.2, 2.27, -13.06], '#59dcd2');
+  }
+  for (let tier = 0; tier < 5; tier++) {
+    const seating = box(scene, [32, .56, 1.08], [3, .28 + tier * .52, -38 - tier * .92],
+      tier % 2 === 0 ? '#426f85' : '#97b7c5');
+    seating.castShadow = true;
+  }
   const finishPoint = track.getPointAt(finish);
   const finishDirection = track.getTangentAt(finish);
   const finishLine = new THREE.Group();

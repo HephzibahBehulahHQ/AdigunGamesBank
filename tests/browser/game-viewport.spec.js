@@ -175,6 +175,10 @@ test('APEX Strategy renders a 3D circuit, preserves its lap chart and completes 
   const circuit = page.locator('#race-circuit');
   await expect(circuit).toHaveAttribute('data-renderer', 'WebGL2');
   await expect.poll(() => circuit.boundingBox()).toEqual({ x: 0, y: 0, width: 390, height: 844 });
+  await expect.poll(() => circuit.evaluate(canvas => {
+    const gl = canvas.getContext('webgl2');
+    return [gl.drawingBufferWidth, gl.drawingBufferHeight, gl.getError()];
+  })).toEqual([390, 844, 0]);
   await page.getByRole('button', { name: 'Help', exact: true }).click();
   await page.getByRole('button', { name: 'Show lap chart' }).click();
   await page.keyboard.press('Escape');
