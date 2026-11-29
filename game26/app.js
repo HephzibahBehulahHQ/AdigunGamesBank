@@ -1208,9 +1208,9 @@ canvas.addEventListener('webglcontextrestored', initializeScene);
 
 addEventListener('keydown', event => {
   const key = event.key.toLowerCase();
-  if (key === 'p' && ride && !modalOpen() && !event.repeat && !event.ctrlKey && !event.altKey && !event.metaKey) {
+  if (key === 'p' && !modalOpen() && !event.repeat && !event.ctrlKey && !event.altKey && !event.metaKey) {
     event.preventDefault();
-    pauseRide.click();
+    openPause();
     return;
   }
   if (key === 'v' && !modalOpen() && !event.repeat && !event.ctrlKey && !event.altKey && !event.metaKey) {
@@ -1287,12 +1287,16 @@ document.addEventListener('mousemove', event => {
 });
 byId('interact').addEventListener('click', interact);
 byId('map-open').addEventListener('click', openMap);
-pauseRide.addEventListener('click', () => {
-  if (!scene || !ride || modalOpen()) return;
+function openPause() {
+  if (!scene || modalOpen()) return;
   pressed.clear();
+  releaseMouse();
+  showText('ride-pause-title', ride ? 'Shuttle paused' : 'District paused');
+  showText('resume-district', ride ? 'Resume ride' : 'Resume district');
   ridePause.showModal();
   syncShuttleSound();
-});
+}
+pauseRide.addEventListener('click', openPause);
 ridePause.addEventListener('close', () => {
   previousTime = undefined;
   canvas.focus();

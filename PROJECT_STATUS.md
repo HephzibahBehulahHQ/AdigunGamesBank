@@ -121,6 +121,12 @@ Sustained native 16K remains open.
 
 ## Adigun City automatic shuttle pause
 
+P also pauses on foot and during manual driving. Chrome resumed
+walking via the button, then paused a moving shuttle and verified
+its pose and trial clock held for 1.2 seconds. Escape resumed the
+trial, which finished in 12.2 seconds. All 46 district tests and the
+static build passed.
+
 On ef9eddb, visible Chrome on Intel Arc 140T / ANGLE D3D11 verified
 the 15,360 × 8,640 buffer during a dusk Workshop Service Dispatch.
 Injected standard gamepad Menu and B inputs paused and resumed the
