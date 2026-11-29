@@ -806,6 +806,36 @@ function addWestCorridor(scene, field) {
     material('#667254', { roughness: 1, map: field }));
   edge.receiveShadow = true;
   scene.add(edge);
+
+  const foliage = new THREE.IcosahedronGeometry(1, 2);
+  const tips = foliage.attributes.position;
+  const leafShades = [];
+  for (let index = 0; index < tips.count; index++) {
+    const x = tips.getX(index), y = tips.getY(index), z = tips.getZ(index);
+    const clump = Math.sin(x * 13 + y * 9) * Math.cos(z * 11 - y * 7);
+    const silhouette = 1 + clump * .16;
+    tips.setXYZ(index, x * silhouette, y * silhouette, z * silhouette);
+    const shade = .81 + clump * .13 + Math.max(0, y) * .05;
+    leafShades.push(shade, shade, shade);
+  }
+  foliage.setAttribute('color', new THREE.Float32BufferAttribute(leafShades, 3));
+  const shrubs = new THREE.InstancedMesh(foliage,
+    material('#ffffff', { roughness: .94, vertexColors: true }), 36);
+  const shrub = new THREE.Object3D(), leafTint = new THREE.Color();
+  for (let index = 0; index < shrubs.count; index++) {
+    const group = Math.floor(index / 3), offset = index % 3 - 1;
+    const x = -74.2 - (group * 7 % 11) * .55 + offset * .53;
+    const z = 13.4 + group * 4.58 + Math.sin(group * 1.36) * 1.45 + offset * .55;
+    const size = .34 + (index * 17 % 13) * .025;
+    shrub.position.set(x, size * .27, z);
+    shrub.rotation.set(.12, index * 1.71, -.1);
+    shrub.scale.set(size * 1.25, size * (.7 + group % 3 * .08), size);
+    shrub.updateMatrix();
+    shrubs.setMatrixAt(index, shrub.matrix);
+    shrubs.setColorAt(index, leafTint.setHSL(.22 + index % 4 * .012, .25 + group % 3 * .04, .235 + index % 5 * .023));
+  }
+  shrubs.castShadow = shrubs.receiveShadow = true;
+  scene.add(shrubs);
 }
 
 function addOverlookMeadow(scene) {

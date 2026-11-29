@@ -242,6 +242,11 @@ Sustained native 16K gameplay and production-quality art remain open.
 
 ## Adigun City western shuttle corridor
 
+The western verge now has groups of low shrubs with varied shape and
+color, rendered in one instanced mesh outside the playable edge.
+Chrome WebGL2 rendered the depot frontage. All 47 district tests and
+the static build passed. Native 16K timing for the foliage is NOT TESTED.
+
 The depot corridor now has a raised sidewalk and grass verge beside
 the shuttle lane. Node verified street, paving and grass classification
 and the 0.10 m sidewalk height. Inspected the depot frontage in Chrome
