@@ -126,6 +126,26 @@ test('Cortex Prime switches puzzles and saves a solved stage from its phone stud
   await expect(page.locator('#level')).toHaveText('2');
 });
 
+test('Cortex Prime keeps the current puzzle playable after a WebGL context loss', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto('/game12/');
+  const scene = page.locator('#cortex-scene');
+  await expect(scene).toHaveAttribute('data-renderer', 'WebGL2');
+  await expect(scene).toHaveAttribute('data-resolution', '320x568');
+  const puzzle = page.locator('#puzzle');
+  await expect(puzzle).toHaveClass('studio-sr');
+  await page.getByRole('button', { name: 'Matrix Vault' }).click();
+  await expect(page.locator('#modeTitle')).toHaveText('MATRIX VAULT');
+  const values = (await puzzle.innerText()).match(/\d+/g).map(Number);
+  await scene.evaluate(canvas => canvas.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext());
+  await expect(scene).toBeHidden();
+  await expect(puzzle).not.toHaveClass('studio-sr');
+  const answer = page.getByRole('textbox', { name: 'Your answer' });
+  await answer.fill(String(values[7] + values[1] - values[0]));
+  await answer.press('Enter');
+  await expect(page.locator('#solved')).toHaveText('1');
+});
+
 test('Synapse Sprint displays numbered pulses and saves a keyboard recall', async ({ page }) => {
   await page.addInitScript(() => {
     window.pulses = [];
