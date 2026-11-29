@@ -9,6 +9,8 @@ one side of the stripes, leaving the player's center route open.
 All 16 district tests passed, including both traffic lanes and Park
 Service. The 960 × 540 Chrome crossing frame was inspected and
 showed the commuter, lit beacon and an approaching car.
+Chrome keyboard completed Park Service across both marked crossings
+in 29.6 seconds against a 33-second deadline using an unlocked fixture.
 
 Two animated pedestrians now patrol opposite sides of the arcade,
 stop for the player and leave the center passage clear. The CC0
