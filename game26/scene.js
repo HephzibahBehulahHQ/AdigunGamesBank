@@ -1,12 +1,45 @@
 import { THREE, box, cylinder, createStage, fitStudioCamera } from '../shared/three-stage.js';
 import { CAR, CLINIC, DEPOT, DISTRICT, districtTarget, WORKSHOP } from './engine.js';
 
-function buildBlock(scene, block, index) {
+function masonryTexture() {
+  const image = document.createElement('canvas');
+  image.width = image.height = 256;
+  const ink = image.getContext('2d');
+  ink.fillStyle = '#a4a098';
+  ink.fillRect(0, 0, 256, 256);
+  let seed = 127;
+  for (let row = 0; row < 8; row++) {
+    for (let column = -1; column < 4; column++) {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      const shade = 189 + (seed >>> 28);
+      const x = column * 64 + row % 2 * 32;
+      const y = row * 32;
+      ink.fillStyle = `rgb(${shade} ${shade} ${shade})`;
+      ink.fillRect(x + 1, y + 1, 62, 30);
+      ink.fillStyle = '#dbd9d5';
+      ink.fillRect(x + 1, y + 1, 62, 1);
+    }
+  }
+  const texture = new THREE.CanvasTexture(image);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  texture.anisotropy = 8;
+  return texture;
+}
+
+function buildBlock(scene, block, index, masonry) {
   const width = block.x1 - block.x0, depth = block.z1 - block.z0;
   const x = (block.x0 + block.x1) / 2, z = (block.z0 + block.z1) / 2;
   const height = 8 + index % 3 * 3;
   const shell = box(scene, [width, height, depth], [x, height / 2, z],
-    ['#b9a68f', '#87989c', '#a08774'][index % 3], { roughness: .88 });
+    ['#b9a68f', '#87989c', '#a08774'][index % 3], { roughness: .88, map: masonry });
+  const uv = shell.geometry.getAttribute('uv');
+  const normals = shell.geometry.getAttribute('normal');
+  for (let vertex = 0; vertex < uv.count; vertex++) {
+    if (Math.abs(normals.getY(vertex)) === 1) continue;
+    const frontage = normals.getX(vertex) ? depth : width;
+    uv.setXY(vertex, uv.getX(vertex) * frontage / 2.4, uv.getY(vertex) * height / 1.2);
+  }
   shell.castShadow = shell.receiveShadow = true;
   box(scene, [width, .28, depth], [x, height + .14, z], '#48505a');
   box(scene, [width + .12, .16, depth + .12], [x, 1.9, z], '#5a5e5d');
@@ -14,6 +47,16 @@ function buildBlock(scene, block, index) {
   const windows = new THREE.InstancedMesh(new THREE.BoxGeometry(1.7, 1.05, .04),
     new THREE.MeshStandardMaterial({ color: '#3a6070', metalness: .45, roughness: .32 }),
     (Math.floor(width / 3.5) + Math.floor(depth / 3.5)) * 2 * Math.floor(height / 2.8));
+  const outer = new THREE.Shape().moveTo(-.94, -.62).lineTo(.94, -.62)
+    .lineTo(.94, .62).lineTo(-.94, .62).closePath();
+  outer.holes.push(new THREE.Path().moveTo(-.79, -.47).lineTo(-.79, .47)
+    .lineTo(.79, .47).lineTo(.79, -.47).closePath());
+  const frameGeometry = new THREE.ExtrudeGeometry(outer, { depth: .12, bevelEnabled: false });
+  frameGeometry.translate(0, 0, -.06);
+  const frames = new THREE.InstancedMesh(frameGeometry,
+    new THREE.MeshStandardMaterial({ color: '#999b92', roughness: .72 }), windows.count);
+  frames.castShadow = true;
+  frames.receiveShadow = true;
   const dummy = new THREE.Object3D();
   let instance = 0;
   for (let floor = 0; floor < Math.floor(height / 2.8); floor++) {
@@ -33,7 +76,8 @@ function buildBlock(scene, block, index) {
       }
     }
   }
-  scene.add(windows);
+  frames.instanceMatrix.copy(windows.instanceMatrix);
+  scene.add(windows, frames);
 }
 
 function makeBeacon(scene, destination, color) {
@@ -159,6 +203,7 @@ export function createDistrictScene(canvas) {
   scene.background = new THREE.Color('#91aebd');
   scene.fog = new THREE.Fog('#91aebd', 72, 200);
   const asphalt = asphaltMap();
+  const masonry = masonryTexture();
   const ground = box(scene, [240, .35, 170], [0, -.185, 0], '#b4b9b7', { map: asphalt, roughness: .98 });
   ground.receiveShadow = true;
   DISTRICT.blocks.forEach((block, index) => {
@@ -166,7 +211,7 @@ export function createDistrictScene(canvas) {
     const pavement = box(scene, [width + 2, .11, length + 2],
       [(block.x0 + block.x1) / 2, .047, (block.z0 + block.z1) / 2], '#aaa69b', { roughness: .95 });
     pavement.receiveShadow = true;
-    buildBlock(scene, block, index);
+    buildBlock(scene, block, index, masonry);
   });
   for (let x = -67; x <= 67; x += 6) box(scene, [3, .008, .13], [x, 0, 0], '#dcd1a7');
   const signs = [
@@ -198,6 +243,7 @@ export function createDistrictScene(canvas) {
     resize.disconnect();
     stage.dispose();
     asphalt.dispose();
+    masonry.dispose();
     for (const sign of signs) sign.dispose();
   } };
 }
