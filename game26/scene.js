@@ -98,19 +98,55 @@ function storefront(scene, { name, x, z, direction, color }) {
   return texture;
 }
 
+function carShell(parent, sections, color, roughness) {
+  const positions = [], faces = [];
+  const profile = [[0, -.76], [.18, -1], [.76, -1], [1, -.78],
+    [1, .78], [.76, 1], [.18, 1], [0, .76]];
+  for (const [index, [x, sill, top, width]] of sections.entries()) {
+    const offset = index * profile.length;
+    for (const [height, side] of profile) positions.push(x, sill + (top - sill) * height, width * side);
+    for (let edge = 0; edge < profile.length; edge++) {
+      const next = (edge + 1) % profile.length;
+      if (index > 0) faces.push(offset + edge, offset - profile.length + next, offset + next,
+        offset + edge, offset - profile.length + edge, offset - profile.length + next);
+      if (edge > 0 && edge < profile.length - 1) {
+        if (index === 0) faces.push(offset, offset + edge + 1, offset + edge);
+        else if (index === sections.length - 1) faces.push(offset, offset + edge, offset + edge + 1);
+      }
+    }
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setIndex(faces);
+  geometry.computeVertexNormals();
+  const shell = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color, metalness: .38, roughness }));
+  shell.castShadow = true;
+  shell.receiveShadow = true;
+  parent.add(shell);
+}
+
 function avenueCar(scene, color) {
   const group = new THREE.Group();
-  const body = box(group, [2 * CAR.halfLength, .68, 2 * CAR.halfWidth], [0, .6, 0],
-    color, { metalness: .42, roughness: .35 });
-  body.castShadow = true;
-  box(group, [1.94, .53, 1.54], [-.25, 1.11, 0], '#263b47', { metalness: .62, roughness: .24 });
-  box(group, [1.7, .12, 1.62], [-.28, 1.42, 0], color);
+  carShell(group, [
+    [-CAR.halfLength, .36, .74, .73], [-1.93, .31, .88, .85], [-1.24, .28, .92, .9],
+    [.66, .28, .9, .9], [1.4, .33, .84, .88], [1.94, .37, .73, .82], [CAR.halfLength, .41, .63, .69]
+  ], color, .3);
+  carShell(group, [[-1.49, .84, .89, .72], [-.87, .87, 1.42, .78],
+    [.13, .86, 1.45, .75], [.93, .85, .94, .75]], '#283f4a', .17);
+  carShell(group, [[-.95, 1.35, 1.37, .59], [-.79, 1.4, 1.47, .6],
+    [.13, 1.42, 1.49, .57], [.27, 1.37, 1.4, .58]], color, .3);
+  box(group, [.037, .12, .55], [2.16, .49, 0], '#252a2b', { roughness: .76 });
+  box(group, [.043, .09, .31], [-2.16, .52, 0], '#c6c3b4');
   for (const side of [-1, 1]) {
-    box(group, [.04, .17, .48], [CAR.halfLength, .7, side * .55], '#f4e8c6');
-    box(group, [.04, .17, .48], [-CAR.halfLength, .7, side * .55], '#c7343f');
+    box(group, [.048, .085, .34], [2.115, .6, side * .5], '#f4e8c6');
+    box(group, [.045, .095, .29], [-2.13, .682, side * .55], '#c7343f');
+    box(group, [.24, .12, .14], [.59, 1.04, side * .8], color);
+    box(group, [.042, .39, .023], [-.38, 1.08, side * .769], '#1e262b');
     for (const x of [-1.28, 1.3]) {
-      const tyre = cylinder(group, .32, .2, [x, .32, side * .83], '#202125', { roughness: .92 });
-      tyre.rotation.x = Math.PI / 2;
+      for (const [radius, depth, offset, finish] of [[.31, .19, .806, '#202125'], [.195, .021, .912, '#828990'], [.072, .024, .927, '#49525a']]) {
+        const wheel = cylinder(group, radius, depth, [x, .31, side * offset], finish);
+        wheel.rotation.x = Math.PI / 2;
+      }
     }
   }
   scene.add(group);

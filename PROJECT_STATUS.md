@@ -23,6 +23,11 @@ fixture. The unlocked route persists, and both routes remain replayable.
 Public release, production-quality environments and expanded progression
 remain open.
 
+The traffic art checkpoint adds tapered body panels, roof and glazing,
+side mirrors, lamps, and separate tyre and wheel surfaces. Windows Chrome
+rendered and inspected a 960 × 540 street-level frame of the new models.
+The five district simulation tests passed after the visual change.
+
 ## Universal Game Studio redesign
 
 All 24 studio redesigns are integrated and verified live on **2026-11-29
