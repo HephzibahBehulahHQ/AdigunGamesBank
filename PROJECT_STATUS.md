@@ -2,6 +2,11 @@
 
 ## Adigun City free roam
 
+Free roam now records landmarks visited on foot and shows the
+discovery count and names in the District map. All 13 district tests
+passed. Chrome at 320 × 568 verified walking to Depot, a 1/4 map
+count, no page scroll and persistence after reload.
+
 Draft `51c0bf867449d1295c6ea7a7749e4913d309c58d` adds amber crossing
 beacons driven by the same pedestrian detection as vehicle yielding.
 All 13 district tests passed. The 960 × 540 Chrome fixture rendered

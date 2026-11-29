@@ -31,6 +31,7 @@ export const DEPOT = Object.freeze({ name: 'Depot', x: -66, z: 31 });
 export const WORKSHOP = Object.freeze({ name: 'Workshop', x: 67, z: -32 });
 export const CLINIC = Object.freeze({ name: 'Clinic', x: 26, z: -29 });
 export const PARK = Object.freeze({ name: 'Park', x: 47.5, z: 30.5 });
+export const LANDMARKS = Object.freeze([DEPOT, CLINIC, WORKSHOP, PARK]);
 const RADIUS = .4;
 const INTERACTION_DISTANCE = 2;
 export const DELIVERY_SECONDS = 42;
@@ -66,6 +67,11 @@ export function districtTarget(run) {
 
 export function exploreDistrict(run) {
   run.mission = 'roam';
+}
+
+export function nearbyLandmark(run) {
+  if (run.mission !== 'roam') return undefined;
+  return LANDMARKS.find(({ x, z }) => Math.hypot(run.x - x, run.z - z) <= INTERACTION_DISTANCE);
 }
 
 export function acceptDistrictContract(run, contract) {

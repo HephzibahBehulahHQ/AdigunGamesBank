@@ -1,4 +1,4 @@
-import { acceptDistrictContract, CLINIC, CONTRACTS, createDistrictRun, CROSSINGS, DEPOT, DISTRICT, districtTarget, exploreDistrict, interactInDistrict, moveInDistrict, PARK, PARK_BEDS, WORKSHOP } from './engine.js';
+import { acceptDistrictContract, CONTRACTS, createDistrictRun, CROSSINGS, DISTRICT, districtTarget, exploreDistrict, interactInDistrict, LANDMARKS, moveInDistrict, nearbyLandmark, PARK_BEDS } from './engine.js';
 import { createDistrictScene } from './scene.js';
 
 const byId = id => document.getElementById(id);
@@ -11,11 +11,11 @@ const pressed = new Set();
 const keys = new Set(['w', 'a', 's', 'd', 'q', 'e', 'shift', 'f', 'm']);
 const contractKey = 'adigun-city-contract';
 const bestTimesKey = 'adigun-city-best-times';
+const discoveriesKey = 'adigun-city-discoveries';
 const routeSelect = byId('contract-select');
-const landmarks = [DEPOT, CLINIC, WORKSHOP, PARK];
 const headings = ['south', 'southeast', 'east', 'northeast', 'north', 'northwest', 'west', 'southwest'];
 const waypointSelect = byId('waypoint-select');
-waypointSelect.append(...landmarks.map(({ name }, index) => new Option(name, index)));
+waypointSelect.append(...LANDMARKS.map(({ name }, index) => new Option(name, index)));
 let contract = 0;
 let storedTimes;
 try {
@@ -27,6 +27,13 @@ const bestTimes = CONTRACTS.map(({ time }, index) => {
   const value = Array.isArray(storedTimes) ? storedTimes[index] : null;
   return Number.isFinite(value) && value > 0 && value <= time ? value : null;
 });
+const discoveries = new Set();
+try {
+  const stored = JSON.parse(localStorage.getItem(discoveriesKey) ?? 'null');
+  if (Array.isArray(stored)) {
+    for (const { name } of LANDMARKS) if (stored.includes(name)) discoveries.add(name);
+  }
+} catch {}
 let unlocked = contract;
 let run = createDistrictRun(contract);
 let yaw = 0, dragging = null, dragX = 0, sprint = false, previousTime;
@@ -78,10 +85,15 @@ function openMap() {
   const heading = headings[((Math.round(yaw / (Math.PI / 4)) % headings.length) + headings.length) % headings.length];
   const positionSummary = `The cyan arrow marks your position and faces ${heading}.`;
   byId('waypoint-controls').hidden = run.mission !== 'roam';
-  waypointSelect.value = waypoint ? String(landmarks.indexOf(waypoint)) : '';
-  showText('map-summary', destination
+  waypointSelect.value = waypoint ? String(LANDMARKS.indexOf(waypoint)) : '';
+  const mapSummary = destination
     ? `${destination.name} is ${Math.ceil(Math.hypot(run.x - destination.x, run.z - destination.z))} metres away. ${positionSummary} The gold ring marks the ${run.mission === 'roam' ? 'waypoint' : 'delivery stop'}.`
-    : `${positionSummary} There is no active delivery.`);
+    : `${positionSummary} There is no active delivery.`;
+  const visited = LANDMARKS.filter(({ name }) => discoveries.has(name)).map(({ name }) => name);
+  const exploration = run.mission === 'roam'
+    ? ` Discovered ${visited.length}/${LANDMARKS.length}${visited.length ? ` (${visited.join(', ')})` : ''}.`
+    : '';
+  showText('map-summary', mapSummary + exploration);
   if (ctx) {
     ctx.fillStyle = '#17242e';
     ctx.fillRect(0, 0, view.width, view.height);
@@ -105,8 +117,8 @@ function openMap() {
     ctx.stroke();
     ctx.font = '600 16px system-ui';
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#eef4e8';
-    for (const landmark of landmarks) {
+    for (const landmark of LANDMARKS) {
+      ctx.fillStyle = discoveries.has(landmark.name) ? '#a7e9ad' : '#eef4e8';
       const halfLabel = ctx.measureText(landmark.name).width / 2;
       const labelX = Math.max(halfLabel + 8, Math.min(view.width - halfLabel - 8, x(landmark.x)));
       const labelY = y(landmark.z) + (landmark.z < 0 ? -12 : 24);
@@ -137,7 +149,7 @@ function openMap() {
 
 map.addEventListener('close', () => {
   if (map.returnValue !== 'waypoint' || run.mission !== 'roam') return;
-  run.waypoint = waypointSelect.value === '' ? undefined : landmarks[Number(waypointSelect.value)];
+  run.waypoint = waypointSelect.value === '' ? undefined : LANDMARKS[Number(waypointSelect.value)];
   renderHud();
   scene?.draw(run, yaw);
 });
@@ -180,6 +192,11 @@ function frame(time) {
       z: forward * Math.cos(yaw) + right * Math.sin(yaw),
       sprint: sprint || pressed.has('shift')
     }, elapsed);
+    const localLandmark = nearbyLandmark(run);
+    if (localLandmark && !discoveries.has(localLandmark.name)) {
+      discoveries.add(localLandmark.name);
+      try { localStorage.setItem(discoveriesKey, JSON.stringify([...discoveries])); } catch {}
+    }
     renderHud();
     if (forward || right || turn || time - lastTrafficDraw >= 33) {
       scene.draw(run, yaw);
