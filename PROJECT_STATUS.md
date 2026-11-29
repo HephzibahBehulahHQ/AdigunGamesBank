@@ -2,6 +2,13 @@
 
 ## Adigun City free roam
 
+Draft `51c0bf867449d1295c6ea7a7749e4913d309c58d` adds amber crossing
+beacons driven by the same pedestrian detection as vehicle yielding.
+All 13 district tests passed. The 960 × 540 Chrome fixture rendered
+the active and inactive crossing with no WebGL errors. A 680 × 420
+keyboard run completed Workshop, entered Clinic Relay in place and
+collected the parcel. The district is still in development.
+
 Successful deliveries now show elapsed time and save a personal best for
 each contract. A 680 × 420 Chrome keyboard run verified the displayed
 Workshop time and storage record. The other two records remained empty.
