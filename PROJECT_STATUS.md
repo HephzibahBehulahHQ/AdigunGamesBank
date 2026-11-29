@@ -1,5 +1,12 @@
 # Adigun Game Bank — current project status
 
+## Samson ascent pause
+
+An active ascent pauses when the page becomes hidden and waits for an
+explicit resume. Chrome at 390 × 844 simulated the visibility events
+on the WebGL 2 page and verified preserved distance and pace until
+Resume Ascent was pressed. Three engine tests passed.
+
 ## Universal Game Studio redesign
 
 All 24 studio redesigns are integrated and verified live on **2026-11-29

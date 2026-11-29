@@ -64,12 +64,14 @@ start.addEventListener('click', () => {
   for (const element of controls) element.hidden = false;
   pace.focus();
 });
-pause.addEventListener('click', () => {
-  paused = !paused;
+function setPaused(value) {
+  paused = value;
+  lastTime = undefined;
   pause.setAttribute('aria-pressed', String(paused));
   pause.setAttribute('aria-label', paused ? 'Resume ascent' : 'Pause ascent');
   pause.textContent = paused ? '▶' : 'Ⅱ';
-});
+}
+pause.addEventListener('click', () => setPaused(!paused));
 const routeSelect = byId('ascent-route');
 byId('help-open').addEventListener('click', () => {
   routeSelect.options[1].disabled = progress.unlocked < 2;
@@ -80,10 +82,7 @@ byId('help-open').addEventListener('click', () => {
 function resetAscent(crosswind) {
   state = createCarry(crosswind);
   started = false;
-  paused = false;
-  pause.setAttribute('aria-pressed', 'false');
-  pause.setAttribute('aria-label', 'Pause ascent');
-  pause.textContent = 'Ⅱ';
+  setPaused(false);
   pace.value = brace.value = '0';
   for (const element of controls) element.hidden = true;
   start.hidden = false;
@@ -98,6 +97,8 @@ help.addEventListener('close', () => {
   if (help.returnValue === 'route') resetAscent(routeSelect.value === 'crosswind' && progress.unlocked >= 2);
 });
 start.textContent = state.crosswind ? 'Start crosswind ascent' : 'Start ascent';
-document.addEventListener('visibilitychange', () => { lastTime = undefined; });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && started && state.phase === 'carrying') setPaused(true);
+});
 draw();
 requestAnimationFrame(frame);
