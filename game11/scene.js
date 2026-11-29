@@ -304,14 +304,19 @@ export function buildFootballScene(stage) {
         const kick = state.phase === 'live' ? Math.min(1, p.kickTime / KICK_POSE_SECONDS) : 0;
         const pose = kick * (reducedMotion ? .55 : 1);
         const swing = stride * .65 * moving * (1 - kick);
-        const leftHip = swing + .13 * pose, rightHip = -swing - .92 * pose;
-        const leftKnee = Math.max(0, -stride) * .85 * moving * (1 - kick) + .08 * pose;
-        const rightKnee = Math.max(0, stride) * .85 * moving * (1 - kick) + .19 * pose;
+        const reach = p.keeper && !state.ball.owner && state.phase === 'live'
+          ? THREE.MathUtils.smoothstep(12 - Math.hypot(state.ball.x - p.x, state.ball.y - p.y), 0, 8)
+          : 0;
+        const ready = reach * (1 - moving) * (1 - kick);
+        const leftHip = swing + .13 * pose - .34 * ready;
+        const rightHip = -swing - .92 * pose - .34 * ready;
+        const leftKnee = Math.max(0, -stride) * .85 * moving * (1 - kick) + .08 * pose + .66 * ready;
+        const rightKnee = Math.max(0, stride) * .85 * moving * (1 - kick) + .19 * pose + .66 * ready;
         // Anchor the lower rendered sole at pitch height as the legs bend.
         const lowerSole = Math.min(soleHeight(leftHip, leftKnee), soleHeight(rightHip, rightKnee));
         m.root.position.set(p.x, -lowerSole * m.root.scale.y, p.y);
         m.root.rotation.y = kick > .35 ? p.kickHeading : Math.atan2(p.facingX, p.facingY);
-        m.torso.rotation.x = moving * .2 * (1 - kick) + .1 * pose;
+        m.torso.rotation.x = moving * .2 * (1 - kick) + .1 * pose + .22 * ready;
         m.torso.rotation.y = -stride * moving * .14 * (1 - kick);
         m.leftHip.rotation.x = leftHip; m.rightHip.rotation.x = rightHip;
         m.leftKnee.rotation.x = leftKnee;
@@ -332,10 +337,14 @@ export function buildFootballScene(stage) {
           m.leftArm.rotation.x = m.rightArm.rotation.x = -2.8;
           m.leftElbow.rotation.x = m.rightElbow.rotation.x = -.27;
           m.leftArm.rotation.z = -0.15; m.rightArm.rotation.z = 0.15;
-        } else if (p.keeper && Math.hypot(state.ball.x - p.x, state.ball.y - p.y) < 12 && !state.ball.owner) {
-          m.leftArm.rotation.z = -0.65; m.rightArm.rotation.z = 0.65;
-          m.leftElbow.rotation.x = m.rightElbow.rotation.x = -.38;
-        } else { m.leftArm.rotation.z = -0.16; m.rightArm.rotation.z = 0.16; }
+        } else {
+          m.leftArm.rotation.z = -.16 - .36 * reach;
+          m.rightArm.rotation.z = .16 + .36 * reach;
+          m.leftArm.rotation.x -= .26 * ready;
+          m.rightArm.rotation.x -= .26 * ready;
+          m.leftElbow.rotation.x -= .42 * ready;
+          m.rightElbow.rotation.x -= .42 * ready;
+        }
       }
       football.position.set(state.ball.x, state.ball.z, state.ball.y);
       if (catchModel) {
