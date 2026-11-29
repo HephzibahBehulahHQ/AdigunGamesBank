@@ -45,6 +45,23 @@ function tailoredFabric(profile, depth) {
   return geometry;
 }
 
+function buildTurf(scene) {
+  const stripes = 21;
+  const geometry = new THREE.PlaneGeometry(FIELD.length, FIELD.width, stripes, 1).toNonIndexed();
+  geometry.rotateX(-Math.PI / 2);
+  const colors = new Float32Array(geometry.getAttribute('position').count * 3);
+  const shades = [new THREE.Color('#39794a'), new THREE.Color('#326b42')];
+  for (let stripe = 0; stripe < stripes; stripe++) {
+    const shade = shades[stripe % 2];
+    for (let vertex = 0; vertex < 6; vertex++) shade.toArray(colors, (stripe * 6 + vertex) * 3);
+  }
+  geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  const turf = new THREE.Mesh(geometry, material('#ffffff', { vertexColors: true, roughness: 1, metalness: 0 }));
+  turf.name = 'pitch-turf';
+  turf.receiveShadow = true;
+  scene.add(turf);
+}
+
 /** All geometry and kit designs are original procedural artwork for this game. */
 export function buildFootballScene(stage) {
   const { scene } = stage;
@@ -67,8 +84,8 @@ export function buildFootballScene(stage) {
   };
   scene.background = new THREE.Color('#8fa6b3');
   scene.fog = new THREE.Fog('#8fa6b3', 150, 290);
-  box(scene, [134, 0.4, 96], [0, -0.24, 0], '#31573a');
-  instancedBoxes(scene, Array.from({length:21},(_,i)=>({size:[5,0.035,68],position:[-50+i*5,-0.005,0],color:i%2?'#326b42':'#39794a'})), {roughness:1,metalness:0});
+  box(scene, [134, 0.4, 96], [0, -0.24, 0], '#31573a').castShadow = false;
+  buildTurf(scene);
   const white = '#e7eedb', lineY = 0.035;
   const markings = points => line3(scene, points.map(([x, z]) => [x, lineY, z]), white);
   markings([[-52.5,-34],[52.5,-34],[52.5,34],[-52.5,34],[-52.5,-34]]);

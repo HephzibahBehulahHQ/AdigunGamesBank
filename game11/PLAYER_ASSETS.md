@@ -44,7 +44,11 @@ The test set the canvas attributes to 15,360 × 8,640 before creating
 a single-sample WebGL 2 context, then attached the game renderer.
 All 18 active match steps reported the exact drawing buffer, zero WebGL
 errors and no context loss. A scaled frame capture was visually inspected.
-It showed banding on the turf that requires investigation.
+The initial frame showed banding on the turf. A follow-up at the same
+resolution replaced the overlapping shadow-casting strips with one
+shadow-receiving mesh. The inspected frame showed smooth mowing stripes,
+retained player shadows and zero GL errors. Thin pitch markings still
+need a resolution-independent width.
 
 Each sample included the simulation step, scene update, render and
 synchronous center-pixel readback. The first took 241.7 ms, the
