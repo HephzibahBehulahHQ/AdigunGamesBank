@@ -1,5 +1,5 @@
 import { THREE, box, cylinder, createStage, fitStudioCamera } from '../shared/three-stage.js';
-import { activeCrossing, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, CROSSINGS, DEPOT, DISTRICT, districtTarget, LANDMARKS, PARK, PARK_BEDS, STATION, WORKSHOP } from './engine.js';
+import { activeCrossing, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, CROSSINGS, DEPOT, DISTRICT, districtTarget, LANDMARKS, PARK, PARK_BEDS, SHUTTLE_ROUTES, STATION, WORKSHOP } from './engine.js';
 import { makePedestrians } from './pedestrian.js';
 
 function masonryTexture() {
@@ -232,6 +232,39 @@ function addLandmarkSign(scene, landmark, eastArcade = false) {
   const face = new THREE.Mesh(new THREE.PlaneGeometry(1.4, .43), new THREE.MeshBasicMaterial({ map: texture }));
   face.position.set(0, 2.02, .025);
   post.add(face);
+  return texture;
+}
+
+function addShuttleSigns(scene) {
+  const label = document.createElement('canvas');
+  label.width = 384;
+  label.height = 128;
+  const ink = label.getContext('2d');
+  ink.fillStyle = '#372653';
+  ink.fillRect(0, 0, label.width, label.height);
+  ink.strokeStyle = ink.fillStyle = '#eee2ff';
+  ink.lineWidth = 5;
+  ink.strokeRect(8, 8, 368, 112);
+  ink.font = '700 54px system-ui';
+  ink.textAlign = 'center';
+  ink.textBaseline = 'middle';
+  ink.fillText('SHUTTLE', 192, 66);
+  const texture = new THREE.CanvasTexture(label);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  const panel = new THREE.PlaneGeometry(1.27, .46);
+  const face = new THREE.MeshBasicMaterial({ map: texture });
+  const stops = new Set(SHUTTLE_ROUTES.flatMap(route => [route[0], route.at(-1)]));
+  for (const stop of stops) {
+    const x = stop.x + (stop === WORKSHOP ? -1.75 : 1.75);
+    cylinder(scene, .045, 1.95, [x, .975, stop.z], '#66727a');
+    box(scene, [1.3, .49, .05], [x, 2.18, stop.z], '#30283c');
+    for (const side of [-1, 1]) {
+      const sign = new THREE.Mesh(panel, face);
+      sign.position.set(x, 2.18, stop.z + side * .027);
+      sign.rotation.y = side < 0 ? Math.PI : 0;
+      scene.add(sign);
+    }
+  }
   return texture;
 }
 
@@ -688,6 +721,7 @@ export function createDistrictScene(canvas) {
   for (const landmark of LANDMARKS) signs.push(addLandmarkSign(scene, landmark));
   signs.push(addLandmarkSign(scene, ARCADE, true));
   signs.push(stationSign);
+  signs.push(addShuttleSigns(scene));
   const beacon = makeBeacon(scene, DEPOT, '#ffe7a0');
   const waypointPin = new THREE.Mesh(new THREE.OctahedronGeometry(.42),
     new THREE.MeshBasicMaterial({ color: '#ffe7a0' }));

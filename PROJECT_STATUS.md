@@ -2,6 +2,11 @@
 
 ## Adigun City free roam
 
+Purple street signs now mark all three shuttle boarding points, matching
+the map. Chrome verified the three-stop ride circuit in both motion modes
+and a separate 960 × 540 capture confirmed the North Station sign was
+legible at street level. The static build and 19 district tests passed.
+
 The free roam map shows the shuttle network and boarding stops, using
 the same routes as the ride selector. Chrome verified the stop marker
 and accessible stop names, retained depot discovery after reload, and
