@@ -1,6 +1,6 @@
 /** Rule decisions use pitch-plane body centres. Referee judgement is modelled,
  * not asserted to reproduce every situation in the Laws of the Game. */
-export const FIELD = Object.freeze({ length: 105, width: 68, goalWidth: 7.32, goalHeight: 2.44, ballRadius: 0.11 });
+export const FIELD = Object.freeze({ length: 105, width: 68, goalWidth: 7.32, goalHeight: 2.44, ballRadius: 0.11, cornerRadius: 1 });
 export const RESTART_EXEMPTIONS = Object.freeze(['Throw-in', 'Goal kick', 'Corner']);
 export const activePlayer = p => !!p && p.active !== false && !p.redCard;
 export const attackingDirection = team => team === 0 ? 1 : -1;

@@ -9,6 +9,7 @@ export function buildFootballScene(stage) {
   box(scene, [134, 0.4, 96], [0, -0.24, 0], '#31573a');
   instancedBoxes(scene, Array.from({length:21},(_,i)=>({size:[5,0.035,68],position:[-50+i*5,-0.005,0],color:i%2?'#326b42':'#39794a'})), {roughness:1,metalness:0});
   const white = '#e7eedb', lineY = 0.035;
+  const arcMaterial = material(white);
   const markings = points => line3(scene, points.map(([x, z]) => [x, lineY, z]), white);
   markings([[-52.5,-34],[52.5,-34],[52.5,34],[-52.5,34],[-52.5,-34]]);
   markings([[0,-34],[0,34]]);
@@ -27,9 +28,20 @@ export function buildFootballScene(stage) {
     }
     markings(arc);
     buildGoal(scene, sign);
-    for (const z of [-34, 34]) {
-      cylinder(scene, 0.035, 1.45, [edge, 0.73, z], white);
-      box(scene, [0.45, 0.3, 0.025], [edge+sign*0.2, 1.3, z], '#D4AF37');
+    for (const side of [-1, 1]) {
+      const z = side * FIELD.width / 2;
+      const quadrant = sign > 0 ? (side > 0 ? 1 : 2) : (side > 0 ? 0 : 3);
+      const radius = FIELD.cornerRadius;
+      const corner = new THREE.Mesh(
+        new THREE.RingGeometry(radius - .06, radius + .06, 16, 1, quadrant * Math.PI / 2, Math.PI / 2),
+        arcMaterial
+      );
+      corner.position.set(edge, lineY, z);
+      corner.rotation.x = -Math.PI / 2;
+      corner.receiveShadow = true;
+      scene.add(corner);
+      cylinder(scene, 0.035, 1.55, [edge, 0.775, z], white);
+      box(scene, [0.45, 0.3, 0.025], [edge+sign*0.2, 1.4, z], '#D4AF37');
     }
   }
   buildStands(scene);
