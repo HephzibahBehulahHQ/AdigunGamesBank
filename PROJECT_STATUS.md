@@ -2,6 +2,12 @@
 
 ## The Samaritan Road development
 
+Scene lighting now tracks remaining daylight, with warmer sun,
+longer shadows and a darker horizon near nightfall. Chrome touch
+completed all three journeys at 320 × 568 and 960 × 540. The wide
+morning, open-ford and late-inn frames were inspected. All four
+engine tests passed.
+
 The inn now has an open doorway, stone courses and storage jars.
 The shaded stop has a sloped reed canopy and a bench. The updated
 landmarks were inspected in a 960 × 540 Chrome frame. Chrome touch

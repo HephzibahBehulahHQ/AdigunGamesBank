@@ -42,7 +42,9 @@ function buildHillside(scene) {
   }
   ground.setAttribute('color', new THREE.BufferAttribute(colors, 3));
   ground.computeVertexNormals();
-  scene.add(new THREE.Mesh(ground, material('#ffffff', { vertexColors: true, roughness: 1 })));
+  const hillside = new THREE.Mesh(ground, material('#ffffff', { vertexColors: true, roughness: 1 }));
+  hillside.receiveShadow = true;
+  scene.add(hillside);
 }
 
 function buildInn(scene) {
@@ -104,10 +106,18 @@ function buildShadedStop(scene) {
 }
 
 export function createRoadScene(canvas) {
-  const stage = createStage({ canvas, position: [0, 24, 24], target: [0, 0, 0], shadows: false });
-  const { scene, camera } = stage;
+  const stage = createStage({ canvas, position: [0, 24, 24], target: [0, 0, 0] });
+  const { scene, camera, light } = stage;
   scene.background = new THREE.Color('#887060');
   scene.fog = new THREE.FogExp2('#887060', .018);
+  const morning = new THREE.Color('#887060'), evening = new THREE.Color('#554b60');
+  const highSun = new THREE.Color('#fff4df'), lowSun = new THREE.Color('#f8b987');
+  const ambient = scene.children.find(object => object.isHemisphereLight);
+  const shadowCamera = light.shadow.camera;
+  shadowCamera.left = shadowCamera.bottom = -25;
+  shadowCamera.right = shadowCamera.top = 25;
+  shadowCamera.updateProjectionMatrix();
+  light.shadow.normalBias = .022;
   buildHillside(scene);
   const roads = ROADS.map(([from, to]) => {
     const [x, z] = sites[from], [u, v] = sites[to];
@@ -126,6 +136,7 @@ export function createRoadScene(canvas) {
     stone.position.set(x, hillsideHeight(x, z) + .28 + i % 3 * .18, z);
     stone.scale.set(.5 + i % 5 * .26, .55 + i % 3 * .22, .57 + i % 4 * .21);
     stone.rotation.y = i * 2.4;
+    stone.castShadow = stone.receiveShadow = true;
     scene.add(stone);
   }
   const marker = new THREE.Mesh(new THREE.RingGeometry(.52, .63, 32), new THREE.MeshBasicMaterial({ color: '#ffdc90' }));
@@ -133,6 +144,9 @@ export function createRoadScene(canvas) {
   scene.add(marker);
   const mount = makeMount(scene);
   const travelers = makeTravelers(mount.root);
+  mount.root.traverse(part => {
+    if (part.isMesh) part.castShadow = part.receiveShadow = true;
+  });
   mount.root.rotation.y = .9;
   const point = new THREE.Vector3();
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -171,6 +185,13 @@ export function createRoadScene(canvas) {
   function draw(state) {
     fitStudioCamera(camera, canvas, { verticalFov: 48, minimumAspect: .76 });
     const plan = JOURNEYS[state.stage];
+    const late = state.elapsed / plan.daylight;
+    scene.background.copy(morning).lerp(evening, late);
+    scene.fog.color.copy(scene.background);
+    ambient.intensity = THREE.MathUtils.lerp(2.3, 1.15, late);
+    light.color.copy(highSun).lerp(lowSun, late);
+    light.intensity = THREE.MathUtils.lerp(3.2, .83, late);
+    light.position.set(-14 - 12 * late, 32 - 21 * late, 16);
     const fordClosed = state.elapsed < plan.fordOpens;
     water.position.y = fordClosed ? .08 : -.045;
     const [x, z] = sites[state.place];
