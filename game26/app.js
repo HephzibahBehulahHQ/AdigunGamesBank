@@ -1,4 +1,4 @@
-import { contractCount, createDistrictRun, DISTRICT, districtTarget, interactInDistrict, moveInDistrict } from './engine.js';
+import { contractCount, createDistrictRun, DISTRICT, districtTarget, interactInDistrict, moveInDistrict, PARK_BEDS } from './engine.js';
 import { createDistrictScene } from './scene.js';
 
 const byId = id => document.getElementById(id);
@@ -56,9 +56,15 @@ function openMap() {
   if (ctx) {
     ctx.fillStyle = '#17242e';
     ctx.fillRect(0, 0, view.width, view.height);
-    ctx.fillStyle = '#829597';
     for (const block of DISTRICT.blocks) {
+      ctx.fillStyle = block.park ? '#45664c' : '#829597';
       ctx.fillRect(x(block.x0), y(block.z0), (block.x1 - block.x0) * scale, (block.z1 - block.z0) * scale);
+    }
+    ctx.fillStyle = '#83ac78';
+    for (const bed of PARK_BEDS) {
+      ctx.beginPath();
+      ctx.arc(x(bed.x), y(bed.z), bed.radius * scale, 0, Math.PI * 2);
+      ctx.fill();
     }
     for (const [point, color] of [[run, '#92f3f0'], [destination, '#ffe7a0']]) {
       ctx.fillStyle = color;

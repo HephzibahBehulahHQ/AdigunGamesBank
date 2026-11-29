@@ -16,6 +16,16 @@ test('blocks stop pedestrians and the outer boundary keeps them inside the distr
   assert.ok(run.x < -DISTRICT.halfWidth + 1);
 });
 
+test('the park paths stay open while its raised beds block movement', () => {
+  const run = createDistrictRun();
+  Object.assign(run, { x: 47.5, z: 15 });
+  move(run, 0, 1, 24);
+  assert.ok(run.z > 48, 'the central path crosses the former building footprint');
+  Object.assign(run, { x: 40, z: 22 });
+  move(run, 0, 1, 12);
+  assert.ok(run.z > 24.85 && run.z <= 25, 'the planter stops the pedestrian at its rim');
+});
+
 test('the delivery is reachable by walking the connected streets', () => {
   const run = createDistrictRun();
   assert.equal(interactInDistrict(run), false);

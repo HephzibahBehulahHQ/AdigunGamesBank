@@ -8,9 +8,14 @@ export const DISTRICT = Object.freeze({
     { x0: -11, x1: 20, z0: -48, z1: -13 },
     { x0: -11, x1: 20, z0: 13, z1: 48 },
     { x0: 33, x1: 62, z0: -48, z1: -13 },
-    { x0: 33, x1: 62, z0: 13, z1: 48 }
+    { x0: 33, x1: 62, z0: 13, z1: 48, park: true }
   ].map(Object.freeze))
 });
+
+export const PARK_BEDS = Object.freeze([
+  Object.freeze({ x: 40, z: 29.5, radius: 4.1 }),
+  Object.freeze({ x: 55, z: 31.5, radius: 4.2 })
+]);
 
 export const DEPOT = Object.freeze({ name: 'Depot', x: -66, z: 31 });
 export const WORKSHOP = Object.freeze({ name: 'Workshop', x: 67, z: -32 });
@@ -48,7 +53,9 @@ export function districtTarget(run) {
 function openAt(x, z, traffic) {
   if (Math.abs(x) > DISTRICT.halfWidth - RADIUS || Math.abs(z) > DISTRICT.halfLength - RADIUS) return false;
   if (traffic.some(car => Math.abs(car.x - x) < CAR.halfLength + RADIUS && Math.abs(car.z - z) < CAR.halfWidth + RADIUS)) return false;
+  if (PARK_BEDS.some(bed => Math.hypot(x - bed.x, z - bed.z) < bed.radius + RADIUS)) return false;
   return !DISTRICT.blocks.some(block => {
+    if (block.park) return false;
     const dx = Math.max(block.x0 - x, x - block.x1, 0);
     const dz = Math.max(block.z0 - z, z - block.z1, 0);
     return Math.hypot(dx, dz) < RADIUS;

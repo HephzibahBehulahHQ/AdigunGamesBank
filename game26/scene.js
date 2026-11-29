@@ -1,5 +1,5 @@
 import { THREE, box, cylinder, createStage, fitStudioCamera } from '../shared/three-stage.js';
-import { CAR, CLINIC, DEPOT, DISTRICT, districtTarget, WORKSHOP } from './engine.js';
+import { CAR, CLINIC, DEPOT, DISTRICT, districtTarget, PARK_BEDS, WORKSHOP } from './engine.js';
 
 function masonryTexture() {
   const image = document.createElement('canvas');
@@ -197,6 +197,29 @@ function avenueCar(scene, color) {
   return group;
 }
 
+function addPark(scene, block) {
+  const width = block.x1 - block.x0, length = block.z1 - block.z0;
+  const x = (block.x0 + block.x1) / 2, z = (block.z0 + block.z1) / 2;
+  box(scene, [width, .12, length], [x, .05, z], '#65744e', { roughness: 1 });
+  box(scene, [4.7, .03, length], [x, .122, z], '#b7aa8f', { roughness: .94 });
+  box(scene, [width, .034, 3.6], [x, .125, z - 10], '#b7aa8f', { roughness: .94 });
+  const canopy = new THREE.IcosahedronGeometry(1, 2);
+  const foliage = ['#344f33', '#536942', '#546e3e'].map(color => new THREE.MeshStandardMaterial({ color, roughness: 1 }));
+  for (const bed of PARK_BEDS) {
+    cylinder(scene, bed.radius, .37, [bed.x, .29, bed.z], '#a69880', { roughness: 1 });
+    cylinder(scene, bed.radius - .26, .08, [bed.x, .48, bed.z], '#6c553e', { roughness: 1 });
+    cylinder(scene, .32, 3.7, [bed.x, 2.35, bed.z], '#614d37', { roughness: .97 });
+    foliage.forEach((finish, index) => {
+      const crown = new THREE.Mesh(canopy, finish);
+      crown.position.set(bed.x + (index - 1) * 1.1, 4.85 + index % 2 * .85, bed.z + (index % 2 ? .47 : -.26));
+      crown.scale.set(2.08, 1.65, 1.94);
+      crown.rotation.y = index * .27;
+      crown.castShadow = crown.receiveShadow = true;
+      scene.add(crown);
+    });
+  }
+}
+
 export function createDistrictScene(canvas) {
   const stage = createStage({ canvas, position: [0, 1.66, 0], target: [0, 1.4, 1] });
   const { camera, scene } = stage;
@@ -207,6 +230,10 @@ export function createDistrictScene(canvas) {
   const ground = box(scene, [240, .35, 170], [0, -.185, 0], '#b4b9b7', { map: asphalt, roughness: .98 });
   ground.receiveShadow = true;
   DISTRICT.blocks.forEach((block, index) => {
+    if (block.park) {
+      addPark(scene, block);
+      return;
+    }
     const width = block.x1 - block.x0, length = block.z1 - block.z0;
     const pavement = box(scene, [width + 2, .11, length + 2],
       [(block.x0 + block.x1) / 2, .047, (block.z0 + block.z1) / 2], '#aaa69b', { roughness: .95 });
