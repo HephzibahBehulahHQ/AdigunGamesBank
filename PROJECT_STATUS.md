@@ -2,6 +2,12 @@
 
 ## Adigun City free roam
 
+The boarding dialog names the current stop and focuses its heading so a
+keyboard user can read the choices before tabbing to an action. Chrome
+at 390 × 844 verified keyboard boarding when a contract was also offered,
+touch opening at the clinic and Escape dismissal, then finished the ride
+circuit in both motion modes. The static build and 19 district tests passed.
+
 Purple street signs now mark all three shuttle boarding points, matching
 the map. Chrome verified the three-stop ride circuit in both motion modes
 and a separate 960 × 540 capture confirmed the North Station sign was

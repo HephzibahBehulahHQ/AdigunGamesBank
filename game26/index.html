@@ -60,10 +60,10 @@
     <p id="result-time" hidden></p>
     <form method="dialog"><button value="next" id="next-contract" hidden>Start clinic relay</button> <button value="retry">Restart delivery</button> <button value="explore">Keep exploring</button></form>
   </dialog>
-  <dialog id="offer" aria-labelledby="offer-title">
-    <h2 id="offer-title"></h2>
+  <dialog id="offer" aria-labelledby="offer-title" aria-describedby="offer-brief">
+    <h2 id="offer-title" tabindex="-1"></h2>
     <p id="offer-brief"></p>
-    <form method="dialog"><button value="accept" id="offer-accept">Accept contract</button> <span id="offer-rides"></span> <button value="close">Keep exploring</button></form>
+    <form method="dialog"><button value="accept" id="offer-accept">Accept contract</button><span id="offer-rides"></span><button value="close">Keep exploring</button></form>
   </dialog>
   <p id="graphics-error" role="status" hidden>This build needs WebGL 2 to render the district.</p>
 </main>

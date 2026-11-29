@@ -12,7 +12,8 @@ body { background: #152331; color: #f2f8fa; font: 15px system-ui, sans-serif; }
 #map-title { margin: 0 0 8px; }
 #map-canvas { display: block; width: auto; height: auto; max-width: 100%; max-height: max(80px, calc(100dvh - 270px)); margin-inline: auto; }
 #map-summary { margin-block: 8px; }
-#district-map form, #waypoint-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+#district-map form, #waypoint-controls, #offer form, #offer-rides { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+#offer-rides:empty { display: none; }
 @media (max-width: 360px) {
   .hud { top: 10px; left: 8px; gap: 3px; }
   .hud > span { padding-inline: 5px; font-size: 12px; }

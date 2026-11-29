@@ -129,8 +129,9 @@ function interact() {
   const routes = districtShuttleRoutes(run);
   if (local >= 0 || routes.length) {
     pressed.clear();
-    showText('offer-title', CONTRACTS[local]?.title ?? 'District shuttle');
-    showText('offer-brief', CONTRACTS[local]?.instructions ?? 'Ride across the north district.');
+    const localContract = CONTRACTS[local];
+    showText('offer-title', routes.length ? nearbyLandmark(run).name : localContract.title);
+    showText('offer-brief', localContract?.instructions ?? 'Choose a shuttle destination.');
     byId('offer-accept').hidden = local < 0;
     byId('offer-rides').replaceChildren(...routes.map(route => {
       const button = document.createElement('button');
@@ -141,6 +142,7 @@ function interact() {
     }));
     offer.returnValue = '';
     offer.showModal();
+    byId('offer-title').focus();
     return;
   }
   if (!interactInDistrict(run)) return;
