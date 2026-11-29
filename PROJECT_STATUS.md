@@ -6,8 +6,10 @@ Community Supply Transfer adds an eleventh authored contract. It starts
 at South Plaza, checks in at the park and clinic, and finishes at North
 Station within 43 seconds. The final leg offers an optional shuttle.
 Chrome at 680 × 420 completed both check-ins and the shuttle delivery
-in 34.4 seconds on a pre-unlocked contract. Gold is set at 34 seconds
-and is still unverified. All 32 district tests and static build passed.
+in 34.4 seconds on a pre-unlocked contract. On `e2cc5e0`, a second Chrome
+run used foot controls from pickup through delivery and earned Gold in
+30.8 seconds against the 34-second target. All 32 district tests and
+static build passed on the gameplay candidate.
 
 South Plaza now has a stone fountain basin that blocks direct movement
 and leaves a walkable path on either side. Chrome at 960 × 540 showed
