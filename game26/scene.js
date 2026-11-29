@@ -375,12 +375,13 @@ function addShuttleSigns(scene) {
   const face = new THREE.MeshBasicMaterial({ map: texture });
   for (const stop of SHUTTLE_STOPS) {
     const x = stop.x + (stop === WORKSHOP ? -1.75 : 1.75);
-    const ground = districtWalkingHeight(x, stop.z);
-    cylinder(scene, .045, 1.95, [x, ground + .975, stop.z], '#66727a');
-    box(scene, [1.3, .49, .05], [x, ground + 2.18, stop.z], '#30283c');
+    const z = stop.z + (stop === WORKSHOP ? 1.75 : 0);
+    const ground = districtWalkingHeight(x, z);
+    cylinder(scene, .045, 1.95, [x, ground + .975, z], '#66727a');
+    box(scene, [1.3, .49, .05], [x, ground + 2.18, z], '#30283c');
     for (const side of [-1, 1]) {
       const sign = new THREE.Mesh(panel, face);
-      sign.position.set(x, ground + 2.18, stop.z + side * .027);
+      sign.position.set(x, ground + 2.18, z + side * .027);
       sign.rotation.y = side < 0 ? Math.PI : 0;
       scene.add(sign);
     }
@@ -1206,6 +1207,11 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   panelHousing.name = 'workshop-panel-housing';
   const panelLamp = box(scene, [.06, .11, .23], [62.31, 1.57, WORKSHOP.z - 2], '#3b5955', { emissive: '#8effbb' });
   const workLamp = box(scene, [.17, .12, 1.4], [62.27, 2.95, WORKSHOP.z], '#6b7167', { emissive: '#fff2ba' });
+  const workshopLight = new THREE.SpotLight('#ffdfa9', 31, 5.8, .62, .7, 2);
+  workshopLight.position.set(62.46, 2.88, WORKSHOP.z);
+  workshopLight.target.position.set(63.45, .17, WORKSHOP.z);
+  workshopLight.visible = false;
+  scene.add(workshopLight, workshopLight.target);
   const setWorkshopPower = powered => {
     panelLamp.material.emissiveIntensity = powered ? 1.25 : 0;
     workLamp.material.emissiveIntensity = powered ? 1.1 : 0;
@@ -1280,6 +1286,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
       pendingFrame = undefined;
     }
     const inspecting = Boolean(run.inspection);
+    workshopLight.visible = dusk && panelLamp.material.emissiveIntensity > 0;
     const carrying = run.mission === 'deliver' && !run.riding && !inspecting;
     const sameRun = run === lastDrawnRun;
     const movement = sameRun ? Math.hypot(run.x - cargoX, run.z - cargoZ) : 0;
@@ -1397,6 +1404,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
       for (const { light } of streetlights) updateLightVisibility(light);
       for (const { headlight } of cars) updateLightVisibility(headlight);
       if (shuttle.headlight.visible) updateLightVisibility(shuttle.headlight);
+      if (workshopLight.visible) updateLightVisibility(workshopLight);
     }
     if (start16K) {
       const now = performance.now();

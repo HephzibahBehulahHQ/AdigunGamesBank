@@ -2,6 +2,13 @@
 
 ## Adigun City Workshop service task
 
+The repaired entrance fixture now lights the sidewalk at dusk. Chrome
+at 960 × 540 captured the dark entrance before the task and the lit
+entrance after it, and confirmed the beam returned after reload. The
+shuttle sign moved beside the entrance to clear the player's sightline.
+All 41 district tests and static build passed. Native 16K lighting cost
+for the powered workshop remains unmeasured.
+
 East Workshop now offers an interactive two-stage maintenance task in
 free roam. The fictional supply has a seven-unit limit; an overload
 trips it until reset. Finishing ventilation and bench service powers the
