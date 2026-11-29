@@ -1,5 +1,19 @@
 # Adigun Game Bank — current project status
 
+## World Football native 16K chair batching trial
+
+The trial combined each seat and backrest into one indexed chair mesh
+with the same material and triangles. This halved the seat draw calls
+per visible stand where both parts were previously in frame. The static
+build and 54 focused football tests passed. `node test-results/football-native16k-combined-chairs.mjs`
+on Windows Chrome and Intel Arc 140T (ANGLE D3D11) compared the trial
+with `dabab16` across four 12-second international Broadcast runs. Each
+held 15,360 × 8,640 with no GL errors, disjoint timers or context loss.
+Combined GPU median/p95 was 47.0/58.9 and 62.7/70.4 ms. Separate parts
+measured 45.2/66.6 and 48.6/75.8 ms. Callback p95 was 133.4 and 174.9 ms
+combined versus 158.4 ms in both baseline runs. The timing tradeoff did
+not justify changing the draft renderer. Sustained 16K remains unverified.
+
 ## World Football native 16K pitch-shadow measurement
 
 On `15b8cee3609007a7d4b67ba5011fdfe9f5e9151f`, the static build passed.
