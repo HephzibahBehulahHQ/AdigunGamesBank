@@ -2,6 +2,13 @@
 
 ## Adigun City delivery timing
 
+On `62d31c4`, Chrome on Intel Arc 140T / ANGLE D3D11 held the native
+15,360 × 8,640 drawing buffer in both Maintenance Relay runs. The
+daylight two-shuttle route completed in 18.0 of 26 seconds. At dusk,
+the corrected countdown expired before the workshop arrival. This
+verifies one daylight playthrough and a dusk failure on this setup.
+Sustained native 16K performance remains unqualified.
+
 Delivery and inspection clocks use elapsed active time even when a frame
 takes over 250 ms. Movement simulation still limits each catch-up step.
 Chrome verified a 2.8-second Help pause left the clock unchanged and a
