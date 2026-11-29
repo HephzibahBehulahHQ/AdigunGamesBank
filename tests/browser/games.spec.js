@@ -99,7 +99,7 @@ test('football switches fixture and keeps club and international progression sep
   await expect(page.locator('#level')).toHaveValue('3');
 });
 
-test('football redraws a still pitch on camera and buffer changes, then animates at kickoff', async ({ page }) => {
+test('football redraws a still pitch on camera and buffer changes, then animates during play', async ({ page }) => {
   await page.addInitScript(() => {
     const draw = WebGL2RenderingContext.prototype.drawElements;
     window.pitchDraws = 0;
@@ -128,6 +128,13 @@ test('football redraws a still pitch on camera and buffer changes, then animates
   await page.locator('#start').click();
   const kickoff = await draws();
   await expect.poll(draws).toBeGreaterThan(kickoff);
+  await page.locator('#pause').click();
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  const paused = await draws();
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  expect(await draws()).toBe(paused);
+  await page.locator('#pause').click();
+  await expect.poll(draws).toBeGreaterThan(paused);
 });
 
 test('football renders 4K, accepts movement/shot input, pauses and reaches a full-time result', async ({ page }) => {

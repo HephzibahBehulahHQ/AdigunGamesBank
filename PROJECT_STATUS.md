@@ -5,8 +5,8 @@
 The draft redraws the briefing, paused pitch and final frame only when the
 view, controlled player or render buffer changes. Active play still renders
 each animation frame. On 2026-11-29, Windows Chrome measured stable draw
-counts while the briefing was still and fresh draws on broadcast selection,
-1080p buffer change and kickoff. Ten resilience tests and the static build
+counts in the briefing and during an in-match pause, with fresh draws on
+broadcast selection, 1080p buffer change, kickoff and resume. Ten resilience tests and the static build
 passed. This change has no measured effect on live 16K frame rates.
 
 ## World Football native 16K performance checkpoint
