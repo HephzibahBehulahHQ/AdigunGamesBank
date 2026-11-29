@@ -87,10 +87,14 @@ function openAt(x, z, traffic) {
   });
 }
 
-function stepTraffic(run, seconds) {
-  const priorityCrossing = Math.abs(run.z) <= 10.5
+export function activeCrossing(run) {
+  return Math.abs(run.z) <= 10.5
     ? CROSSINGS.find(x => Math.abs(x - run.x) <= AVENUE_WALK.rampHalfWidth)
     : undefined;
+}
+
+function stepTraffic(run, seconds) {
+  const priorityCrossing = activeCrossing(run);
   for (const car of run.traffic) {
     const crossing = Math.abs(car.z - run.z) < CAR.halfWidth + RADIUS;
     const ahead = (run.x - car.x) * car.direction;

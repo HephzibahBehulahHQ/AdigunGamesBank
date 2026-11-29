@@ -1,5 +1,5 @@
 import { THREE, box, cylinder, createStage, fitStudioCamera } from '../shared/three-stage.js';
-import { AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, CROSSINGS, DEPOT, DISTRICT, districtTarget, PARK, PARK_BEDS, WORKSHOP } from './engine.js';
+import { activeCrossing, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, CROSSINGS, DEPOT, DISTRICT, districtTarget, PARK, PARK_BEDS, WORKSHOP } from './engine.js';
 
 function masonryTexture() {
   const image = document.createElement('canvas');
@@ -375,17 +375,26 @@ export function createDistrictScene(canvas) {
   const crossingSigns = crossingSignMap();
   const signFace = new THREE.MeshStandardMaterial({ map: crossingSigns, side: THREE.DoubleSide, roughness: .65 });
   const signGeometry = new THREE.PlaneGeometry(.65, .65);
+  const crossingBeacons = new Map();
   for (const x of CROSSINGS) {
+    const lamps = [];
+    crossingBeacons.set(x, lamps);
     for (let z = -7.5; z <= 7.5; z += 1) {
       box(scene, [2.9, .009, .42], [x, .002, z], '#e2d6bf', { roughness: .94 });
     }
     for (const side of [-1, 1]) {
       const postX = x + side * 1.85, postZ = side * 9.4;
-      cylinder(scene, .04, 2.35, [postX, 1.175, postZ], '#616e73', { metalness: .35 });
+      cylinder(scene, .04, 2.58, [postX, 1.29, postZ], '#616e73', { metalness: .35 });
       const sign = new THREE.Mesh(signGeometry, signFace);
       sign.position.set(postX, 2.15, postZ + side * .05);
       sign.rotation.y = side < 0 ? Math.PI : 0;
       scene.add(sign);
+      box(scene, [.31, .16, .16], [postX, 2.58, postZ], '#272b2c', { roughness: .72 });
+      const lens = box(scene, [.24, .092, .172], [postX, 2.58, postZ], '#96805a', {
+        emissive: '#ff9c21', emissiveIntensity: 0, roughness: .44
+      });
+      lens.name = 'crossing-beacon';
+      lamps.push(lens.material);
     }
   }
   const signs = [
@@ -402,6 +411,10 @@ export function createDistrictScene(canvas) {
   function draw(run, yaw) {
     currentRun = run;
     currentYaw = yaw;
+    const crossing = activeCrossing(run);
+    for (const [x, lamps] of crossingBeacons) {
+      for (const lamp of lamps) lamp.emissiveIntensity = x === crossing ? 1.6 : 0;
+    }
     const waypoint = run.mission === 'roam' ? run.waypoint : undefined;
     const target = districtTarget(run) ?? waypoint;
     if (target) beacon.position.set(target.x, target === PARK ? .15 : .025, target.z);
