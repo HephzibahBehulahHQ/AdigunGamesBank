@@ -169,9 +169,15 @@ test('Billionaire Challenge can bank during feedback and restart without stale a
   await expect(page.locator('#best')).toHaveText('£100');
 });
 
-test('APEX Strategy applies a driver setup, charts a full race and restarts', async ({ page }) => {
+test('APEX Strategy renders a 3D circuit, preserves its lap chart and completes a race', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/game16/');
+  const circuit = page.locator('#race-circuit');
+  await expect(circuit).toHaveAttribute('data-renderer', 'WebGL2');
+  await expect.poll(() => circuit.boundingBox()).toEqual({ x: 0, y: 0, width: 390, height: 844 });
+  await page.getByRole('button', { name: 'Help', exact: true }).click();
+  await page.getByRole('button', { name: 'Show lap chart' }).click();
+  await page.keyboard.press('Escape');
   const chart = page.locator('#chart');
   await expect.poll(() => chart.boundingBox()).toEqual({ x: 0, y: 0, width: 390, height: 844 });
   await page.getByRole('button', { name: 'Driver strategy' }).click();
