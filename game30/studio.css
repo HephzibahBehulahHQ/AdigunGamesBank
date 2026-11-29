@@ -17,6 +17,7 @@ button:disabled { cursor: default; color: #d4c5b0; }
 button:focus-visible, a:focus-visible { outline: 2px solid #ffd48e; outline-offset: 2px; }
 dialog { z-index: 20; width: min(26rem, calc(100vw - 56px)); max-height: calc(100dvh - 54px); border-radius: 15px; }
 dialog::backdrop { background: #211912d3; }
+#result::backdrop { background: #21191290; }
 a { color: #ffdda4; }
 [hidden] { display: none !important; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

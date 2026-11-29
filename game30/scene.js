@@ -79,6 +79,8 @@ function buildInn(scene) {
     pot.position.set(side * .94, .02, 1.81);
     inn.add(pot);
   }
+  box(inn, [1.13, .075, .36], [1.05, .46, 1.64], wood);
+  for (const side of [-1, 1]) box(inn, [.13, .42, .24], [1.05 + side * .42, .21, 1.64], '#a68a70');
 }
 
 function buildShadedStop(scene) {
@@ -143,7 +145,7 @@ export function createRoadScene(canvas) {
   marker.rotation.x = -Math.PI / 2;
   scene.add(marker);
   const mount = makeMount(scene);
-  const travelers = makeTravelers(mount.root);
+  const travelers = makeTravelers(mount.root, scene, sites.inn);
   mount.root.traverse(part => {
     if (part.isMesh) part.castShadow = part.receiveShadow = true;
   });

@@ -2,6 +2,12 @@
 
 ## The Samaritan Road development
 
+The inn now has an innkeeper and an entrance bench. At handoff the
+traveler leaves the mount and sits beside the innkeeper. A 960 × 540
+Chrome touch fixture verified the roadside, saddle and bench poses
+through a successful handoff. All four engine tests and the normal
+three-journey Chrome run passed.
+
 Scene lighting now tracks remaining daylight, with warmer sun,
 longer shadows and a darker horizon near nightfall. Chrome touch
 completed all three journeys at 320 × 568 and 960 × 540. The wide

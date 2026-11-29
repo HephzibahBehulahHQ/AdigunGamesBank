@@ -1,7 +1,7 @@
 import { THREE, material } from '../shared/three-stage.js';
 import headMesh from './character-head.json' with { type: 'json' };
 
-export function makeTravelers(mount) {
+export function makeTravelers(mount, scene, [innX, innZ]) {
   const head = new THREE.BufferGeometry();
   head.setAttribute('position', new THREE.Float32BufferAttribute(headMesh.positions, 3));
   head.setIndex(headMesh.indices);
@@ -13,13 +13,14 @@ export function makeTravelers(mount) {
     const part = new THREE.Mesh(geometry, finish);
     part.position.fromArray(position);
     if (scale) part.scale.fromArray(scale);
+    part.castShadow = part.receiveShadow = true;
     parent.add(part);
     return part;
   };
-  function buildPerson(name, colors, standing) {
+  function buildPerson(parent, name, colors, standing) {
     const root = new THREE.Group();
     root.name = name;
-    mount.add(root);
+    parent.add(root);
     const skin = material(colors.skin, { roughness: .9 });
     const tunic = material(colors.tunic, { roughness: 1 });
     const wool = material(colors.wool, { roughness: .96 });
@@ -47,12 +48,18 @@ export function makeTravelers(mount) {
     }
     return { root, legs };
   }
-  const guide = buildPerson('samaritan', { skin: '#8b5e4b', tunic: '#68503c', wool: '#ab9979' }, true);
-  const passenger = buildPerson('traveler', { skin: '#b38668', tunic: '#827c64', wool: '#6a5d49' }, false);
+  const guide = buildPerson(mount, 'samaritan', { skin: '#8b5e4b', tunic: '#68503c', wool: '#ab9979' }, true);
+  const passenger = buildPerson(mount, 'traveler', { skin: '#b38668', tunic: '#827c64', wool: '#6a5d49' }, false);
+  const keeper = buildPerson(scene, 'innkeeper', { skin: '#a97757', tunic: '#87634b', wool: '#a99b85' }, true);
   guide.root.position.set(.69, 0, .24);
+  keeper.root.position.set(innX - .72, 0, innZ - .19);
   return {
     arrange(state) {
-      if (state.passenger && state.phase !== 'sheltered') {
+      const sheltered = state.phase === 'sheltered';
+      const parent = sheltered ? scene : mount;
+      if (passenger.root.parent !== parent) parent.add(passenger.root);
+      keeper.root.rotation.y = sheltered ? 1.27 : .32;
+      if (state.passenger && !sheltered) {
         passenger.root.position.set(0, 1.26, -.17);
         passenger.root.rotation.y = 0;
         passenger.legs.forEach((leg, index) => {
@@ -60,11 +67,12 @@ export function makeTravelers(mount) {
           leg.rotation.x = -.14;
         });
       } else {
-        passenger.root.position.set(-.83, .24, .12);
-        passenger.root.rotation.y = .68;
+        if (sheltered) passenger.root.position.set(innX + 1.05, .5, innZ - .46);
+        else passenger.root.position.set(-.83, .24, .12);
+        passenger.root.rotation.y = sheltered ? -.76 : .68;
         passenger.legs.forEach((leg, index) => {
           leg.position.x = index ? .13 : -.13;
-          leg.rotation.x = -1.39;
+          leg.rotation.x = sheltered ? -.99 : -1.39;
         });
       }
     },
