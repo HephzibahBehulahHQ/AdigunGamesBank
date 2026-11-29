@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="studio.css">
 </head>
 <body>
+<a class="skip-link" href="#race-controls">Skip to race controls</a>
 <main id="studio" class="game-viewport" aria-label="APEX Strategy">
   <section class="race-field" aria-label="Lap timing">
     <canvas id="race-circuit" role="img" aria-label="3D circuit showing each lap’s race order" hidden></canvas>
@@ -24,7 +25,7 @@
     <button id="race-data-open" type="button" aria-label="Race data" title="Race data" aria-haspopup="dialog">▤</button>
     <button id="help-open" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
   </div>
-  <div class="strategy-controls">
+  <div id="race-controls" class="strategy-controls" tabindex="-1">
     <button id="setup-open" type="button" aria-label="Driver strategy" title="Driver strategy" aria-haspopup="dialog">⚙</button>
     <button id="race-replay" class="run" type="button" hidden>New race</button>
     <button id="run-lap" class="run" type="button">Start race</button>
