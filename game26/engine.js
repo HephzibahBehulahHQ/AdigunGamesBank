@@ -6,9 +6,10 @@ export const DISTRICT = Object.freeze({
     { x0: -61, x1: -23, z0: -48, z1: -13 },
     { x0: -61, x1: -23, z0: 13, z1: 48 },
     { x0: -11, x1: 20, z0: -48, z1: -13 },
-    { x0: -11, x1: 20, z0: 13, z1: 48 },
+    { x0: -11, x1: 20, z0: 13, z1: 26.5 },
     { x0: 33, x1: 62, z0: -48, z1: -13 },
-    { x0: 33, x1: 62, z0: 13, z1: 48, park: true }
+    { x0: 33, x1: 62, z0: 13, z1: 48, park: true },
+    { x0: -11, x1: 20, z0: 33.5, z1: 48 }
   ].map(Object.freeze))
 });
 
@@ -31,7 +32,8 @@ export const DEPOT = Object.freeze({ name: 'Depot', x: -66, z: 31 });
 export const WORKSHOP = Object.freeze({ name: 'Workshop', x: 67, z: -32 });
 export const CLINIC = Object.freeze({ name: 'Clinic', x: 26, z: -29 });
 export const PARK = Object.freeze({ name: 'Park', x: 47.5, z: 30.5 });
-export const LANDMARKS = Object.freeze([DEPOT, CLINIC, WORKSHOP, PARK]);
+export const ARCADE = Object.freeze({ name: 'Arcade', x: 4.5, z: 30 });
+export const LANDMARKS = Object.freeze([DEPOT, CLINIC, WORKSHOP, PARK, ARCADE]);
 const RADIUS = .4;
 const INTERACTION_DISTANCE = 2;
 export const DELIVERY_SECONDS = 42;
@@ -45,7 +47,9 @@ export const CONTRACTS = Object.freeze([
   { title: 'Clinic relay', start: { x: 67, z: -43 }, stops: [WORKSHOP, CLINIC, DEPOT], time: 58,
     instructions: 'Pick up at East Workshop, stop at the District Clinic, then deliver to West Depot under one deadline.' },
   { title: 'Park service', start: { x: 26, z: -40 }, stops: [CLINIC, PARK, WORKSHOP], time: 33,
-    instructions: 'Collect supplies at the clinic, stop between the park planters, then return the empty container to the workshop. Use the crossing on the way out.' }
+    instructions: 'Collect supplies at the clinic, stop between the park planters, then return the empty container to the workshop. Use the crossing on the way out.' },
+  { title: 'Arcade dispatch', start: { x: -15, z: 30 }, stops: [ARCADE, PARK, DEPOT], time: 42,
+    instructions: 'Collect the dispatch under the arcade, stop at the park, then take the covered passage back to West Depot.' }
 ].map(route => Object.freeze({ ...route, start: Object.freeze(route.start), stops: Object.freeze(route.stops) })));
 
 export function createDistrictRun(contract = 0) {

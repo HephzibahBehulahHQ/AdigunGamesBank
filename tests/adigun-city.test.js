@@ -1,10 +1,39 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { acceptDistrictContract, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, createDistrictRun, CROSSINGS, DEPOT, DISTRICT, districtTarget, exploreDistrict, interactInDistrict, moveInDistrict, PARK, WORKSHOP } from '../game26/engine.js';
+import { acceptDistrictContract, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, createDistrictRun, CROSSINGS, DEPOT, DISTRICT, districtTarget, exploreDistrict, interactInDistrict, moveInDistrict, PARK, WORKSHOP } from '../game26/engine.js';
 
 function move(run, x, z, frames) {
   for (let frame = 0; frame < frames; frame++) moveInDistrict(run, { x, z, sprint: true }, .25);
 }
+
+test('the arcade shortcut opens under the roof and makes the dispatch deadline reachable', () => {
+  const blocked = createDistrictRun(3);
+  blocked.z = 24;
+  move(blocked, 1, 0, 20);
+  assert.ok(blocked.x < -11);
+
+  const run = createDistrictRun(3);
+  assert.equal(districtTarget(run), ARCADE);
+  move(run, 1, 0, 13);
+  assert.equal(interactInDistrict(run), true);
+  move(run, 1, 0, 18);
+  move(run, 0, -1, 4);
+  move(run, 1, 0, 11);
+  move(run, 0, 1, 4);
+  assert.equal(districtTarget(run), PARK);
+  assert.equal(interactInDistrict(run), true);
+  move(run, 0, -1, 4);
+  move(run, -1, 0, 11);
+  move(run, 0, 1, 4);
+  move(run, -1, 0, 35);
+  move(run, 0, -1, 12);
+  move(run, -1, 0, 30);
+  move(run, 0, 1, 12);
+  assert.equal(districtTarget(run), DEPOT);
+  assert.equal(interactInDistrict(run), true);
+  assert.equal(run.mission, 'delivered');
+  assert.ok(run.seconds < run.route.time);
+});
 
 test('all six curb ramps join the road and sidewalk at the rendered heights', () => {
   const { roadEdge, outerEdge, height, rampStart } = AVENUE_WALK;

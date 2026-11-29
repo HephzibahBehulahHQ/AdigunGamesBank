@@ -1,5 +1,5 @@
 import { THREE, box, cylinder, createStage, fitStudioCamera } from '../shared/three-stage.js';
-import { activeCrossing, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, CROSSINGS, DEPOT, DISTRICT, districtTarget, LANDMARKS, PARK, PARK_BEDS, WORKSHOP } from './engine.js';
+import { activeCrossing, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, CROSSINGS, DEPOT, DISTRICT, districtTarget, LANDMARKS, PARK, PARK_BEDS, WORKSHOP } from './engine.js';
 
 function masonryTexture() {
   const image = document.createElement('canvas');
@@ -198,11 +198,16 @@ function storefront(scene, { name, x, z, direction, color }) {
 
 function addLandmarkSign(scene, landmark) {
   const side = Math.sign(landmark.z);
-  const x = landmark.x - side * 2.3, z = side * 11;
+  const arcade = landmark === ARCADE;
+  const x = arcade ? -12.7 : landmark.x - side * 2.3;
+  const z = arcade ? ARCADE.z - 2.6 : side * 11;
   const ground = avenueWalkingHeight(x, z);
-  const boardHeight = ground + 2.02;
-  cylinder(scene, .038, 2.02, [x, ground + 1.01, z + side * .05], '#66727a', { metalness: .35 });
-  box(scene, [1.44, .46, .045], [x, boardHeight, z], '#33464a', { metalness: .28 });
+  const post = new THREE.Group();
+  post.position.set(x, ground, z);
+  post.rotation.y = arcade ? -Math.PI / 2 : side > 0 ? Math.PI : 0;
+  scene.add(post);
+  cylinder(post, .038, 2.02, [0, 1.01, -.05], '#66727a', { metalness: .35 });
+  box(post, [1.44, .46, .045], [0, 2.02, 0], '#33464a', { metalness: .28 });
 
   const label = document.createElement('canvas');
   label.width = 384;
@@ -223,9 +228,8 @@ function addLandmarkSign(scene, landmark) {
   const texture = new THREE.CanvasTexture(label);
   texture.colorSpace = THREE.SRGBColorSpace;
   const face = new THREE.Mesh(new THREE.PlaneGeometry(1.4, .43), new THREE.MeshBasicMaterial({ map: texture }));
-  face.position.set(x, boardHeight, z - side * .025);
-  face.rotation.y = side > 0 ? Math.PI : 0;
-  scene.add(face);
+  face.position.set(0, 2.02, .025);
+  post.add(face);
   return texture;
 }
 
@@ -425,6 +429,17 @@ export function createDistrictScene(canvas) {
     pavement.receiveShadow = true;
     buildBlock(scene, block, index, masonry);
   });
+  const { x: arcadeX, z: arcadeZ } = ARCADE;
+  box(scene, [31.4, .08, 7], [arcadeX, -.015, arcadeZ], '#8c8679', { roughness: .96 });
+  for (const side of [-1, 1]) {
+    box(scene, [31.1, .28, .38], [arcadeX, 3.1, arcadeZ + side * 3.4], '#535753', { metalness: .28 });
+    for (const entry of [-10.8, -.5, 9.5, 19.8]) {
+      box(scene, [.19, 3.1, .22], [entry, 1.55, arcadeZ + side * 3.42], '#62625c', { metalness: .24 });
+    }
+  }
+  for (let slat = -10.8; slat <= 19.9; slat += .73) {
+    box(scene, [.24, .18, 7.12], [slat, 3.18, arcadeZ], '#746b57', { roughness: .88 });
+  }
   for (let x = -67; x <= 67; x += 6) {
     if (CROSSINGS.every(crossing => Math.abs(crossing - x) > 2.8)) box(scene, [3, .008, .13], [x, 0, 0], '#dcd1a7');
   }
