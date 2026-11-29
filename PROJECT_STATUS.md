@@ -1,5 +1,16 @@
 # Adigun Game Bank — current project status
 
+## Casefile 3D development candidate
+
+The inspection bench renders exhibits for all three authored cases. The
+Inspect evidence control opens the corresponding evidence in the case notes.
+On 2026-11-29 Windows Chrome verified the 320 × 568 WebGL drawing buffer,
+all three exhibit switches, keyboard inspection, and preservation of the
+briefing after deliberate graphics loss. Three focused tests passed, including
+the accusation flow and the 320px keyboard/reflow/axe audit. Inspected phone
+frames led to centering the exhibit and moving its button below it.
+Full CI and publication remain pending.
+
 ## Market Duel 3D development candidate
 
 [Draft PR #46](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/pull/46)
@@ -29,7 +40,12 @@ check in `accessibility.spec.js`.
 
 The combined candidate passed [full CI](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46225423858)
 and merged at `60149fb790c16a0063df71d24d0b12164585479f`.
-Production, physical touch, 4K and the full progression remain unverified.
+[Main CI](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46226621358)
+and [publication](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46227459497)
+passed. The production studio markup, CSS, game script and WebGL scene matched
+the live manifest and inspected source. Chrome guest play solved Matrix Vault
+and verified stage 2 after reload. Physical touch, 4K and expanded progression
+remain unverified.
 
 ## Universal Game Studio redesign
 
