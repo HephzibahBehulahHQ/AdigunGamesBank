@@ -16,6 +16,12 @@ GPU samples at 44.1 ms median and 146.5 ms p95. It delivered 344 animation
 callbacks with 50.0 ms median and 274.9 ms p95 callback intervals. The
 buffer stayed native and reported no context loss, WebGL errors or
 disjoint timer results. This hardware does not meet the sustained target.
+Windows reports the Arc 140T and an SMI USB display adapter. The same
+runtime also ran the 30-second workload on Arc 140T through ANGLE Vulkan
+1.4.335. It held 15,360 × 8,640, recorded 356 GPU samples at 41.7 ms
+median and 191.9 ms p95, and produced 358 animation callbacks with 266.7 ms
+p95 intervals. No context loss, WebGL errors or timer disjoints occurred.
+Vulkan also falls short of the sustained target on this adapter.
 
 The player-model draft incorporates main revision
 `0aa19096e1ba24cc15f4b4086013444c196c6ae7` and retains the corner restart
