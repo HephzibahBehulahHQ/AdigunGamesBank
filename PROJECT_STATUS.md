@@ -376,7 +376,15 @@ clinic arrival without mouse or keyboard input or browser errors.
 South Overlook now faces a contoured meadow with scattered stone outcrops.
 Chrome WebGL2 verified the walking route, landmark discovery and map
 waypoint. Inspected the 960 × 540 terrace frame. All 43 district tests and
-the static build passed. Native 16K performance for this view is NOT TESTED.
+the static build passed.
+
+On 4972537, visible Chrome on Intel Arc 140T / ANGLE D3D11 rendered a
+fixed south-facing terrace view at 15,360 × 8,640 for 12 seconds per mode.
+Day GPU median/p95 was 30.7/41.3 ms (177 completed timing queries).
+Dusk was 30.5/39.2 ms (186 queries). The dusk viewport capture was
+inspected. No WebGL errors, disjoint queries or context loss occurred.
+These GPU timings and viewport capture do not qualify sustained native
+16K presentation during gameplay.
 
 South Overlook extends the plaza's walkable central exit onto a paved terrace.
 The railing stops movement at the district edge. Chrome WebGL2 confirmed that
