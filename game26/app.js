@@ -480,12 +480,23 @@ function finishShuttle() {
   syncShuttleSound();
   boardingView = undefined;
   run.riding = false;
+  run.overhead = false;
+  byId('shuttle-view').hidden = true;
+  byId('shuttle-view').setAttribute('aria-pressed', 'false');
   byId('map-open').disabled = byId('help-open').disabled = false;
   document.querySelector('.controls').hidden = false;
   navigation = undefined;
   saveProgress();
   renderHud();
 }
+
+function toggleShuttleView() {
+  if (!ride || !scene) return;
+  run.overhead = !run.overhead;
+  byId('shuttle-view').setAttribute('aria-pressed', String(run.overhead));
+  scene.draw(run, yaw, pitch);
+}
+byId('shuttle-view').addEventListener('click', toggleShuttleView);
 
 function openMap() {
   pressed.clear();
@@ -698,7 +709,9 @@ function readGamepad() {
           select.dispatchEvent(new Event('change', { bubbles: true }));
         }
       }
-    } else if (!ride) {
+    } else if (ride) {
+      if (tapped(3)) toggleShuttleView();
+    } else {
       if (tapped(0)) interact();
       if (tapped(8)) openMap();
       if (tapped(9)) byId('help-open').click();
@@ -796,6 +809,7 @@ function graphicsUnavailable() {
   saveProgress();
   scene?.dispose();
   scene = null;
+  byId('shuttle-view').hidden = true;
   syncShuttleSound();
   syncStreetSound();
   document.querySelector('.controls').hidden = true;
@@ -834,6 +848,7 @@ function initializeScene() {
       quality.dispatchEvent(new Event('change'));
     }
     document.querySelector('.controls').hidden = Boolean(ride);
+    byId('shuttle-view').hidden = !ride;
     byId('graphics-error').hidden = true;
     if (!ride) renderHud();
     scene.draw(run, yaw, pitch);
@@ -846,6 +861,11 @@ canvas.addEventListener('webglcontextrestored', initializeScene);
 
 addEventListener('keydown', event => {
   const key = event.key.toLowerCase();
+  if (key === 'v' && ride && !event.repeat && !event.ctrlKey && !event.altKey && !event.metaKey) {
+    event.preventDefault();
+    toggleShuttleView();
+    return;
+  }
   if (!keys.has(key) || modalOpen() || ride || event.ctrlKey || event.altKey || event.metaKey) return;
   if (!event.repeat && 'wasd'.includes(key)) enableStreetAudio();
   event.preventDefault();
@@ -1014,6 +1034,7 @@ offer.addEventListener('close', () => {
     run.shuttleSpeed = 0;
     run.shuttleSteering = 0;
     run.riding = true;
+    byId('shuttle-view').hidden = false;
     syncShuttleSound();
     pressed.clear();
     byId('map-open').disabled = byId('help-open').disabled = true;

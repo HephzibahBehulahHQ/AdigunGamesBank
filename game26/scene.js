@@ -1123,6 +1123,8 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     new THREE.MeshBasicMaterial({ color: '#ffe7a0' }));
   scene.add(waypointPin);
   const cars = ['#8b333d', '#344a6d', '#b6b8af', '#456658', '#66645b'].map(color => avenueCar(scene, color));
+  const shuttle = avenueCar(scene, '#4c4676');
+  shuttle.group.visible = false;
   const walkers = makePedestrians(scene);
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const ambient = scene.children.find(object => object.isHemisphereLight);
@@ -1175,7 +1177,16 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     for (const [x, lamps] of crossingBeacons) {
       for (const lamp of lamps) lamp.emissiveIntensity = crossings.includes(x) ? 1.6 : 0;
     }
-    cab.visible = Boolean(run.riding);
+    const overhead = run.riding && run.overhead;
+    cab.visible = Boolean(run.riding && !overhead);
+    shuttle.group.visible = Boolean(overhead);
+    if (overhead) {
+      const roll = Math.hypot(shuttle.group.position.x - run.x, shuttle.group.position.z - run.z) / CAR.wheelRadius;
+      for (const wheel of shuttle.wheels) wheel.rotation.z = (wheel.rotation.z - roll) % (2 * Math.PI);
+      shuttle.group.position.set(run.x, districtWalkingHeight(run.x, run.z), run.z);
+      shuttle.group.rotation.y = yaw - Math.PI / 2;
+      shuttle.headlamp.emissiveIntensity = dusk ? 2.2 : 0;
+    }
     if (cab.visible) {
       updateSpeed(run.shuttleSpeed);
       wheelPivot.rotation.z = run.shuttleSteering ?? 0;
@@ -1226,11 +1237,12 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     });
     run.pedestrians.forEach((person, index) => walkers[index].pose(person, reducedMotion.matches));
     const groundHeight = run.riding ? 0 : districtWalkingHeight(run.x, run.z);
-    camera.position.set(run.x, groundHeight + (run.riding ? 1.91 : 1.66), run.z);
+    if (overhead) camera.position.set(run.x - 5 * Math.sin(yaw), 16, run.z - 5 * Math.cos(yaw));
+    else camera.position.set(run.x, groundHeight + (run.riding ? 1.91 : 1.66), run.z);
     updateFountain(performance.now(), camera.position, reducedMotion.matches);
     sky.position.copy(camera.position);
     const lookHeight = run.riding ? -.08 : Math.tan(pitch) - .08;
-    camera.lookAt(run.x + Math.sin(yaw), camera.position.y + lookHeight, run.z + Math.cos(yaw));
+    camera.lookAt(run.x + Math.sin(yaw), overhead ? .7 : camera.position.y + lookHeight, run.z + Math.cos(yaw));
     fitStudioCamera(camera, canvas, { verticalFov: 61, minimumAspect: .85 });
     // Native 16K benefits from rejecting lights before shading. At ordinary
     // resolutions a stable light count avoids rebuilding shaders during travel.

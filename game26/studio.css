@@ -11,6 +11,7 @@ body { background: #152331; color: #f2f8fa; font: 15px system-ui, sans-serif; }
 #help-open { top: 16px; right: 16px; }
 #map-open { top: 16px; right: 65px; }
 #delivery-audio { top: 16px; right: 114px; }
+#shuttle-view { position: absolute; z-index: 3; bottom: max(16px, env(safe-area-inset-bottom)); right: 16px; }
 #map-title { margin: 0 0 8px; }
 #map-canvas { display: block; width: auto; height: auto; max-width: 100%; max-height: max(80px, calc(100dvh - 270px)); margin-inline: auto; }
 #map-summary { margin-block: 8px; }

@@ -1,5 +1,15 @@
 # Adigun Game Bank — current project status
 
+## Adigun City overhead shuttle camera
+
+The shuttle now offers an optional overhead camera with a visible
+vehicle, animated wheels and a ride-only floating control. Switch with
+the camera button, V, or the gamepad's top face button. Chrome at
+960 × 540 switched views by click and keyboard, completed the clinic–plaza
+round trip, and produced an inspected overhead frame. The gamepad camera
+binding and native 16K overhead performance remain untested. All 33
+district tests and static build passed.
+
 ## Adigun City delivery timing
 
 At `cf0c89c`, a loopback native 16K dusk trial used tighter conservative
