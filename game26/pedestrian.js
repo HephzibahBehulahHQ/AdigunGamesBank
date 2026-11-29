@@ -11,8 +11,10 @@ export function makePedestrians(scene) {
   const shoes = material('#342e2c', { roughness: .83 });
   const cloth = (points, depth) => new THREE.LatheGeometry(points.map(point => new THREE.Vector2(...point)), 22).scale(1, 1, depth);
   const jacket = cloth([[.174,.85],[.186,.91],[.163,1.04],[.18,1.25],[.218,1.38],[.171,1.44],[.073,1.47]], .71);
-  const trouser = cloth([[.055,-.742],[.06,-.681],[.064,-.498],[.073,-.34],[.098,-.122],[.095,.054]], 1.04);
-  const sleeve = cloth([[.044,-.56],[.047,-.51],[.057,-.313],[.07,-.174],[.071,-.034],[.037,.04]], .94);
+  const thigh = cloth([[.067,-.42],[.073,-.34],[.098,-.122],[.095,.054]], 1.04);
+  const shin = cloth([[.055,-.352],[.06,-.291],[.064,-.108],[.071,.039]], 1.04);
+  const upperSleeve = cloth([[.056,-.32],[.07,-.174],[.071,-.034],[.037,.04]], .94);
+  const lowerSleeve = cloth([[.044,-.27],[.047,-.22],[.055,-.045],[.058,.036]], .94);
   const shortHair = material('#322620', { roughness: .96 });
   const add = (parent, geometry, surface, position, dimensions) => {
     const part = new THREE.Mesh(geometry, surface);
@@ -51,16 +53,24 @@ export function makePedestrians(scene) {
       const leg = new THREE.Group();
       leg.position.set(side * .101, .789, 0);
       root.add(leg);
-      add(leg, trouser, denim, [0, 0, 0]);
-      add(leg, round, shoes, [0, -.758, .052], [.063,.031,.117]);
-      legs.push(leg);
+      add(leg, thigh, denim, [0, 0, 0]);
+      const knee = new THREE.Group();
+      knee.position.y = -.39;
+      leg.add(knee);
+      add(knee, shin, denim, [0, 0, 0]);
+      add(knee, round, shoes, [0, -.368, .052], [.063,.031,.117]);
+      legs.push({ hip: leg, knee });
       const arm = new THREE.Group();
       arm.position.set(side * .204, 1.385, 0);
       arm.rotation.z = side * .13;
       root.add(arm);
-      add(arm, sleeve, fabric, [0, 0, 0]);
-      add(arm, round, skinTone, [0, -.577, .013], [.036,.065,.029]);
-      arms.push(arm);
+      add(arm, upperSleeve, fabric, [0, 0, 0]);
+      const elbow = new THREE.Group();
+      elbow.position.y = -.29;
+      arm.add(elbow);
+      add(elbow, lowerSleeve, fabric, [0, 0, 0]);
+      add(elbow, round, skinTone, [0, -.287, .013], [.036,.065,.029]);
+      arms.push({ shoulder: arm, elbow });
     }
     let strideWeight = 0;
     return {
@@ -75,10 +85,14 @@ export function makePedestrians(scene) {
         const heading = person.yaw ?? (person.axis === 'x' ? person.direction * Math.PI / 2 : person.direction > 0 ? 0 : Math.PI);
         const turn = heading - root.rotation.y;
         root.rotation.y += Math.atan2(Math.sin(turn), Math.cos(turn)) * blend;
-        legs[0].rotation.x = swing;
-        legs[1].rotation.x = -swing;
-        arms[1].rotation.x = person.carrying ? -.86 : swing;
-        arms[0].rotation.x = person.carrying ? -.86 : -swing;
+        for (const [index, { hip, knee }] of legs.entries()) {
+          const stride = index === 0 ? swing : -swing;
+          hip.rotation.x = stride;
+          knee.rotation.x = Math.max(0, -stride) * 1.45;
+          const { shoulder, elbow } = arms[index];
+          shoulder.rotation.x = person.carrying ? -.58 : -stride;
+          elbow.rotation.x = person.carrying ? -.62 : -Math.max(0, stride) * .62;
+        }
       }
     };
   });

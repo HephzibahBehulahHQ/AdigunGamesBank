@@ -2,6 +2,12 @@
 
 ## Adigun City pedestrian transitions
 
+Character clothing now follows separate knee and elbow joints.
+Chrome verified a third-person turn with cargo, then switched back to
+first person and verified camera-relative placement. Inspected the
+third-person cargo frame. All 46 district tests and the static build
+passed. Native 16K performance for the new rig is NOT TESTED.
+
 Pedestrian gait and facing now blend using elapsed render time.
 Node verified walking-to-standing and turning transitions and an
 immediate neutral stance under reduced motion. Chrome verified walking
