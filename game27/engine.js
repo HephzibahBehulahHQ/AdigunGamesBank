@@ -10,8 +10,14 @@ const LENGTH = TRAIL.at(-1).end;
 const MAX_LEAN = .58;
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
-export function createCarry() {
-  return { distance: 0, lean: 0, angularSpeed: 0, fatigue: 0, elapsed: 0, phase: 'carrying' };
+export function createCarry(crosswind = false) {
+  return { distance: 0, lean: 0, angularSpeed: 0, fatigue: 0, elapsed: 0, crosswind, phase: 'carrying' };
+}
+
+export function windPressure(state) {
+  if (!state.crosswind) return 0;
+  const exposure = Math.min(1, Math.max(0, (state.distance - 9) / 17));
+  return exposure * (.24 * Math.sin(state.elapsed * .62) + .13 * Math.sin(state.elapsed * 1.31 + .4));
 }
 
 export function trailSection(distance) {
@@ -26,7 +32,7 @@ export function stepCarry(state, { pace, brace }, seconds) {
   const drive = clamp(pace, 0, 1), counter = clamp(brace, -1, 1);
   for (let tick = 0; tick < ticks && state.phase === 'carrying'; tick++) {
     const terrain = trailSection(state.distance);
-    const demand = terrain.camber * (.7 + drive * 1.1) + Math.sin(state.distance * 1.25) * drive * .23;
+    const demand = terrain.camber * (.7 + drive * 1.1) + Math.sin(state.distance * 1.25) * drive * .23 + windPressure(state);
     const fatigue = state.fatigue;
     const correction = counter * (1.55 - fatigue * .77);
     state.angularSpeed += (demand + correction - 1.6 * state.angularSpeed) * dt;

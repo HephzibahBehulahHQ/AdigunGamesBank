@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createCarry, stepCarry, TRAIL } from '../game27/engine.js';
+import { createCarry, stepCarry, TRAIL, windPressure } from '../game27/engine.js';
 
 test('an unbalanced carry drops the gate and freezes the attempt', () => {
   const run = createCarry();
@@ -23,4 +23,20 @@ test('bracing and resting allow a full ascent over changing ground', () => {
   assert.equal(run.phase, 'summit');
   assert.equal(run.distance, TRAIL.at(-1).end);
   assert.ok(run.fatigue < 1);
+});
+
+test('crosswind reverses during the ascent and can be countered without dropping the gate', () => {
+  const run = createCarry(true);
+  let pushesLeft = false, pushesRight = false;
+  for (let frame = 0; frame < 16000 && run.phase === 'carrying'; frame++) {
+    const wind = windPressure(run);
+    pushesLeft ||= wind < -.15;
+    pushesRight ||= wind > .15;
+    const pace = run.fatigue < .54 ? .75 : 0;
+    const brace = Math.max(-1, Math.min(1, -3.4 * run.lean - 1.2 * run.angularSpeed - wind * .55));
+    stepCarry(run, { pace, brace }, 1 / 60);
+  }
+  assert.ok(pushesLeft && pushesRight);
+  assert.equal(run.phase, 'summit');
+  assert.equal(run.distance, TRAIL.at(-1).end);
 });

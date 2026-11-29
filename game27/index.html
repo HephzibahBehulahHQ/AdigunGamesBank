@@ -14,6 +14,7 @@
     <span title="Distance">↗ <b id="distance">0 m</b></span>
     <span title="Lean">◒ <b id="lean">0°</b></span>
     <span title="Fatigue">✦ <b id="fatigue">0%</b></span>
+    <span id="wind-pill" title="Crosswind pressure" hidden>≋ <b id="wind">—</b></span>
   </div>
   <button id="help-open" aria-label="Help" aria-haspopup="dialog">?</button>
   <div class="dock">
@@ -26,11 +27,12 @@
     <h1 id="help-title">The Midnight Ascent</h1>
     <p>Samson carries the city gate uphill in <a href="https://ebible.org/eng-web/JDG16.htm">Judges 16:1–3</a>. The trail and balance rules are original gameplay.</p>
     <p>Advance with Pace. When the gate leans, move Brace the opposite way. The ground slopes differently across the trail. Lower your pace to recover from fatigue. Both sliders respond to touch and arrow keys.</p>
+    <p>The summit unlocks Crosswind Ascent. Gusts turn as you climb and still affect the gate while you stop to rest. The wind pill shows direction and the strength of the current gust.</p>
     <form method="dialog"><button>Close</button></form>
   </dialog>
   <dialog id="result" aria-labelledby="result-title">
     <h2 id="result-title"></h2>
-    <form method="dialog"><button>Try again</button></form>
+    <form method="dialog"><button value="crosswind" id="crosswind-next" hidden>Next ascent</button> <button value="retry">Try again</button></form>
   </dialog>
 </main>
 </body>

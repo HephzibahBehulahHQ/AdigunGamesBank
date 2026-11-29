@@ -1,5 +1,6 @@
-import { createCarry, stepCarry, TRAIL } from './engine.js';
+import { createCarry, stepCarry, TRAIL, windPressure } from './engine.js';
 import { createTrailScene } from './scene.js';
+import { campaign } from '../shared/progression.js';
 
 const byId = id => document.getElementById(id);
 const canvas = byId('trail');
@@ -10,7 +11,8 @@ const brace = byId('brace');
 const help = byId('help');
 const result = byId('result');
 const controls = [...document.querySelectorAll('.carry-control'), pause];
-let state = createCarry();
+const progress = campaign('samson-ascent');
+let state = createCarry(progress.unlocked > 1);
 let scene, lastTime, started = false, paused = false;
 
 function setText(id, value) {
@@ -23,6 +25,9 @@ function draw() {
   setText('distance', `${Math.floor(state.distance)}/${TRAIL.at(-1).end} m`);
   setText('lean', `${Math.round(state.lean * 180 / Math.PI)}°`);
   setText('fatigue', `${Math.round(state.fatigue * 100)}%`);
+  const wind = windPressure(state);
+  byId('wind-pill').hidden = !state.crosswind;
+  setText('wind', Math.abs(wind) < .01 ? '—' : `${wind < 0 ? '←' : '→'} ${Math.round(Math.abs(wind) / .37 * 100)}%`);
 }
 
 function frame(time) {
@@ -33,6 +38,9 @@ function frame(time) {
     draw();
     if (state.phase !== 'carrying') {
       setText('result-title', state.phase === 'summit' ? 'Summit reached' : 'The gate fell');
+      if (state.phase === 'summit') progress.complete(state.crosswind ? 2 : 1);
+      byId('crosswind-next').hidden = state.phase !== 'summit' || state.crosswind;
+      result.returnValue = '';
       result.showModal();
     }
   }
@@ -64,14 +72,20 @@ pause.addEventListener('click', () => {
 });
 byId('help-open').addEventListener('click', () => help.showModal());
 result.addEventListener('close', () => {
-  state = createCarry();
+  state = createCarry(state.crosswind || result.returnValue === 'crosswind');
   started = false;
+  paused = false;
+  pause.setAttribute('aria-pressed', 'false');
+  pause.setAttribute('aria-label', 'Pause ascent');
+  pause.textContent = 'Ⅱ';
   pace.value = brace.value = '0';
   for (const element of controls) element.hidden = true;
   start.hidden = false;
+  start.textContent = state.crosswind ? 'Start crosswind ascent' : 'Start ascent';
   start.focus();
   draw();
 });
+start.textContent = state.crosswind ? 'Start crosswind ascent' : 'Start ascent';
 document.addEventListener('visibilitychange', () => { lastTime = undefined; });
 draw();
 requestAnimationFrame(frame);
