@@ -42,6 +42,12 @@ on Intel Arc 140T with ANGLE D3D11.
 
 ## World Football draft integration
 
+Ball panels now roll around the world-space axis perpendicular to
+travel when a pass changes direction. The rendered ball holds its
+orientation in a keeper catch. All 50 football tests and the static
+build passed. The Chrome keeper catch fixture rendered without WebGL
+errors.
+
 Players now turn through the shortest angle and lean slightly while
 changing direction. Shots hold their facing, and reduced motion
 switches heading immediately. Forty-nine football tests passed,

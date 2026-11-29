@@ -189,6 +189,21 @@ test('gloves follow the active goalkeeper role', () => {
   assert.equal(model('h2').getObjectByName('player-hand').visible, false);
 });
 
+test('the ball rolls around the world-space tangent as its direction changes', () => {
+  const scene = new THREE.Scene();
+  const visual = buildFootballScene({ scene });
+  const match = createMatch(1);
+  const ball = scene.getObjectByName('match-ball');
+  const step = .1;
+  const speed = FIELD.ballRadius * Math.PI / (2 * step);
+  Object.assign(match.ball, { owner: null, vx: speed, vy: 0 });
+  visual.update(match, step);
+  Object.assign(match.ball, { vx: 0, vy: speed });
+  visual.update(match, step);
+  const originalTop = new THREE.Vector3(0, 1, 0).applyQuaternion(ball.quaternion);
+  assert.ok(originalTop.distanceTo(new THREE.Vector3(1, 0, 0)) < 1e-9);
+});
+
 test('a saved shot appears between the keeper gloves before returning to the pitch', () => {
   const scene = new THREE.Scene();
   const visual = buildFootballScene({ scene });
@@ -206,6 +221,10 @@ test('a saved shot appears between the keeper gloves before returning to the pit
   assert.equal(match.stats.saves[1], 1);
   visual.update(match, 0);
   const rendered = scene.getObjectByName('match-ball');
+  const caughtRotation = rendered.quaternion.clone();
+  keeper.vx = 1;
+  visual.update(match, 1 / 60);
+  assert.ok(rendered.quaternion.equals(caughtRotation));
   assert.ok(rendered.position.y > 1);
   assert.ok(Math.abs(headHeight() - readyHeight) < .02, 'Catch keeps the body at its ready height');
   assert.ok(Math.abs(lowestBootVertex(root)) < .003);

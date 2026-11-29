@@ -304,6 +304,7 @@ export function buildFootballScene(stage) {
   const football = new THREE.Group();
   football.name = 'match-ball';
   const catchLeft = new THREE.Vector3(), catchRight = new THREE.Vector3();
+  const rollAxis = new THREE.Vector3(), rollStep = new THREE.Quaternion();
   const sphere = new THREE.Mesh(new THREE.SphereGeometry(FIELD.ballRadius, 24, 16), material('#f4f1df', { roughness: 0.82, metalness: 0 }));
   sphere.castShadow = true; football.add(sphere);
   const panelMaterial = material('#152031', { roughness: 0.9, metalness: 0, side: THREE.DoubleSide });
@@ -443,10 +444,15 @@ export function buildFootballScene(stage) {
         catchModel.hands[0].glove.getWorldPosition(catchLeft);
         catchModel.hands[1].glove.getWorldPosition(catchRight);
         football.position.lerp(catchLeft.lerp(catchRight, .5), catchBlend);
+      } else {
+        const owner = state.players.find(player => player.id === state.ball.owner);
+        rollAxis.set(owner?.vy ?? state.ball.vy, 0, -(owner?.vx ?? state.ball.vx));
+        const speed = rollAxis.length();
+        if (speed > 0 && dt > 0) {
+          rollStep.setFromAxisAngle(rollAxis.multiplyScalar(1 / speed), speed * dt / FIELD.ballRadius);
+          football.quaternion.premultiply(rollStep).normalize();
+        }
       }
-      const owner = state.players.find(p => p.id === state.ball.owner);
-      football.rotation.z -= (owner?.vx ?? state.ball.vx) * dt / FIELD.ballRadius;
-      football.rotation.x += (owner?.vy ?? state.ball.vy) * dt / FIELD.ballRadius;
       ballMarker.position.set(state.ball.x, 0.04, state.ball.y);
       const selected = state.players.find(p => p.id === state.controlledId);
       indicator.position.x = selected.x; indicator.position.z = selected.y;
