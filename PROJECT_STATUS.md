@@ -66,6 +66,12 @@ on Intel Arc 140T with ANGLE D3D11.
 
 ## World Football draft integration
 
+Hair meshes now intersect each edge at the intended hairline to avoid
+jagged cutouts in close views. Close and distant styles retain their
+individual shape. All 52 football tests and the static build passed.
+The 960 × 540 Chrome roster frame showed the smoother hairlines and
+reported no WebGL errors.
+
 The roster now uses three close-cut hair silhouettes and a shaved
 option. Each haircut stays consistent across the close and distant
 head meshes. All 52 football tests and the static build passed. The

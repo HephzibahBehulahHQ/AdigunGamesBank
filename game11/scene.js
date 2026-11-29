@@ -51,22 +51,44 @@ function simplifyHead(cellSize) {
 function createScalp(head, style) {
   const normals = head.getAttribute('normal');
   const sourcePositions = head.getAttribute('position').array;
-  const positions = sourcePositions.map((value, index) => {
+  const positions = Array.from(sourcePositions, (value, index) => {
     const base = index - index % 3;
     const crown = THREE.MathUtils.smoothstep(sourcePositions[base + 1], .145, .225);
     return value + normals.array[index] * (.0016 + crown * style.lift);
   });
-  const scalp = new THREE.BufferGeometry();
-  scalp.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  const hairline = Array.from({ length: normals.count }, (_, vertex) => {
+    const offset = vertex * 3;
+    const x = positions[offset], y = positions[offset + 1], z = positions[offset + 2];
+    return y - (style.line + Math.max(0, z) * style.front + Math.abs(x) * style.temple);
+  });
+  const edgeVertices = new Map();
+  function cutEdge(a, b) {
+    const key = a < b ? `${a}:${b}` : `${b}:${a}`;
+    if (!edgeVertices.has(key)) {
+      const weight = hairline[a] / (hairline[a] - hairline[b]);
+      edgeVertices.set(key, positions.length / 3);
+      for (let axis = 0; axis < 3; axis++) {
+        positions.push(THREE.MathUtils.lerp(positions[a * 3 + axis], positions[b * 3 + axis], weight));
+      }
+    }
+    return edgeVertices.get(key);
+  }
   const indices = [];
   const source = head.getIndex().array;
   for (let offset = 0; offset < source.length; offset += 3) {
     const triangle = source.subarray(offset, offset + 3);
-    if (triangle.every(index => {
-      const [x, y, z] = positions.subarray(index * 3, index * 3 + 3);
-      return y > style.line + Math.max(0, z) * style.front + Math.abs(x) * style.temple;
-    })) indices.push(...triangle);
+    const clipped = [];
+    for (let edge = 0; edge < 3; edge++) {
+      const a = triangle[edge], b = triangle[(edge + 1) % 3];
+      if (hairline[a] >= 0) clipped.push(a);
+      if ((hairline[a] > 0 && hairline[b] < 0) || (hairline[a] < 0 && hairline[b] > 0)) {
+        clipped.push(cutEdge(a, b));
+      }
+    }
+    for (let edge = 1; edge + 1 < clipped.length; edge++) indices.push(clipped[0], clipped[edge], clipped[edge + 1]);
   }
+  const scalp = new THREE.BufferGeometry();
+  scalp.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   scalp.setIndex(indices);
   scalp.computeVertexNormals();
   scalp.computeBoundingSphere();
