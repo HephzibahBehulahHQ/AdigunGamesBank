@@ -10,7 +10,7 @@ const saves = { club: campaign(campaignIds.club), international: campaign(campai
 let save = saves.club;
 let match = createMatch(save.unlocked), queued = {}, touchSprint = false, lastTime = null, lastUI = -1, lastTactical = -1, lastEvent = -1, lastRoster = -1, recorded = false;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const stage = createStage({canvas,qualitySelect:$('quality'),status:$('render-status'),position:[0,58,65],target:[0,0,0]});
+const stage = createStage({canvas,qualitySelect:$('quality'),status:$('render-status'),position:[0,58,65],target:[0,0,0],matchViewport:true});
 const visual = buildFootballScene(stage), raycaster = new THREE.Raycaster();
 const cameraView = $('match-camera');
 let activeCamera = 'wide', cameraX = 0, cameraZ = 0, playerCameraScale = 1;
