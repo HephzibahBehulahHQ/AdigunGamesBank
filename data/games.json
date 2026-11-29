@@ -858,7 +858,7 @@
     {
       "id": "game13",
       "title": "SYNAPSE SPRINT",
-      "description": "Memorize and reproduce accelerating light sequences to train focus and recall.",
+      "description": "Memorize a sequence of numbered 3D pulses, then recall the digits in order.",
       "genre": "thinking",
       "division": "Artificial Intelligence",
       "path": "game13/",
@@ -867,8 +867,8 @@
       ],
       "status": "In progress",
       "rendering": {
-        "engine": "DOM / Canvas 2D",
-        "is3D": false,
+        "engine": "Three.js / WebGL 2 with numbered DOM fallback",
+        "is3D": true,
         "verified4K": false
       },
       "levels": {
@@ -891,12 +891,12 @@
         "lazy3DAssets": false
       },
       "assetRights": {
-        "status": "Legacy asset review incomplete"
+        "status": "Original procedural 3D pulse modules and interface"
       },
       "testing": {
         "unit": "Historical tests exist for game15–21; see PROJECT_STATUS.md",
-        "integration": "NOT TESTED against new quality bar",
-        "browser": "NOT TESTED against new quality bar"
+        "integration": "Numbered recall, stage clear and progress reload verified in Chrome",
+        "browser": "WebGL pulse synchronization and recall completion without WebGL or after context loss"
       },
       "deployment": {
         "pagesPath": "/AdigunGamesBank/game13/",

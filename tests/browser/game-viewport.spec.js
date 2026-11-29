@@ -133,17 +133,21 @@ test('Synapse Sprint displays numbered pulses and saves a keyboard recall', asyn
       const pulse = document.querySelector('#lights .active');
       const digit = pulse?.textContent;
       if (digit && window.pulses.at(-1)?.element !== pulse) {
-        window.pulses.push({ element: pulse, digit });
+        window.pulses.push({ element: pulse, digit, rendered: document.querySelector('#pulse-scene').dataset.pulse });
       }
     }).observe(document, { subtree: true, attributes: true, childList: true });
   });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/game13/');
+  const pulseScene = page.locator('#pulse-scene');
+  await expect(pulseScene).toHaveAttribute('data-renderer', 'WebGL2');
   await page.getByRole('button', { name: 'Start sequence' }).press('Enter');
   const entry = page.getByRole('textbox', { name: /Recall the sequence/ });
   await expect(entry).toBeEnabled({ timeout: 10000 });
   const digits = await page.evaluate(() => window.pulses.map(pulse => pulse.digit).join(''));
   expect(digits).toMatch(/^[1-6]{3}$/);
+  expect(await page.evaluate(() => window.pulses.map(pulse => pulse.rendered).join(''))).toBe(digits);
+  await expect(pulseScene).toHaveAttribute('data-pulse', '');
   await entry.fill(digits);
   await entry.press('Enter');
   await expect(page.locator('#phase')).toHaveText('Correct');
@@ -152,6 +156,45 @@ test('Synapse Sprint displays numbered pulses and saves a keyboard recall', asyn
   await expect(page.locator('#level')).toHaveText('2');
   await expect(page.locator('#best')).toHaveText('1');
 });
+
+for (const graphics of ['unavailable', 'lost']) {
+  test(`Synapse Sprint preserves the recall round when graphics are ${graphics}`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.addInitScript(mode => {
+      window.recallDigits = [];
+      const positions = new Set();
+      if (mode === 'unavailable') {
+        const getContext = HTMLCanvasElement.prototype.getContext;
+        HTMLCanvasElement.prototype.getContext = function (type, ...args) {
+          return type === 'webgl2' ? null : getContext.call(this, type, ...args);
+        };
+      }
+      new MutationObserver(() => {
+        const cue = document.querySelector('#lights .active');
+        if (cue?.textContent && !positions.has(cue)) {
+          positions.add(cue);
+          window.recallDigits.push(cue.textContent);
+        }
+      }).observe(document, { subtree: true, attributes: true, childList: true });
+    }, graphics);
+    await page.goto('/game13/');
+    const canvas = page.locator('#pulse-scene');
+    if (graphics === 'lost') await expect(canvas).toHaveAttribute('data-renderer', 'WebGL2');
+    await page.getByRole('button', { name: 'Start sequence' }).click();
+    if (graphics === 'lost') {
+      await expect(page.locator('#lights .active')).toBeVisible();
+      await canvas.evaluate(element => element.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext());
+    }
+    await expect(canvas).toBeHidden();
+    const entry = page.getByRole('textbox', { name: /Recall the sequence/ });
+    await expect(entry).toBeEnabled({ timeout: 10000 });
+    const digits = await page.evaluate(() => window.recallDigits.join(''));
+    expect(digits).toMatch(/^[1-6]{3}$/);
+    await entry.fill(digits);
+    await entry.press('Enter');
+    await expect(page.locator('#phase')).toHaveText('Correct');
+  });
+}
 
 test('Billionaire Challenge can bank during feedback and restart without stale answers', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
