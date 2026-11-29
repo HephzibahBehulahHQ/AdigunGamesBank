@@ -22,7 +22,9 @@ function clearInput() { held.clear(); queued = {}; touchSprint = false; $('sprin
 function focusPitch() { if (!$('studio-help').open) canvas.focus({preventScroll:true}); }
 function paintPitch(seconds) {
   const camera = stage.camera;
-  const view = reducedMotion.matches ? 'wide' : cameraView.value;
+  const selectedView = cameraView.value;
+  const view = !reducedMotion.matches && (selectedView === 'broadcast' || selectedView === 'player')
+    ? selectedView : 'wide';
   if (view !== 'wide') {
     const player = match.players.find(candidate => candidate.id === match.controlledId) ?? match.ball;
     const playerView = view === 'player';
