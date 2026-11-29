@@ -70,6 +70,12 @@ completed the new northern route in 29.5 seconds with sprint locked.
 
 ## Adigun City contract resume
 
+Temporary WebGL context loss now pauses play and rebuilds the scene on
+restoration. Chrome touch forced loss and recovery during a delivery,
+verified that the timer held, recovered the 1920 × 1080 buffer, and then
+completed the delivery. The build and all 22 district tests passed.
+Native 16K context recovery remains untested.
+
 Completing a delivery places the same cargo crate at the destination
 before showing the result. Chrome touch verified carried, placed and
 cleared crate states, and that the active checkpoint cleared on delivery.

@@ -49,6 +49,7 @@ let unlocked = contract;
 let run = createDistrictRun(contract);
 let yaw = 0, pitch = 0, dragging = null, dragX = 0, dragY = 0, sprint = false, previousTime;
 let lastTrafficDraw = 0;
+let frameRequest;
 let scene;
 let navigation;
 let ride;
@@ -459,7 +460,7 @@ function frame(time) {
         }
       }
       scene.draw(run, yaw, pitch);
-      requestAnimationFrame(frame);
+      frameRequest = requestAnimationFrame(frame);
       return;
     }
     const forward = Number(pressed.has('w')) - Number(pressed.has('s'));
@@ -494,10 +495,14 @@ function frame(time) {
       nextSave = time + 2000;
     }
   }
-  requestAnimationFrame(frame);
+  frameRequest = requestAnimationFrame(frame);
 }
 
 function graphicsUnavailable() {
+  cancelAnimationFrame(frameRequest);
+  pressed.clear();
+  previousTime = undefined;
+  saveProgress();
   scene?.dispose();
   scene = null;
   document.querySelector('.controls').hidden = true;
@@ -519,20 +524,29 @@ audioButton.addEventListener('click', () => {
   try { localStorage.setItem(audioKey, deliverySound ? 'on' : 'off'); } catch {}
 });
 lighting.value = graphics?.lighting === 'dusk' ? 'dusk' : 'day';
-try {
-  scene = createDistrictScene(canvas, {
-    start16K: new URLSearchParams(location.search).get('render') === '16k',
-    qualitySelect: quality,
-    status: byId('render-status')
-  });
-  scene.setLighting(lighting.value);
-  if (!quality.disabled && ['1080', '4k'].includes(graphics?.quality)) {
-    quality.value = graphics.quality;
-    quality.dispatchEvent(new Event('change'));
+function initializeScene() {
+  if (scene) return;
+  try {
+    scene = createDistrictScene(canvas, {
+      start16K: new URLSearchParams(location.search).get('render') === '16k',
+      qualitySelect: quality,
+      status: byId('render-status')
+    });
+    scene.setLighting(lighting.value);
+    if (!quality.disabled && ['1080', '4k'].includes(graphics?.quality)) {
+      quality.value = graphics.quality;
+      quality.dispatchEvent(new Event('change'));
+    }
+    document.querySelector('.controls').hidden = Boolean(ride);
+    byId('graphics-error').hidden = true;
+    if (!ride) renderHud();
+    scene.draw(run, yaw, pitch);
+    frameRequest = requestAnimationFrame(frame);
+  } catch {
+    graphicsUnavailable();
   }
-} catch {
-  graphicsUnavailable();
 }
+canvas.addEventListener('webglcontextrestored', initializeScene);
 
 addEventListener('keydown', event => {
   const key = event.key.toLowerCase();
@@ -687,6 +701,4 @@ offer.addEventListener('close', () => {
     canvas.focus();
   }
 });
-renderHud();
-scene?.draw(run, yaw, pitch);
-requestAnimationFrame(frame);
+initializeScene();
