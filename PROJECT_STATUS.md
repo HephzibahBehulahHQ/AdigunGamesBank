@@ -2,6 +2,13 @@
 
 ## The Samaritan Road development
 
+The browser now saves an in-progress journey as an action history
+and replays it through the current rules on reload. Help offers an
+explicit restart. Chrome touch verified the ridge position, stamina
+and daylight after reload, then checked restart, invalid-history
+recovery and cleanup after a successful handoff. The four-journey
+close-camera playthrough and all six engine tests passed.
+
 Assist now animates the traveler from the roadside onto the saddle.
 Chrome touch recorded intermediate poses in 65 renders with standard
 motion and one destination render with reduced motion. The four-journey

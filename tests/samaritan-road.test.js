@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { advanceJourney, createJourney, JOURNEYS, journeyActions } from '../game30/engine.js';
+import { advanceJourney, createJourney, JOURNEYS, journeyActions, resumeJourney } from '../game30/engine.js';
 
 test('assistance precedes travel and the explicit inn handoff pays the innkeeper', () => {
   const initial = createJourney();
@@ -68,4 +68,12 @@ test('all authored journeys are solvable and waiting can end the day', () => {
     assert.equal(stalled.phase, 'nightfall');
     assert.deepEqual(journeyActions(stalled), []);
   }
+});
+
+test('a partial attempt replays exactly and invalid action histories are rejected', () => {
+  const actions = ['assist', 'shade', 'rest', 'wait', 'ford'];
+  assert.deepEqual(resumeJourney(3, actions), actions.reduce(advanceJourney, createJourney(3)));
+  assert.equal(resumeJourney(3, ['assist', 'ridge']), null);
+  assert.equal(resumeJourney(3, [...actions, 'inn', 'handoff']), null);
+  assert.equal(resumeJourney(3, ['assist', ...Array(13).fill('wait')]), null);
 });

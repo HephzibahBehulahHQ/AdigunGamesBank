@@ -88,3 +88,14 @@ export function advanceJourney(state, id) {
   if (next.phase === 'travel' && next.elapsed >= plan.daylight) next.phase = 'nightfall';
   return next;
 }
+
+export function resumeJourney(stage, actions) {
+  let state = createJourney(stage);
+  if (!Array.isArray(actions) || actions.length > JOURNEYS[stage].daylight) return null;
+  for (const action of actions) {
+    const next = advanceJourney(state, action);
+    if (next === state || next.phase !== 'travel') return null;
+    state = next;
+  }
+  return state;
+}

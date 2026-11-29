@@ -1,4 +1,4 @@
-import { advanceJourney, createJourney, JOURNEYS, journeyActions, journeyRoutes, roadClosed, ROADS, SITES } from './engine.js';
+import { advanceJourney, createJourney, JOURNEYS, journeyActions, journeyRoutes, resumeJourney, roadClosed, ROADS, SITES } from './engine.js';
 import { campaign } from '../shared/progression.js';
 
 const $ = id => document.getElementById(id);
@@ -6,7 +6,17 @@ const progress = campaign('samaritan-road');
 const canvas = $('road'), help = $('help'), result = $('result');
 const view = $('camera-view');
 const map = $('route-map'), mapContext = map.getContext('2d');
-let state = createJourney(Math.min(JOURNEYS.length, progress.unlocked) - 1);
+const attemptKey = stage => `adigun.journey.v1.samaritan-road.${stage}`;
+const initialStage = Math.min(JOURNEYS.length, progress.unlocked) - 1;
+function loadAttempt(stage) {
+  try {
+    const saved = JSON.parse(localStorage.getItem(attemptKey(stage)) ?? 'null');
+    const resumed = resumeJourney(stage, saved);
+    if (resumed) return [resumed, saved];
+  } catch {}
+  return [createJourney(stage), []];
+}
+let [state, attempt] = loadAttempt(initialStage);
 let scene;
 let closeView = false;
 const fallback = { road: [24, 68], ridge: [24, 45], shade: [73, 58], ford: [73, 36], inn: [48, 25] };
@@ -108,6 +118,10 @@ function act(id) {
   const next = advanceJourney(state, id);
   if (next === state) return;
   state = next;
+  if (state.phase === 'travel') {
+    attempt.push(id);
+    try { localStorage.setItem(attemptKey(state.stage), JSON.stringify(attempt)); } catch {}
+  } else clearAttempt();
   render();
   if (state.phase === 'travel') {
     if (document.activeElement === document.body || document.activeElement.disabled || document.activeElement.hidden) {
@@ -124,10 +138,28 @@ function act(id) {
   result.showModal();
 }
 
+function clearAttempt() {
+  attempt = [];
+  try { localStorage.removeItem(attemptKey(state.stage)); } catch {}
+}
+
+function restart(stage) {
+  if (state.stage === stage) {
+    clearAttempt();
+    state = createJourney(stage);
+  } else [state, attempt] = loadAttempt(stage);
+  render();
+  (dock.find(button => !button.hidden) ?? $('help-open')).focus();
+}
+
 for (const button of dock) button.addEventListener('click', () => act(button.dataset.action));
 $('help-open').addEventListener('click', () => {
   $('help-journey').textContent = JOURNEYS[state.stage].title;
+  help.returnValue = '';
   help.showModal();
+});
+help.addEventListener('close', () => {
+  if (help.returnValue === 'restart') restart(state.stage);
 });
 view.addEventListener('click', () => {
   closeView = !closeView;
@@ -135,9 +167,7 @@ view.addEventListener('click', () => {
   draw();
 });
 result.addEventListener('close', () => {
-  state = createJourney(state.stage + Number(result.returnValue === 'next'));
-  render();
-  dock[0].focus();
+  restart(state.stage + Number(result.returnValue === 'next'));
 });
 canvas.addEventListener('stage-lost', () => {
   const cameraFocused = document.activeElement === view;
