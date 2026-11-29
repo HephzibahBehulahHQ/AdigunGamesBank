@@ -1,5 +1,19 @@
 # Adigun Game Bank — current project status
 
+## World Football stadium production releases
+
+[PR #55](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/pull/55)
+batched the existing floodlight masts and deployed at
+`d617c32f29751ced0362038a2a3ac366cd08fa94`.
+[PR #56](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/pull/56)
+removed the hidden ground beneath the turf and deployed at
+`0bf9135ea1b705df8daf2ed3c72a25f97a1b5027`.
+The live WebGL studio and scene files matched both exact production
+revisions. Windows Chrome guest checks verified club-to-international
+switching, kickoff and a shot on each release. On the PR #56 candidate,
+the 4K GPU median measured 8.6–9.1 ms versus 13.2–13.3 ms on its base
+on Intel Arc 140T with ANGLE D3D11.
+
 ## World Football draft integration
 
 World Football now uses a 3,855-triangle head beyond the distant
@@ -309,6 +323,18 @@ filtering produced 149 and 109 callbacks, median 58.1 and 58.3 ms, and
 p95 183.4 and 199.8 ms. All four trials completed with zero GL errors
 and no context loss. The results did not show a consistent improvement
 in slow frames, so the candidate retains PCF filtering.
+
+## World Football corner restart production release
+
+[PR #53](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/pull/53)
+published at `0aa19096e1ba24cc15f4b4086013444c196c6ae7`.
+[Main CI](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46241494485)
+and [publication](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46242720419)
+passed. The live studio, stylesheet, app, renderer, engine and rules matched
+the deployment manifest and repository. A Windows Chrome fixture using
+the production modules verified all four painted arcs and restart
+spacing. A separate 390 × 844 guest session switched to the international
+fixture and recorded a shot through the normal controls.
 
 ## World Football campaign save fix
 
