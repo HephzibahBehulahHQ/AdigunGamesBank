@@ -1,4 +1,5 @@
 import { THREE, createStage, fitStudioCamera } from '../shared/three-stage.js';
+import headMesh from './character-head.json' with { type: 'json' };
 
 function elevation(x, z) {
   const valley = 8 * Math.exp(-((x / 37) ** 2));
@@ -40,8 +41,88 @@ function addTalus(scene) {
   scene.add(stones);
 }
 
+const overlook = { x: -5, z: 17 };
+
+function makeWatchers(scene, height) {
+  const head = new THREE.BufferGeometry();
+  head.setAttribute('position', new THREE.Float32BufferAttribute(headMesh.positions, 3));
+  head.setIndex(headMesh.indices);
+  head.computeVertexNormals();
+  const oval = new THREE.SphereGeometry(1, 16, 12);
+  const limb = new THREE.CylinderGeometry(.046, .069, 1, 10);
+  const skin = new THREE.MeshStandardMaterial({ color: '#986a53', roughness: .89 });
+  const up = new THREE.Vector3(0, 1, 0), direction = new THREE.Vector3();
+  function part(parent, geometry, color, position, scale = [1, 1, 1]) {
+    const mesh = new THREE.Mesh(geometry, color);
+    mesh.position.fromArray(position);
+    mesh.scale.fromArray(scale);
+    parent.add(mesh);
+    return mesh;
+  }
+  const group = new THREE.Group();
+  group.position.set(overlook.x, height, overlook.z);
+  scene.add(group);
+  const seat = new THREE.IcosahedronGeometry(1, 1);
+  part(group, seat, new THREE.MeshStandardMaterial({ color: '#908073', roughness: 1 }), [0,.24,0], [.53,.36,.42]);
+  function person(x, seated, color, beardColor) {
+    const root = new THREE.Group();
+    root.position.x = x;
+    group.add(root);
+    const shoulders = seated ? 1.17 : 1.41;
+    const robe = new THREE.MeshStandardMaterial({ color, roughness: 1 });
+    const wool = new THREE.MeshStandardMaterial({ color: beardColor, roughness: .98 });
+    const profile = [[.27,.08],[.24,.46],[.18,shoulders-.47],[.19,shoulders-.15],[.22,shoulders],[.084,shoulders+.11]];
+    const garment = new THREE.LatheGeometry(profile.map(([radius, y]) => new THREE.Vector2(radius,y)), 24).scale(1,1,.72);
+    part(root, garment, robe, [0,0,0]);
+    if (seated) {
+      const sandals = new THREE.MeshStandardMaterial({ color: '#48372f', roughness: .96 });
+      for (const side of [-1,1]) {
+        part(root, oval, robe, [side*.13,.55,.29], [.135,.13,.29]);
+        part(root, oval, robe, [side*.15,.34,.5], [.095,.24,.105]);
+        part(root, oval, sandals, [side*.15,.074,.56], [.078,.049,.145]);
+      }
+    }
+    part(root, head, skin, [0,shoulders+.09,0]);
+    part(root, oval, wool, [0,shoulders+.25,-.032], [.103,.109,.089]);
+    part(root, oval, wool, [0,shoulders+.126,.081], [.067,.084,.039]);
+    const arms = [-1,1].map(side => ({
+      shoulder: new THREE.Vector3(side*.202, shoulders, .014),
+      upper: part(root, limb, robe, [0,0,0]), lower: part(root, limb, skin, [0,0,0]),
+      hand: part(root, oval, skin, [0,0,0], [.049,.041,.06])
+    }));
+    return { root, arms };
+  }
+  function aim(mesh, a, b) {
+    direction.subVectors(b,a);
+    mesh.scale.y = direction.length();
+    mesh.position.copy(a).lerp(b,.5);
+    mesh.quaternion.setFromUnitVectors(up,direction.normalize());
+  }
+  function placeArm(arm, elbow, hand) {
+    aim(arm.upper, arm.shoulder, elbow);
+    aim(arm.lower, elbow, hand);
+    arm.hand.position.copy(hand);
+  }
+  const moses = person(0,true,'#8d694e','#b7ac99');
+  const helpers = [person(-.94,false,'#796047','#4a3931'), person(.94,false,'#70766a','#514039')];
+  return function bracePose(support, strength) {
+    for (const [index, helper] of helpers.entries()) {
+      const side = index === 0 ? -1 : 1;
+      const raised = support[index] ? 1.57 : 1.25 + Math.min(.30,strength[index]*.055);
+      const hand = new THREE.Vector3(side*.56,raised,.16);
+      placeArm(moses.arms[index], new THREE.Vector3(side*.43,1.22,.05), hand);
+      helper.root.rotation.z = support[index] ? side*.04 : 0;
+      const activeArm = helper.arms[1-index], idleArm = helper.arms[index];
+      placeArm(activeArm, new THREE.Vector3(-side*.30,1.18,.09),
+        new THREE.Vector3(-side*(support[index] ? .32 : .24), support[index] ? raised-.04 : .95, .16));
+      placeArm(idleArm, new THREE.Vector3(side*.26,1.17,.03), new THREE.Vector3(side*.25,.94,.07));
+    }
+  };
+}
+
 export function createRephidimScene(canvas) {
-  const stage = createStage({ canvas, position: [10, 23, 47], target: [-14, 13, -93], shadows: false });
+  const height = elevation(overlook.x, overlook.z) + .12;
+  const stage = createStage({ canvas, position: [-5, height + 3.2, 23.5], target: [-5, height + 1.45, 15], shadows: false });
   const { scene, camera, renderer, light } = stage;
   scene.fog = new THREE.FogExp2('#c79670', .0053);
   const sky = new THREE.Mesh(new THREE.SphereGeometry(410, 48, 24), new THREE.ShaderMaterial({
@@ -89,6 +170,7 @@ export function createRephidimScene(canvas) {
   terrain.computeVertexNormals();
   scene.add(new THREE.Mesh(terrain, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .98 })));
   addTalus(scene);
+  const bracePose = makeWatchers(scene, height);
   scene.getObjectsByProperty('isHemisphereLight', true)[0].intensity = 1.64;
 
   function draw() {
@@ -105,7 +187,8 @@ export function createRephidimScene(canvas) {
   const resized = new ResizeObserver(draw);
   resized.observe(canvas);
   return {
-    setWatch(ratio) {
+    setWatch(ratio, support, strength) {
+      bracePose(support, strength);
       light.position.set(-.6, .42 - ratio * .38, -.9);
       light.intensity = 2.8 - ratio * 1.3;
       light.color.setHSL(.094 - ratio * .054, .5 + ratio * .28, .85 - ratio * .1);

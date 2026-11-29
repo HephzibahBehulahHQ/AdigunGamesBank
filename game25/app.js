@@ -53,7 +53,7 @@ function draw() {
 }
 
 function render() {
-  scene?.setWatch(Math.min(1, state.turn / WATCHES));
+  scene?.setWatch(Math.min(1, state.turn / WATCHES), support, state.moses);
   const demand = supportNeeded(state.turn, state.stage);
   const available = state.moses.map((strength, side) => strength + (support[side] ? 3 : 0));
   byId('watch').textContent = `${Math.min(state.turn + 1, WATCHES)}/${WATCHES}`;
@@ -122,7 +122,7 @@ if (window.WebGL2RenderingContext) {
   import('./scene.js').then(({ createRephidimScene }) => {
     terrain.hidden = false;
     scene = createRephidimScene(terrain);
-    scene.setWatch(Math.min(1, state.turn / WATCHES));
+    scene.setWatch(Math.min(1, state.turn / WATCHES), support, state.moses);
     canvas.hidden = true;
   }).catch(() => { terrain.hidden = true; });
   terrain.addEventListener('stage-lost', () => {

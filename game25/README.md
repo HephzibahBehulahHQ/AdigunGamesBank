@@ -12,6 +12,11 @@ in the first three stages. Unbroken support requires every watch to hold.
 Clearing a stage unlocks the next, and Help lets players replay an unlocked
 stage. Progress is stored locally on the device.
 
+The WebGL 2 overlook shows Moses, Aaron and Hur, with a visible brace
+pose on each selected side. Their heads use the repository's CC0
+MakeHuman derivative from revision `a8bc2d54ff0ac92e78ff71431b1023eda42bf482`.
+[Bundled asset terms](https://github.com/makehumancommunity/makehuman/blob/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/LICENSE.md#c-the-license-for-the-bundled-assets).
+
 The full-viewport browser studio uses a WebGL 2 valley with original generated
 scene art as a 2D fallback. The built-in image generator was prompted for a photoreal
 historical scene of an elderly Levantine man and two adult companions on

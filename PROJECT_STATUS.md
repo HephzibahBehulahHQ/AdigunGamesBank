@@ -1,5 +1,13 @@
 # Adigun Game Bank — current project status
 
+## Rephidim overlook actors
+
+Moses sits on the overlook with Aaron and Hur. The 3D helpers raise
+the selected side when the player chooses a brace, and available
+strength sets Moses's arm height. All three engine tests passed.
+Chrome touch completed all four stages from a fresh save, and the
+320 × 568 frame with both braces selected was inspected.
+
 ## Rephidim at Sunset progression
 
 Unbroken support is the fourth original scenario. The first lapse ends
