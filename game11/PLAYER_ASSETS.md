@@ -35,6 +35,12 @@ that all 22 players use the shared shirt geometry and rendered with zero
 WebGL errors. The current rig still needs anatomical limb detail and
 ground-contact refinement.
 
+The limb update replaces straight cylinders with shared shaped geometry
+for thighs, socks, upper arms and forearms. Each elbow has an independent
+joint for standing, sprinting, throw-ins and goalkeeper reach poses.
+The pose and rules suites passed 24 tests. A close WebGL frame of an
+international sprint pose was inspected in Windows Chrome with no GL error.
+
 ## Native 16K render probe
 
 On 2026-11-29, Windows Chrome 158.0.8127.37 on Intel Arc 140T

@@ -110,6 +110,11 @@ export function buildFootballScene(stage) {
     waist: tailoredFabric([[0,.773],[.17,.776],[.204,.825],[.208,.897],[.184,.936],[0,.937]], .68),
     sleeve: tailoredFabric([[0,-.185],[.076,-.184],[.082,-.176],[.093,-.051],[.092,.027],[.065,.068],[0,.073]], .93),
     cuff: tailoredFabric([[0,-.148],[.094,-.146],[.099,-.134],[.104,-.038],[.105,.042],[0,.045]], .92),
+    thigh: tailoredFabric([[0,-.402],[.059,-.392],[.073,-.357],[.076,-.299],[.087,-.19],[.093,-.075],[.086,.038],[0,.045]], 1.03),
+    shin: tailoredFabric([[0,-.387],[.043,-.373],[.048,-.321],[.058,-.214],[.073,-.119],[.069,-.05],[.065,.027],[0,.034]], 1.08),
+    upperArm: tailoredFabric([[0,-.358],[.045,-.351],[.051,-.314],[.055,-.22],[.065,-.145],[.067,-.071],[0,-.056]], 1),
+    forearm: tailoredFabric([[0,-.254],[.027,-.247],[.031,-.212],[.043,-.13],[.051,-.05],[.047,.012],[0,.028]], .96),
+    hand: new THREE.SphereGeometry(1, 16, 10).scale(.037, .065, .024),
     collar: new THREE.TorusGeometry(.082, .01, 8, 24).rotateX(Math.PI / 2),
     boot: new THREE.SphereGeometry(1, 24, 16).scale(.066, LEG.bootHeight, LEG.bootLength)
   };
@@ -201,11 +206,16 @@ export function buildFootballScene(stage) {
         m.rightKnee.rotation.x = rightKnee;
         m.leftArm.rotation.x = -swing * .8 + .32 * pose;
         m.rightArm.rotation.x = swing * .8 - .28 * pose;
+        const elbowFlex = -.15 - moving * .75;
+        m.leftElbow.rotation.x = elbowFlex - stride * moving * .2;
+        m.rightElbow.rotation.x = elbowFlex + stride * moving * .2;
         if (p.throwTime > 0 || (state.restartKick?.type === 'Throw-in' && state.restartKick.takerId === p.id)) {
           m.leftArm.rotation.x = m.rightArm.rotation.x = -2.8;
+          m.leftElbow.rotation.x = m.rightElbow.rotation.x = -.27;
           m.leftArm.rotation.z = 0.15; m.rightArm.rotation.z = -0.15;
         } else if (p.keeper && Math.hypot(state.ball.x - p.x, state.ball.y - p.y) < 12 && !state.ball.owner) {
           m.leftArm.rotation.z = 0.65; m.rightArm.rotation.z = -0.65;
+          m.leftElbow.rotation.x = m.rightElbow.rotation.x = -.38;
         } else { m.leftArm.rotation.z = 0.12; m.rightArm.rotation.z = -0.12; }
       }
       football.position.set(state.ball.x, state.ball.z, state.ball.y);
@@ -296,21 +306,27 @@ function makePlayer(face, kitGeometry, team, number, keeper = number === 1) {
     const iris = mesh(head,face.iris,face.pupil,[x,.0959,.079]);
     iris.scale.z = .56;
   }
-  const hips=[],knees=[],arms=[];
+  const hips=[],knees=[],arms=[],elbows=[];
   for(const sign of [-1,1]) {
     const hip=new THREE.Group();hip.position.set(sign*0.115,LEG.hipHeight,0);root.add(hip);hips.push(hip);
-    mesh(hip,new THREE.CylinderGeometry(0.085,0.073,0.37,10),skin,[0,-0.18,0]);
+    mesh(hip,kitGeometry.thigh,skin,[0,0,0]);
     mesh(hip,kitGeometry.cuff,shorts,[0,0,0]);
     const knee=new THREE.Group();knee.position.y=-LEG.thigh;hip.add(knee);knees.push(knee);
-    mesh(knee,new THREE.CylinderGeometry(0.071,0.048,0.37,10),sock,[0,-0.18,0]);
+    mesh(knee,kitGeometry.shin,sock,[0,0,0]);
     mesh(knee,kitGeometry.boot,boot,[0,-LEG.shin,LEG.toeOffset]).name = 'football-boot';
     const arm=new THREE.Group();arm.position.set(sign*0.242,1.411,0);arm.rotation.z=-sign*0.12;root.add(arm);arms.push(arm);
     mesh(arm,kitGeometry.sleeve,kit,[0,0,0]);
-    mesh(arm,new THREE.CylinderGeometry(0.062,0.049,0.24,10),skin,[0,-0.29,0.018]);
-    mesh(arm,new THREE.CylinderGeometry(0.047,0.037,0.22,10),skin,[0,-0.48,0.04]);
-    mesh(arm,new THREE.SphereGeometry(0.05,8,6),skin,[0,-0.61,0.04]);
+    mesh(arm,kitGeometry.upperArm,skin,[0,0,0]);
+    const elbow = new THREE.Group();
+    elbow.name = 'elbow-joint';
+    elbow.position.set(0, -.337, 0);
+    arm.add(elbow);
+    elbows.push(elbow);
+    mesh(elbow,kitGeometry.forearm,skin,[0,0,0]).name = 'forearm';
+    mesh(elbow,kitGeometry.hand,skin,[0,-.278,.006]);
   }
-  return { root,kit,leftHip:hips[0],rightHip:hips[1],leftKnee:knees[0],rightKnee:knees[1],leftArm:arms[0],rightArm:arms[1] };
+  return { root,kit,leftHip:hips[0],rightHip:hips[1],leftKnee:knees[0],rightKnee:knees[1],
+    leftArm:arms[0],rightArm:arms[1],leftElbow:elbows[0],rightElbow:elbows[1] };
 }
 
 // Batch repeated static boxes without changing their geometry or material design.
