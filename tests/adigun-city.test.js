@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { acceptDistrictContract, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, createDistrictRun, CROSSINGS, DEPOT, DISTRICT, districtShuttleClearance, districtTarget, districtWalkingHeight, districtWalkingRoute, exploreDistrict, interactInDistrict, moveInDistrict, nearbyContracts, PARK, STATION, STATION_PLATFORM, STATION_RAMP, WORKSHOP } from '../game26/engine.js';
+import { acceptDistrictContract, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, createDistrictRun, CROSSINGS, DEPOT, DISTRICT, districtShuttleClearance, districtTarget, districtWalkingHeight, districtWalkingRoute, driveDistrictVehicle, exploreDistrict, interactInDistrict, moveInDistrict, nearbyContracts, PARK, STATION, STATION_PLATFORM, STATION_RAMP, WORKSHOP } from '../game26/engine.js';
 
 test('street traffic and pedestrians advance while the shuttle owns player movement', () => {
   const run = createDistrictRun(5);
@@ -14,6 +14,19 @@ test('street traffic and pedestrians advance while the shuttle owns player movem
   assert.notEqual(run.traffic[0].x, carX);
   assert.notEqual(run.pedestrians[0].x, walkerX);
   assert.equal(run.seconds, 0);
+});
+
+test('manual driving stops at a building and backs away', () => {
+  const run = createDistrictRun();
+  exploreDistrict(run);
+  Object.assign(run, { x: 3, z: 53, riding: true, shuttleSpeed: 0 });
+  for (let frame = 0; frame < 16; frame++) driveDistrictVehicle(run, Math.PI, 1, 0, false, .25);
+  assert.equal(run.shuttleSpeed, 0);
+  assert.ok(run.z >= 49.9 && run.z < 50.3);
+  const before = run.z;
+  const heading = driveDistrictVehicle(run, Math.PI, -1, 1, false, .25);
+  assert.ok(run.shuttleSpeed < 0 && run.z > before);
+  assert.ok(heading > Math.PI);
 });
 
 test('endurance deliveries slow to walking pace when sprint stamina is exhausted', () => {

@@ -240,15 +240,39 @@ export function acceptDistrictContract(run, contract) {
   return true;
 }
 
-function walkable(x, z) {
-  if (Math.abs(x) > DISTRICT.halfWidth - RADIUS || Math.abs(z) > DISTRICT.halfLength - RADIUS) return false;
-  if (PARK_BEDS.some(bed => Math.hypot(x - bed.x, z - bed.z) < bed.radius + RADIUS)) return false;
-  if (Math.hypot(x - PLAZA_FOUNTAIN.x, z - PLAZA_FOUNTAIN.z) < PLAZA_FOUNTAIN.radius + RADIUS) return false;
+function walkable(x, z, radius = RADIUS) {
+  if (Math.abs(x) > DISTRICT.halfWidth - radius || Math.abs(z) > DISTRICT.halfLength - radius) return false;
+  if (PARK_BEDS.some(bed => Math.hypot(x - bed.x, z - bed.z) < bed.radius + radius)) return false;
+  if (Math.hypot(x - PLAZA_FOUNTAIN.x, z - PLAZA_FOUNTAIN.z) < PLAZA_FOUNTAIN.radius + radius) return false;
   return !districtSolids.some(block => {
     const dx = Math.max(block.x0 - x, x - block.x1, 0);
     const dz = Math.max(block.z0 - z, z - block.z1, 0);
-    return Math.hypot(dx, dz) < RADIUS;
+    return Math.hypot(dx, dz) < radius;
   });
+}
+
+export function driveDistrictVehicle(run, heading, throttle, steering, brake, seconds) {
+  const elapsed = Math.min(.25, Math.max(0, seconds));
+  if (!elapsed) return heading;
+  const steps = Math.ceil(elapsed / .025);
+  const step = elapsed / steps;
+  const targetSpeed = brake ? 0 : throttle * (throttle < 0 ? 3 : 10);
+  const acceleration = brake ? 8 : throttle ? 3.4 : 2.2;
+  const radius = CAR.halfLength;
+  for (let index = 0; index < steps; index++) {
+    moveInDistrict(run, { x: 0, z: 0 }, step);
+    run.shuttleSpeed += Math.max(-acceleration * step, Math.min(acceleration * step, targetSpeed - run.shuttleSpeed));
+    const distance = run.shuttleSpeed * step;
+    heading -= steering * Math.max(-1, Math.min(1, run.shuttleSpeed / 3)) * 1.45 * step;
+    const x = run.x + Math.sin(heading) * distance;
+    const z = run.z + Math.cos(heading) * distance;
+    const blocked = !walkable(x, z, radius) || run.pedestrians.some(person => Math.hypot(person.x - x, person.z - z) < radius + WALKER_RADIUS) ||
+      run.traffic.some(car => Math.abs(car.x - x) < radius + CAR.halfLength && Math.abs(car.z - z) < radius + CAR.halfWidth);
+    if (blocked) run.shuttleSpeed = 0;
+    else Object.assign(run, { x, z });
+  }
+  run.shuttleSteering = steering;
+  return heading;
 }
 
 export function restoreDistrictRoam(run, checkpoint) {

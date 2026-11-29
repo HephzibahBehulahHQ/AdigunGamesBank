@@ -1,5 +1,16 @@
 # Adigun Game Bank — current project status
 
+## Adigun City manual driving
+
+Free roam now offers a drivable district shuttle at South Plaza, with
+forward and reverse, speed-dependent steering, braking and a stationary
+exit. It reuses the cabin and overhead camera. Chrome at 960 × 540
+boarded, switched cameras, accelerated, braked, exited and saved the
+new walking position. The engine verified stopping at a building and
+steering away in reverse. All 35 district tests and static build passed.
+Touch and physical gamepad driving, native 16K and production release
+remain unverified.
+
 ## Adigun City overhead shuttle camera
 
 The shuttle now offers an optional overhead camera with a visible

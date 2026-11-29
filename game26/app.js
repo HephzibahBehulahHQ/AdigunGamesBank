@@ -1,4 +1,4 @@
-import { acceptDistrictContract, CONTRACTS, createDistrictRun, CROSSINGS, DISTRICT, districtCanSprint, districtDeliveryAction, districtShuttleClearance, districtShuttleRoutes, districtSurface, districtTarget, districtWalkingRoute, exploreDistrict, interactInDistrict, LANDMARKS, moveInDistrict, nearbyContracts, nearbyLandmark, NORTH_CROSSING, PARK_BEDS, PLAZA_FOUNTAIN, PLAZA_PASSAGE, PLAZA_PAVING, PLAZA_PLANTERS, restoreDistrictContract, restoreDistrictRoam, SHUTTLE_ROUTES, SHUTTLE_STOPS, SPRINT_RESERVE } from './engine.js';
+import { acceptDistrictContract, CONTRACTS, createDistrictRun, CROSSINGS, DISTRICT, districtCanSprint, districtDeliveryAction, districtShuttleClearance, districtShuttleRoutes, districtSurface, districtTarget, districtWalkingRoute, driveDistrictVehicle, exploreDistrict, interactInDistrict, LANDMARKS, moveInDistrict, nearbyContracts, nearbyLandmark, NORTH_CROSSING, PARK_BEDS, PLAZA_FOUNTAIN, PLAZA_PASSAGE, PLAZA_PAVING, PLAZA_PLANTERS, restoreDistrictContract, restoreDistrictRoam, SHUTTLE_ROUTES, SHUTTLE_STOPS, SOUTH_PLAZA, SPRINT_RESERVE } from './engine.js';
 import { createDistrictScene } from './scene.js';
 
 const byId = id => document.getElementById(id);
@@ -98,7 +98,7 @@ function saveProgress() {
 }
 
 function saveRoam() {
-  if (run.mission !== 'roam' || ride) return;
+  if (run.mission !== 'roam' || run.riding) return;
   const data = JSON.stringify({ x: run.x, z: run.z, yaw: yaw % (Math.PI * 2), pitch, waypoint: run.waypoint?.name });
   if (data === savedRoam) return;
   try {
@@ -247,7 +247,7 @@ function updateFootsteps(travel, seconds) {
 }
 
 function syncShuttleSound() {
-  if (!ride || !deliverySound || document.hidden || !scene || reducedMotion.matches) {
+  if (!run.riding || !deliverySound || document.hidden || !scene || reducedMotion.matches) {
     if (shuttleAudio) {
       shuttleAudio.motor.stop();
       shuttleAudio = undefined;
@@ -272,7 +272,7 @@ function syncShuttleSound() {
       shuttleAudio = { motor, gain };
       if (context.state !== 'running') context.resume().catch(() => {});
     }
-    const speed = run.shuttleSpeed;
+    const speed = Math.abs(run.shuttleSpeed);
     shuttleAudio.motor.frequency.setTargetAtTime(34 + speed * 4.6, context.currentTime, .12);
     shuttleAudio.gain.gain.setTargetAtTime(.014 + speed * .002, context.currentTime, .12);
   } catch {}
@@ -395,6 +395,10 @@ function playDeliveryCue(action) {
 
 function interact() {
   if (!scene || modalOpen() || ride) return;
+  if (run.driving) {
+    if (Math.abs(run.shuttleSpeed) < .3) finishShuttle();
+    return;
+  }
   const local = nearbyContracts(run, unlocked);
   const routes = districtShuttleRoutes(run);
   if (local.length || routes.length) {
@@ -407,6 +411,7 @@ function interact() {
     offerContract.value = String(local.at(-1) ?? '');
     byId('offer-contract-choice').hidden = local.length < 2;
     byId('offer-accept').hidden = !local.length;
+    byId('offer-drive').hidden = nearbyLandmark(run) !== SOUTH_PLAZA;
     byId('offer-rides').replaceChildren(...routes.map(route => {
       const button = document.createElement('button');
       const destination = route.at(-1).name;
@@ -487,21 +492,30 @@ function stepShuttle(seconds) {
 
 function finishShuttle() {
   ride = undefined;
+  run.riding = run.driving = false;
   syncShuttleSound();
   boardingView = undefined;
-  run.riding = false;
   run.overhead = false;
   byId('shuttle-view').hidden = true;
   byId('shuttle-view').setAttribute('aria-pressed', 'false');
   byId('map-open').disabled = byId('help-open').disabled = false;
   document.querySelector('.controls').hidden = false;
+  labelDrivingControls(false);
   navigation = undefined;
   saveProgress();
   renderHud();
 }
 
+function labelDrivingControls(driving) {
+  sprintButton.setAttribute('aria-label', driving ? 'Brake' : 'Sprint');
+  for (const [key, drivingLabel, walkingLabel] of [
+    ['w', 'Accelerate', 'Forward'], ['s', 'Reverse', 'Backward'],
+    ['a', 'Steer left', 'Strafe left'], ['d', 'Steer right', 'Strafe right']
+  ]) document.querySelector(`[data-move="${key}"]`).setAttribute('aria-label', driving ? drivingLabel : walkingLabel);
+}
+
 function toggleShuttleView() {
-  if (!ride || !scene) return;
+  if (!run.riding || !scene) return;
   run.overhead = !run.overhead;
   byId('shuttle-view').setAttribute('aria-pressed', String(run.overhead));
   scene.draw(run, yaw, pitch);
@@ -724,8 +738,12 @@ function readGamepad() {
       if (tapped(3)) toggleShuttleView();
     } else {
       if (tapped(0)) interact();
-      if (tapped(8)) openMap();
-      if (tapped(9)) byId('help-open').click();
+      if (run.driving) {
+        if (tapped(3)) toggleShuttleView();
+      } else {
+        if (tapped(8)) openMap();
+        if (tapped(9)) byId('help-open').click();
+      }
     }
   }
   previousPadButtons = buttons;
@@ -772,6 +790,14 @@ function frame(time) {
     }
     const forward = Number(pressed.has('w')) - Number(pressed.has('s')) || -stick(pad?.axes[1]);
     const right = Number(pressed.has('d')) - Number(pressed.has('a')) || stick(pad?.axes[0]);
+    if (run.driving) {
+      yaw = driveDistrictVehicle(run, yaw, forward, right, sprint || pressed.has('shift') || pad?.buttons[10]?.pressed, elapsed);
+      byId('interact').disabled = Math.abs(run.shuttleSpeed) >= .3;
+      scene.draw(run, yaw, pitch);
+      syncShuttleSound();
+      frameRequest = requestAnimationFrame(frame);
+      return;
+    }
     const turn = Number(pressed.has('e')) - Number(pressed.has('q')) || stick(pad?.axes[2]);
     const tilt = Number(pressed.has('arrowup')) - Number(pressed.has('arrowdown')) || -stick(pad?.axes[3]);
     yaw -= turn * Math.min(elapsed, .25) * 1.6;
@@ -866,9 +892,9 @@ function initializeScene() {
       quality.dispatchEvent(new Event('change'));
     }
     document.querySelector('.controls').hidden = Boolean(ride);
-    byId('shuttle-view').hidden = !ride;
+    byId('shuttle-view').hidden = !run.riding;
     byId('graphics-error').hidden = true;
-    if (!ride) renderHud();
+    if (!run.riding) renderHud();
     scene.draw(run, yaw, pitch);
     frameRequest = requestAnimationFrame(frame);
   } catch {
@@ -879,7 +905,7 @@ canvas.addEventListener('webglcontextrestored', initializeScene);
 
 addEventListener('keydown', event => {
   const key = event.key.toLowerCase();
-  if (key === 'v' && ride && !event.repeat && !event.ctrlKey && !event.altKey && !event.metaKey) {
+  if (key === 'v' && run.riding && !event.repeat && !event.ctrlKey && !event.altKey && !event.metaKey) {
     event.preventDefault();
     toggleShuttleView();
     return;
@@ -890,7 +916,7 @@ addEventListener('keydown', event => {
   if (key === 'f') {
     if (!event.repeat) interact();
   } else if (key === 'm') {
-    if (!event.repeat) openMap();
+    if (!event.repeat && !run.driving) openMap();
   } else if (key === 'home') {
     pitch = 0;
   } else pressed.add(key);
@@ -1042,6 +1068,24 @@ offerContract.addEventListener('change', () => {
 offer.addEventListener('close', () => {
   const selected = Number(offerContract.value);
   if (offer.returnValue === 'accept' && nearbyContracts(run, unlocked).includes(selected)) startContract(selected);
+  if (offer.returnValue === 'drive' && nearbyLandmark(run) === SOUTH_PLAZA) {
+    saveRoam();
+    Object.assign(run, { x: 5, z: 56.5, riding: true, driving: true, shuttleSpeed: 0, shuttleSteering: 0 });
+    yaw = Math.PI / 2;
+    pitch = 0;
+    pressed.clear();
+    sprint = false;
+    sprintButton.setAttribute('aria-pressed', 'false');
+    labelDrivingControls(true);
+    byId('map-open').disabled = byId('help-open').disabled = true;
+    byId('shuttle-view').hidden = false;
+    byId('bearing').hidden = byId('distance').hidden = true;
+    byId('interact').hidden = byId('interact').disabled = false;
+    showText('interact', 'Exit');
+    showText('objective', 'Driving shuttle');
+    syncShuttleSound();
+    canvas.focus();
+  }
   if (offer.returnValue.startsWith('ride:')) {
     const route = districtShuttleRoutes(run).find(path => path.at(-1).name === offer.returnValue.slice(5));
     if (!route) return;

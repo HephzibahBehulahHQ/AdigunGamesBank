@@ -1188,14 +1188,14 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     cab.visible = Boolean(run.riding && !overhead);
     shuttle.group.visible = Boolean(overhead);
     if (overhead) {
-      const roll = Math.hypot(shuttle.group.position.x - run.x, shuttle.group.position.z - run.z) / CAR.wheelRadius;
+      const roll = Math.sign(run.shuttleSpeed) * Math.hypot(shuttle.group.position.x - run.x, shuttle.group.position.z - run.z) / CAR.wheelRadius;
       for (const wheel of shuttle.wheels) wheel.rotation.z = (wheel.rotation.z - roll) % (2 * Math.PI);
       shuttle.group.position.set(run.x, districtWalkingHeight(run.x, run.z), run.z);
       shuttle.group.rotation.y = yaw - Math.PI / 2;
       shuttle.headlamp.emissiveIntensity = dusk ? 2.2 : 0;
     }
     if (cab.visible) {
-      updateSpeed(run.shuttleSpeed);
+      updateSpeed(Math.abs(run.shuttleSpeed));
       wheelPivot.rotation.z = run.shuttleSteering ?? 0;
     }
     const placed = run.mission === 'collect' || run.mission === 'delivered' || inspecting;
