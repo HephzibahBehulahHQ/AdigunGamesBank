@@ -440,7 +440,15 @@ p95 183.4 and 199.8 ms. All four trials completed with zero GL errors
 and no context loss. The results did not show a consistent improvement
 in slow frames, so the candidate retains PCF filtering.
 
-## World Football automatic portrait buffer candidate
+## World Football automatic portrait buffer release
+
+[PR #60](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/pull/60)
+is live at `8546cc9877bce1de8b791d2959524929b9027650`.
+[Main verification](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46270415509)
+and [Cloudflare publication](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46271634456)
+passed. The live studio HTML, CSS, app and shared renderer matched the
+published hashes. A Chrome guest session repeated the portrait, rotation
+and 4K checks against the public site, including kickoff and shooting.
 
 Automatic rendering now sizes the drawing buffer to the visible game
 viewport. Chrome touch at device pixel ratio 2 verified 780 × 1688 in
