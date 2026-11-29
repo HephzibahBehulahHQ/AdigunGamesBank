@@ -37,18 +37,19 @@
       <label for="contract-select">Contract</label>
       <select id="contract-select"></select>
       <button value="route">Restart selected contract</button>
+      <button value="explore">Explore without a contract</button>
       <button value="close" autofocus>Return to district</button>
     </form>
   </dialog>
   <dialog id="district-map" aria-labelledby="map-title">
     <h2 id="map-title">District map</h2>
-    <canvas id="map-canvas" width="440" height="355" role="img" aria-label="District streets, your position and the next delivery stop"></canvas>
+    <canvas id="map-canvas" width="440" height="355" role="img" aria-label="District streets, your position and any active delivery stop"></canvas>
     <p id="map-summary"></p>
     <form method="dialog"><button>Close map</button></form>
   </dialog>
   <dialog id="result" aria-labelledby="result-title">
     <h2 id="result-title"></h2>
-    <form method="dialog"><button value="next" id="next-contract" hidden>Start clinic relay</button> <button value="retry">Restart delivery</button></form>
+    <form method="dialog"><button value="next" id="next-contract" hidden>Start clinic relay</button> <button value="retry">Restart delivery</button> <button value="explore">Keep exploring</button></form>
   </dialog>
   <p id="graphics-error" role="status" hidden>This build needs WebGL 2 to render the district.</p>
 </main>

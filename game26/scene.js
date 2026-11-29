@@ -317,7 +317,7 @@ export function createDistrictScene(canvas) {
     currentRun = run;
     currentYaw = yaw;
     const target = districtTarget(run);
-    beacon.position.set(target.x, .025, target.z);
+    if (target) beacon.position.set(target.x, .025, target.z);
     beacon.visible = run.mission === 'collect' || run.mission === 'deliver';
     run.traffic.forEach((car, index) => {
       const { group, tailLamp } = cars[index];

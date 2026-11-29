@@ -52,7 +52,11 @@ export function createDistrictRun(contract = 0) {
 }
 
 export function districtTarget(run) {
-  return run.route.stops[run.stop];
+  return run.mission === 'roam' ? undefined : run.route.stops[run.stop];
+}
+
+export function exploreDistrict(run) {
+  run.mission = 'roam';
 }
 
 function openAt(x, z, traffic) {

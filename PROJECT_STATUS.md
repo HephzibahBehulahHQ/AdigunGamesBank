@@ -1,5 +1,13 @@
 # Adigun Game Bank — current project status
 
+## Adigun City free roam
+
+Players can explore without a deadline from Help or the delivery result.
+Free roam retains position and traffic, and the map shows the player
+without a delivery marker. All 11 district tests passed. A 680 × 420
+Windows Chrome WebGL 2 run verified entry from Help, movement on the map
+and returning to the workshop contract. The district remains in development.
+
 ## Adigun City traffic signal checkpoint
 
 Vehicle brake lights now respond to the same braking state used when

@@ -1,4 +1,4 @@
-import { CONTRACTS, createDistrictRun, CROSSINGS, DISTRICT, districtTarget, interactInDistrict, moveInDistrict, PARK_BEDS } from './engine.js';
+import { CONTRACTS, createDistrictRun, CROSSINGS, DISTRICT, districtTarget, exploreDistrict, interactInDistrict, moveInDistrict, PARK_BEDS } from './engine.js';
 import { createDistrictScene } from './scene.js';
 
 const byId = id => document.getElementById(id);
@@ -25,12 +25,18 @@ let scene;
 function renderHud() {
   const delivering = run.mission === 'deliver';
   const target = districtTarget(run);
+  byId('bearing').hidden = byId('distance').hidden = !target;
+  byId('clock').hidden = !delivering;
+  byId('interact').hidden = !target;
+  if (!target) {
+    showText('objective', 'Free roam');
+    return;
+  }
   const dx = target.x - run.x, dz = target.z - run.z;
   const bearing = yaw - Math.atan2(dx, dz);
   byId('bearing').style.transform = `rotate(${bearing}rad)`;
   showText('objective', target.name);
   showText('distance', `${Math.ceil(Math.hypot(dx, dz))} m`);
-  byId('clock').hidden = !delivering;
   showText('clock', `${Math.ceil(run.route.time - run.seconds)} s`);
 }
 
@@ -56,7 +62,9 @@ function openMap() {
   const x = value => view.width / 2 + value * scale;
   const y = value => view.height / 2 + value * scale;
   const destination = districtTarget(run);
-  showText('map-summary', `${destination.name} is ${Math.ceil(Math.hypot(run.x - destination.x, run.z - destination.z))} metres away. The cyan dot marks your position. The gold ring marks the stop.`);
+  showText('map-summary', destination
+    ? `${destination.name} is ${Math.ceil(Math.hypot(run.x - destination.x, run.z - destination.z))} metres away. The cyan dot marks your position. The gold ring marks the stop.`
+    : 'The cyan dot marks your position. There is no active delivery.');
   if (ctx) {
     ctx.fillStyle = '#17242e';
     ctx.fillRect(0, 0, view.width, view.height);
@@ -78,11 +86,13 @@ function openMap() {
       ctx.lineTo(x(crossing), y(8));
     }
     ctx.stroke();
-    ctx.strokeStyle = '#ffe7a0';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(x(destination.x), y(destination.z), 6.5, 0, Math.PI * 2);
-    ctx.stroke();
+    if (destination) {
+      ctx.strokeStyle = '#ffe7a0';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(x(destination.x), y(destination.z), 6.5, 0, Math.PI * 2);
+      ctx.stroke();
+    }
     ctx.fillStyle = '#92f3f0';
     ctx.beginPath();
     ctx.arc(x(run.x), y(run.z), 4, 0, Math.PI * 2);
@@ -191,7 +201,7 @@ sprintButton.addEventListener('click', () => {
 });
 byId('help-open').addEventListener('click', () => {
   pressed.clear();
-  showText('route-help', run.route.instructions);
+  showText('route-help', run.mission === 'roam' ? 'Choose a contract here when you are ready for a delivery.' : run.route.instructions);
   routeSelect.replaceChildren(...CONTRACTS.map(({ title }, index) => {
     const option = new Option(title, index, false, index === contract);
     option.disabled = index > unlocked;
@@ -210,13 +220,28 @@ function restartContract(nextContract) {
   renderHud();
   canvas.focus();
 }
+function enterFreeRoam() {
+  pressed.clear();
+  exploreDistrict(run);
+  renderHud();
+  scene?.draw(run, yaw);
+  canvas.focus();
+}
 help.addEventListener('close', () => {
+  if (help.returnValue === 'explore') {
+    enterFreeRoam();
+    return;
+  }
   const selected = Number(routeSelect.value);
   if (help.returnValue === 'route' && Number.isInteger(selected) && selected >= 0 && selected <= unlocked) {
     restartContract(selected);
   }
 });
 result.addEventListener('close', () => {
+  if (result.returnValue === 'explore') {
+    enterFreeRoam();
+    return;
+  }
   restartContract(result.returnValue === 'next' ? contract + 1 : contract);
 });
 renderHud();

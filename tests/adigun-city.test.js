@@ -1,10 +1,25 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { CLINIC, createDistrictRun, DEPOT, DISTRICT, districtTarget, interactInDistrict, moveInDistrict, PARK, WORKSHOP } from '../game26/engine.js';
+import { CLINIC, createDistrictRun, DEPOT, DISTRICT, districtTarget, exploreDistrict, interactInDistrict, moveInDistrict, PARK, WORKSHOP } from '../game26/engine.js';
 
 function move(run, x, z, frames) {
   for (let frame = 0; frame < frames; frame++) moveInDistrict(run, { x, z, sprint: true }, .25);
 }
+
+test('free roam keeps position, movement and traffic without a delivery deadline', () => {
+  const run = createDistrictRun();
+  Object.assign(run, { mission: 'deliver', seconds: run.route.time - .01 });
+  const initialZ = run.z, initialTraffic = run.traffic[0].x;
+  exploreDistrict(run);
+  assert.equal(run.z, initialZ);
+  assert.equal(districtTarget(run), undefined);
+  assert.equal(interactInDistrict(run), false);
+  move(run, 0, 1, 5);
+  assert.ok(run.z > initialZ);
+  assert.notEqual(run.traffic[0].x, initialTraffic);
+  assert.equal(run.mission, 'roam');
+  assert.equal(run.seconds, run.route.time - .01);
+});
 
 test('blocks stop pedestrians and the outer boundary keeps them inside the district', () => {
   const run = createDistrictRun();
