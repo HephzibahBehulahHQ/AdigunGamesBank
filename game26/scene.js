@@ -957,6 +957,13 @@ function addSouthPlaza(scene) {
   cylinder(fountain, .34, .54, [0, .63, 0], '#777769', { roughness: .86 });
   bowlRing(.06, .47, .87, .98);
   cylinder(fountain, .075, .13, [0, 1.02, 0], '#7f714d', { roughness: .54, metalness: .67 });
+  const jetCount = 8, dropsPerJet = 16;
+  const spray = new THREE.InstancedMesh(new THREE.SphereGeometry(.022, 6, 4),
+    new THREE.MeshBasicMaterial({ color: '#b2d6db' }), jetCount * dropsPerJet);
+  spray.name = 'south-plaza-spray';
+  spray.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  spray.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 1, 0), 1.65);
+  fountain.add(spray);
   for (const [planterIndex, planter] of PLAZA_PLANTERS.entries()) {
     const x = (planter.x0 + planter.x1) / 2;
     const z = (planter.z0 + planter.z1) / 2;
@@ -964,6 +971,27 @@ function addSouthPlaza(scene) {
     box(scene, [2.8, .035, 2.8], [x, .476, z], '#55432f', { roughness: 1 });
     plantParkTree(scene, { x, z }, planterIndex + 2);
   }
+  let lastUpdate = -Infinity;
+  function updateFountain(time, cameraPosition, reducedMotion) {
+    spray.visible = !reducedMotion && Math.hypot(cameraPosition.x - fountainX, cameraPosition.z - fountainZ) < 35;
+    if (!spray.visible || time - lastUpdate < 32) return;
+    lastUpdate = time;
+    for (let jet = 0; jet < jetCount; jet++) {
+      const angle = jet * 2 * Math.PI / jetCount;
+      for (let drop = 0; drop < dropsPerJet; drop++) {
+        const age = ((time / 1000 + drop / dropsPerJet + jet * .043) % 1) * .88;
+        const distance = .055 + 1.53 * age;
+        pose.position.set(Math.cos(angle) * distance, 1.085 + 3.67 * age - 4.9 * age * age,
+          Math.sin(angle) * distance);
+        pose.rotation.set(0, angle, (age - .37) * 2);
+        pose.scale.set(.75, 1.65, .75);
+        pose.updateMatrix();
+        spray.setMatrixAt(jet * dropsPerJet + drop, pose.matrix);
+      }
+    }
+    spray.instanceMatrix.needsUpdate = true;
+  }
+  return updateFountain;
 }
 
 export function createDistrictScene(canvas, { start16K = false, qualitySelect, status } = {}) {
@@ -992,7 +1020,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   const ground = box(scene, [480, .35, 480], [0, -.185, 0], '#b4b9b7', { map: asphalt, roughness: .98 });
   ground.receiveShadow = true;
   addDistrictHills(scene);
-  addSouthPlaza(scene);
+  const updateFountain = addSouthPlaza(scene);
   const stationLights = [];
   let stationSign, warehouseSign;
   DISTRICT.blocks.forEach((block, index) => {
@@ -1198,6 +1226,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     run.pedestrians.forEach((person, index) => walkers[index].pose(person, reducedMotion.matches));
     const groundHeight = run.riding ? 0 : districtWalkingHeight(run.x, run.z);
     camera.position.set(run.x, groundHeight + (run.riding ? 1.91 : 1.66), run.z);
+    updateFountain(performance.now(), camera.position, reducedMotion.matches);
     sky.position.copy(camera.position);
     const lookHeight = run.riding ? -.08 : Math.tan(pitch) - .08;
     camera.lookAt(run.x + Math.sin(yaw), camera.position.y + lookHeight, run.z + Math.cos(yaw));

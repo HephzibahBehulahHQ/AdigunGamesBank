@@ -2,6 +2,12 @@
 
 ## Adigun City South Plaza
 
+The plaza fountain now renders eight moving arcs of water in one
+instanced mesh. Spray updates only within 35 metres and is disabled by
+reduced motion. Chrome at 960 × 540 verified moving instances and
+disabling spray when reduced motion changes. The frame was inspected,
+and all 32 district tests and the static build passed.
+
 Community Supply Transfer adds an eleventh authored contract. It starts
 at South Plaza, checks in at the park and clinic, and finishes at North
 Station within 43 seconds. The final leg offers an optional shuttle.
