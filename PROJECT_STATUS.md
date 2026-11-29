@@ -10,7 +10,11 @@ passed. The twelve ball panels share one instanced draw. In four
 D3D11), the draw count fell from 968 to 957 per frame. Both versions
 measured GPU medians of 7.3–7.5 ms and callback p95 of 16.8 ms.
 The [main checks](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46264955719)
-were running when this receipt was written. Publication is pending.
+and [Cloudflare publication](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46266268923)
+passed. The live manifest reported the exact merge revision, and the
+studio HTML, CSS, app and renderer matched the deployed hashes. Chrome
+at 390 × 844 verified guest access, club-to-international switching,
+WebGL2, kickoff, a shot and no page scrolling.
 
 The realistic-player draft integrated the release at `369c1b2`.
 All 49 football tests and the static build passed. A visible 12-second
