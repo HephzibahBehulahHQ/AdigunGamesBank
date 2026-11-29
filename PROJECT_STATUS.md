@@ -2,6 +2,11 @@
 
 ## Adigun City South Plaza
 
+South Plaza now has a stone fountain basin that blocks direct movement
+and leaves a walkable path on either side. Chrome at 960 × 540 showed
+the fountain on arrival and still saved the plaza discovery. All 32
+district tests, including the walk-around case, and the static build passed.
+
 South Plaza adds a discoverable destination beyond the arcade with
 instanced paving, two planted beds and a map waypoint. The beds share
 their dimensions with walking collision and route finding. Chrome at

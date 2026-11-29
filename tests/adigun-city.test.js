@@ -157,6 +157,17 @@ function move(run, x, z, frames) {
   for (let frame = 0; frame < frames; frame++) moveInDistrict(run, { x, z, sprint: true }, .25);
 }
 
+test('South Plaza stays reachable while the fountain blocks the central route', () => {
+  const run = createDistrictRun();
+  exploreDistrict(run);
+  Object.assign(run, { x: 5, z: 57 });
+  move(run, 0, 1, 6);
+  assert.ok(run.z > 59.6 && run.z <= 59.75);
+  move(run, 1, 0, 2);
+  move(run, 0, 1, 4);
+  assert.ok(run.z > 64);
+});
+
 test('a street offer appears only at an unlocked pickup during free roam', () => {
   const run = createDistrictRun(3);
   Object.assign(run, { x: ARCADE.x, z: ARCADE.z });

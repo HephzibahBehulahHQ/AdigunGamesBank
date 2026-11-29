@@ -1,5 +1,5 @@
 import { THREE, box, cylinder, createStage, fitStudioCamera, material } from '../shared/three-stage.js';
-import { activeCrossing, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, CROSSINGS, DEPOT, DISTRICT, districtTarget, districtWalkingHeight, LANDMARKS, PARK, PARK_ACCESS, NORTH_CROSSING, PARK_BEDS, PLAZA_PAVING, PLAZA_PLANTERS, SOUTH_PLAZA, SHUTTLE_ROUTES, SHUTTLE_STOPS, STATION, STATION_PLATFORM, STATION_RAMP, WAREHOUSE, WAREHOUSE_PALLETS, WORKSHOP } from './engine.js';
+import { activeCrossing, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, CROSSINGS, DEPOT, DISTRICT, districtTarget, districtWalkingHeight, LANDMARKS, PARK, PARK_ACCESS, NORTH_CROSSING, PARK_BEDS, PLAZA_FOUNTAIN, PLAZA_PAVING, PLAZA_PLANTERS, SOUTH_PLAZA, SHUTTLE_ROUTES, SHUTTLE_STOPS, STATION, STATION_PLATFORM, STATION_RAMP, WAREHOUSE, WAREHOUSE_PALLETS, WORKSHOP } from './engine.js';
 import { makePedestrians } from './pedestrian.js';
 
 function masonryTexture() {
@@ -935,6 +935,28 @@ function addSouthPlaza(scene) {
   }
   paving.receiveShadow = true;
   scene.add(paving);
+  const { x: fountainX, z: fountainZ, radius } = PLAZA_FOUNTAIN;
+  const granite = material('#8d8b80', { roughness: .83, metalness: 0 });
+  const fountain = new THREE.Group();
+  fountain.position.set(fountainX, 0, fountainZ);
+  scene.add(fountain);
+  function bowlRing(inner, outer, low, high) {
+    const contour = [[inner, low], [outer, low], [outer, high], [inner, high], [inner, low]];
+    const rim = new THREE.Mesh(new THREE.LatheGeometry(contour.map(point => new THREE.Vector2(...point)), 64), granite);
+    rim.castShadow = rim.receiveShadow = true;
+    fountain.add(rim);
+  }
+  cylinder(fountain, radius, .13, [0, .065, 0], '#79776c', { roughness: .92 });
+  bowlRing(1.77, 1.98, .13, .66);
+  bowlRing(1.72, radius, .63, .74);
+  const water = new THREE.Mesh(new THREE.CircleGeometry(1.78, 64), material('#547d80', { roughness: .23, metalness: .17 }));
+  water.rotation.x = -Math.PI / 2;
+  water.position.y = .52;
+  water.receiveShadow = true;
+  fountain.add(water);
+  cylinder(fountain, .34, .54, [0, .63, 0], '#777769', { roughness: .86 });
+  bowlRing(.06, .47, .87, .98);
+  cylinder(fountain, .075, .13, [0, 1.02, 0], '#7f714d', { roughness: .54, metalness: .67 });
   for (const [planterIndex, planter] of PLAZA_PLANTERS.entries()) {
     const x = (planter.x0 + planter.x1) / 2;
     const z = (planter.z0 + planter.z1) / 2;

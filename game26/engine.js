@@ -48,6 +48,7 @@ export const STATION_RAMP = Object.freeze({ x0: STATION.x - 1.35, x1: STATION.x 
 export const WAREHOUSE = Object.freeze({ name: 'West Warehouse', x: -44, z: -58 });
 export const SOUTH_PLAZA = Object.freeze({ name: 'South Plaza', x: 5, z: 58 });
 export const PLAZA_PAVING = Object.freeze({ x0: -6, x1: 16, z0: 52, z1: 65 });
+export const PLAZA_FOUNTAIN = Object.freeze({ x: 5, z: 62.2, radius: 2.05 });
 export const PLAZA_PLANTERS = Object.freeze([
   { x0: -4.5, x1: -1.5, z0: 59, z1: 62 },
   { x0: 11.5, x1: 14.5, z0: 59, z1: 62 }
@@ -232,6 +233,7 @@ export function acceptDistrictContract(run, contract) {
 function walkable(x, z) {
   if (Math.abs(x) > DISTRICT.halfWidth - RADIUS || Math.abs(z) > DISTRICT.halfLength - RADIUS) return false;
   if (PARK_BEDS.some(bed => Math.hypot(x - bed.x, z - bed.z) < bed.radius + RADIUS)) return false;
+  if (Math.hypot(x - PLAZA_FOUNTAIN.x, z - PLAZA_FOUNTAIN.z) < PLAZA_FOUNTAIN.radius + RADIUS) return false;
   return !districtSolids.some(block => {
     const dx = Math.max(block.x0 - x, x - block.x1, 0);
     const dz = Math.max(block.z0 - z, z - block.z1, 0);
