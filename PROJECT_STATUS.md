@@ -2,6 +2,20 @@
 
 ## Universal Game Studio redesign
 
+All 24 studio redesigns are integrated and verified live on **2026-11-29
+(Europe/Berlin)** at release `e97477ff63e1a45086832f75885156ec6c4819ec`.
+[Main verification](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46204957621)
+and [Cloudflare publication](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46205919224)
+passed. The Windows Node production audit checked HTTP 200, manifest SHA-256,
+and matching studio markup, CSS and gameplay JavaScript against that Git revision
+for every route from `game1/` through `game24/`. Production:
+https://adigungamesbank.hephzibahbehulah.com/.
+
+Main CI verified Chromium desktop and phone reflow and zero page scroll for
+all 24 titles, plus game flows, accessibility and supported graphics fallbacks.
+Touch interaction was tested with browser emulation. Physical touch and screen
+reader play remain **NOT TESTED**. The AI gateway checks used fixtures.
+
 The permanent studio rules are in `AGENTS.md` and `docs/GAME_TEMPLATE.md`.
 Ark replaces the scrolling dashboard with a four-pill HUD, cargo hotbar,
 direct 3D deck placement and an on-demand voyage guide. The seven Ark numerical
@@ -47,9 +61,11 @@ matched the live manifest at `27eca355d82958638d910503b11ecb4d983c50bd`
 Goal Line (#20) passed candidate and main verification. Its HTML, CSS, gameplay
 script and pitch code matched the live manifest at `d7415a484f2e488c3e8ae26f935b3192d3eaeef1`
 ([publication](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46188206606)).
-APEX Circuit (#21) passed candidate verification and merged at
-`2d3692a9e533726ab04d1e0b86529f0c33564ba9`. Its main verification is pending.
-Ark's narrow-phone cargo dock correction passed candidate verification in #35.
+APEX Circuit (#21) passed main verification and
+[publication](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46189614636)
+at `2d3692a9e533726ab04d1e0b86529f0c33564ba9`.
+Ark's narrow-phone cargo dock correction (#35) was verified live at
+`2cc5bc52f4e3097072f585a6eb966b3950623b8d`.
 On the cumulative candidate, Windows Chrome passed all 34 viewport and game-flow
 cases before the narrow-screen corrections. The affected layouts passed targeted
 rechecks. Revision `5e89def4d0f5acb4583403550f33b7b014639dc4` passed Help open,
@@ -63,11 +79,13 @@ after restoring the keyboard skip links.
 An active-play 320 × 568 Chrome touch audit at `c136fc158fb6590d355cdb132253019276f94bd2`
 measured 14.85% for Binary Flash, 14.77% for World Football, 11.07% for
 Synapse Sprint, 14.85% for Debate Arena and 14.88% for Valley of Elah, with no
-measured center-point hit conflicts. Binary Flash's correction is queued in #36.
-The remaining title redesigns are in scoped PRs #18–#34. Verify each live
-rollout before merging the next to avoid superseding a deployment.
+measured center-point hit conflicts. Binary Flash's correction (#36) measured
+14.65% at 320 × 568 with 44 px input tiles, passed the full main gate and was
+verified live at `6399acc9d7031eaff2b73c8da594fa3367e46e86`.
+World Football through Valley of Elah (#22–#34) each passed main verification
+and were verified live before the next release.
 
-Updated **2026-11-28 (Europe/Berlin)**. This is the current acceptance record.
+Updated **2026-11-29 (Europe/Berlin)**. This is the current studio acceptance record.
 
 ## Single-viewport games
 
@@ -238,4 +256,6 @@ Policy remains **HB-AI-ENGINEERING-001 v2.0**, `d42d4e04ac6ab77ebafa1d4fccb724a4
 
 ## Next bounded action
 
-The corrected GamesBank browser suite is green on candidate `867668689f90346de25b45c887bd508d43ad3fd7`. Reconcile the `PROJECT_STATUS.md` conflict against the current `main`, require a fresh full check on the synchronized PR head, then integrate and verify Pages publication. Continue the remaining product-template audit after this checkpoint. Live-AI and native-console dependencies remain explicit; full-project finish time is **unknown**, ETA **pending**.
+The 24-title studio layout rollout is complete. Apply the studio release rules
+to future titles. The broader product acceptance items above remain open.
+Full-project finish time is **unknown**, ETA **pending**.
