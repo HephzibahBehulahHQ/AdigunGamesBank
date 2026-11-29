@@ -1,13 +1,14 @@
-import { createDistrictRun, DELIVERY_SECONDS, DEPOT, interactInDistrict, moveInDistrict, WORKSHOP } from './engine.js';
+import { createDistrictRun, DELIVERY_SECONDS, DEPOT, DISTRICT, interactInDistrict, moveInDistrict, WORKSHOP } from './engine.js';
 import { createDistrictScene } from './scene.js';
 
 const byId = id => document.getElementById(id);
 const canvas = byId('district');
 const help = byId('help');
 const result = byId('result');
+const map = byId('district-map');
 const sprintButton = byId('sprint');
 const pressed = new Set();
-const keys = new Set(['w', 'a', 's', 'd', 'q', 'e', 'shift', 'f']);
+const keys = new Set(['w', 'a', 's', 'd', 'q', 'e', 'shift', 'f', 'm']);
 let run = createDistrictRun();
 let yaw = 0, dragging = null, dragX = 0, sprint = false, previousTime;
 let scene;
@@ -30,10 +31,39 @@ function showText(id, value) {
 }
 
 function interact() {
-  if (!scene || help.open || result.open || !interactInDistrict(run)) return;
+  if (!scene || help.open || result.open || map.open || !interactInDistrict(run)) return;
   renderHud();
   if (run.mission === 'delivered') conclude('Delivery complete');
   else scene.draw(run, yaw);
+}
+
+function openMap() {
+  pressed.clear();
+  const view = byId('map-canvas');
+  const ctx = view.getContext('2d');
+  const margin = 14;
+  const scale = Math.min((view.width - 2 * margin) / (2 * DISTRICT.halfWidth),
+    (view.height - 2 * margin) / (2 * DISTRICT.halfLength));
+  const x = value => view.width / 2 + value * scale;
+  const y = value => view.height / 2 + value * scale;
+  const delivering = run.mission === 'deliver';
+  const destination = delivering ? WORKSHOP : DEPOT;
+  showText('map-summary', `${delivering ? 'East Workshop' : 'West Depot'} is ${Math.ceil(Math.hypot(run.x - destination.x, run.z - destination.z))} metres away. Cyan marks your position. Gold marks the stop.`);
+  if (ctx) {
+    ctx.fillStyle = '#17242e';
+    ctx.fillRect(0, 0, view.width, view.height);
+    ctx.fillStyle = '#829597';
+    for (const block of DISTRICT.blocks) {
+      ctx.fillRect(x(block.x0), y(block.z0), (block.x1 - block.x0) * scale, (block.z1 - block.z0) * scale);
+    }
+    for (const [point, color] of [[run, '#92f3f0'], [destination, '#ffe7a0']]) {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(x(point.x), y(point.z), 5.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  map.showModal();
 }
 
 function conclude(title) {
@@ -46,7 +76,7 @@ function frame(time) {
   if (!scene) return;
   const elapsed = previousTime === undefined ? 0 : (time - previousTime) / 1000;
   previousTime = time;
-  if (!document.hidden && !help.open && !result.open) {
+  if (!document.hidden && !help.open && !result.open && !map.open) {
     const forward = Number(pressed.has('w')) - Number(pressed.has('s'));
     const right = Number(pressed.has('d')) - Number(pressed.has('a'));
     const turn = Number(pressed.has('e')) - Number(pressed.has('q'));
@@ -79,10 +109,12 @@ try {
 
 addEventListener('keydown', event => {
   const key = event.key.toLowerCase();
-  if (!keys.has(key) || help.open || result.open || event.ctrlKey || event.altKey || event.metaKey) return;
+  if (!keys.has(key) || help.open || result.open || map.open || event.ctrlKey || event.altKey || event.metaKey) return;
   event.preventDefault();
   if (key === 'f') {
     if (!event.repeat) interact();
+  } else if (key === 'm') {
+    if (!event.repeat) openMap();
   } else pressed.add(key);
 });
 addEventListener('keyup', event => pressed.delete(event.key.toLowerCase()));
@@ -116,6 +148,7 @@ canvas.addEventListener('pointermove', event => {
 });
 canvas.addEventListener('lostpointercapture', () => { dragging = null; });
 byId('interact').addEventListener('click', interact);
+byId('map-open').addEventListener('click', openMap);
 sprintButton.addEventListener('click', () => {
   sprint = !sprint;
   sprintButton.setAttribute('aria-pressed', String(sprint));
