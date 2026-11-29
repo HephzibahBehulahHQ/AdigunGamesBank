@@ -19,6 +19,13 @@ The game includes no quoted Scripture or invented character dialogue.
 The WebGL 2 route scene uses original procedural environment geometry.
 The mount is an original model of a donkey. The choice of animal is an
 artistic interpretation of the unnamed animal in the parable.
+Both human characters use the same CC0 head derivative as Ruth at the
+Harvest. It extracts 3,926 vertices from the MakeHuman community base
+mesh at revision `a8bc2d54ff0ac92e78ff71431b1023eda42bf482`, excluding
+the upstream rig, clothing and textures. Costume and pose geometry are
+original to this chapter.
+[Source mesh](https://github.com/makehumancommunity/makehuman/blob/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/3dobjs/base.obj)
+[Bundled asset license](https://github.com/makehumancommunity/makehuman/blob/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/LICENSE.md#c-the-license-for-the-bundled-assets)
 Desktop Windows Chrome with touch emulation at 320 × 568 completed all
 three journeys, verified reload progression, and reported no page errors
 or page scrolling. The drawing buffer was not measured for a 4K claim.

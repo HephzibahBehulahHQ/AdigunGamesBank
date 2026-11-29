@@ -2,6 +2,12 @@
 
 ## The Samaritan Road development
 
+The Samaritan now walks beside the mount. The traveler appears seated
+at the roadside, rides after Assist, and dismounts at the inn handoff.
+Chrome verified all three rendered poses and completed the three
+journeys at 320 × 568 and 960 × 540. All three engine tests passed.
+The draft uses a documented CC0 head asset and original clothing.
+
 The mount now walks between route stops with four articulated legs
 and follows the hillside height. In Chrome touch, the roadside-to-ridge
 check observed 57 renders with intermediate position and foreleg flex.

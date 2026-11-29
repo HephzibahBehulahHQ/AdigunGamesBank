@@ -1,6 +1,7 @@
 import { THREE, box, createStage, cylinder, fitStudioCamera, material } from '../shared/three-stage.js';
 import { JOURNEYS, ROADS } from './engine.js';
 import { makeMount } from './mount.js';
+import { makeTravelers } from './characters.js';
 
 const sites = { road: [-7, 7], ridge: [-6, -.8], shade: [5, 3], ford: [5.5, -5], inn: [-1, -9] };
 const groundRoutes = ROADS.map(([from, to]) => {
@@ -81,6 +82,7 @@ export function createRoadScene(canvas) {
   marker.rotation.x = -Math.PI / 2;
   scene.add(marker);
   const mount = makeMount(scene);
+  const travelers = makeTravelers(mount.root);
   mount.root.rotation.y = .9;
   const point = new THREE.Vector3();
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -98,7 +100,9 @@ export function createRoadScene(canvas) {
       const stepZ = THREE.MathUtils.lerp(start.z, endZ, progress);
       mount.root.position.set(stepX, hillsideHeight(stepX, stepZ), stepZ);
       const ease = Math.min(1, progress * 8, (1 - progress) * 8);
-      mount.stride(progress * Math.PI * 6, ease * .27);
+      const phase = progress * Math.PI * 6, amplitude = ease * .27;
+      mount.stride(phase, amplitude);
+      travelers.stride(phase, amplitude);
     }
     if (!walking || reducedMotion.matches) {
       place(1);
@@ -122,6 +126,7 @@ export function createRoadScene(canvas) {
     const [x, z] = sites[state.place];
     marker.position.set(x, .09, z);
     moveMount(state, x, z);
+    travelers.arrange(state);
     lastState = state;
     for (const { from, to, track } of roads) {
       const closed = (plan.blockedRidge && [from, to].includes('ridge'))
