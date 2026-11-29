@@ -259,6 +259,7 @@ let shuttleAudio;
 let fountainAudio, fountainBuffer;
 const trafficAudio = new Map();
 let nextStreetAudio = 0;
+let streetListener;
 let footstepBuffer;
 let strideTravel = 0;
 
@@ -382,9 +383,23 @@ function syncFountainSound(context, audible) {
 function syncStreetSound(time = performance.now()) {
   const context = deliveryAudio;
   const audible = deliverySound && context?.state === 'running' && scene && !document.hidden && !modalOpen();
+  if (!audible) streetListener = undefined;
   if (!audible && !trafficAudio.size && !fountainAudio) return;
   if (audible && time < nextStreetAudio) return;
   nextStreetAudio = time + 65;
+  let velocityX = 0, velocityZ = 0;
+  if (audible) {
+    const elapsed = (time - streetListener?.time) / 1000;
+    if (streetListener?.run === run && elapsed > 0 && elapsed <= .25) {
+      const dx = run.x - streetListener.x, dz = run.z - streetListener.z;
+      // Ignore respawns and other discontinuities when estimating speed.
+      if (dx * dx + dz * dz <= (25 * elapsed) ** 2) {
+        velocityX = dx / elapsed;
+        velocityZ = dz / elapsed;
+      }
+    }
+    streetListener = { run, x: run.x, z: run.z, time };
+  }
   syncFountainSound(context, audible);
   for (const [index, car] of run.traffic.entries()) {
     const dx = car.x - run.x, dz = car.z - run.z;
@@ -412,8 +427,10 @@ function syncStreetSound(time = performance.now()) {
       voice = { motor, filter, gain, pan };
       trafficAudio.set(index, voice);
     }
-    const radialSpeed = dx * car.direction * car.speed / Math.max(1, distance);
-    const pitchShift = 343 / (343 + radialSpeed);
+    const radialDistance = Math.max(1, distance);
+    const sourceSpeed = dx * car.direction * car.speed / radialDistance;
+    const listenerSpeed = (dx * velocityX + dz * velocityZ) / radialDistance;
+    const pitchShift = (343 + listenerSpeed) / (343 + sourceSpeed);
     const falloff = (1 - distance / 27) ** 2;
     const side = (-dx * Math.cos(yaw) + dz * Math.sin(yaw)) / Math.max(3, distance);
     const now = context.currentTime;

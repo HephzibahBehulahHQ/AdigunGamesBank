@@ -46,6 +46,14 @@ immediate neutral stance under reduced motion. Chrome verified walking
 and switching between third- and first-person views. All 46 district
 tests and the static build passed.
 
+## Adigun City traffic audio
+
+Traffic pitch now accounts for player motion as well as vehicle motion.
+The audio velocity estimate resets when muted or paused and rejects
+position jumps. Chrome verified a nonzero listener contribution while
+walking, directional panning and mute. Physical audio output was not
+measured. All 46 district tests and static build passed.
+
 ## Adigun City walking navigation
 
 The walking diamond scales down near the camera. Chrome verified
