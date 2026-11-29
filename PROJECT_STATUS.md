@@ -147,6 +147,11 @@ buffer size only for this setup. Sustained interactive 16K remains open.
 
 ## Adigun City free roam
 
+Dragging the scene now changes elevation as well as heading. The shuttle
+keeps its level passenger framing. Chrome at 960 × 540 verified upward
+touch drag, downward mouse drag, stable viewport and no WebGL errors.
+The static build and all 21 district tests passed.
+
 The park entrance now joins the avenue sidewalk to the main paved path.
 Walking height follows the park surfaces and the delivery marker sits
 above the paving. Chrome showed the continuous approach at street level

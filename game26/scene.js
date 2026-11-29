@@ -855,7 +855,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   const ambient = scene.children.find(object => object.isHemisphereLight);
   const sun = scene.children.find(object => object.isDirectionalLight);
   let dusk = false;
-  let currentRun, currentYaw;
+  let currentRun, currentYaw, currentPitch;
   let cargoX, cargoZ, cargoStride = 0, cargoSway = 0;
   const lightFrustum = new THREE.Frustum();
   const viewProjection = new THREE.Matrix4();
@@ -886,14 +886,15 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
       light.visible = dusk;
       lens.emissiveIntensity = dusk ? 1.7 : 0;
     }
-    if (currentRun) draw(currentRun, currentYaw);
+    if (currentRun) draw(currentRun, currentYaw, currentPitch);
   }
-  function draw(run, yaw) {
+  function draw(run, yaw, pitch = 0) {
     const cargoTravel = run === currentRun && crate.visible && run.mission === 'deliver'
       ? Math.hypot(run.x - cargoX, run.z - cargoZ)
       : 0;
     currentRun = run;
     currentYaw = yaw;
+    currentPitch = pitch;
     const crossings = [run, ...run.pedestrians].map(activeCrossing);
     for (const [x, lamps] of crossingBeacons) {
       for (const lamp of lamps) lamp.emissiveIntensity = crossings.includes(x) ? 1.6 : 0;
@@ -934,7 +935,8 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     const groundHeight = run.riding ? 0 : districtWalkingHeight(run.x, run.z);
     camera.position.set(run.x, groundHeight + (run.riding ? 1.91 : 1.66), run.z);
     sky.position.copy(camera.position);
-    camera.lookAt(run.x + Math.sin(yaw), camera.position.y - .08, run.z + Math.cos(yaw));
+    const lookHeight = run.riding ? -.08 : Math.tan(pitch) - .08;
+    camera.lookAt(run.x + Math.sin(yaw), camera.position.y + lookHeight, run.z + Math.cos(yaw));
     fitStudioCamera(camera, canvas, { verticalFov: 61, minimumAspect: .85 });
     // Native 16K benefits from rejecting lights before shading. At ordinary
     // resolutions a stable light count avoids rebuilding shaders during travel.
@@ -954,7 +956,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     }
     stage.render();
   }
-  const resize = new ResizeObserver(() => { if (currentRun) draw(currentRun, currentYaw); });
+  const resize = new ResizeObserver(() => { if (currentRun) draw(currentRun, currentYaw, currentPitch); });
   resize.observe(canvas);
   return { draw, setLighting, dispose() {
     resize.disconnect();

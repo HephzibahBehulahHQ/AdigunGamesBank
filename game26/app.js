@@ -43,7 +43,7 @@ try {
 } catch {}
 let unlocked = contract;
 let run = createDistrictRun(contract);
-let yaw = 0, dragging = null, dragX = 0, sprint = false, previousTime;
+let yaw = 0, pitch = 0, dragging = null, dragX = 0, dragY = 0, sprint = false, previousTime;
 let lastTrafficDraw = 0;
 let scene;
 let navigation;
@@ -185,7 +185,7 @@ function interact() {
   if (run.mission === 'delivered') conclude('Delivery complete');
   else {
     saveProgress();
-    scene.draw(run, yaw);
+    scene.draw(run, yaw, pitch);
   }
 }
 
@@ -347,7 +347,7 @@ map.addEventListener('close', () => {
   run.waypoint = waypointSelect.value === '' ? undefined : LANDMARKS[Number(waypointSelect.value)];
   saveRoam();
   renderHud();
-  scene?.draw(run, yaw);
+  scene?.draw(run, yaw, pitch);
 });
 
 function conclude(title) {
@@ -383,7 +383,7 @@ function frame(time) {
     if (ride) {
       moveInDistrict(run, { x: 0, z: 0 }, elapsed);
       stepShuttle(elapsed);
-      scene.draw(run, yaw);
+      scene.draw(run, yaw, pitch);
       requestAnimationFrame(frame);
       return;
     }
@@ -403,7 +403,7 @@ function frame(time) {
     }
     renderHud();
     if (forward || right || turn || time - lastTrafficDraw >= 33) {
-      scene.draw(run, yaw);
+      scene.draw(run, yaw, pitch);
       lastTrafficDraw = time;
     }
     if (run.mission === 'expired') conclude('Delivery time expired');
@@ -473,14 +473,17 @@ canvas.addEventListener('pointerdown', event => {
   if (dragging !== null || ride) return;
   dragging = event.pointerId;
   dragX = event.clientX;
+  dragY = event.clientY;
   canvas.setPointerCapture(dragging);
 });
 canvas.addEventListener('pointermove', event => {
   if (event.pointerId !== dragging || !scene) return;
   yaw -= (event.clientX - dragX) * .008;
+  pitch = Math.max(-1.1, Math.min(1.1, pitch + (event.clientY - dragY) * .006));
   dragX = event.clientX;
+  dragY = event.clientY;
   renderHud();
-  scene.draw(run, yaw);
+  scene.draw(run, yaw, pitch);
 });
 canvas.addEventListener('lostpointercapture', () => { dragging = null; });
 byId('interact').addEventListener('click', interact);
@@ -518,10 +521,11 @@ function restartContract(nextContract) {
   contract = nextContract;
   run = createDistrictRun(contract);
   yaw = 0;
+  pitch = 0;
   sprint = false;
   sprintButton.setAttribute('aria-pressed', 'false');
   saveProgress();
-  scene?.draw(run, yaw);
+  scene?.draw(run, yaw, pitch);
   renderHud();
   canvas.focus();
 }
@@ -531,7 +535,7 @@ function enterFreeRoam() {
   exploreDistrict(run);
   saveRoam();
   renderHud();
-  scene?.draw(run, yaw);
+  scene?.draw(run, yaw, pitch);
   canvas.focus();
 }
 function startContract(nextContract) {
@@ -543,7 +547,7 @@ function startContract(nextContract) {
   contract = nextContract;
   saveProgress();
   renderHud();
-  scene?.draw(run, yaw);
+  scene?.draw(run, yaw, pitch);
   canvas.focus();
 }
 help.addEventListener('close', () => {
@@ -585,5 +589,5 @@ offer.addEventListener('close', () => {
   }
 });
 renderHud();
-scene?.draw(run, yaw);
+scene?.draw(run, yaw, pitch);
 requestAnimationFrame(frame);
