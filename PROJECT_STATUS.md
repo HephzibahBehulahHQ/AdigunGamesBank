@@ -135,6 +135,19 @@ changes the lighting and was excluded from the game. The difference
 supports investigating lights whose shading is limited to their
 screen footprints. Sustained 16K remains open.
 
+## Adigun City native 16K asphalt lighting boundary
+
+On eaa045f, a working candidate kept point and spot lighting within
+96 m of the district origin on each axis and skipped the local light
+loops on asphalt beyond that boundary. The full 21 m headlight reach
+and its vehicle offset were included. At 15,360 × 8,640 on Intel Arc
+140T / Chrome ANGLE D3D11, a fixed east-facing dusk view had GPU medians
+of 122.5 ms baseline and 126.0 ms candidate. Four alternating outward
+west-edge runs measured 30.5, 29.4, 31.2 and 30.6 ms. Candidate asphalt
+was inspected and no GL errors or context loss occurred. All 43 district
+tests and the static build passed on the candidate. The split showed
+no repeatable GPU gain and was reverted before checkpointing.
+
 ## Adigun City native 16K light retention trial
 
 At 4d5823d, four 16-second dusk walks alternated normal culling and
