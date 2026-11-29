@@ -169,6 +169,40 @@ function showText(id, value) {
 }
 
 let deliveryAudio;
+let shuttleAudio;
+
+function syncShuttleSound() {
+  if (!ride || !deliverySound || document.hidden || !scene || reducedMotion.matches) {
+    if (shuttleAudio) {
+      shuttleAudio.motor.stop();
+      shuttleAudio = undefined;
+    }
+    return;
+  }
+  if (!globalThis.AudioContext) return;
+  try {
+    deliveryAudio ??= new AudioContext();
+    const context = deliveryAudio;
+    if (!shuttleAudio) {
+      const motor = context.createOscillator();
+      const filter = context.createBiquadFilter();
+      const gain = context.createGain();
+      motor.type = 'triangle';
+      filter.type = 'lowpass';
+      filter.frequency.value = 190;
+      gain.gain.value = .001;
+      motor.connect(filter).connect(gain).connect(context.destination);
+      motor.onended = () => { motor.disconnect(); filter.disconnect(); gain.disconnect(); };
+      motor.start();
+      shuttleAudio = { motor, gain };
+      if (context.state !== 'running') context.resume().catch(() => {});
+    }
+    const speed = run.shuttleSpeed;
+    shuttleAudio.motor.frequency.setTargetAtTime(34 + speed * 4.6, context.currentTime, .12);
+    shuttleAudio.gain.gain.setTargetAtTime(.014 + speed * .002, context.currentTime, .12);
+  } catch {}
+}
+
 function playDeliveryCue(action) {
   if (!deliverySound || !globalThis.AudioContext) return;
   try {
@@ -283,6 +317,7 @@ function stepShuttle(seconds) {
 
 function finishShuttle() {
   ride = undefined;
+  syncShuttleSound();
   boardingView = undefined;
   run.riding = false;
   byId('map-open').disabled = byId('help-open').disabled = false;
@@ -464,6 +499,7 @@ function frame(time) {
         }
       }
       scene.draw(run, yaw, pitch);
+      syncShuttleSound();
       frameRequest = requestAnimationFrame(frame);
       return;
     }
@@ -513,6 +549,7 @@ function graphicsUnavailable() {
   saveProgress();
   scene?.dispose();
   scene = null;
+  syncShuttleSound();
   document.querySelector('.controls').hidden = true;
   byId('graphics-error').hidden = false;
 }
@@ -529,6 +566,7 @@ renderAudioButton();
 audioButton.addEventListener('click', () => {
   deliverySound = !deliverySound;
   renderAudioButton();
+  syncShuttleSound();
   try { localStorage.setItem(audioKey, deliverySound ? 'on' : 'off'); } catch {}
 });
 lighting.value = graphics?.lighting === 'dusk' ? 'dusk' : 'day';
@@ -573,6 +611,7 @@ addEventListener('blur', () => pressed.clear());
 addEventListener('pagehide', saveProgress);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) saveProgress();
+  syncShuttleSound();
   previousTime = undefined;
   pressed.clear();
 });
@@ -701,6 +740,7 @@ offer.addEventListener('close', () => {
     run.shuttleSpeed = 0;
     run.shuttleSteering = 0;
     run.riding = true;
+    syncShuttleSound();
     pressed.clear();
     byId('map-open').disabled = byId('help-open').disabled = true;
     document.querySelector('.controls').hidden = true;

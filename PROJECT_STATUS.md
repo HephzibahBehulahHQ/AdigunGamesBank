@@ -249,6 +249,11 @@ buffer size only for this setup. Sustained interactive 16K remains open.
 
 ## Adigun City free roam
 
+The shuttle motor sound follows speed and the HUD mute control. It stops
+on arrival, browser hide or graphics loss. Chrome touch verified motor
+start, mute during travel and no restart before arrival. Build and all
+22 tests passed. Physical speaker output was not verified.
+
 Normal-motion shuttle arrivals show 0 km/h for a brief stop before
 returning walking controls. Chrome verified the final zero reading and
 saved arrival. The reduced-motion circuit still arrives immediately.
