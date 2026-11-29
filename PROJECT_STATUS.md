@@ -5,7 +5,12 @@
 Standard district roofs now have parapets, ventilation units and angled
 solar panels in four instanced batches. Chrome rendered and inspected
 them from a fixed elevated test camera. All 40 district tests and the
-static build passed. Native 16K performance for this detail is unmeasured.
+static build passed. On `71d1438`, four alternating native 16K overhead
+dusk rides on Intel Arc 140T compared the art with the preceding scene.
+Median GPU time was 84.2 and 74.0 ms with the roofs and 84.6 and 72.4 ms
+without them. The first ride in each browser session had GPU p95 above
+730 ms and the second below 140 ms. This comparison did not show a
+consistent cost from the rooftop batches. Sustained 16K remains open.
 
 ## Adigun City native 16K render queue
 
