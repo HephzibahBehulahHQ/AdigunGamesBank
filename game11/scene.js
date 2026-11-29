@@ -62,6 +62,37 @@ function buildTurf(scene) {
   scene.add(turf);
 }
 
+function paintLine(scene, points, height, paint) {
+  const halfWidth = .06;
+  const closed = points[0][0] === points.at(-1)[0] && points[0][1] === points.at(-1)[1];
+  const count = closed ? points.length - 1 : points.length;
+  const normals = points.slice(1).map(([x, z], index) => {
+    const dx = x - points[index][0], dz = z - points[index][1], length = Math.hypot(dx, dz);
+    return [-dz / length, dx / length];
+  });
+  const positions = [], indices = [];
+  for (let index = 0; index < count; index++) {
+    const before = normals[index - 1] ?? (closed ? normals.at(-1) : normals[0]);
+    const after = normals[index] ?? normals.at(-1);
+    const [x, z] = points[index];
+    const offset = halfWidth / (1 + before[0] * after[0] + before[1] * after[1]);
+    const dx = (before[0] + after[0]) * offset;
+    const dz = (before[1] + after[1]) * offset;
+    positions.push(x + dx, height, z + dz, x - dx, height, z - dz);
+    if (index < count - 1 || closed) {
+      const start = 2 * index, next = 2 * ((index + 1) % count);
+      indices.push(start, next, start + 1, start + 1, next, next + 1);
+    }
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  const line = new THREE.Mesh(geometry, paint);
+  line.receiveShadow = true;
+  scene.add(line);
+}
+
 /** All geometry and kit designs are original procedural artwork for this game. */
 export function buildFootballScene(stage) {
   const { scene } = stage;
@@ -87,10 +118,11 @@ export function buildFootballScene(stage) {
   box(scene, [134, 0.4, 96], [0, -0.24, 0], '#31573a').castShadow = false;
   buildTurf(scene);
   const white = '#e7eedb', lineY = 0.035;
-  const markings = points => line3(scene, points.map(([x, z]) => [x, lineY, z]), white);
+  const pitchPaint = material(white, { roughness: 1, metalness: 0 });
+  const markings = points => paintLine(scene, points, lineY, pitchPaint);
   markings([[-52.5,-34],[52.5,-34],[52.5,34],[-52.5,34],[-52.5,-34]]);
   markings([[0,-34],[0,34]]);
-  const centre = new THREE.Mesh(new THREE.RingGeometry(9.09, 9.21, 96), material(white));
+  const centre = new THREE.Mesh(new THREE.RingGeometry(9.09, 9.21, 96), pitchPaint);
   centre.rotation.x = -Math.PI / 2; centre.position.y = lineY; centre.receiveShadow = true; scene.add(centre);
   cylinder(scene, 0.13, 0.025, [0, lineY, 0], white);
   for (const sign of [-1, 1]) {

@@ -47,8 +47,10 @@ errors and no context loss. A scaled frame capture was visually inspected.
 The initial frame showed banding on the turf. A follow-up at the same
 resolution replaced the overlapping shadow-casting strips with one
 shadow-receiving mesh. The inspected frame showed smooth mowing stripes,
-retained player shadows and zero GL errors. Thin pitch markings still
-need a resolution-independent width.
+retained player shadows and zero GL errors. The sidelines, halfway line
+and box markings now use 12 cm-wide world-space strips. A follow-up
+16K capture confirmed clearer boundary and penalty-area markings, with
+some distant line segments still subject to downsampling at preview size.
 
 Each sample included the simulation step, scene update, render and
 synchronous center-pixel readback. The first took 241.7 ms, the
