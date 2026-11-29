@@ -34,3 +34,21 @@ waists, cuffs and boots. An international sprint frame in Chrome confirmed
 that all 22 players use the shared shirt geometry and rendered with zero
 WebGL errors. The current rig still needs anatomical limb detail and
 ground-contact refinement.
+
+## Native 16K render probe
+
+On 2026-11-29, Windows Chrome 158.0.8127.37 on Intel Arc 140T
+(device 0x00007D51, ANGLE Direct3D 11) rendered the actual international
+match scene at revision `fe41b1b5c4330dbf0d4af5f25e5a142a9e43fce1`.
+The test set the canvas attributes to 15,360 × 8,640 before creating
+a single-sample WebGL 2 context, then attached the game renderer.
+All 18 active match steps reported the exact drawing buffer, zero WebGL
+errors and no context loss. A scaled frame capture was visually inspected.
+It showed banding on the turf that requires investigation.
+
+Each sample included the simulation step, scene update, render and
+synchronous center-pixel readback. The first took 241.7 ms, the
+second took 64.2 ms, and the remaining 16 took 46.4–52.4 ms.
+These are diagnostic samples on one setup. The normal Graphics menu,
+sustained gameplay performance and native 16K production qualification
+remain open.
