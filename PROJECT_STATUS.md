@@ -21,6 +21,13 @@ All 40 district tests and static build passed. Sustained 16K remains open.
 
 ## Adigun City asphalt draw order
 
+Asphalt now receives shadows without casting its own into the sun's
+shadow map. A paired native 16K dusk walk on Intel Arc 140T measured
+126.7 ms median GPU time with the ground caster and 119.5 ms without it.
+The walks covered different distances, so this does not isolate an
+exact GPU saving. All 40 district tests, static build and Chrome daytime
+and dusk crossing checks passed. Sustained native 16K remains open.
+
 The renderer now shades asphalt after opaque street objects so depth
 can reject hidden fragments. Four alternating native 16K dusk walks
 on Intel Arc 140T / ANGLE D3D11 reduced GPU median from 149.1–154.3 ms

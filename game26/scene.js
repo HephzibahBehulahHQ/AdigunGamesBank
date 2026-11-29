@@ -1029,6 +1029,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   occupiedGlass.emissiveMap = windowMap;
   occupiedGlass.emissiveIntensity = 0;
   const ground = box(scene, [480, .35, 480], [0, -.185, 0], '#b4b9b7', { map: asphalt, roughness: .98 });
+  ground.castShadow = false;
   ground.receiveShadow = true;
   // Opaque street geometry can reject hidden asphalt fragments before lighting.
   ground.renderOrder = .5;
