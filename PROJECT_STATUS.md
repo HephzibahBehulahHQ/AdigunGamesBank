@@ -164,6 +164,16 @@ and all 21 district tests passed.
 
 ## Adigun City native 16K measurement
 
+At `9fef6fc`, traced the dusk light counts at shader program changes on
+the North Station → Workshop ride. A loopback-only trial precompiled ten
+observed point/spot count combinations in 1.77 seconds using the bundled
+renderer. In visible Chrome D3D11 on Intel Arc 140T at 15,360 × 8,640,
+GPU p95 was 201.0 ms after warmup versus 927.2 ms in the cold trace;
+callback p95 was 483.4 versus 966.7 ms. Median GPU time rose from 50.5
+to 57.4 ms. New light counts still appeared during travel, and both
+samples completed without GL errors. This exploratory pair supports
+testing broader warmup coverage; no route-specific warmup shipped.
+
 Direct WebGL readback of an unscaled 1024 × 1024 crop from the native
 15,360 × 8,640 buffer exposed blurred warehouse lettering. Storefront
 sign textures increased from 512 × 76 to 2048 × 304. The matched crop
