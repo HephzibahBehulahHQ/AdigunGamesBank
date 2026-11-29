@@ -22,7 +22,19 @@ Run `node --test test.js` in this folder. Tests cover setup effects, pit costs, 
 Windows Chrome browser checks verified an actual 390 × 844 portrait drawing
 buffer and 3840 × 2160 in 4K mode, each with zero WebGL errors. The tests also
 completed ten laps, switched the chart, replayed a lap and verified the no-WebGL
-fallback. Sustained hardware performance and visual production acceptance
+fallback.
+
+On 2026-11-29, a headless Chrome 158.0.8127.37 run on Windows used ANGLE
+Direct3D 11 with the Intel Arc 140T (device 0x00007D51). At a 1440 × 900
+viewport, the 2.8-second lap-one replay recorded these animation callbacks:
+
+| Drawing buffer | Callbacks | Median interval | 95th percentile | WebGL error |
+| --- | ---: | ---: | ---: | ---: |
+| 1440 × 900 | 331 | 8.30 ms | 8.50 ms | 0 |
+| 3840 × 2160 | 298 | 8.30 ms | 16.70 ms | 0 |
+
+The intervals describe browser scheduling during one short replay at each
+size. Sustained rendering performance and visual production acceptance
 remain open.
 
 ## Content and scope
