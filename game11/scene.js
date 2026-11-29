@@ -30,6 +30,12 @@ function createScalp(head) {
   return scalp;
 }
 
+function tailoredFabric(profile, depth) {
+  const geometry = new THREE.LatheGeometry(profile.map(([radius, y]) => new THREE.Vector2(radius, y)), 32);
+  geometry.scale(1, 1, depth);
+  return geometry;
+}
+
 /** All geometry and kit designs are original procedural artwork for this game. */
 export function buildFootballScene(stage) {
   const { scene } = stage;
@@ -41,6 +47,14 @@ export function buildFootballScene(stage) {
     white: material('#e7dfd0', { roughness: .38, metalness: 0 }),
     pupil: material('#332721', { roughness: .34, metalness: 0 }),
     hair: ['#251d19', '#3a2921', '#534032'].map(color => material(color, { roughness: .94, metalness: 0 }))
+  };
+  const kitGeometry = {
+    shirt: tailoredFabric([[0,.91],[.18,.92],[.2,.95],[.183,1.08],[.199,1.22],[.237,1.38],[.242,1.43],[.197,1.48],[.091,1.52],[0,1.52]], .63),
+    waist: tailoredFabric([[0,.773],[.17,.776],[.204,.825],[.208,.897],[.184,.936],[0,.937]], .68),
+    sleeve: tailoredFabric([[0,-.185],[.076,-.184],[.082,-.176],[.093,-.051],[.092,.027],[.065,.068],[0,.073]], .93),
+    cuff: tailoredFabric([[0,-.148],[.094,-.146],[.099,-.134],[.104,-.038],[.105,.042],[0,.045]], .92),
+    collar: new THREE.TorusGeometry(.082, .01, 8, 24).rotateX(Math.PI / 2),
+    boot: new THREE.SphereGeometry(1, 16, 10).scale(.066, .048, .145)
   };
   scene.background = new THREE.Color('#8fa6b3');
   scene.fog = new THREE.Fog('#8fa6b3', 150, 290);
@@ -73,7 +87,7 @@ export function buildFootballScene(stage) {
   buildStands(scene);
   const models = new Map();
   for (const team of [0, 1]) for (let number = 1; number <= 11; number++) {
-    const id = `${team === 0 ? 'h' : 'a'}${number}`, model = makePlayer(face, team, number);
+    const id = `${team === 0 ? 'h' : 'a'}${number}`, model = makePlayer(face, kitGeometry, team, number);
     model.root.userData.playerId = id;
     scene.add(model.root); models.set(id, model);
   }
@@ -106,7 +120,7 @@ export function buildFootballScene(stage) {
       for (const p of state.players) {
         if (p.active === false || p.redCard) continue;
         if (!models.has(p.id)) {
-          const model = makePlayer(face, p.team, p.number, p.keeper);
+          const model = makePlayer(face, kitGeometry, p.team, p.number, p.keeper);
           model.root.userData.playerId = p.id; scene.add(model.root); models.set(p.id, model); playerRoots.push(model.root);
         }
         const m = models.get(p.id), speed = Math.hypot(p.vx, p.vy);
@@ -192,7 +206,7 @@ function buildStands(scene) {
   }
   for(const {items,options} of groups.values()) instancedBoxes(scene,items,options);
 }
-function makePlayer(face, team, number, keeper = number === 1) {
+function makePlayer(face, kitGeometry, team, number, keeper = number === 1) {
   const root = new THREE.Group();
   const kit = material(keeper ? (team===0?'#D4AF37':'#22D3EE') : (team===0?'#2563EB':'#ef7022'), {roughness:0.92,metalness:0});
   const shorts = material(team===0?'#13223c':'#172334',{roughness:1,metalness:0});
@@ -200,8 +214,9 @@ function makePlayer(face, team, number, keeper = number === 1) {
   const skin = material(['#70472f','#9f7150','#bd8b69','#60402d','#d7b090','#815739'][(number+team*3)%6],{roughness:0.92,metalness:0});
   const boot = material('#172024',{roughness:0.65,metalness:0});
   const mesh = (parent,geometry,mat,position) => { const m=new THREE.Mesh(geometry,mat);m.position.set(...position);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m; };
-  mesh(root,new THREE.CapsuleGeometry(0.215,0.36,5,10),kit,[0,1.19,0]);
-  mesh(root,new THREE.BoxGeometry(0.39,0.23,0.26),shorts,[0,0.87,0]);
+  mesh(root,kitGeometry.shirt,kit,[0,0,0]).name = 'tailored-shirt';
+  mesh(root,kitGeometry.waist,shorts,[0,0,0]);
+  mesh(root,kitGeometry.collar,shorts,[0,1.514,0]);
   mesh(root,new THREE.CylinderGeometry(0.073,0.085,0.16,10),skin,[0,1.54,0]);
   const head = mesh(root,face.head,skin,[0,1.562,0]);
   head.name = 'anatomical-head';
@@ -218,11 +233,12 @@ function makePlayer(face, team, number, keeper = number === 1) {
   for(const sign of [-1,1]) {
     const hip=new THREE.Group();hip.position.set(sign*0.115,0.84,0);root.add(hip);hips.push(hip);
     mesh(hip,new THREE.CylinderGeometry(0.085,0.073,0.37,10),skin,[0,-0.18,0]);
+    mesh(hip,kitGeometry.cuff,shorts,[0,0,0]);
     const knee=new THREE.Group();knee.position.y=-0.37;hip.add(knee);knees.push(knee);
     mesh(knee,new THREE.CylinderGeometry(0.071,0.048,0.37,10),sock,[0,-0.18,0]);
-    mesh(knee,new THREE.BoxGeometry(0.12,0.095,0.255),boot,[0,-0.37,0.055]);
-    const arm=new THREE.Group();arm.position.set(sign*0.27,1.42,0);arm.rotation.z=-sign*0.12;root.add(arm);arms.push(arm);
-    mesh(arm,new THREE.CylinderGeometry(0.087,0.078,0.22,10),kit,[0,-0.07,0]);
+    mesh(knee,kitGeometry.boot,boot,[0,-0.37,0.055]);
+    const arm=new THREE.Group();arm.position.set(sign*0.242,1.411,0);arm.rotation.z=-sign*0.12;root.add(arm);arms.push(arm);
+    mesh(arm,kitGeometry.sleeve,kit,[0,0,0]);
     mesh(arm,new THREE.CylinderGeometry(0.062,0.049,0.24,10),skin,[0,-0.29,0.018]);
     mesh(arm,new THREE.CylinderGeometry(0.047,0.037,0.22,10),skin,[0,-0.48,0.04]);
     mesh(arm,new THREE.SphereGeometry(0.05,8,6),skin,[0,-0.61,0.04]);

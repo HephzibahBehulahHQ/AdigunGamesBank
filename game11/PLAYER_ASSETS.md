@@ -28,3 +28,9 @@ the top surface of the head with a small normal offset. A separate
 international-match close-up verified both additions with zero WebGL
 errors. Full body modeling, animation quality and sustained hardware
 performance remain open.
+
+The original kit uses shared shaped geometry for shirts, sleeves, collars,
+waists, cuffs and boots. An international sprint frame in Chrome confirmed
+that all 22 players use the shared shirt geometry and rendered with zero
+WebGL errors. The current rig still needs anatomical limb detail and
+ground-contact refinement.
