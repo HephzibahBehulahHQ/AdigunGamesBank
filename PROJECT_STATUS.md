@@ -2,6 +2,12 @@
 
 ## Adigun City avenue entrances
 
+The shared entrance transom material now glows at dusk without adding
+local lights or meshes. Chrome switched to dusk and back to daylight.
+Both 960 × 540 frames were inspected with no page errors. All 43 district
+tests and the static build passed. Native 16K timing for this change is
+NOT TESTED.
+
 Avenue-facing blocks now have modeled double-door entrance facades
 with glazing, handles, transoms, canopies and thresholds. Ground-floor
 window batches leave room for the doorways. Inspected the west avenue

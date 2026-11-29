@@ -139,18 +139,21 @@ function buildBlock(scene, block, index, masonry, glass, occupiedGlass, entrance
 }
 
 function addAvenueEntrances(scene, entrances) {
+  const transom = material('#7c9298', {
+    roughness: .35, metalness: .38, emissive: '#ffd5a2', emissiveIntensity: 0
+  });
   const parts = [
     { size: [2.18, 2.54, .11], offset: [0], y: 1.38, depth: .055, color: '#414b4c', metalness: .35 },
     { size: [.94, 2.05, .05], offset: [-.51, .51], y: 1.17, depth: .12, color: '#395461', roughness: .28, metalness: .32 },
     { size: [.045, .31, .045], offset: [-.11, .11], y: 1.02, depth: .165, color: '#a7aaa0', metalness: .65 },
-    { size: [1.96, .18, .05], offset: [0], y: 2.43, depth: .12, color: '#7c9298', roughness: .35, metalness: .38 },
+    { size: [1.96, .18, .05], offset: [0], y: 2.43, depth: .12, finish: transom },
     { size: [2.48, .11, .72], offset: [0], y: 2.67, depth: .34, color: '#414b4c', metalness: .4 },
     { size: [2.24, .045, .42], offset: [0], y: .13, depth: .18, color: '#827e70', roughness: .94 }
   ];
   const position = new THREE.Matrix4();
-  for (const { size, offset, y, depth, color, roughness = .65, metalness = .1 } of parts) {
+  for (const { size, offset, y, depth, color, roughness = .65, metalness = .1, finish } of parts) {
     const batch = new THREE.InstancedMesh(new THREE.BoxGeometry(...size),
-      material(color, { roughness, metalness }), entrances.length * offset.length);
+      finish ?? material(color, { roughness, metalness }), entrances.length * offset.length);
     let instance = 0;
     for (const entrance of entrances) {
       for (const x of offset) {
@@ -160,6 +163,7 @@ function addAvenueEntrances(scene, entrances) {
     batch.castShadow = batch.receiveShadow = true;
     scene.add(batch);
   }
+  return transom;
 }
 
 function addRooftopEquipment(scene) {
@@ -1280,7 +1284,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     pavement.receiveShadow = true;
     buildBlock(scene, block, index, masonry, glass, occupiedGlass, entrances);
   });
-  addAvenueEntrances(scene, entrances);
+  const entranceTransom = addAvenueEntrances(scene, entrances);
   addRooftopEquipment(scene);
   addWorkshopBay(scene);
   const { x: arcadeX, z: arcadeZ } = ARCADE;
@@ -1410,6 +1414,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     nextShadowUpdate = 0;
     dusk = mode === 'dusk';
     occupiedGlass.emissiveIntensity = dusk ? 1.2 : 0;
+    entranceTransom.emissiveIntensity = dusk ? .95 : 0;
     scene.fog.color.set(dusk ? '#554e6e' : '#91aebd');
     scene.background?.copy(scene.fog.color);
     ambient.color.set(dusk ? '#adc5ec' : '#d9eeff');
