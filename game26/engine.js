@@ -35,6 +35,17 @@ export function avenueWalkingHeight(x, z) {
 
 export const DEPOT = Object.freeze({ name: 'Depot', x: -66, z: 31 });
 export const WORKSHOP = Object.freeze({ name: 'Workshop', x: 67, z: -32 });
+export const WORKSHOP_BAY = Object.freeze({ x0: 62, x1: 65.6, z0: -39.8, z1: -35.7 });
+export const WORKSHOP_BAY_SOLIDS = Object.freeze([
+  { x0: 62, x1: 65.6, z0: -39.8, z1: -39.64 },
+  { x0: 62, x1: 65.6, z0: -35.86, z1: -35.7 },
+  { x0: 62.1, x1: 63.05, z0: -39.25, z1: -36.25 }
+].map(Object.freeze));
+
+export function inWorkshopBay(run) {
+  const { x0, x1, z0, z1 } = WORKSHOP_BAY;
+  return run.mission === 'roam' && run.x >= x0 && run.x <= x1 && run.z >= z0 && run.z <= z1;
+}
 export const WORKSHOP_CIRCUITS = Object.freeze([
   { name: 'Exit lights', load: 2 }, { name: 'Extractor', load: 3 },
   { name: 'Test bench', load: 4 }, { name: 'Display', load: 2 }
@@ -96,7 +107,7 @@ export const WAREHOUSE_PALLETS = Object.freeze([
   { x0: -52, x1: -49.5, z0: -60.5, z1: -58.7 },
   { x0: -38.7, x1: -36, z0: -60.2, z1: -58.35 }
 ].map(Object.freeze));
-const districtSolids = [...DISTRICT.blocks.filter(block => !block.park), ...WAREHOUSE_PALLETS, ...PLAZA_PLANTERS];
+const districtSolids = [...DISTRICT.blocks.filter(block => !block.park), ...WAREHOUSE_PALLETS, ...PLAZA_PLANTERS, ...WORKSHOP_BAY_SOLIDS];
 export const LANDMARKS = Object.freeze([DEPOT, CLINIC, WORKSHOP, PARK, ARCADE, STATION, WAREHOUSE, SOUTH_PLAZA]);
 
 export function districtSurface(x, z) {

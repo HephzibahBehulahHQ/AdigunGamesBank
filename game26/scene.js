@@ -1,5 +1,5 @@
 import { THREE, box, cylinder, createStage, fitStudioCamera, material } from '../shared/three-stage.js';
-import { activeCrossing, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, CROSSINGS, DEPOT, DISTRICT, districtDrivingTarget, districtFollowDistance, districtTarget, districtWalkingHeight, LANDMARKS, PARK, PARK_ACCESS, NORTH_CROSSING, PARK_BEDS, PLAZA_FOUNTAIN, PLAZA_PASSAGE, PLAZA_PAVING, PLAZA_PLANTERS, SOUTH_PLAZA, SHUTTLE_ROUTES, SHUTTLE_STOPS, STATION, STATION_PLATFORM, STATION_RAMP, WAREHOUSE, WAREHOUSE_PALLETS, WORKSHOP } from './engine.js';
+import { activeCrossing, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, CROSSINGS, DEPOT, DISTRICT, districtDrivingTarget, districtFollowDistance, districtTarget, districtWalkingHeight, LANDMARKS, PARK, PARK_ACCESS, NORTH_CROSSING, PARK_BEDS, PLAZA_FOUNTAIN, PLAZA_PASSAGE, PLAZA_PAVING, PLAZA_PLANTERS, SOUTH_PLAZA, SHUTTLE_ROUTES, SHUTTLE_STOPS, STATION, STATION_PLATFORM, STATION_RAMP, WAREHOUSE, WAREHOUSE_PALLETS, WORKSHOP, WORKSHOP_BAY, WORKSHOP_BAY_SOLIDS } from './engine.js';
 import { makePedestrians } from './pedestrian.js';
 
 function masonryTexture() {
@@ -993,6 +993,28 @@ function makeCarriedCargo(camera) {
   return { crate, straps };
 }
 
+function addWorkshopBay(scene) {
+  const { x0, x1, z0, z1 } = WORKSHOP_BAY;
+  const x = (x0 + x1) / 2, z = (z0 + z1) / 2;
+  const width = x1 - x0, depth = z1 - z0;
+  box(scene, [width, .07, depth], [x, -.014, z], '#918b7d', { roughness: .94 });
+  box(scene, [width + .24, .18, depth + .28], [x + .05, 3.15, z], '#38474b', { roughness: .72 });
+  for (const wall of WORKSHOP_BAY_SOLIDS.slice(0, 2)) {
+    const wallZ = (wall.z0 + wall.z1) / 2;
+    box(scene, [width, 2.2, wall.z1 - wall.z0], [x, 1.1, wallZ], '#777970', { roughness: .91 });
+    box(scene, [.23, 3.1, .23], [x1 - .12, 1.55, wallZ], '#4d5352', { metalness: .35 });
+  }
+  const bench = WORKSHOP_BAY_SOLIDS[2];
+  const benchX = (bench.x0 + bench.x1) / 2, benchZ = (bench.z0 + bench.z1) / 2;
+  box(scene, [.9, .85, 2.95], [benchX, .425, benchZ], '#486064', { roughness: .75 });
+  box(scene, [.97, .055, 3.05], [benchX, .876, benchZ], '#a18767', { roughness: .86 });
+  for (const offset of [-.54, 0, .54]) {
+    box(scene, [.028, .04, .34], [bench.x1 - .012, .46 + offset * .32, benchZ], '#a8ada6', { metalness: .55 });
+  }
+  box(scene, [.62, .34, .58], [benchX, 1.07, benchZ + .86], '#867456', { roughness: .84 });
+  box(scene, [.56, .08, .47], [benchX, 1.28, benchZ + .86], '#b1a485');
+}
+
 function addSouthPlaza(scene) {
   const passage = PLAZA_PASSAGE;
   const connector = new THREE.Mesh(new THREE.PlaneGeometry(passage.x1 - passage.x0, passage.z1 - passage.z0),
@@ -1132,6 +1154,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     buildBlock(scene, block, index, masonry, glass, occupiedGlass);
   });
   addRooftopEquipment(scene);
+  addWorkshopBay(scene);
   const { x: arcadeX, z: arcadeZ } = ARCADE;
   box(scene, [31.4, .08, 7], [arcadeX, -.015, arcadeZ], '#8c8679', { roughness: .96 });
   const arcadeLights = [];
@@ -1206,6 +1229,9 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   const panelHousing = box(scene, [.14, .72, .49], [62.21, 1.42, WORKSHOP.z - 2], '#414b4e');
   panelHousing.name = 'workshop-panel-housing';
   const panelLamp = box(scene, [.06, .11, .23], [62.31, 1.57, WORKSHOP.z - 2], '#3b5955', { emissive: '#8effbb' });
+  const bayZ = (WORKSHOP_BAY.z0 + WORKSHOP_BAY.z1) / 2;
+  box(scene, [.14, .58, .49], [62.19, 1.44, bayZ], '#414b4e');
+  const bayLamp = box(scene, [.06, .09, .21], [62.29, 1.56, bayZ], '#3b5955', { emissive: '#8effbb' });
   const workLamp = box(scene, [.17, .12, 1.4], [62.27, 2.95, WORKSHOP.z], '#6b7167', { emissive: '#fff2ba' });
   const workshopLight = new THREE.SpotLight('#ffdfa9', 31, 5.8, .62, .7, 2);
   workshopLight.position.set(62.46, 2.88, WORKSHOP.z);
@@ -1214,6 +1240,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   scene.add(workshopLight, workshopLight.target);
   const setWorkshopPower = powered => {
     panelLamp.material.emissiveIntensity = powered ? 1.25 : 0;
+    bayLamp.material.emissiveIntensity = panelLamp.material.emissiveIntensity;
     workLamp.material.emissiveIntensity = powered ? 1.1 : 0;
   };
   setWorkshopPower(workshopPowered);

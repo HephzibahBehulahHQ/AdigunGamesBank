@@ -1,4 +1,4 @@
-import { acceptDistrictContract, advanceClinicDrive, confirmWorkshopStage, CLINIC_DRIVE, CONTRACTS, createDistrictRun, CROSSINGS, DISTRICT, districtCanSprint, districtDeliveryAction, districtDrivingTarget, districtShuttleClearance, districtShuttleRoutes, districtShuttleExit, districtSurface, districtTarget, districtWalkingRoute, driveDistrictVehicle, exploreDistrict, interactInDistrict, LANDMARKS, moveInDistrict, nearbyContracts, nearbyLandmark, NORTH_CROSSING, PARK_BEDS, PLAZA_FOUNTAIN, PLAZA_PASSAGE, PLAZA_PAVING, PLAZA_PLANTERS, restoreDistrictContract, restoreDistrictRoam, restoreWorkshopPanel, SHUTTLE_ROUTES, SHUTTLE_STOPS, SOUTH_PLAZA, SPRINT_RESERVE, toggleWorkshopCircuit, validParkedShuttle, WORKSHOP, WORKSHOP_CIRCUITS, WORKSHOP_LIMIT, workshopLoad } from './engine.js';
+import { acceptDistrictContract, advanceClinicDrive, confirmWorkshopStage, CLINIC_DRIVE, CONTRACTS, createDistrictRun, CROSSINGS, DISTRICT, districtCanSprint, districtDeliveryAction, districtDrivingTarget, districtShuttleClearance, districtShuttleRoutes, districtShuttleExit, districtSurface, districtTarget, districtWalkingRoute, driveDistrictVehicle, exploreDistrict, inWorkshopBay, interactInDistrict, LANDMARKS, moveInDistrict, nearbyContracts, nearbyLandmark, NORTH_CROSSING, PARK_BEDS, PLAZA_FOUNTAIN, PLAZA_PASSAGE, PLAZA_PAVING, PLAZA_PLANTERS, restoreDistrictContract, restoreDistrictRoam, restoreWorkshopPanel, SHUTTLE_ROUTES, SHUTTLE_STOPS, SOUTH_PLAZA, SPRINT_RESERVE, toggleWorkshopCircuit, validParkedShuttle, WORKSHOP, WORKSHOP_CIRCUITS, WORKSHOP_LIMIT, workshopLoad } from './engine.js';
 import { createDistrictScene } from './scene.js';
 
 const byId = id => document.getElementById(id);
@@ -209,9 +209,10 @@ function renderHud() {
   const localOffer = nearbyContracts(run, unlocked).length > 0;
   const localRide = districtShuttleRoutes(run).length > 0;
   const canDrive = nearParkedShuttle();
+  const canService = inWorkshopBay(run);
   const deliveryAction = districtDeliveryAction(run);
-  byId('interact').hidden = !deliveryAction && !localOffer && !localRide && !canDrive;
-  showText('interact', localRide ? 'Stop' : localOffer ? 'Contract' : canDrive ? 'Drive' : deliveryAction || 'Interact');
+  byId('interact').hidden = !deliveryAction && !localOffer && !localRide && !canDrive && !canService;
+  showText('interact', localRide ? 'Stop' : localOffer ? 'Contract' : canDrive ? 'Drive' : canService ? 'Service panel' : deliveryAction || 'Interact');
   if (!target) {
     navigation = undefined;
     showText('objective', 'Free roam');
@@ -496,6 +497,10 @@ function interact() {
   }
   if (nearParkedShuttle()) {
     startManualShuttle();
+    return;
+  }
+  if (inWorkshopBay(run)) {
+    openFreeWorkshopPanel();
     return;
   }
   const action = districtDeliveryAction(run);
@@ -963,6 +968,14 @@ function openWorkshopPanel(activePanel) {
   byId('workshop-panel-title').focus();
 }
 
+function openFreeWorkshopPanel() {
+  if (freeWorkshopPanel.step === 2) {
+    Object.assign(freeWorkshopPanel, restoreWorkshopPanel());
+    saveWorkshop();
+  }
+  openWorkshopPanel(freeWorkshopPanel);
+}
+
 workshopPanel.addEventListener('close', () => {
   panel = freeWorkshopPanel;
   previousTime = undefined;
@@ -1319,13 +1332,7 @@ offer.addEventListener('close', () => {
   if (offer.returnValue === 'accept' && nearbyContracts(run, unlocked).includes(selected)) startContract(selected);
   if (offer.returnValue === 'drive' && nearParkedShuttle()) startManualShuttle();
   if (offer.returnValue === 'clinic-trial' && nearParkedShuttle() && nearbyLandmark(run) === SOUTH_PLAZA) startManualShuttle(true);
-  if (offer.returnValue === 'workshop' && nearbyLandmark(run) === WORKSHOP) {
-    if (freeWorkshopPanel.step === 2) {
-      Object.assign(freeWorkshopPanel, restoreWorkshopPanel());
-      saveWorkshop();
-    }
-    openWorkshopPanel(freeWorkshopPanel);
-  }
+  if (offer.returnValue === 'workshop' && nearbyLandmark(run) === WORKSHOP) openFreeWorkshopPanel();
   if (offer.returnValue.startsWith('ride:')) {
     const route = districtShuttleRoutes(run).find(path => path.at(-1).name === offer.returnValue.slice(5));
     if (!route) return;

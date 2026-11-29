@@ -2,6 +2,12 @@
 
 ## Adigun City Workshop service task
 
+East Workshop now has a walk-in covered service bay with a bench and
+control panel. Its walls and bench share collision dimensions with the
+scene. Free-roam players can enter from the street and service the panel
+there. Chrome walked into the bay and completed the service task. All
+42 district tests and static build passed.
+
 Workshop Service Dispatch is the thirteenth authored contract. It
 requires picking up a kit at West Warehouse, traveling to East Workshop,
 and completing both service stages before handover. The timer pauses
