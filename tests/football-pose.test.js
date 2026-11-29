@@ -99,3 +99,19 @@ test('resting hands clear the shorts and the goalkeeper spreads both arms', () =
   const spread = separation();
   assert.ok(spread[0] < resting[0] - .2 && spread[1] > resting[1] + .2);
 });
+
+test('gloves follow the active goalkeeper role', () => {
+  const visual = buildFootballScene({ scene: new THREE.Scene() });
+  const match = createMatch(1, 'international');
+  const model = id => visual.playerRoots.find(root => root.userData.playerId === id);
+  const glove = id => model(id).getObjectByName('keeper-glove');
+  visual.update(match, 0);
+  assert.equal(glove('h1').visible, true);
+  assert.equal(glove('h2').visible, false);
+  match.players.find(player => player.id === 'h1').keeper = false;
+  match.players.find(player => player.id === 'h2').keeper = true;
+  visual.update(match, 0);
+  assert.equal(glove('h1').visible, false);
+  assert.equal(glove('h2').visible, true);
+  assert.equal(model('h2').getObjectByName('player-hand').visible, false);
+});

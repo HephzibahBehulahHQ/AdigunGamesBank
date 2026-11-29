@@ -62,6 +62,9 @@ the static build and a 960 × 540 Chrome roster inspection passed.
 The relaxed pose now keeps hands outside the shorts, and the goalkeeper
 spreads both arms when preparing for a loose ball. Twenty-eight pose and
 rules tests passed, and a Chrome roster close-up showed clear hand placement.
+Goalkeepers now wear shaped gloves with wrist cuffs. The rendering
+follows the active goalkeeper role after reassignment. Twenty-nine pose
+and rules tests passed, and the Chrome roster frame showed the new kit.
 
 The shirt, shoulders and head now share a torso pivot that leans forward
 and counter-rotates with the stride. The existing leg rig still handles

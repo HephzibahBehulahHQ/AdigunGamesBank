@@ -190,6 +190,8 @@ export function buildFootballScene(stage) {
     upperArm: tailoredFabric([[0,-.358],[.045,-.351],[.051,-.314],[.055,-.22],[.065,-.145],[.067,-.071],[0,-.056]], 1),
     forearm: tailoredFabric([[0,-.254],[.027,-.247],[.031,-.212],[.043,-.13],[.051,-.05],[.047,.012],[0,.028]], .96),
     hand: new THREE.SphereGeometry(1, 16, 10).scale(.037, .065, .024),
+    glove: tailoredFabric([[0,-.071],[.026,-.068],[.042,-.046],[.044,-.012],[.038,.032],[.035,.06],[0,.064]], .72),
+    gloveCuff: tailoredFabric([[.034,-.022],[.039,-.018],[.039,.022],[.035,.026]], .90),
     collar: new THREE.TorusGeometry(.082, .01, 8, 24).rotateX(Math.PI / 2),
     boot: new THREE.SphereGeometry(1, 24, 16).scale(.066, LEG.bootHeight, LEG.bootLength)
   };
@@ -279,6 +281,10 @@ export function buildFootballScene(stage) {
         }
         const m = models.get(p.id), speed = Math.hypot(p.vx, p.vy);
         m.root.visible = true;
+        for (const { hand, glove } of m.hands) {
+          hand.visible = !p.keeper;
+          glove.visible = p.keeper;
+        }
         const shirtColor = p.keeper ? (p.team === 0 ? '#D4AF37' : '#22D3EE') : shirts[p.team];
         if (m.shirtColor !== shirtColor) {
           const jersey = `${shirtColor}/${p.number}`;
@@ -453,7 +459,8 @@ function makePlayer(face, kitGeometry, team, number, keeper = number === 1) {
     const iris = mesh(head,face.iris,face.pupil,[x,.0959,.079]);
     iris.scale.z = .56;
   }
-  const hips=[],knees=[],arms=[],elbows=[];
+  const hips=[],knees=[],arms=[],elbows=[],hands=[];
+  const glovePalm = material('#e3e2d7', { roughness: .82, metalness: 0 });
   for(const sign of [-1,1]) {
     const hip=new THREE.Group();hip.position.set(sign*0.115,LEG.hipHeight,0);root.add(hip);hips.push(hip);
     mesh(hip,kitGeometry.thigh,skin,[0,0,0]);
@@ -470,9 +477,17 @@ function makePlayer(face, kitGeometry, team, number, keeper = number === 1) {
     arm.add(elbow);
     elbows.push(elbow);
     mesh(elbow,kitGeometry.forearm,skin,[0,0,0]).name = 'forearm';
-    mesh(elbow,kitGeometry.hand,skin,[0,-.278,.006]).name = 'player-hand';
+    const hand = mesh(elbow,kitGeometry.hand,skin,[0,-.278,.006]);
+    hand.name = 'player-hand';
+    const glove = mesh(elbow,kitGeometry.glove,glovePalm,[0,-.278,.006]);
+    glove.name = 'keeper-glove';
+    mesh(glove,kitGeometry.gloveCuff,shorts,[0,.048,0]);
+    const thumb = mesh(glove,kitGeometry.hand,glovePalm,[-sign*.034,-.001,.021]);
+    thumb.scale.set(.42,.63,.66);
+    thumb.rotation.z = -sign * .32;
+    hands.push({ hand, glove });
   }
-  return { root,torso,kit,shirt,leftHip:hips[0],rightHip:hips[1],leftKnee:knees[0],rightKnee:knees[1],
+  return { root,torso,kit,shirt,hands,leftHip:hips[0],rightHip:hips[1],leftKnee:knees[0],rightKnee:knees[1],
     leftArm:arms[0],rightArm:arms[1],leftElbow:elbows[0],rightElbow:elbows[1] };
 }
 
