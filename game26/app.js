@@ -1,4 +1,4 @@
-import { acceptDistrictContract, advanceClinicDrive, confirmWorkshopStage, CLINIC_DRIVE, CONTRACTS, createDistrictRun, CROSSINGS, DISTRICT, districtCanSprint, districtDeliveryAction, districtDrivingTarget, districtShuttleClearance, districtShuttleRoutes, districtShuttleExit, districtSurface, districtTarget, districtWalkingRoute, driveDistrictVehicle, exploreDistrict, inWorkshopBay, interactInDistrict, LANDMARKS, moveInDistrict, nearbyContracts, nearbyLandmark, NORTH_CROSSING, PARK_BEDS, PLAZA_FOUNTAIN, PLAZA_PASSAGE, PLAZA_PAVING, PLAZA_PLANTERS, restoreDistrictContract, restoreDistrictRoam, restoreWorkshopPanel, SHUTTLE_ROUTES, SHUTTLE_STOPS, SOUTH_PLAZA, SPRINT_RESERVE, toggleWorkshopCircuit, validParkedShuttle, WORKSHOP, WORKSHOP_CIRCUITS, WORKSHOP_LIMIT, workshopLoad } from './engine.js';
+import { acceptDistrictContract, advanceClinicDrive, confirmWorkshopStage, CLINIC_DRIVE, CONTRACTS, createDistrictRun, CROSSINGS, DISTRICT, districtCanSprint, districtDeliveryAction, districtDrivingTarget, districtShuttleClearance, districtShuttleRoutes, districtShuttleExit, districtSurface, districtTarget, districtWalkingRoute, driveDistrictVehicle, exploreDistrict, inWorkshopBay, interactInDistrict, LANDMARKS, moveInDistrict, nearbyContracts, nearbyLandmark, NORTH_CROSSING, PARK_BEDS, PLAZA_FOUNTAIN, PLAZA_PASSAGE, PLAZA_PAVING, PLAZA_PLANTERS, restoreDistrictContract, restoreDistrictRoam, restoreWorkshopPanel, SHUTTLE_ROUTES, SHUTTLE_STOPS, SOUTH_PLAZA, SPRINT_RESERVE, toggleWorkshopCircuit, validParkedShuttle, WORKSHOP, WORKSHOP_BAY, WORKSHOP_SERVICE_POINT, WORKSHOP_CIRCUITS, WORKSHOP_LIMIT, workshopLoad } from './engine.js';
 import { createDistrictScene } from './scene.js';
 
 const byId = id => document.getElementById(id);
@@ -51,6 +51,8 @@ waypointSelect.append(...LANDMARKS.map(({ name }, index) => new Option(name, ind
 const parkedWaypointName = 'Parked shuttle';
 const parkedWaypointOption = new Option(parkedWaypointName, 'parked-shuttle');
 waypointSelect.append(parkedWaypointOption);
+const serviceBayOption = new Option(WORKSHOP_SERVICE_POINT.name, 'service-bay');
+waypointSelect.append(serviceBayOption);
 let contract = 0;
 let storedTimes;
 try {
@@ -98,6 +100,7 @@ try {
   if (restoreDistrictRoam(run, checkpoint)) {
     restoreView(checkpoint);
     if (checkpoint.waypoint === parkedWaypointName) run.waypoint = { ...parkedShuttle, name: parkedWaypointName };
+    if (checkpoint.waypoint === WORKSHOP_SERVICE_POINT.name) run.waypoint = WORKSHOP_SERVICE_POINT;
   }
 } catch {}
 if (run.mission === 'roam') run.parkedShuttle = parkedShuttle;
@@ -705,6 +708,7 @@ function openMap() {
   byId('waypoint-controls').hidden = run.mission !== 'roam' || Boolean(run.drivingTrial && !run.drivingTrial.result);
   parkedWaypointOption.hidden = !run.parkedShuttle;
   waypointSelect.value = waypoint?.name === parkedWaypointName ? parkedWaypointOption.value
+    : waypoint === WORKSHOP_SERVICE_POINT ? serviceBayOption.value
     : waypoint ? String(LANDMARKS.indexOf(waypoint)) : '';
   const routeLength = walkingLength(route);
   const directDistance = destination ? distanceBetween(run, destination) : 0;
@@ -724,7 +728,8 @@ function openMap() {
   }).join(' → ');
   const transitSummary = shuttleLeg ? ' Purple marks the shuttle option. The delivery timer still runs.' : '';
   const vehicleSummary = run.parkedShuttle ? ' The purple vehicle marker shows your parked shuttle.' : '';
-  showText('map-summary', mapSummary + exploration + transitSummary + vehicleSummary + (schedule ? ` Stops: ${schedule}.` : ''));
+  const serviceSummary = run.mission === 'roam' ? ` Workshop service bay ${workshopPowered ? 'powered' : 'awaits repair'}.` : '';
+  showText('map-summary', mapSummary + exploration + transitSummary + vehicleSummary + serviceSummary + (schedule ? ` Stops: ${schedule}.` : ''));
   if (ctx) {
     ctx.fillStyle = '#17242e';
     ctx.fillRect(0, 0, view.width, view.height);
@@ -736,6 +741,9 @@ function openMap() {
     for (const area of [PLAZA_PAVING, PLAZA_PASSAGE]) {
       ctx.fillRect(x(area.x0), y(area.z0), (area.x1 - area.x0) * scale, (area.z1 - area.z0) * scale);
     }
+    const bay = WORKSHOP_BAY;
+    ctx.fillStyle = workshopPowered ? '#8fddb0' : '#e0a779';
+    ctx.fillRect(x(bay.x0), y(bay.z0), (bay.x1 - bay.x0) * scale, (bay.z1 - bay.z0) * scale);
     ctx.fillStyle = '#83ac78';
     for (const bed of PLAZA_PLANTERS) {
       ctx.fillRect(x(bed.x0), y(bed.z0), (bed.x1 - bed.x0) * scale, (bed.z1 - bed.z0) * scale);
@@ -852,6 +860,7 @@ map.addEventListener('close', () => {
   if (map.returnValue !== 'waypoint' || run.mission !== 'roam') return;
   run.waypoint = waypointSelect.value === parkedWaypointOption.value && run.parkedShuttle
     ? { ...run.parkedShuttle, name: parkedWaypointName }
+    : waypointSelect.value === serviceBayOption.value ? WORKSHOP_SERVICE_POINT
     : waypointSelect.value === '' ? undefined : LANDMARKS[Number(waypointSelect.value)];
   saveRoam();
   if (run.driving) showDrivingWaypoint();

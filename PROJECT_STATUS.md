@@ -2,6 +2,11 @@
 
 ## Adigun City Workshop service task
 
+The district map shows the bay footprint and repair status and offers a
+saved waypoint to its service position. Chrome selected the bay, repaired
+it and verified the powered status and retained waypoint after reload.
+All 42 district tests and static build passed.
+
 On `31592e6`, visible Windows Chrome on Intel Arc 140T / ANGLE D3D11
 completed the dusk Workshop Service Dispatch at 15,360 × 8,640 in
 28.0 of 38 seconds. The fixture verified pickup, shuttle travel, the
