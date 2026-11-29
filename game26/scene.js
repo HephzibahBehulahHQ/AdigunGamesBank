@@ -316,7 +316,7 @@ function asphaltMap() {
   const texture = new THREE.CanvasTexture(sample);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
-  texture.repeat.set(120, 120);
+  texture.repeat.set(DISTRICT.halfWidth / 2, DISTRICT.halfLength / 2);
   texture.anisotropy = 4;
   return texture;
 }
@@ -1387,7 +1387,8 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   occupiedGlass.emissive.set('#ffb971');
   occupiedGlass.emissiveMap = windowMap;
   occupiedGlass.emissiveIntensity = 0;
-  const ground = box(scene, [480, .35, 480], [0, -.185, 0], '#b4b9b7', { map: asphalt, roughness: .98 });
+  const ground = box(scene, [DISTRICT.halfWidth * 2, .35, DISTRICT.halfLength * 2],
+    [0, -.185, 0], '#b4b9b7', { map: asphalt, roughness: .98 });
   ground.castShadow = false;
   ground.receiveShadow = true;
   // Opaque street geometry can reject hidden asphalt fragments before lighting.

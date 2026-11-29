@@ -192,6 +192,12 @@ Sustained native 16K remains open.
 
 ## Adigun City outskirts
 
+The asphalt mesh now ends at the district boundary and keeps its
+four-metre texture repeat. Chrome WebGL2 inspected the east boundary
+and South Overlook with the landscape in place. All 47 district
+tests and the static build passed. Native 16K frame timing for the
+mesh change is NOT TESTED.
+
 On 6124103, four 8-second fixed dusk passes compared the field
 texture at 15,360 × 8,640 on Intel Arc 140T / Chrome ANGLE D3D11.
 GPU medians were 22.5 and 22.9 ms without the map and 22.2 and
