@@ -157,7 +157,7 @@ function renderHud() {
   const { to: cue, remaining } = streetCue(target);
   const bearing = yaw - Math.atan2(cue.x - run.x, cue.z - run.z);
   byId('bearing').style.transform = `rotate(${bearing}rad)`;
-  showText('objective', target.name);
+  showText('objective', run.inspection ? 'Inspecting…' : target.name);
   showText('distance', `${Math.ceil(distanceBetween(run, cue) + remaining)} m`);
   showText('clock', `${Math.ceil(run.route.time - run.seconds)} s`);
 }
@@ -223,7 +223,7 @@ function interact() {
   }
   const action = districtDeliveryAction(run);
   if (!action || !interactInDistrict(run)) return;
-  playDeliveryCue(action);
+  if (!run.inspection) playDeliveryCue(action);
   renderHud();
   scene.draw(run, yaw, pitch);
   if (run.mission === 'delivered') conclude('Delivery complete');
@@ -468,11 +468,16 @@ function frame(time) {
     const tilt = Number(pressed.has('arrowup')) - Number(pressed.has('arrowdown'));
     yaw -= turn * Math.min(elapsed, .25) * 1.6;
     pitch = clampPitch(pitch + tilt * Math.min(elapsed, .25) * 1.4);
+    const previousStop = run.stop;
     moveInDistrict(run, {
       x: forward * Math.sin(yaw) - right * Math.cos(yaw),
       z: forward * Math.cos(yaw) + right * Math.sin(yaw),
       sprint: sprint || pressed.has('shift')
     }, elapsed);
+    if (run.stop > previousStop) {
+      playDeliveryCue('Check in');
+      saveProgress();
+    }
     const localLandmark = nearbyLandmark(run);
     if (localLandmark && !discoveries.has(localLandmark.name)) {
       discoveries.add(localLandmark.name);

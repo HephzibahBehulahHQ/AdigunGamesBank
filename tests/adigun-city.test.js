@@ -16,6 +16,21 @@ test('street traffic and pedestrians advance while the shuttle owns player movem
   assert.equal(run.seconds, 0);
 });
 
+test('warehouse inspection consumes delivery time and restarts if the player leaves', () => {
+  const run = createDistrictRun(7);
+  Object.assign(run, { x: STATION.x, z: STATION.z, stop: 1, mission: 'deliver' });
+  assert.ok(interactInDistrict(run));
+  assert.equal(run.stop, 1);
+  for (let frame = 0; frame < 3; frame++) moveInDistrict(run, { x: 0, z: 1 }, .25);
+  assert.equal(run.inspection, 0);
+  assert.equal(run.stop, 1);
+  Object.assign(run, { x: STATION.x, z: STATION.z });
+  assert.ok(interactInDistrict(run));
+  for (let frame = 0; frame < 5; frame++) moveInDistrict(run, { x: 0, z: 0 }, .25);
+  assert.equal(run.stop, 2);
+  assert.equal(run.seconds, 2);
+});
+
 test('North Station boarding is on a raised platform beside the level street', () => {
   assert.equal(districtWalkingHeight(STATION.x, STATION.z), STATION_PLATFORM.height);
   const midpoint = (STATION_PLATFORM.z1 + STATION_RAMP.endZ) / 2;

@@ -86,8 +86,8 @@ export const CONTRACTS = Object.freeze([
     instructions: 'Collect the dispatch at North Station, check in at the clinic, then take the central crossing to the park before the deadline.' },
   { title: 'Northbound glassware', start: { x: 67, z: -39 }, stops: [WORKSHOP, STATION, CLINIC], time: 33, fragile: true,
     instructions: 'Collect the replacement glass at East Workshop. Take the northern street to North Station for inspection, then carry it to the clinic. The glass must travel at walking pace.' },
-  { title: 'Warehouse inventory', start: { x: -44, z: -53 }, stops: [WAREHOUSE, STATION, WORKSHOP], time: 32, shuttleLeg: 1,
-    instructions: 'Pick up at West Warehouse. Walk or take the shuttle to the register at North Station, then deliver to East Workshop. The timer keeps running on the shuttle.' }
+  { title: 'Warehouse inventory', start: { x: -44, z: -53 }, stops: [WAREHOUSE, STATION, WORKSHOP], time: 32, shuttleLeg: 1, inspectionSeconds: 1.25,
+    instructions: 'Pick up at West Warehouse. Walk or ride to North Station, then stay near the register until inspection finishes. Deliver to East Workshop before time expires.' }
 ].map(route => Object.freeze({ ...route, start: Object.freeze(route.start), stops: Object.freeze(route.stops) })));
 
 export function createDistrictRun(contract = 0) {
@@ -115,6 +115,7 @@ export function districtTarget(run) {
 
 export function exploreDistrict(run) {
   run.mission = 'roam';
+  run.inspection = 0;
 }
 
 export function nearbyLandmark(run) {
@@ -315,11 +316,22 @@ export function moveInDistrict(run, direction, seconds) {
   }
   if (run.mission === 'deliver') {
     run.seconds = Math.min(run.route.time, run.seconds + frameTime);
-    if (run.seconds >= run.route.time) run.mission = 'expired';
+    if (run.seconds >= run.route.time) {
+      run.mission = 'expired';
+      run.inspection = 0;
+    } else if (run.inspection) {
+      const target = districtTarget(run);
+      if (Math.hypot(run.x - target.x, run.z - target.z) > INTERACTION_DISTANCE) run.inspection = 0;
+      else {
+        run.inspection = Math.max(0, run.inspection - frameTime);
+        if (!run.inspection) run.stop++;
+      }
+    }
   }
 }
 
 export function districtDeliveryAction(run) {
+  if (run.inspection) return false;
   if (run.mission !== 'collect' && run.mission !== 'deliver') return false;
   const target = districtTarget(run);
   if (Math.hypot(run.x - target.x, run.z - target.z) > INTERACTION_DISTANCE) return false;
@@ -330,6 +342,10 @@ export function districtDeliveryAction(run) {
 export function interactInDistrict(run) {
   const action = districtDeliveryAction(run);
   if (!action) return false;
+  if (action === 'Check in' && run.stop === 1 && run.route.inspectionSeconds) {
+    run.inspection = run.route.inspectionSeconds;
+    return true;
+  }
   if (action === 'Deliver') run.mission = 'delivered';
   else {
     run.stop++;

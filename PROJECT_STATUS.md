@@ -2,6 +2,12 @@
 
 ## Adigun City West Warehouse
 
+North Station's Warehouse Inventory inspection takes 1.25 seconds on
+the delivery clock and cancels if the player leaves the register area.
+The engine regression verified cancellation and completion. Chrome
+completed the shuttle, inspection and walking legs in 25.5 seconds.
+The static build and all 22 district tests passed.
+
 Warehouse Inventory now lets the player carry cargo by shuttle from
 West Warehouse to North Station. The delivery timer runs throughout and
 the next leg is on foot. Interruption before arrival restores boarding
