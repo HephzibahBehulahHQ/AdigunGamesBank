@@ -1,5 +1,16 @@
 # Adigun Game Bank — current project status
 
+## The Samaritan Road development
+
+Game30 adds three playable New Testament journeys adapting Luke
+10:25–37. The WebGL 2 route scene supports assistance, daylight and
+stamina planning, a ford closure, rest and an explicit inn handoff.
+Three engine tests and the static build passed. Windows Chrome touch
+at 320 × 568 completed all journeys and verified reload progression
+without scrolling. Character assets, environmental detail and
+release verification remain open. The chapter is outside the public
+catalog.
+
 ## World Football corner restart production release
 
 [PR #53](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/pull/53)

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Samaritan Road | Game Bank</title>
+  <link rel="stylesheet" href="./studio.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+<main id="studio" aria-label="The Samaritan Road">
+  <canvas id="road" aria-hidden="true"></canvas>
+  <div class="hud" aria-label="Journey status">
+    <span id="light"></span><span id="stamina"></span><span id="place"></span>
+  </div>
+  <button id="help-open" aria-label="Help" aria-haspopup="dialog">?</button>
+  <div id="stops" aria-label="Route destinations"></div>
+  <p id="status" role="status" class="sr-only"></p>
+  <div class="dock" aria-label="Actions">
+    <button data-action="assist">Assist</button>
+    <button data-action="rest">Rest</button>
+    <button data-action="wait">Wait</button>
+    <button data-action="handoff">Handoff</button>
+  </div>
+  <dialog id="help" aria-labelledby="title">
+    <h1 id="title">The Samaritan Road</h1>
+    <p>Assist the traveler and reach the inn before nightfall. Route buttons show daylight cost and effort. Rest once at the shaded stop to restore stamina.</p>
+    <p>Some routes close. Check the ford opening time and leave daylight for the handoff.</p>
+    <p>Based on <a href="https://ebible.org/eng-web/LUK10.htm">Luke 10:25–37</a>. The route, closures and stamina are original game mechanics.</p>
+    <form method="dialog"><button>Return to road</button></form>
+  </dialog>
+  <dialog id="result" aria-labelledby="result-title">
+    <h2 id="result-title"></h2>
+    <p id="result-copy"></p>
+    <form method="dialog">
+      <button value="retry">Retry journey</button>
+      <button value="next" id="next">Next journey</button>
+    </form>
+  </dialog>
+</main>
+</body>
+</html>

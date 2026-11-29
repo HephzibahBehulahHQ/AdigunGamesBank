@@ -1,0 +1,28 @@
+# The Samaritan Road
+
+## Identity and scope
+
+Game30 is an unpublished Bible Chronicles chapter for the Evangelism
+division. The browser game begins at the roadside after the incident.
+Assist the traveler, choose a route the mount can manage, and pay the
+innkeeper to complete the handoff before nightfall. Players can retry
+after nightfall and unlock the next journey on success.
+
+The three authored journeys introduce a ford that opens late and a ridge
+closure that requires the shaded rest stop. Daylight, stamina, route
+geometry and closures are original game mechanics. The adapted episode
+is [Luke 10:25–37, World English Bible Classic](https://ebible.org/eng-web/LUK10.htm).
+The game includes no quoted Scripture or invented character dialogue.
+
+## Rendering and verification
+
+The WebGL 2 route scene uses original procedural environment geometry.
+Desktop Windows Chrome with touch emulation at 320 × 568 completed all
+three journeys, verified reload progression, and reported no page errors
+or page scrolling. The drawing buffer was not measured for a 4K claim.
+`node --test tests/samaritan-road.test.js` verifies solvability,
+nightfall, route closures, rest and the explicit inn handoff.
+
+Production-quality character assets and animation, environmental
+detail, broader authored progression, hardware testing and publication
+remain in development.

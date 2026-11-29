@@ -1,0 +1,72 @@
+export const INN_PAYMENT = 2;
+export const SITES = Object.freeze({
+  road: 'Roadside',
+  ridge: 'Ridge track',
+  shade: 'Shaded stop',
+  ford: 'Ford',
+  inn: 'Inn'
+});
+
+export const JOURNEYS = Object.freeze([
+  Object.freeze({ title: 'The roadside', daylight: 10, stamina: 7, fordOpens: 0, blockedRidge: false }),
+  Object.freeze({ title: 'After the rain', daylight: 9, stamina: 6, fordOpens: 6, blockedRidge: false }),
+  Object.freeze({ title: 'The long descent', daylight: 13, stamina: 5, fordOpens: 7, blockedRidge: true })
+]);
+
+export const ROADS = Object.freeze([
+  ['road', 'ridge', 2, 3],
+  ['road', 'shade', 3, 2],
+  ['ridge', 'inn', 3, 3],
+  ['shade', 'ford', 2, 2],
+  ['ford', 'inn', 2, 2],
+  ['ridge', 'shade', 2, 2]
+].map(Object.freeze));
+
+export function createJourney(stage = 0) {
+  if (!Number.isInteger(stage) || !JOURNEYS[stage]) throw new RangeError('Unknown journey.');
+  return { stage, place: 'road', elapsed: 0, stamina: JOURNEYS[stage].stamina,
+    rested: false, passenger: false, denarii: INN_PAYMENT, phase: 'travel' };
+}
+
+export function journeyActions(state) {
+  if (state.phase !== 'travel') return [];
+  if (!state.passenger) return [{ id: 'assist', turns: 1, effort: 0 }];
+  const plan = JOURNEYS[state.stage];
+  const actions = [];
+  for (const [from, to, turns, effort] of ROADS) {
+    if (state.place !== from && state.place !== to) continue;
+    if (plan.blockedRidge && (from === 'ridge' || to === 'ridge')) continue;
+    const destination = state.place === from ? to : from;
+    if (destination === 'ford' && state.elapsed < plan.fordOpens) continue;
+    if (state.stamina >= effort) actions.push({ id: destination, turns, effort });
+  }
+  if (state.place === 'shade' && !state.rested && state.stamina < plan.stamina) {
+    actions.push({ id: 'rest', turns: 1, effort: 0 });
+  }
+  if (state.place === 'inn') actions.push({ id: 'handoff', turns: 1, effort: 0 });
+  actions.push({ id: 'wait', turns: 1, effort: 0 });
+  return actions;
+}
+
+export function advanceJourney(state, id) {
+  const action = journeyActions(state).find(candidate => candidate.id === id);
+  if (!action) return state;
+  const plan = JOURNEYS[state.stage];
+  const next = { ...state, elapsed: Math.min(plan.daylight, state.elapsed + action.turns) };
+  const fitsDaylight = state.elapsed + action.turns <= plan.daylight;
+  if (fitsDaylight) {
+    if (id === 'assist') next.passenger = true;
+    else if (id === 'rest') {
+      next.rested = true;
+      next.stamina = plan.stamina;
+    } else if (id === 'handoff') {
+      next.phase = 'sheltered';
+      next.denarii -= INN_PAYMENT;
+    } else if (id !== 'wait') {
+      next.place = id;
+      next.stamina -= action.effort;
+    }
+  }
+  if (next.phase === 'travel' && next.elapsed >= plan.daylight) next.phase = 'nightfall';
+  return next;
+}

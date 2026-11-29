@@ -1,0 +1,48 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { advanceJourney, createJourney, JOURNEYS, journeyActions } from '../game30/engine.js';
+
+test('assistance precedes travel and the explicit inn handoff pays the innkeeper', () => {
+  const initial = createJourney();
+  assert.equal(advanceJourney(initial, 'ridge'), initial);
+  const arrived = ['assist', 'ridge', 'inn'].reduce(advanceJourney, initial);
+  assert.equal(arrived.phase, 'travel');
+  assert.equal(arrived.denarii, 2);
+  const complete = advanceJourney(arrived, 'handoff');
+  assert.equal(complete.phase, 'sheltered');
+  assert.equal(complete.denarii, 0);
+  assert.deepEqual(journeyActions(complete), []);
+});
+
+test('the closed ridge, ford wait and one-time rest shape the long descent', () => {
+  let state = advanceJourney(createJourney(2), 'assist');
+  assert.equal(advanceJourney(state, 'ridge'), state);
+  state = advanceJourney(state, 'shade');
+  assert.equal(advanceJourney(state, 'ford'), state);
+  state = advanceJourney(state, 'rest');
+  assert.equal(state.stamina, 5);
+  assert.equal(advanceJourney(state, 'rest'), state);
+  state = ['wait', 'wait', 'ford', 'inn', 'handoff'].reduce(advanceJourney, state);
+  assert.equal(state.phase, 'sheltered');
+  assert.equal(state.stamina, 1);
+});
+
+test('all three authored journeys are solvable and waiting can end the day', () => {
+  for (const [stage, plan] of JOURNEYS.entries()) {
+    let frontier = [createJourney(stage)];
+    let sheltered = false;
+    while (frontier.length && !sheltered) {
+      const next = new Map();
+      for (const state of frontier) for (const { id } of journeyActions(state)) {
+        const candidate = advanceJourney(state, id);
+        if (candidate.phase === 'sheltered') sheltered = true;
+        if (candidate.phase === 'travel') next.set(JSON.stringify(candidate), candidate);
+      }
+      frontier = [...next.values()];
+    }
+    assert.ok(sheltered, plan.title);
+    const stalled = Array(plan.daylight).fill('wait').reduce(advanceJourney, advanceJourney(createJourney(stage), 'assist'));
+    assert.equal(stalled.phase, 'nightfall');
+    assert.deepEqual(journeyActions(stalled), []);
+  }
+});
