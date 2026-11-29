@@ -225,6 +225,10 @@ function interact() {
   const action = districtDeliveryAction(run);
   if (!action || !interactInDistrict(run)) return;
   if (!run.inspection) playDeliveryCue(action);
+  if (run.inspection) showText('delivery-announcement', 'Inspection started. Stay near the register.');
+  else if (run.mission === 'deliver') {
+    showText('delivery-announcement', `${action === 'Pick up' ? 'Cargo collected.' : 'Check-in complete.'} Next stop: ${districtTarget(run).name}.`);
+  }
   renderHud();
   scene.draw(run, yaw, pitch);
   if (run.mission === 'delivered') conclude('Delivery complete');
@@ -470,6 +474,7 @@ function frame(time) {
     yaw -= turn * Math.min(elapsed, .25) * 1.6;
     pitch = clampPitch(pitch + tilt * Math.min(elapsed, .25) * 1.4);
     const previousStop = run.stop;
+    const wasInspecting = Boolean(run.inspection);
     moveInDistrict(run, {
       x: forward * Math.sin(yaw) - right * Math.cos(yaw),
       z: forward * Math.cos(yaw) + right * Math.sin(yaw),
@@ -477,7 +482,10 @@ function frame(time) {
     }, elapsed);
     if (run.stop > previousStop) {
       playDeliveryCue('Check in');
+      showText('delivery-announcement', `Inspection complete. Next stop: ${districtTarget(run).name}.`);
       saveProgress();
+    } else if (wasInspecting && !run.inspection && run.mission === 'deliver') {
+      showText('delivery-announcement', 'Inspection canceled. Return to the register to try again.');
     }
     const localLandmark = nearbyLandmark(run);
     if (localLandmark && !discoveries.has(localLandmark.name)) {
@@ -698,6 +706,7 @@ offer.addEventListener('close', () => {
     document.querySelector('.controls').hidden = true;
     byId('bearing').hidden = byId('distance').hidden = true;
     showText('objective', `Shuttle to ${route.at(-1).name}`);
+    showText('delivery-announcement', `Boarded the shuttle to ${route.at(-1).name}.`);
     canvas.focus();
   }
 });

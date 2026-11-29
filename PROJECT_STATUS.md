@@ -2,6 +2,12 @@
 
 ## Adigun City verification checkpoint
 
+An accessible live status announces pickup, check-in, inspection state
+and shuttle boarding without adding visible HUD text. Chrome verified
+inspection start and completion messages via the status role. Axe again
+reported zero violations across play, Help and map. The build and 22
+district tests passed. Spoken output was not verified with a screen reader.
+
 On `0894b71`, the declared Node suite finished with 299 passed, one
 skipped and no failures. The skip was the local Supabase email-code test.
 `node test-results/adigun-city-axe.mjs` scanned play, Help and map views in
