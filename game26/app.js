@@ -5,6 +5,7 @@ const byId = id => document.getElementById(id);
 const canvas = byId('district');
 const help = byId('help');
 const nativeRenderMode = byId('native-render-mode');
+const graphicsExitNative = byId('graphics-exit-native');
 const native16KRequested = new URLSearchParams(location.search).get('render') === '16k';
 const pauseRide = byId('pause-ride');
 const ridePause = byId('ride-pause');
@@ -1281,6 +1282,10 @@ function graphicsUnavailable() {
   syncShuttleSound();
   syncStreetSound();
   document.querySelector('.controls').hidden = true;
+  if (native16KRequested) {
+    showText('graphics-message', 'The native 16K graphics session could not run on this device.');
+    graphicsExitNative.hidden = false;
+  }
   byId('graphics-error').hidden = false;
 }
 
@@ -1539,10 +1544,12 @@ offer.addEventListener('close', () => {
 });
 initializeScene();
 nativeRenderMode.textContent = native16KRequested ? 'Exit native 16K' : 'Try native 16K';
-nativeRenderMode.addEventListener('click', () => {
+function switchNativeRenderMode() {
   saveProgress();
   const destination = new URL(location.href);
   if (native16KRequested) destination.searchParams.delete('render');
   else destination.searchParams.set('render', '16k');
   location.replace(destination);
-});
+}
+nativeRenderMode.addEventListener('click', switchNativeRenderMode);
+graphicsExitNative.addEventListener('click', switchNativeRenderMode);

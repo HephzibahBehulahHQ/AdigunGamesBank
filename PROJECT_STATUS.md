@@ -418,6 +418,11 @@ variant did not show a repeatable gain and remains outside the game.
 
 ## Adigun City native 16K settings
 
+The graphics recovery overlay offers Exit native 16K when startup
+fails. Chrome simulated WebGL2 initialization failure only in native
+mode, then exited from the overlay and restored normal rendering,
+position and waypoint. All 46 district tests and static build passed.
+
 Help now offers Try native 16K and Exit native 16K. The control saves
 progress and reloads in the same tab. Visible Chrome on Intel Arc
 140T / ANGLE D3D11 entered 15,360 × 8,640 and returned to automatic
