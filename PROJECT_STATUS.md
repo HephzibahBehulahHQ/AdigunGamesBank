@@ -90,6 +90,12 @@ consistent cost from the rooftop batches. Sustained 16K remains open.
 
 ## Adigun City native 16K render queue
 
+At `da134bb`, a loopback shader trial checked point and spot light range
+before computing direction or attenuation. Median GPU time rose from
+134.1 to 153.3 ms in a paired dusk walk at 15,360 × 8,640 on Intel Arc
+140T. Movement distances differed and the trial produced fewer GPU
+samples. The production candidate retains the existing shader.
+
 GPU readiness is now checked before preparing lights, geometry and
 camera. The latest view remains available for the next rendered frame.
 In one paired 12-second dusk walk, scene preparations fell from 723 to
