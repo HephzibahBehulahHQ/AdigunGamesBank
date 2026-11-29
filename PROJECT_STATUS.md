@@ -1,5 +1,16 @@
 # Adigun Game Bank — current project status
 
+## Last Signal 3D production release
+
+[PR #50](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/pull/50)
+published the WebGL terrain at revision
+`18cbf0de711e3c884ac5641f395d9872959a77ac`.
+[Main CI](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46233288670)
+and [publication](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46234207419)
+passed. On 2026-11-29 the production manifest and source matched the studio
+markup, CSS, game script and scene. A Windows Chrome guest trial verified
+the native 390 × 844 WebGL 2 buffer, touch input and zero page scrolling.
+
 ## Debate Arena 3D integration
 
 [PR #48](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/pull/48)
