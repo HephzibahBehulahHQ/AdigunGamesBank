@@ -17,6 +17,12 @@ fatigue and increases the force pushing the gate off balance. A drop
 ends the attempt and reaching the summit clears it. The HUD and controls
 remain usable without the WebGL view.
 
+Completing the first ascent unlocks **Crosswind Ascent** on the same
+trail. The wind applies a changing balance demand as the route becomes
+more exposed. The fourth HUD pill shows the direction and normalized
+strength of the gust. Pace can be lowered to recover while Brace keeps
+countering the wind. The unlocked ascent is saved on this device.
+
 Run `node --test tests/samson-gate.test.js` for the full ascent and failure
 checks. Local Windows Chrome checks at 320 × 568 covered viewport lock,
 WebGL initialization, touch start and pause, keyboard pace, failure
@@ -25,6 +31,11 @@ Pace and Brace inputs from the visible lean and fatigue values. It reached
 92/92 metres in 83.0 seconds with zero WebGL or page errors at development
 revision `3a0cc433fbf6690fdca50af4e11a9eadc0785cbf`. Physical touch,
 manual summit completion and assistive-technology play remain untested.
+
+At `ae1c916`, a 640 × 400 Chrome run started from an unlocked fixture
+and completed the Crosswind Ascent in 79 seconds using the Pace and Brace
+sliders. The controller read only the visible lean, fatigue and wind
+readouts. Both stage clears were still recorded after reload.
 
 The chapter remains outside the public catalog while its environment,
 character presentation and progression are in development.
