@@ -68,6 +68,8 @@ export function buildFootballScene(stage) {
     scene.add(model.root); models.set(id, model);
   }
   const football = new THREE.Group();
+  football.name = 'match-ball';
+  const rollAxis = new THREE.Vector3(), rollStep = new THREE.Quaternion();
   const sphere = new THREE.Mesh(new THREE.SphereGeometry(FIELD.ballRadius, 24, 16), material('#f4f1df', { roughness: 0.82, metalness: 0 }));
   sphere.castShadow = true; football.add(sphere);
   const panelMaterial = material('#152031', { roughness: 0.9, metalness: 0, side: THREE.DoubleSide });
@@ -127,8 +129,12 @@ export function buildFootballScene(stage) {
       }
       football.position.set(state.ball.x, state.ball.z, state.ball.y);
       const owner = state.players.find(p => p.id === state.ball.owner);
-      football.rotation.z -= (owner?.vx ?? state.ball.vx) * dt / FIELD.ballRadius;
-      football.rotation.x += (owner?.vy ?? state.ball.vy) * dt / FIELD.ballRadius;
+      rollAxis.set(owner?.vy ?? state.ball.vy, 0, -(owner?.vx ?? state.ball.vx));
+      const speed = rollAxis.length();
+      if (speed > 0 && dt > 0) {
+        rollStep.setFromAxisAngle(rollAxis.multiplyScalar(1 / speed), speed * dt / FIELD.ballRadius);
+        football.quaternion.premultiply(rollStep).normalize();
+      }
       ballMarker.position.set(state.ball.x, 0.04, state.ball.y);
       const selected = state.players.find(p => p.id === state.controlledId);
       indicator.position.x = selected.x; indicator.position.z = selected.y;
