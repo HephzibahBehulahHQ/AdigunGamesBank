@@ -145,6 +145,7 @@ is shown as an error instead of a simulated game screen.
 
 The original match rules use a 105 × 68 m field and the 7.32 × 2.44 m goal opening
 from the dimensional ranges/requirements in [IFAB Law 1](https://www.theifab.com/laws/latest/the-field-of-play/).
+The rendered corners use one-metre quarter-circle markings and 1.55 m flagposts.
 The 0.11 m ball radius approximates the 68–70 cm circumference in
 [IFAB Law 2](https://www.theifab.com/laws/latest/the-ball/).
 Whole-ball scoring and ball-out rules are based on

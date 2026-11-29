@@ -1,5 +1,11 @@
 # Adigun Game Bank — current project status
 
+## World Football pitch corners
+
+The draft adds one-metre painted corner arcs and 1.55 m posts. All 22
+football tests and the static build passed. Windows Chrome rendered an
+inspected 960 × 540 corner fixture with zero WebGL errors.
+
 ## World Football running form
 
 The shirt, shoulders and head now share a torso pivot that leans forward

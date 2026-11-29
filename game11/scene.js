@@ -200,13 +200,14 @@ export function buildFootballScene(stage) {
   const white = '#e7eedb', lineY = 0.035;
   const pitchPaint = material(white, { roughness: 1, metalness: 0 });
   const markings = points => paintLine(scene, points, lineY, pitchPaint);
-  markings([[-52.5,-34],[52.5,-34],[52.5,34],[-52.5,34],[-52.5,-34]]);
-  markings([[0,-34],[0,34]]);
+  const halfLength = FIELD.length / 2, halfWidth = FIELD.width / 2;
+  markings([[-halfLength,-halfWidth],[halfLength,-halfWidth],[halfLength,halfWidth],[-halfLength,halfWidth],[-halfLength,-halfWidth]]);
+  markings([[0,-halfWidth],[0,halfWidth]]);
   const centre = new THREE.Mesh(new THREE.RingGeometry(9.09, 9.21, 96), pitchPaint);
   centre.rotation.x = -Math.PI / 2; centre.position.y = lineY; centre.receiveShadow = true; scene.add(centre);
   cylinder(scene, 0.13, 0.025, [0, lineY, 0], white);
   for (const sign of [-1, 1]) {
-    const edge = sign * 52.5;
+    const edge = sign * halfLength;
     markings([[edge,-20.16],[edge-sign*16.5,-20.16],[edge-sign*16.5,20.16],[edge,20.16]]);
     markings([[edge,-9.16],[edge-sign*5.5,-9.16],[edge-sign*5.5,9.16],[edge,9.16]]);
     cylinder(scene, 0.13, 0.025, [edge-sign*11, lineY, 0], white);
@@ -217,9 +218,15 @@ export function buildFootballScene(stage) {
     }
     markings(arc);
     buildGoal(scene, sign);
-    for (const z of [-34, 34]) {
-      cylinder(scene, 0.035, 1.45, [edge, 0.73, z], white);
-      box(scene, [0.45, 0.3, 0.025], [edge+sign*0.2, 1.3, z], '#D4AF37');
+    for (const side of [-1, 1]) {
+      const z = side * halfWidth;
+      const cornerArc = Array.from({ length: 17 }, (_, index) => {
+        const angle = index * Math.PI / 32;
+        return [edge - sign * Math.cos(angle), z - side * Math.sin(angle)];
+      });
+      markings(cornerArc);
+      cylinder(scene, 0.035, 1.55, [edge, 0.775, z], white);
+      box(scene, [0.45, 0.3, 0.025], [edge+sign*0.2, 1.4, z], '#D4AF37');
     }
   }
   buildStands(scene);
