@@ -164,6 +164,15 @@ and all 21 district tests passed.
 
 ## Adigun City native 16K measurement
 
+At `08dc1d5`, a loopback trial precompiled 84 point/spot count pairs
+before the same North Station → Workshop ride on Intel Arc 140T D3D11.
+Warmup took 17.6 seconds and the first measured frame had 1024 programs.
+The ride still created 36 programs and measured 91.4/249.2 ms GPU
+median/p95 and 449.9 ms callback p95 at 15,360 × 8,640, with zero GL
+errors. This is more preparation than the ten-variant trial (1.77 s),
+with worse GPU timings in these samples. Do not adopt the full count
+grid. Examine draw-time program variants independently of light counts.
+
 At `9fef6fc`, traced the dusk light counts at shader program changes on
 the North Station → Workshop ride. A loopback-only trial precompiled ten
 observed point/spot count combinations in 1.77 seconds using the bundled
