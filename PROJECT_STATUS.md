@@ -11,6 +11,13 @@ passed. This change has no measured effect on live 16K frame rates.
 
 ## World Football native 16K performance checkpoint
 
+Stadium seat instances are grouped by stand so the broadcast camera can
+cull whole sections outside the frame. The static build and Chrome
+camera/redraw test passed. One native 16K, 12-second broadcast comparison
+on Intel Arc 140T measured 44.8/53.6 ms GPU median/p95 for the single
+batch and 40.7/53.4 ms for stand sections, with no WebGL errors or context
+loss. This single comparison does not establish a sustained frame-rate gain.
+
 The stadium runoff now uses a perimeter mesh joined to the pitch edge,
 removing the opaque surface previously drawn beneath the grass. Two
 Windows Chrome fixture and redraw checks passed. At native 15,360 × 8,640,

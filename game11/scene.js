@@ -312,13 +312,15 @@ function buildGoal(scene, sign) {
   scene.add(net);
 }
 function buildStands(scene) {
-  const seatPositions = [], groups = new Map();
+  const seatSections = [], groups = new Map();
   const addBox = (size,position,color,options={}) => {
     const key=JSON.stringify(options);
     if(!groups.has(key))groups.set(key,{options,items:[]});
     groups.get(key).items.push({size,position,color});
   };
   for (const sign of [-1,1]) {
+    const sidelineSeats = [], endSeats = [];
+    seatSections.push(sidelineSeats, endSeats);
     addBox( [116,0.9,0.45], [0,0.4,sign*38], '#173453');
     addBox( [116,0.07,0.5], [0,0.9,sign*38], '#D4AF37');
     for (let row = 0; row < 8; row++) {
@@ -328,7 +330,7 @@ function buildStands(scene) {
         if (col % 22 === 10) {
           addBox([1.53,.42,.77],[x+.43,1.21+row*.85,z+sign*.4],'#89959b',{roughness:.95});
         }
-        if (col % 22 < 10 || col % 22 > 11) seatPositions.push([x,1.25+row*.85,z,sign,row,col]);
+        if (col % 22 < 10 || col % 22 > 11) sidelineSeats.push([x,1.25+row*.85,z,sign,row,col]);
       }
     }
     for (let row = 0; row < 6; row++) {
@@ -338,7 +340,7 @@ function buildStands(scene) {
         if (col % 18 === 8) {
           addBox([.77,.42,1.53],[x+sign*.4,1.21+row*.85,z+.43],'#89959b',{roughness:.95});
         }
-        if (col % 18 < 8 || col % 18 > 9) seatPositions.push([x,1.25+row*.85,z,sign,row,col,true]);
+        if (col % 18 < 8 || col % 18 > 9) endSeats.push([x,1.25+row*.85,z,sign,row,col,true]);
       }
     }
     addBox([121,0.35,16],[0,12,sign*50],'#18293a',{metalness:0.45,roughness:0.5});
@@ -350,20 +352,27 @@ function buildStands(scene) {
     }
   }
   const seatMaterial = material('#ffffff', { roughness: .74 });
-  const seats = new THREE.InstancedMesh(new THREE.BoxGeometry(.55,.12,.47),seatMaterial,seatPositions.length);
-  const backs = new THREE.InstancedMesh(new THREE.BoxGeometry(.55,.48,.075),seatMaterial,seatPositions.length);
+  const seatGeometry = new THREE.BoxGeometry(.55,.12,.47);
+  const backGeometry = new THREE.BoxGeometry(.55,.48,.075);
   const dummy = new THREE.Object3D();
-  seatPositions.forEach(([x,y,z,sign,row,col,end],index) => {
-    const color = new THREE.Color(col%22<2?'#b49354':row%3===0?'#304b65':'#406982');
-    dummy.position.set(x,y,z); dummy.rotation.set(0,end?Math.PI/2:0,0); dummy.updateMatrix(); seats.setMatrixAt(index,dummy.matrix);
-    dummy.position.set(x+(end?sign*.205:0),y+.23,z+(end?0:sign*.205));
-    dummy.updateMatrix();
-    backs.setMatrixAt(index,dummy.matrix);
-    seats.setColorAt(index,color);
-    backs.setColorAt(index,color);
-  });
-  seats.receiveShadow = backs.receiveShadow = true;
-  scene.add(seats, backs);
+  for (const seatPositions of seatSections) {
+    const seats = new THREE.InstancedMesh(seatGeometry, seatMaterial, seatPositions.length);
+    const backs = new THREE.InstancedMesh(backGeometry, seatMaterial, seatPositions.length);
+    seatPositions.forEach(([x, y, z, sign, row, col, end], index) => {
+      const color = new THREE.Color(col % 22 < 2 ? '#b49354' : row % 3 === 0 ? '#304b65' : '#406982');
+      dummy.position.set(x, y, z);
+      dummy.rotation.set(0, end ? Math.PI / 2 : 0, 0);
+      dummy.updateMatrix();
+      seats.setMatrixAt(index, dummy.matrix);
+      dummy.position.set(x + (end ? sign * .205 : 0), y + .23, z + (end ? 0 : sign * .205));
+      dummy.updateMatrix();
+      backs.setMatrixAt(index, dummy.matrix);
+      seats.setColorAt(index, color);
+      backs.setColorAt(index, color);
+    });
+    seats.receiveShadow = backs.receiveShadow = true;
+    scene.add(seats, backs);
+  }
   for (const x of [-57,57]) for (const z of [-39,39]) {
     cylinder(scene,0.12,18,[x,9,z],'#526778',{metalness:0.7});
     addBox([3.3,1.7,0.35],[x,18,z],'#27384a');
