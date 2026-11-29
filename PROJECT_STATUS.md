@@ -46,6 +46,14 @@ and all 21 district tests passed.
 
 ## Adigun City native 16K measurement
 
+At `31c6d57`, served a loopback-only Lambert asphalt material and compared
+with the existing standard asphalt in visible Chrome D3D11 on Intel Arc
+140T. Both completed daylight and dusk rides at 15,360 × 8,640 with the
+expected saved arrival and zero GL errors. Lambert GPU median/p95 was
+49.5/67.9 ms day and 47.2/584.9 ms dusk. Standard was 46.9/60.0 ms day
+and 40.8/480.4 ms dusk. The Lambert frame retained texture and shadows,
+but provided no measured GPU gain. Kept the standard asphalt material.
+
 At `644bada`, a loopback-only BasicShadowMap override completed both native
 16K shuttle legs to Workshop with no GL errors on Chrome D3D11 and Intel
 Arc 140T. GPU median/p95 was 49.5/70.5 ms in daylight and 39.3/235.7 ms
