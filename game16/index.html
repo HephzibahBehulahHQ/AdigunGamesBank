@@ -52,6 +52,11 @@
     <p>The optional lap replay estimates each car’s movement from its recorded lap time. Race data shows the official classification for this simulation.</p>
     <button id="chart-toggle" type="button" aria-pressed="false" hidden>Show lap chart</button>
     <button id="replay-lap" type="button" hidden>Replay last lap</button>
+    <div id="graphics-controls" hidden>
+      <label for="race-quality">Render resolution</label>
+      <select id="race-quality"><option value="auto">Fit display</option><option value="4k">4K UHD</option></select>
+      <p id="race-render-status"></p>
+    </div>
     <button id="restart" type="button">New race</button>
     <a href="../">Game library</a>
   </dialog>

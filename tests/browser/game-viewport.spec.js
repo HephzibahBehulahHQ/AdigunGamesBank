@@ -180,6 +180,12 @@ test('APEX Strategy renders a 3D circuit, preserves its lap chart and completes 
     return [gl.drawingBufferWidth, gl.drawingBufferHeight, gl.getError()];
   })).toEqual([390, 844, 0]);
   await page.getByRole('button', { name: 'Help', exact: true }).click();
+  await page.getByLabel('Render resolution').selectOption('4k');
+  await expect.poll(() => circuit.evaluate(canvas => {
+    const gl = canvas.getContext('webgl2');
+    return [gl.drawingBufferWidth, gl.drawingBufferHeight, gl.getError()];
+  })).toEqual([3840, 2160, 0]);
+  await page.getByLabel('Render resolution').selectOption('auto');
   await page.getByRole('button', { name: 'Show lap chart' }).click();
   await page.keyboard.press('Escape');
   const chart = page.locator('#chart');

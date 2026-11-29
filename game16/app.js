@@ -93,6 +93,7 @@ new ResizeObserver(drawChart).observe($("#chart"));
 const circuit = $("#race-circuit");
 const chartToggle = $("#chart-toggle");
 const replayLap = $("#replay-lap");
+const graphicsControls = $("#graphics-controls");
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const chartElements = [$("#chart"), $("#chart-legend")];
 let circuitScene;
@@ -126,8 +127,9 @@ replayLap.addEventListener('click', () => {
 });
 
 try {
-  circuitScene = createRaceScene(circuit, colors);
+  circuitScene = createRaceScene({ canvas: circuit, colors, qualitySelect: $("#race-quality"), status: $("#race-render-status") });
   chartToggle.hidden = false;
+  graphicsControls.hidden = false;
   chartToggle.addEventListener('click', () => {
     showChart = !showChart;
     chartToggle.setAttribute('aria-pressed', String(showChart));
@@ -137,6 +139,7 @@ try {
     circuitScene.dispose();
     circuitScene = null;
     chartToggle.hidden = true;
+    graphicsControls.hidden = true;
     replayLap.hidden = true;
     showRaceView();
   });

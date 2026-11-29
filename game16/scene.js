@@ -47,8 +47,8 @@ function makeCar(scene, color) {
   return group;
 }
 
-export function createRaceScene(canvas, colors) {
-  const stage = createStage({ canvas, position: [42, 88, 84], matchViewport: true });
+export function createRaceScene({ canvas, colors, qualitySelect, status }) {
+  const stage = createStage({ canvas, qualitySelect, status, position: [42, 88, 84], matchViewport: true });
   const scene = stage.scene;
   scene.background = new THREE.Color('#172c45');
   scene.fog = new THREE.Fog('#172c45', 130, 265);
@@ -154,5 +154,11 @@ export function createRaceScene(canvas, colors) {
 
   const resize = new ResizeObserver(paint);
   resize.observe(canvas);
-  return { update, replay, stopReplay, dispose() { stopReplay(); resize.disconnect(); stage.dispose(); } };
+  qualitySelect.addEventListener('change', paint);
+  return { update, replay, stopReplay, dispose() {
+    stopReplay();
+    resize.disconnect();
+    qualitySelect.removeEventListener('change', paint);
+    stage.dispose();
+  } };
 }
