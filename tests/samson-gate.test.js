@@ -1,6 +1,15 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createCarry, stepCarry, TRAIL, windPressure } from '../game27/engine.js';
+import { createCarry, restoreCarry, stepCarry, TRAIL, windPressure } from '../game27/engine.js';
+
+test('an active carry can resume without unlocking crosswind or accepting invalid values', () => {
+  const run = createCarry(true);
+  stepCarry(run, { pace: .4, brace: -.1 }, .25);
+  assert.deepEqual(restoreCarry(JSON.parse(JSON.stringify(run)), true), run);
+  assert.equal(restoreCarry(run, false), null);
+  assert.equal(restoreCarry({ ...run, lean: 2 }, true), null);
+  assert.equal(restoreCarry({ ...run, phase: 'summit' }, true), null);
+});
 
 test('an unbalanced carry drops the gate and freezes the attempt', () => {
   const run = createCarry();

@@ -14,6 +14,16 @@ export function createCarry(crosswind = false) {
   return { distance: 0, lean: 0, angularSpeed: 0, fatigue: 0, elapsed: 0, crosswind, phase: 'carrying' };
 }
 
+export function restoreCarry(saved, crosswindUnlocked) {
+  if (saved?.phase !== 'carrying' || typeof saved.crosswind !== 'boolean' ||
+      (saved.crosswind && !crosswindUnlocked)) return null;
+  const { distance, lean, angularSpeed, fatigue, elapsed, crosswind } = saved;
+  if (![distance, lean, angularSpeed, fatigue, elapsed].every(Number.isFinite) ||
+      distance < 0 || distance >= LENGTH || Math.abs(lean) > MAX_LEAN ||
+      Math.abs(angularSpeed) > 4 || fatigue < 0 || fatigue > 1 || elapsed <= 0) return null;
+  return { distance, lean, angularSpeed, fatigue, elapsed, crosswind, phase: 'carrying' };
+}
+
 export function windPressure(state) {
   if (!state.crosswind) return 0;
   const exposure = Math.min(1, Math.max(0, (state.distance - 9) / 17));

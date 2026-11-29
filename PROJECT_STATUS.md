@@ -1,5 +1,14 @@
 # Adigun Game Bank — current project status
 
+## Samson ascent checkpoints
+
+The ascent saves distance, balance, fatigue and elapsed time on pause,
+page exit and periodic intervals. Reload offers an explicit resume
+with neutral controls. The saved route cannot unlock Crosswind, and
+restarting clears the checkpoint. All four engine tests passed. Chrome
+at 390 × 844 verified reload, resume and restart with both WebGL and
+the trail diagram.
+
 ## Samson trail fallback
 
 If WebGL is unavailable, a full-viewport trail profile shows the same
