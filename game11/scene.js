@@ -503,7 +503,9 @@ function makePlayer(face, kitGeometry, team, number, keeper = number === 1) {
   torso.add(upperBody);
   mesh(upperBody,kitGeometry.shirt,shirt,[0,0,0]).name = 'tailored-shirt';
   mesh(root,kitGeometry.waist,shorts,[0,0,0]);
-  mesh(upperBody,kitGeometry.collar,shorts,[0,1.514,0]);
+  const collar = mesh(upperBody,kitGeometry.collar,shorts,[0,1.514,0]);
+  // The sun shadow map resolves roughly 6 cm per texel; the shirt and neck supply the silhouette.
+  collar.castShadow = false;
   mesh(upperBody,new THREE.CylinderGeometry(0.073,0.085,0.16,10),skin,[0,1.54,0]);
   const head = mesh(upperBody,face.head,skin,[0,1.562,0]);
   head.name = 'anatomical-head';
@@ -516,7 +518,8 @@ function makePlayer(face, kitGeometry, team, number, keeper = number === 1) {
     const pair = new THREE.InstancedMesh(geometry, surface, 2);
     pair.setMatrixAt(0, eyeTransform.makeTranslation(-.0354, .0959, depth));
     pair.setMatrixAt(1, eyeTransform.makeTranslation(.0354, .0959, depth));
-    pair.castShadow = pair.receiveShadow = true;
+    // Keep facial lighting while using the head mesh for the sun shadow silhouette.
+    pair.receiveShadow = true;
     head.add(pair);
   }
   const hips=[],knees=[],arms=[],elbows=[],hands=[];

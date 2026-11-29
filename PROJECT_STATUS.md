@@ -69,6 +69,14 @@ median/p95 and 117 animation intervals at 66.8/341.7 ms, with no
 context losses or WebGL errors. One sample does not establish a
 frame-time improvement or sustained 16K.
 
+Using the player head, neck and shirt for the sun-shadow silhouette
+reduced draw calls from 1,072 to 1,006. Eye and collar meshes still
+render and receive shadows. The visible 12-second Arc 140T sample
+held 15,360 × 8,640 with zero WebGL errors or context losses.
+It recorded 131 GPU queries at 40.9/177.2 ms median/p95 and 134
+callback intervals at 58.2/325.0 ms. The static build, Chrome roster
+render and all 46 football tests passed. Sustained 16K is unverified.
+
 If the browser rejects the oversized WebGL context, football retries
 at standard resolution and reports 16K unavailable. Chrome simulated
 the rejected allocation and verified international kickoff and a shot
