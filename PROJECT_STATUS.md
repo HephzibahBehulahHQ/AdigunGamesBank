@@ -1,5 +1,17 @@
 # Adigun Game Bank — current project status
 
+## World Football corner restart production release
+
+[PR #53](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/pull/53)
+published at `0aa19096e1ba24cc15f4b4086013444c196c6ae7`.
+[Main CI](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46241494485)
+and [publication](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46242720419)
+passed. The live studio, stylesheet, app, renderer, engine and rules matched
+the deployment manifest and repository. A Windows Chrome fixture using
+the production modules verified all four painted arcs and restart
+spacing. A separate 390 × 844 guest session switched to the international
+fixture and recorded a shot through the normal controls.
+
 ## World Football campaign save fix
 
 [PR #51](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/pull/51)
