@@ -11,6 +11,15 @@ passed. This change has no measured effect on live 16K frame rates.
 
 ## World Football native 16K performance checkpoint
 
+On 2026-11-29, four eight-second international kickoff samples on Windows
+Chrome and Intel Arc 140T (ANGLE D3D11) compared PCF shadows on, off, off,
+and on at the actual 15,360 × 8,640 buffer. Median frame intervals were
+83.3, 50.1, 50.1, and 66.5 ms. The p95 intervals were 191.9, 167.1, 166.8,
+and 216.4 ms. All four runs had zero WebGL errors and no context loss.
+The loopback server disabled shadows in memory for the diagnostic only.
+The live-match frame intervals remain too high; shadows stay enabled in
+the draft. Profile the remaining scene and presentation cost separately.
+
 [Draft PR #43](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/pull/43)
 passed [candidate CI](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46223875242)
 at `fe552718fe8fa851a847bb108ca165db29d40c8f`. On 2026-11-29,
