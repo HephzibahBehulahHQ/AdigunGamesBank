@@ -308,6 +308,32 @@ test('Casefile interviews a suspect, preserves literal notes and resolves an acc
   await expect(page.locator('#left')).toHaveText('10');
 });
 
+test('Casefile selects matching evidence in 3D and keeps the briefing after graphics loss', async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto('/game19/');
+  const scene = page.locator('#evidence-scene');
+  await expect(scene).toHaveAttribute('data-renderer', 'WebGL2');
+  await expect(scene).toHaveAttribute('data-resolution', '320x568');
+  for (const [id, evidence] of [['gallery', 'blue fiber'], ['station', '03:14'], ['archive', 'still wet']]) {
+    await expect(scene).toHaveAttribute('data-evidence', id);
+    const frame = testInfo.outputPath(`casefile-${id}.png`);
+    await page.screenshot({ path: frame });
+    await testInfo.attach(`casefile-${id}`, { path: frame, contentType: 'image/png' });
+    await page.getByRole('button', { name: 'Inspect evidence' }).press('Enter');
+    await expect(page.locator('#notes-evidence')).toContainText(evidence);
+    await page.keyboard.press('Escape');
+    if (id !== 'archive') {
+      await page.getByRole('button', { name: 'Help' }).click();
+      await page.getByRole('button', { name: 'Next case' }).click();
+    }
+  }
+  await scene.evaluate(canvas => canvas.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext());
+  await expect(scene).toBeHidden();
+  await expect(page.locator('#evidence')).toContainText('still wet');
+  await page.getByRole('button', { name: 'Open case' }).press('Enter');
+  await expect(page.getByRole('textbox', { name: 'Your question' })).toBeVisible();
+});
+
 test('Market Duel selects a stock, settles an order and completes the market', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto('/game20/');
