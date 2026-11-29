@@ -2,6 +2,14 @@
 
 ## Adigun City native 16K render queue
 
+GPU readiness is now checked before preparing lights, geometry and
+camera. The latest view remains available for the next rendered frame.
+In one paired 12-second dusk walk, scene preparations fell from 723 to
+64 while 63 GPU samples completed in the second run. Median GPU render
+time rose from 119.0 to 127.5 ms in this pair, so the improvement shown
+is reduced CPU-side work. All 40 district tests, static build and native
+16K Chrome context-loss recovery passed.
+
 The scene now waits for the previous GPU frame before submitting more
 native 16K work. Its simulation can keep processing input meanwhile.
 In a paired dusk walk on Intel Arc 140T / ANGLE D3D11, animation callback

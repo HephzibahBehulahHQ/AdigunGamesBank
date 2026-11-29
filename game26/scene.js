@@ -1150,7 +1150,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   const ambient = scene.children.find(object => object.isHemisphereLight);
   const sun = scene.children.find(object => object.isDirectionalLight);
   let dusk = false;
-  let currentRun, currentYaw, currentPitch;
+  let currentRun, currentYaw, currentPitch, lastDrawnRun;
   let cargoX, cargoZ, cargoStride = 0, cargoSway = 0;
   const lightFrustum = new THREE.Frustum();
   const viewProjection = new THREE.Matrix4();
@@ -1185,12 +1185,22 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     if (currentRun) draw(currentRun, currentYaw, currentPitch);
   }
   function draw(run, yaw, pitch = 0) {
+    currentRun = run;
+    currentYaw = yaw;
+    currentPitch = pitch;
+    // Keep simulation frames running when the native buffer is GPU-bound.
+    if (pendingFrame) {
+      if (gl.clientWaitSync(pendingFrame, 0, 0) === gl.TIMEOUT_EXPIRED) return;
+      gl.deleteSync(pendingFrame);
+      pendingFrame = undefined;
+    }
     const inspecting = Boolean(run.inspection);
     const carrying = run.mission === 'deliver' && !run.riding && !inspecting;
-    const movement = run === currentRun ? Math.hypot(run.x - cargoX, run.z - cargoZ) : 0;
+    const sameRun = run === lastDrawnRun;
+    const movement = sameRun ? Math.hypot(run.x - cargoX, run.z - cargoZ) : 0;
     const cargoTravel = crate.parent === camera && crate.visible && carrying ? movement : 0;
     const follow = !run.riding && run.thirdPerson ? districtFollowDistance(run.x, run.z, yaw) : 0;
-    if (!player.root.visible || run !== currentRun) playerYaw = yaw;
+    if (!player.root.visible || !sameRun) playerYaw = yaw;
     player.root.visible = follow > .8;
     if (player.root.visible) {
       playerTravel = (playerTravel + movement) % (2 * Math.PI / 5.4);
@@ -1202,9 +1212,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
       }
       player.pose({ x: run.x, z: run.z, yaw: playerYaw, distance: playerTravel, walking: movement > .001, carrying }, reducedMotion.matches);
     }
-    currentRun = run;
-    currentYaw = yaw;
-    currentPitch = pitch;
+    lastDrawnRun = run;
     const crossings = [run, ...run.pedestrians].map(activeCrossing);
     for (const [x, lamps] of crossingBeacons) {
       for (const lamp of lamps) lamp.emissiveIntensity = crossings.includes(x) ? 1.6 : 0;
@@ -1311,11 +1319,6 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
         sunShadow.needsUpdate = true;
         nextShadowUpdate = now + 80;
       }
-    }
-    // Keep simulation frames running when the native buffer is GPU-bound.
-    if (pendingFrame) {
-      if (gl.clientWaitSync(pendingFrame, 0, 0) === gl.TIMEOUT_EXPIRED) return;
-      gl.deleteSync(pendingFrame);
     }
     stage.render();
     if (limitRenderQueue) {
