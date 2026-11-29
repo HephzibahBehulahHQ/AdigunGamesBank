@@ -2,6 +2,12 @@
 
 ## The Samaritan Road development
 
+The party now rejoins the selected trail, follows its center, and
+pulls aside on arrival. The mount's facing follows the route curve.
+Chrome touch confirmed intermediate steps within 0.1 scene units of
+the roadside-to-ridge trail center and one destination render with
+reduced motion. The close-camera playthrough completed all journeys.
+
 The close-view characters now have belted, folded tunics, shaped
 sleeves and continuous seated-leg silhouettes. The 320 × 568
 Chrome roadside frame was inspected. The close-camera campaign

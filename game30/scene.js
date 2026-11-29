@@ -174,14 +174,29 @@ export function createRoadScene(canvas) {
     if (lastState?.stage === state.stage && lastState.place === state.place && state.elapsed >= lastState.elapsed) return;
     cancelAnimationFrame(walkFrame);
     walkFrame = 0;
-    const endX = x + 3.35, endZ = z + .64;
+    const destination = new THREE.Vector3(x + 3.35, 0, z + .64);
     const start = mount.root.position.clone();
+    start.y = 0;
     const walking = lastState?.stage === state.stage && state.elapsed > lastState.elapsed;
-    if (walking) mount.root.rotation.y = Math.atan2(endX - start.x, endZ - start.z);
+    let path;
+    if (walking) {
+      const [fromX, fromZ] = sites[lastState.place];
+      const from = new THREE.Vector3(fromX, 0, fromZ), to = new THREE.Vector3(x, 0, z);
+      const entry = from.clone().lerp(to, .2), exit = from.clone().lerp(to, .8);
+      path = new THREE.CurvePath();
+      path.add(new THREE.QuadraticBezierCurve3(start, from, entry));
+      path.add(new THREE.LineCurve3(entry, exit));
+      path.add(new THREE.QuadraticBezierCurve3(exit, to, destination));
+    }
+    const position = new THREE.Vector3(), direction = new THREE.Vector3();
     function place(progress) {
-      const stepX = THREE.MathUtils.lerp(start.x, endX, progress);
-      const stepZ = THREE.MathUtils.lerp(start.z, endZ, progress);
-      mount.root.position.set(stepX, hillsideHeight(stepX, stepZ), stepZ);
+      if (path) {
+        path.getPoint(progress, position);
+        path.getTangent(progress, direction);
+        mount.root.rotation.y = Math.atan2(direction.x, direction.z);
+      } else position.copy(destination);
+      position.y = hillsideHeight(position.x, position.z);
+      mount.root.position.copy(position);
       const ease = Math.min(1, progress * 8, (1 - progress) * 8);
       const phase = progress * Math.PI * 6, amplitude = ease * .27;
       mount.stride(phase, amplitude);
@@ -192,7 +207,7 @@ export function createRoadScene(canvas) {
       return;
     }
     const started = performance.now();
-    const duration = THREE.MathUtils.clamp(Math.hypot(endX - start.x, endZ - start.z) * 58, 360, 700);
+    const duration = THREE.MathUtils.clamp(path.getLength() * 61, 550, 950);
     const walk = time => {
       const progress = reducedMotion.matches ? 1 : THREE.MathUtils.clamp((time - started) / duration, 0, 1);
       place(progress);
