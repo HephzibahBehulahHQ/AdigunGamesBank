@@ -126,6 +126,26 @@ test('Cortex Prime switches puzzles and saves a solved stage from its phone stud
   await expect(page.locator('#level')).toHaveText('2');
 });
 
+test('Cortex Prime keeps the current puzzle playable after a WebGL context loss', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto('/game12/');
+  const scene = page.locator('#cortex-scene');
+  await expect(scene).toHaveAttribute('data-renderer', 'WebGL2');
+  await expect(scene).toHaveAttribute('data-resolution', '320x568');
+  const puzzle = page.locator('#puzzle');
+  await expect(puzzle).toHaveClass('studio-sr');
+  await page.getByRole('button', { name: 'Matrix Vault' }).click();
+  await expect(page.locator('#modeTitle')).toHaveText('MATRIX VAULT');
+  const values = (await puzzle.innerText()).match(/\d+/g).map(Number);
+  await scene.evaluate(canvas => canvas.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext());
+  await expect(scene).toBeHidden();
+  await expect(puzzle).not.toHaveClass('studio-sr');
+  const answer = page.getByRole('textbox', { name: 'Your answer' });
+  await answer.fill(String(values[7] + values[1] - values[0]));
+  await answer.press('Enter');
+  await expect(page.locator('#solved')).toHaveText('1');
+});
+
 test('Synapse Sprint displays numbered pulses and saves a keyboard recall', async ({ page }) => {
   await page.addInitScript(() => {
     window.pulses = [];
@@ -133,17 +153,21 @@ test('Synapse Sprint displays numbered pulses and saves a keyboard recall', asyn
       const pulse = document.querySelector('#lights .active');
       const digit = pulse?.textContent;
       if (digit && window.pulses.at(-1)?.element !== pulse) {
-        window.pulses.push({ element: pulse, digit });
+        window.pulses.push({ element: pulse, digit, rendered: document.querySelector('#pulse-scene').dataset.pulse });
       }
     }).observe(document, { subtree: true, attributes: true, childList: true });
   });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/game13/');
+  const pulseScene = page.locator('#pulse-scene');
+  await expect(pulseScene).toHaveAttribute('data-renderer', 'WebGL2');
   await page.getByRole('button', { name: 'Start sequence' }).press('Enter');
   const entry = page.getByRole('textbox', { name: /Recall the sequence/ });
   await expect(entry).toBeEnabled({ timeout: 10000 });
   const digits = await page.evaluate(() => window.pulses.map(pulse => pulse.digit).join(''));
   expect(digits).toMatch(/^[1-6]{3}$/);
+  expect(await page.evaluate(() => window.pulses.map(pulse => pulse.rendered).join(''))).toBe(digits);
+  await expect(pulseScene).toHaveAttribute('data-pulse', '');
   await entry.fill(digits);
   await entry.press('Enter');
   await expect(page.locator('#phase')).toHaveText('Correct');
@@ -152,6 +176,45 @@ test('Synapse Sprint displays numbered pulses and saves a keyboard recall', asyn
   await expect(page.locator('#level')).toHaveText('2');
   await expect(page.locator('#best')).toHaveText('1');
 });
+
+for (const graphics of ['unavailable', 'lost']) {
+  test(`Synapse Sprint preserves the recall round when graphics are ${graphics}`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.addInitScript(mode => {
+      window.recallDigits = [];
+      const positions = new Set();
+      if (mode === 'unavailable') {
+        const getContext = HTMLCanvasElement.prototype.getContext;
+        HTMLCanvasElement.prototype.getContext = function (type, ...args) {
+          return type === 'webgl2' ? null : getContext.call(this, type, ...args);
+        };
+      }
+      new MutationObserver(() => {
+        const cue = document.querySelector('#lights .active');
+        if (cue?.textContent && !positions.has(cue)) {
+          positions.add(cue);
+          window.recallDigits.push(cue.textContent);
+        }
+      }).observe(document, { subtree: true, attributes: true, childList: true });
+    }, graphics);
+    await page.goto('/game13/');
+    const canvas = page.locator('#pulse-scene');
+    if (graphics === 'lost') await expect(canvas).toHaveAttribute('data-renderer', 'WebGL2');
+    await page.getByRole('button', { name: 'Start sequence' }).click();
+    if (graphics === 'lost') {
+      await expect(page.locator('#lights .active')).toBeVisible();
+      await canvas.evaluate(element => element.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext());
+    }
+    await expect(canvas).toBeHidden();
+    const entry = page.getByRole('textbox', { name: /Recall the sequence/ });
+    await expect(entry).toBeEnabled({ timeout: 10000 });
+    const digits = await page.evaluate(() => window.recallDigits.join(''));
+    expect(digits).toMatch(/^[1-6]{3}$/);
+    await entry.fill(digits);
+    await entry.press('Enter');
+    await expect(page.locator('#phase')).toHaveText('Correct');
+  });
+}
 
 test('Billionaire Challenge can bank during feedback and restart without stale answers', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
@@ -284,9 +347,38 @@ test('Casefile interviews a suspect, preserves literal notes and resolves an acc
   await expect(page.locator('#left')).toHaveText('10');
 });
 
+test('Casefile selects matching evidence in 3D and keeps the briefing after graphics loss', async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto('/game19/');
+  const scene = page.locator('#evidence-scene');
+  await expect(scene).toHaveAttribute('data-renderer', 'WebGL2');
+  await expect(scene).toHaveAttribute('data-resolution', '320x568');
+  for (const [id, evidence] of [['gallery', 'blue fiber'], ['station', '03:14'], ['archive', 'still wet']]) {
+    await expect(scene).toHaveAttribute('data-evidence', id);
+    const frame = testInfo.outputPath(`casefile-${id}.png`);
+    await page.screenshot({ path: frame });
+    await testInfo.attach(`casefile-${id}`, { path: frame, contentType: 'image/png' });
+    await page.getByRole('button', { name: 'Inspect evidence' }).press('Enter');
+    await expect(page.locator('#notes-evidence')).toContainText(evidence);
+    await page.keyboard.press('Escape');
+    if (id !== 'archive') {
+      await page.getByRole('button', { name: 'Help' }).click();
+      await page.getByRole('button', { name: 'Next case' }).click();
+    }
+  }
+  await scene.evaluate(canvas => canvas.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext());
+  await expect(scene).toBeHidden();
+  await expect(page.locator('#evidence')).toContainText('still wet');
+  await page.getByRole('button', { name: 'Open case' }).press('Enter');
+  await expect(page.getByRole('textbox', { name: 'Your question' })).toBeVisible();
+});
+
 test('Market Duel selects a stock, settles an order and completes the market', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto('/game20/');
+  const scene = page.locator('#market-scene');
+  await expect(scene).toHaveAttribute('data-renderer', 'WebGL2');
+  await expect(scene).toHaveAttribute('data-resolution', '320x568');
   await page.getByRole('button', { name: 'Open market' }).press('Enter');
   await page.getByRole('button', { name: 'QuantaForge Systems' }).click();
   await page.getByRole('button', { name: 'Trade shares' }).click();
@@ -300,8 +392,13 @@ test('Market Duel selects a stock, settles an order and completes the market', a
   for (let day = 0; day < 30; day++) await page.getByRole('button', { name: 'Next day' }).click();
   await expect(page.locator('#day')).toHaveText('30');
   await expect(page.locator('#end-screen')).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(scene).toHaveAttribute('data-resolution', '390x844');
+  await scene.evaluate(canvas => canvas.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext());
+  await expect(scene).toBeHidden();
   await page.getByRole('button', { name: 'Trade again' }).click();
   await expect(page.locator('#day')).toHaveText('0');
+  await expect(page.locator('#chart')).toBeVisible();
 });
 
 test('Valley of Elah can complete a shield attempt without WebGL', async ({ page }) => {

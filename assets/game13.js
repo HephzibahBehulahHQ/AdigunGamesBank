@@ -1,3 +1,5 @@
+import { createPulseScene } from '../game13/scene.js';
+
 (() => {
   const byId = id => document.getElementById(id);
   const lights = byId("lights");
@@ -10,6 +12,19 @@
   const guide = byId("studio-help");
   const levels = window.HBGameLevels;
   const colors = ["#5af3ef", "#ff70b7", "#ffd166", "#a78bfa", "#8bff8b", "#ff8066"];
+  const canvas = byId("pulse-scene");
+  let visual;
+  try {
+    visual = createPulseScene(canvas, colors);
+    visual.setPulse(null);
+  } catch {
+    canvas.hidden = true;
+  }
+  canvas.addEventListener("stage-lost", () => {
+    visual?.dispose();
+    visual = undefined;
+    canvas.hidden = true;
+  });
   const lengthFor = level => Math.min(16, 3 + Math.floor((level - 1) / 90));
   let sequence = "";
   let best = 0;
@@ -64,6 +79,7 @@
         return;
       }
       const digit = sequence[index];
+      visual?.setPulse(Number(digit));
       const light = lights.children[index];
       light.style.setProperty("--pulse", colors[Number(digit) - 1]);
       light.textContent = digit;
@@ -72,6 +88,7 @@
       setTimeout(() => {
         light.classList.remove("active");
         light.textContent = "";
+        visual?.setPulse(null);
         setTimeout(() => flash(index + 1), Math.max(90, duration * .35));
       }, duration);
     };

@@ -6,6 +6,9 @@ const answer = $("#answer");
 const accusation = $("#accusation");
 const result = $("#end");
 const help = $("#studio-help");
+const canvas = $("#evidence-scene");
+const inspect = $("#inspect-evidence");
+let evidenceScene;
 let caseIndex = 0;
 let investigation;
 let selected;
@@ -29,6 +32,7 @@ function updateQuestions() {
 function showBriefing() {
   investigation = makeCase(caseIndex + 1);
   const { title, scene, evidence, suspects } = investigation.scenario;
+  evidenceScene?.show(investigation.scenario.id);
   $("#case-number").textContent = caseIndex + 1;
   $("#case-title").textContent = title;
   $("#scene").textContent = $("#notes-scene").textContent = scene;
@@ -109,3 +113,17 @@ function nextCase() {
 $("#new").addEventListener("click", nextCase);
 $("#again").addEventListener("click", nextCase);
 showBriefing();
+inspect.addEventListener("click", () => $("#notes").showModal());
+if (window.WebGL2RenderingContext) {
+  import("./scene.js").then(({ createEvidenceScene }) => {
+    canvas.hidden = false;
+    evidenceScene = createEvidenceScene(canvas);
+    evidenceScene.show(investigation.scenario.id);
+    inspect.hidden = false;
+  }).catch(() => { canvas.hidden = true; });
+  canvas.addEventListener("stage-lost", () => {
+    evidenceScene?.dispose();
+    evidenceScene = undefined;
+    canvas.hidden = inspect.hidden = true;
+  });
+}

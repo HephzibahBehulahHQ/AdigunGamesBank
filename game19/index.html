@@ -8,7 +8,9 @@
   <link rel="stylesheet" href="studio.css">
 </head>
 <body>
+<a class="case-skip" href="#case-controls">Skip to case controls</a>
 <main id="studio" class="game-viewport" aria-label="Casefile">
+  <canvas id="evidence-scene" aria-hidden="true" hidden></canvas>
   <section class="case-field" aria-label="Investigation">
     <section id="start">
       <h1 id="case-title"></h1>
@@ -31,7 +33,8 @@
     <button id="notes-open" type="button" aria-label="Case notes" title="Case notes" aria-haspopup="dialog">▤</button>
     <button id="help-open" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
   </div>
-  <div class="case-controls">
+  <button id="inspect-evidence" type="button" aria-haspopup="dialog" hidden>Inspect evidence</button>
+  <div id="case-controls" class="case-controls" tabindex="-1">
     <div id="suspects" aria-label="Interview suspect" hidden></div>
     <button id="begin" type="button">Open case</button>
     <button id="ask" type="submit" form="work" hidden>Ask</button>
