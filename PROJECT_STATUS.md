@@ -9,6 +9,14 @@ switched to the international fixture, kicked off and registered a shot.
 The candidate issued one instanced call for the twelve panels per draw,
 with no WebGL or page errors. This check verifies draw batching.
 
+## World Football match camera candidate
+
+The release candidate adds Broadcast and Player follow to Full pitch.
+Reduced motion uses the fixed full-pitch camera. All 38 football tests
+and the static build passed. Chrome at 1280 × 720 and 390 × 844 verified
+both camera selections, international kickoff, a shot, the reduced-motion
+fallback and zero page scrolling.
+
 ## World Football corner restart production release
 
 [PR #53](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/pull/53)
