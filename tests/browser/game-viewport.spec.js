@@ -263,9 +263,12 @@ test('APEX Strategy applies a driver setup, charts a full race and restarts', as
   await expect(page.getByRole('button', { name: 'Start race' })).toBeVisible();
 });
 
-test('Debate Arena validates arguments, reviews three rounds and starts a new debate', async ({ page }) => {
+test('Debate Arena validates arguments, reviews three rounds and starts a new debate', async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/game18/');
+  const stage = page.locator('#score-stage');
+  await expect(stage).toHaveAttribute('data-renderer', 'WebGL2');
+  await expect(stage).toHaveAttribute('data-resolution', '390x844');
   await page.getByRole('button', { name: 'Begin debate' }).press('Enter');
   const submit = page.getByRole('button', { name: 'Submit argument' });
   await submit.click();
@@ -274,11 +277,18 @@ test('Debate Arena validates arguments, reviews three rounds and starts a new de
     await page.getByRole('textbox', { name: /Your argument/ }).fill('A controlled trial would measure costs, access and quality because all three matter to this decision.');
     await submit.click();
     await expect(page.locator('#round-result')).toContainText('Round ' + round);
+    await expect(stage).toHaveAttribute('data-round', String(round));
     await expect(page.locator('#ai-text')).not.toBeEmpty();
     if (round === 1) {
       await page.keyboard.press('Escape');
+      await page.screenshot({ path: testInfo.outputPath('debate-score-stage.png') });
       await page.getByRole('button', { name: 'Review result' }).press('Enter');
       await expect(page.locator('#result')).toBeVisible();
+    }
+    if (round === 3) {
+      await stage.evaluate(canvas => canvas.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext());
+      await expect(stage).toBeHidden();
+      await expect(page.locator('#player-score')).toContainText('Logic');
     }
     await page.getByRole('button', { name: round === 3 ? 'Final result' : 'Next round' }).click();
   }
