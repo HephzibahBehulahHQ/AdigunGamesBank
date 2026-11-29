@@ -2,6 +2,14 @@
 
 ## Adigun City native 16K color clear
 
+A loopback comparison at `e56abd6` tested keeping every dusk light active
+with `node test-results/adigun-city-native16k-fixed-count.mjs`. Both native
+16K rides arrived without WebGL errors or context loss. Disabling culling
+reduced GPU p95 from 393.3 to 229.1 ms, but raised median from 49.1 to
+181.9 ms. Browser frame interval p95 was still 591.7 ms. Exact culling
+remains in the renderer. The next lighting trial should retain culling
+and avoid paying per-pixel shading costs for out-of-range lights.
+
 On `307521d`, `node test-results/adigun-city-native16k-ride.mjs` completed
 the North Station to Workshop ride in both day and dusk on Windows Chrome
 with Intel Arc 140T / ANGLE D3D11. Both retained 15,360 × 8,640 with no
