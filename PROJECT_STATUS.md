@@ -1,5 +1,14 @@
 # Adigun Game Bank — current project status
 
+## Adigun City cross-district supplies
+
+The ninth authored contract runs from West Depot through the arcade to
+West Warehouse. An endurance meter drains during sprint and recovers
+when sprint is released. The engine completed the route in 54.0 of 66
+seconds through movement inputs. Chrome verified depletion, recovery,
+reload and HUD fit at 320 × 568. The whole route was not browser-tested.
+Static build and all 23 district tests passed.
+
 ## Adigun City verification checkpoint
 
 An accessible live status announces pickup, check-in, inspection state

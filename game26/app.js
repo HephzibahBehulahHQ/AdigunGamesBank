@@ -1,4 +1,4 @@
-import { acceptDistrictContract, CONTRACTS, createDistrictRun, CROSSINGS, DISTRICT, districtCanSprint, districtDeliveryAction, districtShuttleRoutes, districtTarget, districtWalkingRoute, exploreDistrict, interactInDistrict, LANDMARKS, moveInDistrict, nearbyContracts, nearbyLandmark, PARK_BEDS, restoreDistrictContract, restoreDistrictRoam, SHUTTLE_ROUTES, SHUTTLE_STOPS } from './engine.js';
+import { acceptDistrictContract, CONTRACTS, createDistrictRun, CROSSINGS, DISTRICT, districtCanSprint, districtDeliveryAction, districtShuttleRoutes, districtTarget, districtWalkingRoute, exploreDistrict, interactInDistrict, LANDMARKS, moveInDistrict, nearbyContracts, nearbyLandmark, PARK_BEDS, restoreDistrictContract, restoreDistrictRoam, SHUTTLE_ROUTES, SHUTTLE_STOPS, SPRINT_RESERVE } from './engine.js';
 import { createDistrictScene } from './scene.js';
 
 const byId = id => document.getElementById(id);
@@ -90,9 +90,9 @@ function saveProgress() {
   }
   try {
     if (run.mission === 'collect' || run.mission === 'deliver') {
-      const { stop, seconds } = run;
+      const { stop, seconds, stamina } = run;
       const view = boardingView ?? { x: run.x, z: run.z, yaw, pitch };
-      localStorage.setItem(runKey, JSON.stringify({ contract, ...view, stop, seconds }));
+      localStorage.setItem(runKey, JSON.stringify({ contract, ...view, stop, seconds, stamina }));
     } else localStorage.removeItem(runKey);
   } catch {}
 }
@@ -139,6 +139,12 @@ function renderHud() {
   const target = delivery ?? run.waypoint;
   byId('bearing').hidden = byId('distance').hidden = !target;
   byId('clock').hidden = !delivering;
+  byId('stamina').hidden = !delivering || !run.route.endurance;
+  if (delivering && run.route.endurance) {
+    const percent = Math.round(run.stamina / SPRINT_RESERVE * 100);
+    showText('stamina', `⚡ ${percent}%`);
+    byId('stamina').setAttribute('aria-label', `Stamina ${percent}%`);
+  }
   const walkingOnly = !districtCanSprint(run);
   if (sprintButton.disabled !== walkingOnly) {
     sprintButton.disabled = walkingOnly;

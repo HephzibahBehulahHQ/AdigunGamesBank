@@ -16,6 +16,18 @@ test('street traffic and pedestrians advance while the shuttle owns player movem
   assert.equal(run.seconds, 0);
 });
 
+test('endurance deliveries slow to walking pace when sprint stamina is exhausted', () => {
+  const run = createDistrictRun(8);
+  Object.assign(run, { x: DEPOT.x, z: DEPOT.z });
+  assert.ok(interactInDistrict(run));
+  run.stamina = .1;
+  moveInDistrict(run, { x: 0, z: 1, sprint: true }, .2);
+  assert.ok(Math.abs(run.z - DEPOT.z - .95) < 1e-8);
+  assert.equal(run.stamina, 0);
+  moveInDistrict(run, { x: 0, z: 0 }, .2);
+  assert.ok(Math.abs(run.stamina - .14) < 1e-8);
+});
+
 test('warehouse inspection consumes delivery time and restarts if the player leaves', () => {
   const run = createDistrictRun(7);
   Object.assign(run, { x: STATION.x, z: STATION.z, stop: 1, mission: 'deliver' });

@@ -67,6 +67,7 @@ const RADIUS = .4;
 const WALKER_RADIUS = .3;
 const INTERACTION_DISTANCE = 2;
 export const DELIVERY_SECONDS = 42;
+export const SPRINT_RESERVE = 6;
 export const CAR = Object.freeze({ halfLength: 2.15, halfWidth: .92, wheelRadius: .31 });
 const TRAFFIC_EDGE = 77;
 const LOOKAHEAD = 7;
@@ -87,13 +88,15 @@ export const CONTRACTS = Object.freeze([
   { title: 'Northbound glassware', start: { x: 67, z: -39 }, stops: [WORKSHOP, STATION, CLINIC], time: 33, fragile: true,
     instructions: 'Collect the replacement glass at East Workshop. Take the northern street to North Station for inspection, then carry it to the clinic. The glass must travel at walking pace.' },
   { title: 'Warehouse inventory', start: { x: -44, z: -53 }, stops: [WAREHOUSE, STATION, WORKSHOP], time: 32, shuttleLeg: 1, inspectionSeconds: 1.25,
-    instructions: 'Pick up at West Warehouse. Walk or ride to North Station, then stay near the register until inspection finishes. Deliver to East Workshop before time expires.' }
+    instructions: 'Pick up at West Warehouse. Walk or ride to North Station, then stay near the register until inspection finishes. Deliver to East Workshop before time expires.' },
+  { title: 'Cross-district supplies', start: { x: -66, z: 24 }, stops: [DEPOT, ARCADE, WAREHOUSE], time: 66, endurance: true,
+    instructions: 'Collect supplies at West Depot, check in at the arcade and deliver to West Warehouse. Save some sprint stamina for the northern streets. Release sprint to recover while walking or standing.' }
 ].map(route => Object.freeze({ ...route, start: Object.freeze(route.start), stops: Object.freeze(route.stops) })));
 
 export function createDistrictRun(contract = 0) {
   const route = CONTRACTS[contract] ?? CONTRACTS[0];
   return {
-    ...route.start, route, stop: 0, seconds: 0, mission: 'collect',
+    ...route.start, route, stop: 0, seconds: 0, mission: 'collect', stamina: SPRINT_RESERVE,
     pedestrians: [
       { x: -8.4, z: 28.35, direction: 1, distance: 0, pace: 1.32, axis: 'x', min: -10, max: 19 },
       { x: 15.6, z: 31.75, direction: -1, distance: 0, pace: 1.53, axis: 'x', min: -10, max: 19 },
@@ -155,7 +158,7 @@ export function nearbyContracts(run, unlocked) {
 export function acceptDistrictContract(run, contract) {
   const route = CONTRACTS[contract];
   if (!['roam', 'delivered'].includes(run.mission) || !Number.isInteger(contract) || !route) return false;
-  Object.assign(run, { route, stop: 0, seconds: 0, mission: 'collect', waypoint: undefined });
+  Object.assign(run, { route, stop: 0, seconds: 0, mission: 'collect', waypoint: undefined, stamina: SPRINT_RESERVE });
   return true;
 }
 
@@ -188,7 +191,8 @@ export function restoreDistrictContract(run, checkpoint) {
       (checkpoint.stop === 0 && checkpoint.seconds !== 0)) return false;
   Object.assign(run, {
     x: checkpoint.x, z: checkpoint.z, stop: checkpoint.stop, seconds: checkpoint.seconds,
-    mission: checkpoint.stop === 0 ? 'collect' : 'deliver'
+    mission: checkpoint.stop === 0 ? 'collect' : 'deliver',
+    stamina: Number.isFinite(checkpoint.stamina) ? Math.max(0, Math.min(SPRINT_RESERVE, checkpoint.stamina)) : SPRINT_RESERVE
   });
   return true;
 }
@@ -303,7 +307,16 @@ export function moveInDistrict(run, direction, seconds) {
   const length = Math.max(1, Math.hypot(x, z));
   const frameTime = Math.min(seconds, .25);
   const steps = Math.ceil(frameTime / .02);
-  const distance = (sprint && districtCanSprint(run) ? 6 : 3.5) * frameTime / steps;
+  let sprintTime = sprint && districtCanSprint(run) ? frameTime : 0;
+  if (run.mission === 'deliver' && run.route.endurance) {
+    if (sprintTime && (x || z)) {
+      sprintTime = Math.min(sprintTime, run.stamina);
+      run.stamina -= sprintTime;
+    } else if (!sprint) {
+      run.stamina = Math.min(SPRINT_RESERVE, run.stamina + frameTime * .7);
+    }
+  }
+  const distance = (3.5 * frameTime + 2.5 * sprintTime) / steps;
   for (let step = 0; step < steps; step++) {
     if (!run.riding) {
       const nextX = run.x + x / length * distance;
