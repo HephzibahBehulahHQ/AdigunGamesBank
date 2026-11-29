@@ -247,7 +247,7 @@ function updateFootsteps(travel, seconds) {
 }
 
 function syncShuttleSound() {
-  if (!run.riding || !deliverySound || document.hidden || !scene || reducedMotion.matches) {
+  if (!run.riding || !deliverySound || document.hidden || modalOpen() || !scene || reducedMotion.matches) {
     if (shuttleAudio) {
       shuttleAudio.motor.stop();
       shuttleAudio = undefined;
@@ -498,6 +498,7 @@ function finishShuttle() {
   }
   ride = undefined;
   run.riding = run.driving = false;
+  byId('vehicle-speed').hidden = true;
   syncShuttleSound();
   boardingView = undefined;
   run.overhead = false;
@@ -527,6 +528,12 @@ function toggleShuttleView() {
 }
 byId('shuttle-view').addEventListener('click', toggleShuttleView);
 
+function showVehicleSpeed() {
+  const speed = Math.round(Math.abs(run.shuttleSpeed) * 3.6);
+  showText('vehicle-speed', `${run.shuttleSpeed < -.3 ? 'R ' : ''}${speed} km/h`);
+  byId('vehicle-speed').hidden = !run.riding;
+}
+
 function openMap() {
   pressed.clear();
   releaseMouse();
@@ -539,11 +546,11 @@ function openMap() {
   const y = value => view.height / 2 + value * scale;
   const waypoint = run.waypoint;
   const destination = districtTarget(run) ?? waypoint;
-  const route = destination ? districtWalkingRoute(run, destination) : [];
+  const route = destination && !run.driving ? districtWalkingRoute(run, destination) : [];
   const shuttleLeg = run.mission === 'deliver' ? districtShuttleRoutes(run)[0] : undefined;
   const heading = headings[((Math.round(yaw / (Math.PI / 4)) % headings.length) + headings.length) % headings.length];
   const positionSummary = `The cyan arrow marks your position and faces ${heading}.`;
-  byId('waypoint-controls').hidden = run.mission !== 'roam';
+  byId('waypoint-controls').hidden = run.mission !== 'roam' || run.driving;
   waypointSelect.value = waypoint ? String(LANDMARKS.indexOf(waypoint)) : '';
   const routeLength = walkingLength(route);
   const directDistance = destination ? distanceBetween(run, destination) : 0;
@@ -669,7 +676,9 @@ function openMap() {
     ctx.fill();
     ctx.restore();
   }
+  map.returnValue = '';
   map.showModal();
+  syncShuttleSound();
 }
 
 map.addEventListener('close', () => {
@@ -745,6 +754,7 @@ function readGamepad() {
       if (tapped(0)) interact();
       if (run.driving) {
         if (tapped(3)) toggleShuttleView();
+        if (tapped(8)) openMap();
       } else {
         if (tapped(8)) openMap();
         if (tapped(9)) byId('help-open').click();
@@ -789,6 +799,7 @@ function frame(time) {
         }
       }
       scene.draw(run, yaw, pitch);
+      if (run.riding) showVehicleSpeed();
       syncShuttleSound();
       frameRequest = requestAnimationFrame(frame);
       return;
@@ -797,6 +808,7 @@ function frame(time) {
     const right = Number(pressed.has('d')) - Number(pressed.has('a')) || stick(pad?.axes[0]);
     if (run.driving) {
       yaw = driveDistrictVehicle(run, yaw, forward, right, sprint || pressed.has('shift') || pad?.buttons[10]?.pressed, elapsed);
+      showVehicleSpeed();
       byId('interact').disabled = Math.abs(run.shuttleSpeed) >= .3;
       scene.draw(run, yaw, pitch);
       syncShuttleSound();
@@ -921,7 +933,7 @@ addEventListener('keydown', event => {
   if (key === 'f') {
     if (!event.repeat) interact();
   } else if (key === 'm') {
-    if (!event.repeat && !run.driving) openMap();
+    if (!event.repeat) openMap();
   } else if (key === 'home') {
     pitch = 0;
   } else pressed.add(key);
@@ -1082,7 +1094,7 @@ offer.addEventListener('close', () => {
     sprint = false;
     sprintButton.setAttribute('aria-pressed', 'false');
     labelDrivingControls(true);
-    byId('map-open').disabled = byId('help-open').disabled = true;
+    byId('help-open').disabled = true;
     byId('shuttle-view').hidden = false;
     byId('bearing').hidden = byId('distance').hidden = true;
     byId('interact').hidden = byId('interact').disabled = false;

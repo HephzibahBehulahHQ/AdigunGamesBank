@@ -2,6 +2,12 @@
 
 ## Adigun City manual driving
 
+The speed pill follows both driving cameras and marks reverse gear;
+drivers can pause and see their position on the district map. Chrome
+verified a live speed value, frozen position while the map was open,
+and successful braking and exit after closing it. All 36 district
+tests and static build passed.
+
 Lane traffic now queues behind the manual shuttle when it overlaps a
 lane, and pedestrians give its body extra clearance. The engine test
 verified stopping with the bumper gap and resuming once the shuttle
