@@ -63,5 +63,20 @@ canvas before creating the context and labels 16K only when the exact
 buffer is present. On the same Chrome and Intel Arc 140T setup, the normal
 menu entered 15,360 × 8,640, preserved the international fixture and
 retained the exact buffer after kickoff. Returning to standard rendering
-allowed the 3,840 × 2,160 option again. Sustained gameplay performance
-and native 16K production qualification remain open.
+allowed the 3,840 × 2,160 option again.
+
+A follow-up sampled 20 seconds after kickoff per mode in fresh Chrome
+pages, on the same Windows GPU and browser. The revision was
+`0f541cd604a98224e85cb623d7169c1121899e1f`. The viewport was 960 × 600
+and the fixture was international. The game clock advanced from 01:59
+to 01:39 in both samples.
+
+| Actual drawing buffer | Animation callbacks | Median interval | 95th percentile | Worst interval |
+| --- | ---: | ---: | ---: | ---: |
+| 3840 × 2160 | 1,767 | 10.0 ms | 20.0 ms | 488.0 ms |
+| 15360 × 8640 | 287 | 50.6 ms | 198.7 ms | 297.1 ms |
+
+Both retained their exact buffers with zero GL errors or context loss.
+Callbacks measure browser frame pacing, with no synchronous pixel readback
+in the measured loop. The 16K run is too uneven for production play on
+this setup. Longer performance and visual qualification remain open.
