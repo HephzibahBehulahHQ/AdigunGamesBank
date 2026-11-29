@@ -2,6 +2,13 @@
 
 ## The Samaritan Road development
 
+The chapter now renders a route map when WebGL is unavailable or
+lost. Solid and dashed paths distinguish open and closed routes.
+Chrome at 320 × 568 denied graphics at startup and separately forced
+context loss at the ridge. Both cases retained the journey values
+and completed the inn handoff without a page error or scroll. The
+normal three-journey Chrome touch run and three engine tests passed.
+
 The Samaritan now walks beside the mount. The traveler appears seated
 at the roadside, rides after Assist, and dismounts at the inn handoff.
 Chrome verified all three rendered poses and completed the three

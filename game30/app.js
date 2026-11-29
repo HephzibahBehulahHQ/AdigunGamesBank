@@ -1,9 +1,10 @@
-import { advanceJourney, createJourney, JOURNEYS, journeyActions, SITES } from './engine.js';
+import { advanceJourney, createJourney, JOURNEYS, journeyActions, roadClosed, ROADS, SITES } from './engine.js';
 import { campaign } from '../shared/progression.js';
 
 const $ = id => document.getElementById(id);
 const progress = campaign('samaritan-road');
 const canvas = $('road'), help = $('help'), result = $('result');
+const map = $('route-map'), mapContext = map.getContext('2d');
 let state = createJourney(Math.min(JOURNEYS.length, progress.unlocked) - 1);
 let scene;
 const fallback = { road: [24, 68], ridge: [24, 45], shade: [73, 58], ford: [73, 36], inn: [48, 25] };
@@ -19,7 +20,39 @@ const stops = new Map(Object.entries(SITES).map(([id, name]) => {
 }));
 const dock = [...document.querySelectorAll('.dock button')];
 
+function drawRouteMap() {
+  if (!mapContext || !map.clientWidth || !map.clientHeight) return;
+  const width = map.clientWidth, height = map.clientHeight;
+  const density = Math.min(devicePixelRatio, 2);
+  map.width = Math.round(width * density);
+  map.height = Math.round(height * density);
+  mapContext.scale(density, density);
+  const ground = mapContext.createLinearGradient(0, 0, 0, height);
+  ground.addColorStop(0, '#695442');
+  ground.addColorStop(1, '#2e241d');
+  mapContext.fillStyle = ground;
+  mapContext.fillRect(0, 0, width, height);
+  const coordinate = id => {
+    const [x, y] = fallback[id];
+    return [x * width / 100, y * height / 100];
+  };
+  mapContext.lineWidth = 3;
+  mapContext.lineCap = 'round';
+  for (const [from, to] of ROADS) {
+    const closed = roadClosed(state, from, to);
+    mapContext.setLineDash(closed ? [7, 7] : []);
+    mapContext.strokeStyle = closed ? '#dda18a' : '#e5c695';
+    mapContext.beginPath();
+    mapContext.moveTo(...coordinate(from));
+    mapContext.lineTo(...coordinate(to));
+    mapContext.stroke();
+  }
+}
+
 function draw() {
+  map.hidden = Boolean(scene);
+  canvas.hidden = !scene;
+  if (!scene) drawRouteMap();
   const positions = scene?.draw(state) ?? fallback;
   for (const [id, { button }] of stops) {
     const [x, y] = positions[id];
@@ -86,6 +119,7 @@ new ResizeObserver(draw).observe(canvas);
 render();
 if (window.WebGL2RenderingContext) {
   import('./scene.js').then(({ createRoadScene }) => {
+    canvas.hidden = false;
     scene = createRoadScene(canvas);
     draw();
   }).catch(() => { draw(); });

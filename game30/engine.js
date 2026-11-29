@@ -28,6 +28,12 @@ export function createJourney(stage = 0) {
     rested: false, passenger: false, denarii: INN_PAYMENT, phase: 'travel' };
 }
 
+export function roadClosed(state, from, to) {
+  const plan = JOURNEYS[state.stage];
+  return (plan.blockedRidge && (from === 'ridge' || to === 'ridge'))
+    || (state.elapsed < plan.fordOpens && (from === 'ford' || to === 'ford'));
+}
+
 export function journeyActions(state) {
   if (state.phase !== 'travel') return [];
   if (!state.passenger) return [{ id: 'assist', turns: 1, effort: 0 }];
@@ -35,9 +41,8 @@ export function journeyActions(state) {
   const actions = [];
   for (const [from, to, turns, effort] of ROADS) {
     if (state.place !== from && state.place !== to) continue;
-    if (plan.blockedRidge && (from === 'ridge' || to === 'ridge')) continue;
+    if (roadClosed(state, from, to)) continue;
     const destination = state.place === from ? to : from;
-    if (destination === 'ford' && state.elapsed < plan.fordOpens) continue;
     if (state.stamina >= effort) actions.push({ id: destination, turns, effort });
   }
   if (state.place === 'shade' && !state.rested && state.stamina < plan.stamina) {

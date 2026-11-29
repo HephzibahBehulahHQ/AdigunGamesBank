@@ -1,5 +1,5 @@
 import { THREE, box, createStage, cylinder, fitStudioCamera, material } from '../shared/three-stage.js';
-import { JOURNEYS, ROADS } from './engine.js';
+import { JOURNEYS, roadClosed, ROADS } from './engine.js';
 import { makeMount } from './mount.js';
 import { makeTravelers } from './characters.js';
 
@@ -129,8 +129,7 @@ export function createRoadScene(canvas) {
     travelers.arrange(state);
     lastState = state;
     for (const { from, to, track } of roads) {
-      const closed = (plan.blockedRidge && [from, to].includes('ridge'))
-        || (fordClosed && [from, to].includes('ford'));
+      const closed = roadClosed(state, from, to);
       track.material.color.set(closed ? '#8d6359' : '#e1bd8a');
     }
     stage.render();
