@@ -190,6 +190,14 @@ context loss occurred. All 43 district tests and the static build
 passed. The 960 × 540 Chrome entrance frame was inspected again.
 Sustained native 16K remains open.
 
+## Adigun City western shuttle corridor
+
+West Depot and South Plaza now have a bidirectional shuttle along the
+western and southern streets. The route is included in stop signage
+and the district map. Chrome boarded at the Depot, arrived at South
+Plaza and completed the return. All 46 district tests and the static
+build passed. Native 16K for this route is NOT TESTED.
+
 ## Adigun City automatic shuttle pause
 
 On a3e557f, visible Chrome on Intel Arc 140T / ANGLE D3D11 resumed
