@@ -308,6 +308,12 @@ buffer size only for this setup. Sustained interactive 16K remains open.
 
 ## Adigun City free roam
 
+The avenue centerline and each zebra crossing now render in instanced
+batches with their original shapes and shadow flags. Matched Chrome
+viewpoints reported 671 → 586 draw calls at the crossing and 948 → 834
+along the avenue. The crossing capture retained the markings. Build
+and all 26 district tests passed. Frame rate was not measured here.
+
 Instanced the warehouse shutter slats and arcade roof beams without
 changing their materials or shadow flags. Matched Chrome poses reported
 567 → 504 calls at the warehouse and 756 → 689 at the arcade. The

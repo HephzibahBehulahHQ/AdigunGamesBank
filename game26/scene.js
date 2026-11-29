@@ -643,6 +643,31 @@ function districtSky(scene, sun) {
   return { sky, uniforms };
 }
 
+function addAvenueMarkings(scene) {
+  const positions = [];
+  for (let x = -67; x <= 67; x += 6) {
+    if (CROSSINGS.every(crossing => Math.abs(crossing - x) > 2.8)) positions.push(x);
+  }
+  const centerline = new THREE.InstancedMesh(
+    new THREE.BoxGeometry(3, .008, .13), material('#dcd1a7'), positions.length
+  );
+  const transform = new THREE.Matrix4();
+  positions.forEach((x, index) => centerline.setMatrixAt(index, transform.makeTranslation(x, 0, 0)));
+  centerline.castShadow = centerline.receiveShadow = true;
+  scene.add(centerline);
+
+  const stripe = new THREE.BoxGeometry(2.9, .009, .42);
+  const paint = material('#e2d6bf', { roughness: .94 });
+  for (const x of CROSSINGS) {
+    const crosswalk = new THREE.InstancedMesh(stripe, paint, 16);
+    for (let index = 0; index < crosswalk.count; index++) {
+      crosswalk.setMatrixAt(index, transform.makeTranslation(x, .002, -7.5 + index));
+    }
+    crosswalk.castShadow = crosswalk.receiveShadow = true;
+    scene.add(crosswalk);
+  }
+}
+
 function addNorthStreetMarkings(scene) {
   const sections = new Set();
   const markings = [];
@@ -948,9 +973,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     scene.add(light);
     arcadeLights.push({ light, lens: lens.material });
   }
-  for (let x = -67; x <= 67; x += 6) {
-    if (CROSSINGS.every(crossing => Math.abs(crossing - x) > 2.8)) box(scene, [3, .008, .13], [x, 0, 0], '#dcd1a7');
-  }
+  addAvenueMarkings(scene);
   addAvenueSidewalks(scene);
   addNorthStreetMarkings(scene);
   const crossingSigns = crossingSignMap();
@@ -961,9 +984,6 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   for (const x of CROSSINGS) {
     const lamps = [];
     crossingBeacons.set(x, lamps);
-    for (let z = -7.5; z <= 7.5; z += 1) {
-      box(scene, [2.9, .009, .42], [x, .002, z], '#e2d6bf', { roughness: .94 });
-    }
     for (const side of [-1, 1]) {
       streetlights.push(addCrossingStreetlight(scene, x, side));
       const postX = x + side * 1.85, postZ = side * 9.4;
