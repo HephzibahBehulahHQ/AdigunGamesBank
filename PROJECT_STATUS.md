@@ -1,5 +1,13 @@
 # Adigun Game Bank — current project status
 
+## World Football ball-roll candidate
+
+The match ball rotates around the world-space axis perpendicular to
+its travel direction. The regression test verifies two successive
+quarter turns along different axes. All 39 football tests and the
+static build passed. Chrome at 3840 × 2160 verified international
+kickoff and a shot without page or WebGL errors.
+
 ## World Football match-ball candidate
 
 The twelve pentagonal ball panels now share one instanced draw, with
