@@ -2,6 +2,15 @@
 
 ## World Football draft integration
 
+The skinned limbs now use 20 radial segments instead of 32. Across
+22 starting players, the limb meshes drop from 37,752 to 24,024
+vertices and from 67,584 to 42,240 indexed triangles. Forty-seven
+football tests, the static build and Chrome roster and catch renders
+passed. A 12-second visible Arc 140T D3D11 sample held 15,360 × 8,640
+with 1,006 draw calls, GPU median/p95 of 42.8/210.1 ms and callback
+p95 of 333.3 ms. It reported no errors or context loss. The sample
+does not establish a repeatable frame-time improvement or sustained 16K.
+
 The player model now bends a continuous skin mesh through the knee
 and places the sock below the joint. Forty-seven football tests
 passed, including the weighted knee pose and grounded boot. The

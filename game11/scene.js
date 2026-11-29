@@ -43,8 +43,8 @@ function createScalp(head) {
   return scalp;
 }
 
-function tailoredFabric(profile, depth) {
-  const geometry = new THREE.LatheGeometry(profile.map(([radius, y]) => new THREE.Vector2(radius, y)), 32);
+function tailoredFabric(profile, depth, radialSegments = 32) {
+  const geometry = new THREE.LatheGeometry(profile.map(([radius, y]) => new THREE.Vector2(radius, y)), radialSegments);
   geometry.scale(1, 1, depth);
   return geometry;
 }
@@ -52,7 +52,7 @@ function tailoredFabric(profile, depth) {
 const ELBOW_HEIGHT = -.337;
 
 function jointedGeometry(profile, depth, jointHeight, blend) {
-  const geometry = tailoredFabric(profile, depth);
+  const geometry = tailoredFabric(profile, depth, 20);
   const positions = geometry.getAttribute('position');
   const indices = [], weights = [];
   for (let vertex = 0; vertex < positions.count; vertex++) {
