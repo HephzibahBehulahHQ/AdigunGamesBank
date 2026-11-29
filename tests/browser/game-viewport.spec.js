@@ -256,9 +256,25 @@ test('Billionaire Challenge can bank during feedback and restart without stale a
   await expect(page.locator('#best')).toHaveText('£100');
 });
 
-test('APEX Strategy applies a driver setup, charts a full race and restarts', async ({ page }) => {
+test('APEX Strategy renders a 3D circuit, preserves its lap chart and completes a race', async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/game16/');
+  const circuit = page.locator('#race-circuit');
+  await expect(circuit).toHaveAttribute('data-renderer', 'WebGL2');
+  await expect.poll(() => circuit.boundingBox()).toEqual({ x: 0, y: 0, width: 390, height: 844 });
+  await expect.poll(() => circuit.evaluate(canvas => {
+    const gl = canvas.getContext('webgl2');
+    return [gl.drawingBufferWidth, gl.drawingBufferHeight, gl.getError()];
+  })).toEqual([390, 844, 0]);
+  await page.getByRole('button', { name: 'Help', exact: true }).click();
+  await page.getByLabel('Render resolution').selectOption('4k');
+  await expect.poll(() => circuit.evaluate(canvas => {
+    const gl = canvas.getContext('webgl2');
+    return [gl.drawingBufferWidth, gl.drawingBufferHeight, gl.getError()];
+  })).toEqual([3840, 2160, 0]);
+  await page.getByLabel('Render resolution').selectOption('auto');
+  await page.getByRole('button', { name: 'Show lap chart' }).click();
+  await page.keyboard.press('Escape');
   const chart = page.locator('#chart');
   await expect.poll(() => chart.boundingBox()).toEqual({ x: 0, y: 0, width: 390, height: 844 });
   await page.getByRole('button', { name: 'Driver strategy' }).click();
@@ -269,13 +285,45 @@ test('APEX Strategy applies a driver setup, charts a full race and restarts', as
   await page.getByRole('button', { name: 'Race data' }).click();
   await expect(page.locator('#standings tr').filter({ hasText: /HARD/ }).first()).toBeVisible();
   await page.keyboard.press('Escape');
-  for (let lap = 2; lap <= 10; lap++) {
+  await page.getByRole('button', { name: 'Help', exact: true }).click();
+  await page.getByRole('button', { name: 'Replay last lap' }).click();
+  await expect(circuit).toHaveAttribute('data-replaying', 'true');
+  await expect(page.locator('#lap-label')).toHaveText('1/10');
+  await page.getByRole('button', { name: 'Run lap 2', exact: true }).click();
+  await expect(circuit).not.toHaveAttribute('data-replaying', 'true');
+  await page.getByRole('button', { name: 'Help', exact: true }).click();
+  await page.getByRole('button', { name: 'Replay finish straight' }).click();
+  await expect(circuit).toHaveAttribute('data-camera', 'trackside');
+  await page.waitForTimeout(1600);
+  await page.screenshot({ path: testInfo.outputPath('apex-finish-straight.png') });
+  await expect(circuit).not.toHaveAttribute('data-camera', 'trackside');
+  await expect(page.locator('#lap-label')).toHaveText('2/10');
+  for (let lap = 3; lap <= 10; lap++) {
     await page.getByRole('button', { name: 'Run lap ' + lap, exact: true }).click();
   }
   await expect(page.locator('#overlay')).toBeVisible();
   await page.getByRole('button', { name: 'Race again' }).click();
   await expect(page.locator('#lap-label')).toHaveText('0/10');
   await expect(page.getByRole('button', { name: 'Start race' })).toBeVisible();
+});
+
+test('APEX Strategy keeps the strategy controls and timing chart without WebGL', async ({ page }) => {
+  await page.addInitScript(() => {
+    const getContext = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (type, ...args) {
+      return type === 'webgl2' ? null : getContext.call(this, type, ...args);
+    };
+  });
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto('/game16/');
+  await expect(page.locator('#chart')).toBeVisible();
+  await expect(page.locator('#race-circuit')).toBeHidden();
+  await page.getByRole('button', { name: 'Start race' }).click();
+  await expect(page.locator('#lap-label')).toHaveText('1/10');
+  expect(await page.evaluate(() => {
+    scrollTo(100, 100);
+    return [scrollX, scrollY];
+  })).toEqual([0, 0]);
 });
 
 test('Debate Arena validates arguments, reviews three rounds and starts a new debate', async ({ page }, testInfo) => {

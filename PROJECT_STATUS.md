@@ -1,15 +1,21 @@
 # Adigun Game Bank — current project status
 
-## Debate Arena 3D integration
+## Debate Arena 3D production release
 
 [PR #48](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/pull/48)
 displays both sides' rubric results on a WebGL score stage with labeled
 logic, evidence, and rhetoric pairs. Windows Chrome inspected the labeled
 390 × 844 frame. Five focused tests on the combined Casefile and Debate
 Arena candidate passed, covering graphics-loss recovery, both game flows
-and 320px keyboard, reflow, and axe checks. [Candidate CI](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46229292641)
-passed and the conversion merged at `e825d52ef136178f9dd9504b2f3b2c7f1a3f0eb8`.
-Post-merge verification and publication remain pending.
+and 320px keyboard, reflow, and axe checks.
+[Candidate CI](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46229292641)
+passed. Release
+`e825d52ef136178f9dd9504b2f3b2c7f1a3f0eb8` passed
+[main CI](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46230287323)
+and [publication](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46231169062).
+The live studio markup, stylesheet, app script and WebGL scene matched
+the production manifest. Chrome guest play completed three rounds with
+the WebGL score stage at 390 × 844.
 
 ## Casefile 3D production release
 
