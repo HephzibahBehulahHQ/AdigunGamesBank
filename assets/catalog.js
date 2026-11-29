@@ -15,7 +15,7 @@ function render() {
     top.setAttribute('aria-hidden', 'true'); top.append(element('span', game.id.replace('game', '').padStart(2, '0'), 'card-number'));
     const body = element('div', '', 'card-body'), meta = element('div', '', 'card-meta');
     meta.append(element('span', game.genre.toUpperCase()), element('span', game.id === 'game22' ? 'API REQUIRED' : game.rendering.is3D ? '3D BUILD' : 'LEGACY 2D'));
-    const heading = element('h3'), link = element('a', game.title); link.href = game.path; heading.append(link);
+    const heading = element('h3'), link = element('a', game.title); link.href = `#studio?game=${game.id}`; heading.append(link);
     body.append(meta, heading, element('p', game.description));
     const bottom = element('div', '', 'card-bottom');
     bottom.append(element('span', game.status === 'Blocked' ? 'Setup required' : 'Development edition'), element('span', game.status === 'Blocked' ? 'Configure ↗' : 'Play ↗'));

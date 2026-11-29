@@ -2,6 +2,28 @@ import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 const catalog = JSON.parse(readFileSync(new URL('../../data/games.json', import.meta.url)));
 
+test('Game Arena launches and returns in the same tab and honors a preset deep link', async ({ page, context }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const entry = page.getByRole('link', { name: 'Launch Game Arena' });
+  await entry.click();
+  await expect(page).toHaveURL(/#studio$/);
+  await expect(page.locator('#overview')).toBeHidden();
+  await expect(page.locator('#arena-game')).toHaveAttribute('src', /\/game24\/$/);
+  await expect(page.locator('#arena-game').contentFrame().locator('#studio')).toBeVisible();
+  expect(await page.locator('#studio').evaluate(element => {
+    const { width, height } = element.getBoundingClientRect();
+    scrollTo(100, 100);
+    return [width, height, scrollX, scrollY];
+  })).toEqual([390, 844, 0, 0]);
+  expect(context.pages()).toHaveLength(1);
+  await page.getByRole('link', { name: 'Back to Overview' }).click();
+  await expect(entry).toBeFocused();
+  await page.goto('/#studio?game=game3');
+  await expect(page.locator('#arena-game')).toHaveAttribute('src', /\/game3\/$/);
+  await expect(page.locator('#arena-game').contentFrame().locator('#studio')).toBeVisible();
+});
+
 test('catalog filters, search, empty results and persistent accessible theme', async ({ page }) => {
   await page.goto('/'); await expect(page.locator('.game-card')).toHaveCount(catalog.games.length);
   await page.getByRole('button', { name: 'Engineering', exact: true }).click();
