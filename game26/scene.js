@@ -1,5 +1,5 @@
 import { THREE, box, cylinder, createStage, fitStudioCamera, material } from '../shared/three-stage.js';
-import { activeCrossing, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, CROSSINGS, DEPOT, DISTRICT, districtTarget, districtWalkingHeight, LANDMARKS, PARK, PARK_ACCESS, NORTH_CROSSING, PARK_BEDS, SHUTTLE_ROUTES, SHUTTLE_STOPS, STATION, STATION_PLATFORM, STATION_RAMP, WAREHOUSE, WAREHOUSE_PALLETS, WORKSHOP } from './engine.js';
+import { activeCrossing, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, CROSSINGS, DEPOT, DISTRICT, districtTarget, districtWalkingHeight, LANDMARKS, PARK, PARK_ACCESS, NORTH_CROSSING, PARK_BEDS, PLAZA_PAVING, PLAZA_PLANTERS, SOUTH_PLAZA, SHUTTLE_ROUTES, SHUTTLE_STOPS, STATION, STATION_PLATFORM, STATION_RAMP, WAREHOUSE, WAREHOUSE_PALLETS, WORKSHOP } from './engine.js';
 import { makePedestrians } from './pedestrian.js';
 
 function masonryTexture() {
@@ -247,6 +247,7 @@ function addLandmarkSign(scene, landmark, eastArcade = false) {
   const arcade = landmark === ARCADE;
   const x = arcade ? (eastArcade ? 21.7 : -12.7) : landmark.x - side * 2.3;
   const z = landmark === STATION ? -47 : landmark === WAREHOUSE ? -52
+    : landmark === SOUTH_PLAZA ? PLAZA_PAVING.z0 + .6
     : arcade ? ARCADE.z + (eastArcade ? 2.6 : -2.6) : side * 11;
   const ground = avenueWalkingHeight(x, z);
   const post = new THREE.Group();
@@ -916,6 +917,33 @@ function makeCarriedCargo(camera) {
   return { crate, straps };
 }
 
+function addSouthPlaza(scene) {
+  const { x0, x1, z0, z1 } = PLAZA_PAVING;
+  const tile = new THREE.PlaneGeometry(.96, .96);
+  const paving = new THREE.InstancedMesh(tile, material('#958e80', { roughness: .9 }), (x1 - x0) * (z1 - z0));
+  const pose = new THREE.Object3D();
+  pose.rotation.x = -Math.PI / 2;
+  const tint = new THREE.Color();
+  let index = 0;
+  for (let z = z0; z < z1; z++) {
+    for (let x = x0; x < x1; x++) {
+      pose.position.set(x + .5, 0, z + .5);
+      pose.updateMatrix();
+      paving.setMatrixAt(index, pose.matrix);
+      paving.setColorAt(index++, tint.setScalar(.8 + .04 * ((x * x + z * 3) % 5)));
+    }
+  }
+  paving.receiveShadow = true;
+  scene.add(paving);
+  for (const [planterIndex, planter] of PLAZA_PLANTERS.entries()) {
+    const x = (planter.x0 + planter.x1) / 2;
+    const z = (planter.z0 + planter.z1) / 2;
+    box(scene, [3, .47, 3], [x, .235, z], '#898376', { roughness: .86 });
+    box(scene, [2.8, .035, 2.8], [x, .476, z], '#55432f', { roughness: 1 });
+    plantParkTree(scene, { x, z }, planterIndex + 2);
+  }
+}
+
 export function createDistrictScene(canvas, { start16K = false, qualitySelect, status } = {}) {
   const stage = createStage({ canvas, position: [0, 1.66, 0], target: [0, 1.4, 1], start16K, qualitySelect, status, matchViewport: true });
   const { camera, scene } = stage;
@@ -942,6 +970,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   const ground = box(scene, [480, .35, 480], [0, -.185, 0], '#b4b9b7', { map: asphalt, roughness: .98 });
   ground.receiveShadow = true;
   addDistrictHills(scene);
+  addSouthPlaza(scene);
   const stationLights = [];
   let stationSign, warehouseSign;
   DISTRICT.blocks.forEach((block, index) => {

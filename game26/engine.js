@@ -46,14 +46,21 @@ export const STATION = Object.freeze({ name: 'North Station', x: 26, z: -60 });
 export const STATION_PLATFORM = Object.freeze({ x0: 20, x1: 33, z0: -63, z1: -59.6, height: .117 });
 export const STATION_RAMP = Object.freeze({ x0: STATION.x - 1.35, x1: STATION.x + 1.35, endZ: -58.2 });
 export const WAREHOUSE = Object.freeze({ name: 'West Warehouse', x: -44, z: -58 });
+export const SOUTH_PLAZA = Object.freeze({ name: 'South Plaza', x: 5, z: 58 });
+export const PLAZA_PAVING = Object.freeze({ x0: -6, x1: 16, z0: 52, z1: 65 });
+export const PLAZA_PLANTERS = Object.freeze([
+  { x0: -4.5, x1: -1.5, z0: 59, z1: 62 },
+  { x0: 11.5, x1: 14.5, z0: 59, z1: 62 }
+].map(Object.freeze));
 export const WAREHOUSE_PALLETS = Object.freeze([
   { x0: -52, x1: -49.5, z0: -60.5, z1: -58.7 },
   { x0: -38.7, x1: -36, z0: -60.2, z1: -58.35 }
 ].map(Object.freeze));
-const districtSolids = [...DISTRICT.blocks.filter(block => !block.park), ...WAREHOUSE_PALLETS];
-export const LANDMARKS = Object.freeze([DEPOT, CLINIC, WORKSHOP, PARK, ARCADE, STATION, WAREHOUSE]);
+const districtSolids = [...DISTRICT.blocks.filter(block => !block.park), ...WAREHOUSE_PALLETS, ...PLAZA_PLANTERS];
+export const LANDMARKS = Object.freeze([DEPOT, CLINIC, WORKSHOP, PARK, ARCADE, STATION, WAREHOUSE, SOUTH_PLAZA]);
 
 export function districtSurface(x, z) {
+  if (x >= PLAZA_PAVING.x0 && x <= PLAZA_PAVING.x1 && z >= PLAZA_PAVING.z0 && z <= PLAZA_PAVING.z1) return 'paving';
   const mainPath = x >= PARK_ACCESS.x0 && x <= PARK_ACCESS.x1;
   if (mainPath && z >= PARK_ACCESS.z0 && z <= PARK_ACCESS.z1) return 'paving';
   if (x < parkBlock.x0 || x > parkBlock.x1 || z < parkBlock.z0 || z > parkBlock.z1) return 'street';

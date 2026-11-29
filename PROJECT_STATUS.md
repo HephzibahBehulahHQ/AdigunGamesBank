@@ -1,5 +1,14 @@
 # Adigun Game Bank — current project status
 
+## Adigun City South Plaza
+
+South Plaza adds a discoverable destination beyond the arcade with
+instanced paving, two planted beds and a map waypoint. The beds share
+their dimensions with walking collision and route finding. Chrome at
+960 × 540 walked into the plaza, saved its discovery and found it in
+the waypoint selector. The street-level frame was inspected. Static
+build and all 31 district tests passed. Plaza art remains in development.
+
 ## Adigun City crossing queues
 
 The shuttle now checks a pedestrian's projected path before advancing.
