@@ -2,6 +2,13 @@
 
 ## Adigun City South Plaza
 
+Community Supply Transfer adds an eleventh authored contract. It starts
+at South Plaza, checks in at the park and clinic, and finishes at North
+Station within 43 seconds. The final leg offers an optional shuttle.
+Chrome at 680 × 420 completed both check-ins and the shuttle delivery
+in 34.4 seconds on a pre-unlocked contract. Gold is set at 34 seconds
+and is still unverified. All 32 district tests and static build passed.
+
 South Plaza now has a stone fountain basin that blocks direct movement
 and leaves a walkable path on either side. Chrome at 960 × 540 showed
 the fountain on arrival and still saved the plaza discovery. All 32

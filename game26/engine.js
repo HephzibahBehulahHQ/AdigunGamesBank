@@ -117,7 +117,10 @@ export const CONTRACTS = Object.freeze([
     instructions: 'Collect supplies at West Depot, check in at the arcade and deliver to West Warehouse. Save some sprint stamina for the northern streets. Release sprint to recover while walking or standing.' },
   { title: 'Maintenance relay', start: { x: 26, z: -55 }, stops: [STATION, CLINIC, WORKSHOP], time: 26,
     shuttleLegs: Object.freeze([1, 2]),
-    instructions: 'Collect the maintenance kit at North Station and have it signed at the clinic before taking it to East Workshop. Board the shuttle at either handoff or take the street on foot. The clock runs throughout the ride.' }
+    instructions: 'Collect the maintenance kit at North Station and have it signed at the clinic before taking it to East Workshop. Board the shuttle at either handoff or take the street on foot. The clock runs throughout the ride.' },
+  { title: 'Community supply transfer', start: { x: 5, z: 54 }, stops: [SOUTH_PLAZA, PARK, CLINIC, STATION], time: 43,
+    shuttleLegs: Object.freeze([3]), medalTimes: Object.freeze({ gold: 34, silver: 39 }),
+    instructions: 'Collect the sealed supply kit at South Plaza. Approach the park from the south, check in at the park and clinic, then deliver to North Station. The clinic shuttle can carry your kit on the last leg.' }
 ].map(route => Object.freeze({ ...route, start: Object.freeze(route.start), stops: Object.freeze(route.stops) })));
 
 export function createDistrictRun(contract = 0) {
