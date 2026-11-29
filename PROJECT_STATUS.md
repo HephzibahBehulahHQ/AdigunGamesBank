@@ -2,6 +2,11 @@
 
 ## Adigun City North Station road markings
 
+Both pedestrian approaches now use the district's existing two-faced
+crossing signs. An inspected Chrome frame at 960 × 540 showed both
+pictograms and the full zebra crossing. Browser checks in day and dusk,
+the static build and all 28 district tests passed.
+
 The eastbound approach now has a yield line before the zebra crossing.
 The line and zebra stripes share one road-surface mesh. Chrome WebGL2
 captures at 960 × 540 showed both markings by day and at dusk, with no
