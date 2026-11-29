@@ -16,6 +16,12 @@ on Intel Arc 140T with ANGLE D3D11.
 
 ## World Football draft integration
 
+Players now turn through the shortest angle and lean slightly while
+changing direction. Shots hold their facing, and reduced motion
+switches heading immediately. Forty-nine football tests passed,
+including the wraparound turn and grounded boot. The Chrome
+camera/buffer/play test and keeper catch fixture passed.
+
 World Football now uses a 3,855-triangle head beyond the distant
 camera threshold and restores the original 7,748-triangle head for
 close views. The scalp follows the selected mesh and the thresholds

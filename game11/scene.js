@@ -388,7 +388,16 @@ export function buildFootballScene(stage) {
         // Anchor the lower rendered sole at pitch height as the legs bend.
         const lowerSole = Math.min(soleHeight(leftHip, leftKnee), soleHeight(rightHip, rightKnee));
         m.root.position.set(p.x, -lowerSole * m.root.scale.y, p.y);
-        m.root.rotation.y = kick > .35 ? p.kickHeading : Math.atan2(p.facingX, p.facingY);
+        const heading = kick > .35 ? p.kickHeading : Math.atan2(p.facingX, p.facingY);
+        const turn = THREE.MathUtils.euclideanModulo(heading - m.root.rotation.y + Math.PI, 2 * Math.PI) - Math.PI;
+        if (dt > 0 && state.phase === 'live' && kick <= .35 && !reducedMotion && m.facingReady) {
+          m.root.rotation.y += THREE.MathUtils.clamp(turn, -14 * dt, 14 * dt);
+          m.torso.rotation.z = THREE.MathUtils.clamp(turn * .11 * moving, -.12, .12);
+        } else {
+          m.root.rotation.y = heading;
+          m.torso.rotation.z = 0;
+        }
+        m.facingReady = true;
         m.torso.rotation.x = moving * .2 * (1 - kick) + .1 * pose + .22 * ready;
         m.torso.rotation.y = -stride * moving * .14 * (1 - kick);
         m.leftHip.rotation.x = leftHip; m.rightHip.rotation.x = rightHip;

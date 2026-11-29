@@ -78,6 +78,23 @@ test('shooting lifts the striking boot while the support boot stays grounded', (
   assert.equal(kicker.kickTime, 0);
 });
 
+test('live players turn through the shortest angle and reduced motion snaps to heading', () => {
+  const visual = buildFootballScene({ scene: new THREE.Scene() });
+  const match = createMatch(1);
+  startMatch(match);
+  const player = match.players.find(candidate => candidate.id === match.controlledId);
+  const root = visual.playerRoots.find(model => model.userData.playerId === player.id);
+  const face = angle => { player.facingX = Math.sin(angle); player.facingY = Math.cos(angle); };
+  face(2.9);
+  visual.update(match, 0);
+  face(-2.9);
+  visual.update(match, 1 / 60);
+  assert.ok(root.rotation.y > 2.9 && root.rotation.y < 3.2);
+  assert.ok(Math.abs(lowestBootVertex(root)) < .003);
+  visual.update(match, 1 / 60, true);
+  assert.ok(Math.abs(root.rotation.y + 2.9) < 1e-6);
+});
+
 test('running bends the continuous arm meshes independently through the elbows', () => {
   const visual = buildFootballScene({ scene: new THREE.Scene() });
   const match = createMatch(1, 'international');
