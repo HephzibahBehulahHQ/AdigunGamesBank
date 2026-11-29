@@ -15,9 +15,11 @@ for (let game = 1; game <= 24; game++) {
     const main = page.locator('main.game-viewport');
     const studio = (await main.getAttribute('id')) === 'studio';
     const controls = main.locator(studio ? '.studio-dock, .neon-controls, .circuit-controls, .bench-studio-controls, .volt-controls, .tray-controls, .charge-controls, .register-studio-controls, .fuse-controls, .goal-controls, .apex-controls, .football-controls, .cortex-actions, .memory-controls, .quiz-controls, .tactics-controls, .strategy-controls, .pitch-action, .debate-controls, .case-controls, .market-controls, .signal-controls, .arena-controls, .valley-controls' : '.game-console-content');
-    const canvas = main.locator('.game-play-surface > canvas');
+    const surfaces = main.locator('.game-play-surface > canvas');
+    const canvas = game === 21 ? surfaces.and(page.locator('#arena')) : surfaces;
     const dock = main.locator('.game-dock');
     await expect(canvas).toHaveCount(hasStage ? 1 : 0);
+    if (game === 21) await expect(surfaces).toHaveCount(2);
 
     for (const size of sizes) {
       await page.setViewportSize(size);
@@ -30,6 +32,10 @@ for (let game = 1; game <= 24; game++) {
 
       if (hasStage) {
         await expect.poll(() => canvas.boundingBox()).toEqual({ x: 0, y: 0, ...size });
+        if (game === 21) {
+          const terrain = surfaces.and(page.locator('#arena-terrain'));
+          await expect.poll(() => terrain.boundingBox()).toEqual({ x: 0, y: 0, ...size });
+        }
         const unobstructed = await canvas.evaluate(element =>
           document.elementFromPoint(innerWidth * 0.35, innerHeight * 0.45) === element,
         );
