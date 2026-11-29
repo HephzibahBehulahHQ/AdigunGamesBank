@@ -21,6 +21,7 @@ export const CROSSINGS = Object.freeze([-66, 26, 67]);
 export const DEPOT = Object.freeze({ name: 'Depot', x: -66, z: 31 });
 export const WORKSHOP = Object.freeze({ name: 'Workshop', x: 67, z: -32 });
 export const CLINIC = Object.freeze({ name: 'Clinic', x: 26, z: -29 });
+export const PARK = Object.freeze({ name: 'Park', x: 47.5, z: 30.5 });
 const RADIUS = .4;
 const INTERACTION_DISTANCE = 2;
 export const DELIVERY_SECONDS = 42;
@@ -28,11 +29,14 @@ export const CAR = Object.freeze({ halfLength: 2.15, halfWidth: .92 });
 const TRAFFIC_EDGE = 77;
 const LOOKAHEAD = 7;
 
-const CONTRACTS = [
-  { start: { x: -66, z: 20 }, stops: [DEPOT, WORKSHOP], time: DELIVERY_SECONDS },
-  { start: { x: 67, z: -43 }, stops: [WORKSHOP, CLINIC, DEPOT], time: 58 }
-];
-export const contractCount = CONTRACTS.length;
+export const CONTRACTS = Object.freeze([
+  { title: 'Workshop delivery', start: { x: -66, z: 20 }, stops: [DEPOT, WORKSHOP], time: DELIVERY_SECONDS,
+    instructions: 'Pick up at West Depot and deliver to East Workshop before time runs out.' },
+  { title: 'Clinic relay', start: { x: 67, z: -43 }, stops: [WORKSHOP, CLINIC, DEPOT], time: 58,
+    instructions: 'Pick up at East Workshop, stop at the District Clinic, then deliver to West Depot under one deadline.' },
+  { title: 'Park service', start: { x: 26, z: -40 }, stops: [CLINIC, PARK, WORKSHOP], time: 33,
+    instructions: 'Collect supplies at the clinic, stop between the park planters, then return the empty container to the workshop. Use the crossing on the way out.' }
+].map(route => Object.freeze({ ...route, start: Object.freeze(route.start), stops: Object.freeze(route.stops) })));
 
 export function createDistrictRun(contract = 0) {
   const route = CONTRACTS[contract] ?? CONTRACTS[0];

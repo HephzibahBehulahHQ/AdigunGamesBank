@@ -1,4 +1,4 @@
-import { contractCount, createDistrictRun, CROSSINGS, DISTRICT, districtTarget, interactInDistrict, moveInDistrict, PARK_BEDS } from './engine.js';
+import { CONTRACTS, createDistrictRun, CROSSINGS, DISTRICT, districtTarget, interactInDistrict, moveInDistrict, PARK_BEDS } from './engine.js';
 import { createDistrictScene } from './scene.js';
 
 const byId = id => document.getElementById(id);
@@ -10,8 +10,12 @@ const sprintButton = byId('sprint');
 const pressed = new Set();
 const keys = new Set(['w', 'a', 's', 'd', 'q', 'e', 'shift', 'f', 'm']);
 const contractKey = 'adigun-city-contract';
+const routeSelect = byId('contract-select');
 let contract = 0;
-try { contract = localStorage.getItem(contractKey) === '1' ? 1 : 0; } catch {}
+try {
+  const stored = Number(localStorage.getItem(contractKey));
+  if (Number.isInteger(stored) && stored >= 0 && stored < CONTRACTS.length) contract = stored;
+} catch {}
 let unlocked = contract;
 let run = createDistrictRun(contract);
 let yaw = 0, dragging = null, dragX = 0, sprint = false, previousTime;
@@ -87,12 +91,13 @@ function openMap() {
 function conclude(title) {
   pressed.clear();
   byId('result-title').textContent = title;
-  const next = run.mission === 'delivered' && contract + 1 < contractCount;
+  const next = run.mission === 'delivered' && contract + 1 < CONTRACTS.length;
   if (next && unlocked < contract + 1) {
     unlocked = contract + 1;
     try { localStorage.setItem(contractKey, String(unlocked)); } catch {}
   }
   byId('next-contract').hidden = !next;
+  if (next) showText('next-contract', `Start ${CONTRACTS[contract + 1].title.toLowerCase()}`);
   result.returnValue = '';
   result.showModal();
 }
@@ -183,25 +188,30 @@ sprintButton.addEventListener('click', () => {
 });
 byId('help-open').addEventListener('click', () => {
   pressed.clear();
-  showText('route-help', contract === 0
-    ? 'Pick up at West Depot and deliver to East Workshop before time runs out.'
-    : 'Pick up at East Workshop, stop at the District Clinic, then deliver to West Depot. The timer continues through both stops.');
-  const switchRoute = byId('switch-route');
-  switchRoute.hidden = unlocked === 0;
-  switchRoute.textContent = contract === 0 ? 'Restart on clinic relay' : 'Restart on workshop delivery';
+  showText('route-help', run.route.instructions);
+  routeSelect.replaceChildren(...CONTRACTS.map(({ title }, index) => {
+    const option = new Option(title, index, false, index === contract);
+    option.disabled = index > unlocked;
+    return option;
+  }));
+  help.returnValue = '';
   help.showModal();
 });
 function restartContract(nextContract) {
   contract = nextContract;
   run = createDistrictRun(contract);
   yaw = 0;
+  sprint = false;
+  sprintButton.setAttribute('aria-pressed', 'false');
   scene?.draw(run, yaw);
   renderHud();
   canvas.focus();
 }
-byId('switch-route').addEventListener('click', () => {
-  help.close();
-  restartContract(contract === 0 ? unlocked : 0);
+help.addEventListener('close', () => {
+  const selected = Number(routeSelect.value);
+  if (help.returnValue === 'route' && Number.isInteger(selected) && selected >= 0 && selected <= unlocked) {
+    restartContract(selected);
+  }
 });
 result.addEventListener('close', () => {
   restartContract(result.returnValue === 'next' ? contract + 1 : contract);

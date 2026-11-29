@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { CLINIC, createDistrictRun, DEPOT, DISTRICT, districtTarget, interactInDistrict, moveInDistrict, WORKSHOP } from '../game26/engine.js';
+import { CLINIC, createDistrictRun, DEPOT, DISTRICT, districtTarget, interactInDistrict, moveInDistrict, PARK, WORKSHOP } from '../game26/engine.js';
 
 function move(run, x, z, frames) {
   for (let frame = 0; frame < frames; frame++) moveInDistrict(run, { x, z, sprint: true }, .25);
@@ -69,6 +69,25 @@ test('the clinic relay requires both deliveries within a single running deadline
   move(run, 0, 1, 20);
   assert.equal(interactInDistrict(run), true);
   assert.equal(run.mission, 'delivered');
+});
+
+test('park service uses the crossing and both stops before its shorter deadline', () => {
+  const run = createDistrictRun(2);
+  assert.equal(districtTarget(run), CLINIC);
+  move(run, 0, 1, 7);
+  assert.equal(interactInDistrict(run), true);
+  assert.equal(districtTarget(run), PARK);
+  move(run, 0, 1, 24);
+  move(run, 1, 0, 14);
+  move(run, 0, 1, 16);
+  assert.equal(interactInDistrict(run), true);
+  assert.equal(districtTarget(run), WORKSHOP);
+  move(run, 0, -1, 13);
+  move(run, 1, 0, 13);
+  move(run, 0, -1, 29);
+  assert.equal(interactInDistrict(run), true);
+  assert.equal(run.mission, 'delivered');
+  assert.ok(run.seconds < run.route.time);
 });
 
 test('avenue traffic yields to a pedestrian and resumes when the lane clears', () => {
