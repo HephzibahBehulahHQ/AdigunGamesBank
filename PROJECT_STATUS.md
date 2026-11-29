@@ -21,6 +21,12 @@ All 40 district tests and static build passed. Sustained 16K remains open.
 
 ## Adigun City asphalt draw order
 
+The district asphalt now uses a 256 × 256 procedural texture with finer
+aggregate and broader weathering at a consistent scale in both axes.
+Chrome checked daylight and dusk, and the daylight crossing frame was
+inspected. The road checked without errors. Static build and all 40
+district tests passed. No native performance claim for this art change.
+
 Asphalt now receives shadows without casting its own into the sun's
 shadow map. A paired native 16K dusk walk on Intel Arc 140T measured
 126.7 ms median GPU time with the ground caster and 119.5 ms without it.

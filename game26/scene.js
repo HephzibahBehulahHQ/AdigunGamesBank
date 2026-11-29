@@ -189,21 +189,39 @@ function makeBeacon(scene, destination, color) {
 }
 
 function asphaltMap() {
+  const size = 256;
   const sample = document.createElement('canvas');
-  sample.width = sample.height = 128;
+  sample.width = sample.height = size;
   const ctx = sample.getContext('2d');
-  const pixels = ctx.createImageData(128, 128);
+  const pixels = ctx.createImageData(size, size);
   let seed = 4123;
-  for (let offset = 0; offset < pixels.data.length; offset += 4) {
+  function nextGrain() {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-    const shade = 85 + (seed >>> 26);
-    pixels.data.set([shade, shade, shade - 2, 255], offset);
+    return seed / 4294967296;
+  }
+  const patches = Array.from({ length: 64 }, nextGrain);
+  const patchSize = size / 8;
+  function weathering(x, y) {
+    const column = Math.floor(x / patchSize), row = Math.floor(y / patchSize);
+    const u = (x % patchSize) / patchSize, v = (y % patchSize) / patchSize;
+    const dx = u * u * (3 - 2 * u), dy = v * v * (3 - 2 * v);
+    const at = (i, j) => patches[(j % 8) * 8 + i % 8];
+    const near = at(column, row) * (1 - dx) + at(column + 1, row) * dx;
+    const far = at(column, row + 1) * (1 - dx) + at(column + 1, row + 1) * dx;
+    return near * (1 - dy) + far * dy;
+  }
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const aggregate = nextGrain();
+      const shade = 109 + 19 * (weathering(x, y) - .5) + 24 * (aggregate - .5) + (aggregate > .965 ? 16 : 0);
+      pixels.data.set([shade, shade, shade - 2, 255], (y * size + x) * 4);
+    }
   }
   ctx.putImageData(pixels, 0, 0);
   const texture = new THREE.CanvasTexture(sample);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
-  texture.repeat.set(124, 158);
+  texture.repeat.set(120, 120);
   texture.anisotropy = 4;
   return texture;
 }
