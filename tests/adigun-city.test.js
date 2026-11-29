@@ -314,6 +314,18 @@ test('the planted plaza border blocks the beds but leaves its central exit open'
   assert.ok(run.z <= 64.3);
 });
 
+test('walking directions use the planted border opening in both directions', () => {
+  const plaza = { x: 5, z: 58 }, terrace = { x: 5, z: 69 };
+  for (const [start, end] of [[plaza, terrace], [terrace, plaza]]) {
+    const route = districtWalkingRoute(start, end);
+    assert.equal(route.at(-1), end);
+    assert.ok(route.some(({ x, z }) => x > 3 && x < 7.5 && z === 66));
+    const distance = route.slice(1).reduce((length, point, index) =>
+      length + Math.hypot(point.x - route[index].x, point.z - route[index].z), 0);
+    assert.ok(distance <= 17);
+  }
+});
+
 test('a street offer appears only at an unlocked pickup during free roam', () => {
   const run = createDistrictRun(3);
   Object.assign(run, { x: ARCADE.x, z: ARCADE.z });

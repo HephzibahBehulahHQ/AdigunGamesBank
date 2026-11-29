@@ -2,6 +2,12 @@
 
 ## Adigun City Overlook Survey Equipment
 
+Terrace routes now use a one-metre navigation grid so the route can
+turn between the fountain and the planted border. The canonical
+plaza-to-terrace path is 17 m in both directions. Chrome showed an
+18 m walking cue from the survey inspection position and opened the
+route map. All 44 district tests and the static build passed.
+
 The distance pill temporarily shows a named inspection countdown.
 Chrome at 680 × 420 verified cancellation by stepping out of range,
 retry, countdown completion and restoration of route distance.

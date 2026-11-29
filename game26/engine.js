@@ -445,7 +445,12 @@ function openAt(x, z, { traffic, pedestrians, parkedShuttle }) {
 }
 
 export function districtWalkingRoute(start, destination) {
-  const step = 2;
+  // The offset between the fountain and the planted border needs a
+  // finer grid to represent the walkable turn into the terrace.
+  const terraceRoute = [start, destination].some(({ x, z }) =>
+    x >= OVERLOOK_PAVING.x0 && x <= OVERLOOK_PAVING.x1 &&
+    z >= OVERLOOK_PAVING.z0 && z <= OVERLOOK_PAVING.z1);
+  const step = terraceRoute ? 1 : 2;
   const key = (x, z) => `${x},${z}`;
   const gridPoint = ({ x, z }) => {
     const baseX = Math.round(x / step) * step, baseZ = Math.round(z / step) * step;
