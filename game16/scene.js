@@ -2,7 +2,7 @@ import { THREE, box, createStage, cylinder, fitStudioCamera, material } from '..
 
 const track = new THREE.CatmullRomCurve3([
   [-46, -24], [20, -29], [47, -18], [46, 4], [22, 13],
-  [11, 29], [-32, 26], [-48, 10], [-35, -4]
+  [11, 29], [-32, 26], [-50, 11], [-52, -10]
 ].map(([x, z]) => new THREE.Vector3(x, 0, z)), true);
 const finish = .09;
 
@@ -31,18 +31,56 @@ function surface(scene, inner, outer, height, color) {
   return strip;
 }
 
+function bodywork(group, profile, paint) {
+  const rings = 20;
+  const vertices = [], triangles = [];
+  profile.forEach(([x, y, halfWidth, halfHeight], section) => {
+    for (let side = 0; side < rings; side++) {
+      const angle = side / rings * Math.PI * 2;
+      vertices.push(x, y + halfHeight * Math.sin(angle), halfWidth * Math.cos(angle));
+      if (section === profile.length - 1) continue;
+      const a = section * rings + side;
+      const b = section * rings + (side + 1) % rings;
+      triangles.push(a, a + rings, b, b, a + rings, b + rings);
+    }
+  });
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+  geometry.setIndex(triangles);
+  geometry.computeVertexNormals();
+  const shell = new THREE.Mesh(geometry, paint);
+  shell.castShadow = true;
+  group.add(shell);
+}
+
 function makeCar(scene, color) {
   const group = new THREE.Group();
-  const rear = box(group, [2.2, .36, 1.28], [-.38, .48, 0], color, { roughness: .32, metalness: .45 });
-  const nose = box(group, [1.2, .22, .56], [1, .43, 0], color, { roughness: .32, metalness: .45 });
-  const canopy = box(group, [1.04, .34, .67], [-.26, .74, 0], '#15283b', { roughness: .13 });
-  canopy.rotation.z = -.14;
-  const wing = box(group, [.36, .1, 1.68], [-1.4, .9, 0], '#111827');
-  for (const x of [-1.04, .97]) for (const z of [-.75, .75]) {
-    const tyre = cylinder(group, .29, .27, [x, .3, z], '#131821', { roughness: .94 });
-    tyre.rotation.x = Math.PI / 2;
+  bodywork(group, [
+    [-1.55, .46, 0, 0], [-1.35, .47, .31, .16], [-.91, .49, .5, .2],
+    [-.34, .47, .6, .2], [.22, .45, .49, .16], [.57, .44, .29, .14],
+    [1.18, .39, .2, .1], [1.55, .34, 0, 0]
+  ], material(color, { roughness: .31, metalness: .38 }));
+  bodywork(group, [
+    [-1.04, .61, 0, 0], [-.81, .68, .22, .11], [-.45, .72, .32, .19],
+    [-.02, .7, .31, .16], [.31, .62, .18, .07], [.48, .6, 0, 0]
+  ], material('#172c3e', { roughness: .14, metalness: .28 }));
+  for (const [x, y, span] of [[-1.28, .86, 1.64], [1.4, .28, 1.5]]) {
+    const wing = box(group, [.32, .06, span], [x, y, 0], '#141c27');
+    wing.castShadow = true;
+    for (const side of [-1, 1]) {
+      box(group, [.36, .18, .07], [x, y, side * span / 2], color);
+    }
   }
-  for (const part of [rear, nose, canopy, wing]) part.castShadow = true;
+  for (const x of [-1.04, .97]) for (const side of [-1, 1]) {
+    const z = side * .71;
+    const tyre = cylinder(group, .3, .25, [x, .3, z], '#131821', { roughness: .94 });
+    tyre.rotation.x = Math.PI / 2;
+    tyre.castShadow = true;
+    const rim = cylinder(group, .187, .035, [x, .3, z + side * .128], '#8d9ba5', { metalness: .7, roughness: .31 });
+    rim.rotation.x = Math.PI / 2;
+    const hub = cylinder(group, .078, .045, [x, .3, z + side * .147], '#293640');
+    hub.rotation.x = Math.PI / 2;
+  }
   scene.add(group);
   return group;
 }
