@@ -1,4 +1,4 @@
-import { acceptDistrictContract, CONTRACTS, createDistrictRun, CROSSINGS, DISTRICT, districtCanSprint, districtTarget, districtWalkingRoute, exploreDistrict, interactInDistrict, LANDMARKS, moveInDistrict, nearbyContract, nearbyLandmark, PARK_BEDS, restoreDistrictRoam } from './engine.js';
+import { acceptDistrictContract, CONTRACTS, createDistrictRun, CROSSINGS, DISTRICT, districtCanSprint, districtShuttleRoute, districtTarget, districtWalkingRoute, exploreDistrict, interactInDistrict, LANDMARKS, moveInDistrict, nearbyContract, nearbyLandmark, PARK_BEDS, restoreDistrictRoam } from './engine.js';
 import { createDistrictScene } from './scene.js';
 
 const byId = id => document.getElementById(id);
@@ -42,6 +42,8 @@ let yaw = 0, dragging = null, dragX = 0, sprint = false, previousTime;
 let lastTrafficDraw = 0;
 let scene;
 let navigation;
+let ride;
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let savedRoam;
 let nextRoamSave = 0;
 try {
@@ -52,7 +54,7 @@ try {
 const modalOpen = () => help.open || result.open || map.open || offer.open;
 
 function saveRoam() {
-  if (run.mission !== 'roam') return;
+  if (run.mission !== 'roam' || ride) return;
   const data = JSON.stringify({ x: run.x, z: run.z, yaw: yaw % (Math.PI * 2), waypoint: run.waypoint?.name });
   if (data === savedRoam) return;
   try {
@@ -100,8 +102,9 @@ function renderHud() {
     sprintButton.setAttribute('aria-pressed', String(sprint && !walkingOnly));
   }
   const localOffer = nearbyContract(run, unlocked) >= 0;
-  byId('interact').hidden = !delivery && !localOffer;
-  showText('interact', localOffer ? 'Contract' : 'Interact');
+  const localRide = districtShuttleRoute(run).length > 0;
+  byId('interact').hidden = !delivery && !localOffer && !localRide;
+  showText('interact', localRide ? 'Stop' : localOffer ? 'Contract' : 'Interact');
   if (!target) {
     navigation = undefined;
     showText('objective', 'Free roam');
@@ -121,12 +124,16 @@ function showText(id, value) {
 }
 
 function interact() {
-  if (!scene || modalOpen()) return;
+  if (!scene || modalOpen() || ride) return;
   const local = nearbyContract(run, unlocked);
-  if (local >= 0) {
+  const destination = districtShuttleRoute(run).at(-1);
+  if (local >= 0 || destination) {
     pressed.clear();
-    showText('offer-title', CONTRACTS[local].title);
-    showText('offer-brief', CONTRACTS[local].instructions);
+    showText('offer-title', CONTRACTS[local]?.title ?? 'District shuttle');
+    showText('offer-brief', CONTRACTS[local]?.instructions ?? 'Ride across the north district.');
+    byId('offer-accept').hidden = local < 0;
+    byId('offer-ride').hidden = !destination;
+    if (destination) showText('offer-ride', `Ride to ${destination.name}`);
     offer.returnValue = '';
     offer.showModal();
     return;
@@ -135,6 +142,29 @@ function interact() {
   renderHud();
   if (run.mission === 'delivered') conclude('Delivery complete');
   else scene.draw(run, yaw);
+}
+
+function stepShuttle(distance) {
+  while (ride.length) {
+    const next = ride[0], length = distanceBetween(run, next);
+    if (length > 0) yaw = Math.atan2(next.x - run.x, next.z - run.z);
+    if (length > distance) {
+      run.x += (next.x - run.x) * distance / length;
+      run.z += (next.z - run.z) * distance / length;
+      return;
+    }
+    distance -= length;
+    run.x = next.x;
+    run.z = next.z;
+    ride.shift();
+  }
+  ride = undefined;
+  run.riding = false;
+  byId('map-open').disabled = byId('help-open').disabled = false;
+  document.querySelector('.controls').hidden = false;
+  navigation = undefined;
+  saveRoam();
+  renderHud();
 }
 
 function openMap() {
@@ -264,6 +294,12 @@ function frame(time) {
   const elapsed = previousTime === undefined ? 0 : (time - previousTime) / 1000;
   previousTime = time;
   if (!document.hidden && !modalOpen()) {
+    if (ride) {
+      stepShuttle(reducedMotion.matches ? Infinity : Math.min(elapsed, .25) * 10);
+      scene.draw(run, yaw);
+      requestAnimationFrame(frame);
+      return;
+    }
     const forward = Number(pressed.has('w')) - Number(pressed.has('s'));
     const right = Number(pressed.has('d')) - Number(pressed.has('a'));
     const turn = Number(pressed.has('e')) - Number(pressed.has('q'));
@@ -308,7 +344,7 @@ try {
 
 addEventListener('keydown', event => {
   const key = event.key.toLowerCase();
-  if (!keys.has(key) || modalOpen() || event.ctrlKey || event.altKey || event.metaKey) return;
+  if (!keys.has(key) || modalOpen() || ride || event.ctrlKey || event.altKey || event.metaKey) return;
   event.preventDefault();
   if (key === 'f') {
     if (!event.repeat) interact();
@@ -335,7 +371,7 @@ for (const button of document.querySelectorAll('[data-move]')) {
   }
 }
 canvas.addEventListener('pointerdown', event => {
-  if (dragging !== null) return;
+  if (dragging !== null || ride) return;
   dragging = event.pointerId;
   dragX = event.clientX;
   canvas.setPointerCapture(dragging);
@@ -422,6 +458,19 @@ result.addEventListener('close', () => {
 offer.addEventListener('close', () => {
   const local = nearbyContract(run, unlocked);
   if (offer.returnValue === 'accept' && local >= 0) startContract(local);
+  if (offer.returnValue === 'ride') {
+    const route = districtShuttleRoute(run);
+    if (!route.length) return;
+    saveRoam();
+    ride = route;
+    run.riding = true;
+    pressed.clear();
+    byId('map-open').disabled = byId('help-open').disabled = true;
+    document.querySelector('.controls').hidden = true;
+    byId('bearing').hidden = byId('distance').hidden = true;
+    showText('objective', `Shuttle to ${route.at(-1).name}`);
+    canvas.focus();
+  }
 });
 renderHud();
 scene?.draw(run, yaw);

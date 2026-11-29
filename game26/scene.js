@@ -569,9 +569,33 @@ function buildNorthStation(scene, block, masonry) {
   return storefront(scene, { name: 'NORTH STATION', x, z: block.z1 + .022, rotation: 0, color: '#9bc5c8', scale: 1.05 });
 }
 
+function makeShuttleCab(camera) {
+  const cab = new THREE.Group();
+  cab.visible = false;
+  camera.add(cab);
+  box(cab, [2.1, .23, .48], [0, -.61, -.88], '#333b3c', { roughness: .82 });
+  box(cab, [2.02, .04, .13], [0, -.485, -.95], '#7c878a', { metalness: .26 });
+  box(cab, [.48, .16, .12], [.40, -.48, -.79], '#293131', { roughness: .83 });
+  for (const side of [-1, 1]) {
+    const post = box(cab, [.07, 1.08, .095], [side * .69, -.02, -1.02], '#414b4d', { roughness: .78 });
+    post.rotation.z = side * .13;
+  }
+  const wheel = new THREE.Mesh(new THREE.TorusGeometry(.16, .023, 8, 24),
+    new THREE.MeshStandardMaterial({ color: '#25292a', roughness: .78 }));
+  wheel.position.set(.4, -.42, -.68);
+  wheel.rotation.x = -.25;
+  cab.add(wheel);
+  for (const inset of [-.087, 0, .087]) {
+    box(cab, [.046, .047, .012], [.40 + inset, -.454, -.722], '#7bb5b1', { emissive: '#244748', emissiveIntensity: .5 });
+  }
+  return cab;
+}
+
 export function createDistrictScene(canvas) {
   const stage = createStage({ canvas, position: [0, 1.66, 0], target: [0, 1.4, 1] });
   const { camera, scene } = stage;
+  scene.add(camera);
+  const cab = makeShuttleCab(camera);
   scene.background = new THREE.Color('#91aebd');
   scene.fog = new THREE.Fog('#91aebd', 72, 200);
   const { sky, uniforms: skyColors } = districtSky(scene, stage.light);
@@ -704,7 +728,8 @@ export function createDistrictScene(canvas) {
     for (const [x, lamps] of crossingBeacons) {
       for (const lamp of lamps) lamp.emissiveIntensity = crossings.includes(x) ? 1.6 : 0;
     }
-    const waypoint = run.mission === 'roam' ? run.waypoint : undefined;
+    cab.visible = Boolean(run.riding);
+    const waypoint = run.mission === 'roam' && !run.riding ? run.waypoint : undefined;
     const target = districtTarget(run) ?? waypoint;
     if (target) beacon.position.set(target.x, target === PARK || target === STATION ? .15 : .025, target.z);
     beacon.visible = Boolean(waypoint) || run.mission === 'collect' || run.mission === 'deliver';
@@ -719,9 +744,9 @@ export function createDistrictScene(canvas) {
     });
     run.pedestrians.forEach((person, index) => walkers[index].pose(person, reducedMotion.matches));
     const groundHeight = avenueWalkingHeight(run.x, run.z);
-    camera.position.set(run.x, groundHeight + 1.66, run.z);
+    camera.position.set(run.x, groundHeight + (run.riding ? 1.91 : 1.66), run.z);
     sky.position.copy(camera.position);
-    camera.lookAt(run.x + Math.sin(yaw), groundHeight + 1.58, run.z + Math.cos(yaw));
+    camera.lookAt(run.x + Math.sin(yaw), camera.position.y - .08, run.z + Math.cos(yaw));
     fitStudioCamera(camera, canvas, { verticalFov: 61, minimumAspect: .85 });
     stage.render();
   }

@@ -90,6 +90,15 @@ export function nearbyLandmark(run) {
   return LANDMARKS.find(({ x, z }) => Math.hypot(run.x - x, run.z - z) <= INTERACTION_DISTANCE);
 }
 
+const shuttleStops = [STATION, { x: 26, z: -54 }, { x: 67, z: -54 }, WORKSHOP];
+
+export function districtShuttleRoute(run) {
+  const stop = nearbyLandmark(run);
+  if (stop === STATION) return shuttleStops.slice(1);
+  if (stop === WORKSHOP) return shuttleStops.slice(0, -1).reverse();
+  return [];
+}
+
 export function nearbyContract(run, unlocked) {
   const landmark = nearbyLandmark(run);
   if (!landmark) return -1;

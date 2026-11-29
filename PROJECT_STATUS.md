@@ -2,6 +2,13 @@
 
 ## Adigun City free roam
 
+The Free roam shuttle runs between North Station and East Workshop.
+The ride follows the northern streets in a 3D passenger view and skips
+the motion when reduced motion is enabled. The arrival point is saved.
+All 19 district tests passed. Chrome at 390 × 844 completed both legs
+in both motion modes and retained the viewport lock. The cab view was
+inspected.
+
 The district extends to North Station, a sixth discoverable landmark
 and map waypoint. Station Dispatch starts there, checks in at the
 clinic and ends at the park. All 19 district tests passed. Chrome
