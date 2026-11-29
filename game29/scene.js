@@ -133,25 +133,31 @@ function makeRuth(scene) {
   const wool = material('#bca57e', { roughness: 1 });
   const skin = material('#94674d', { roughness: .86 });
   const leather = material('#4b3224', { roughness: .96 });
-  const add = (geometry, finish, x, y, z) => {
+  const waist = new THREE.Group();
+  waist.position.y = .95;
+  root.add(waist);
+  const upper = new THREE.Group();
+  upper.position.y = -.95;
+  waist.add(upper);
+  const add = (geometry, finish, x, y, z, parent = upper) => {
     const part = new THREE.Mesh(geometry, finish);
     part.position.set(x, y, z);
-    root.add(part);
+    parent.add(part);
     return part;
   };
-  const robe = new THREE.LatheGeometry([
-    [.23,.09],[.215,.25],[.183,.46],[.157,.74],[.15,.94],[.168,1.13],
-    [.184,1.28],[.16,1.35],[.078,1.39]
-  ].map(([radius, y]) => new THREE.Vector2(radius, y)), 24).scale(1, 1, .7);
-  add(robe, linen, 0, 0, 0);
-  add(new THREE.TorusGeometry(.153, .021, 7, 24).rotateX(Math.PI / 2).scale(1, 1, .72), leather, 0, .95, 0);
+  const robe = profile => new THREE.LatheGeometry(profile.map(([radius, y]) => new THREE.Vector2(radius, y)), 24).scale(1, 1, .7);
+  add(robe([[.23,.09],[.215,.25],[.183,.46],[.157,.74],[.15,.95]]), linen, 0, 0, 0, root);
+  add(robe([[.15,.92],[.15,.95],[.168,1.13],[.184,1.28],[.16,1.35],[.078,1.39]]), linen, 0, 0, 0);
+  add(new THREE.TorusGeometry(.153, .021, 7, 24).rotateX(Math.PI / 2).scale(1, 1, .72), leather, 0, .95, 0, root);
   const feet = [];
+  let gleaningArm;
   for (const side of [-1, 1]) {
-    feet.push(add(new THREE.SphereGeometry(1, 12, 8).scale(.071, .037, .128), leather, side * .09, .044, .057));
+    feet.push(add(new THREE.SphereGeometry(1, 12, 8).scale(.071, .037, .128), leather, side * .09, .044, .057, root));
     const sleeve = add(new THREE.CapsuleGeometry(.055, .27, 5, 12), linen, side * .19, 1.17, .014);
     sleeve.rotation.z = side * .22;
     const arm = add(new THREE.CapsuleGeometry(.041, .19, 5, 10), skin, side * .22, .99, .09);
     arm.rotation.x = -.66;
+    if (side === -1) gleaningArm = arm;
   }
   const head = new THREE.BufferGeometry();
   head.setAttribute('position', new THREE.Float32BufferAttribute(headMesh.positions, 3));
@@ -171,7 +177,7 @@ function makeRuth(scene) {
       leather, .255, .82 + row * .043, .22);
   }
   const fill = add(new THREE.SphereGeometry(1, 12, 8).scale(.132, .05, .132), material('#dbb370'), .255, .88, .22);
-  return { root, fill, feet };
+  return { root, waist, gleaningArm, fill, feet };
 }
 
 export function createHarvestScene(canvas) {
@@ -220,6 +226,7 @@ export function createHarvestScene(canvas) {
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const destination = new THREE.Vector3();
   let walkFrame = 0;
+  let gleanFrame = 0;
   let lastState;
   function poseFeet(stride) {
     ruth.feet.forEach((foot, index) => {
@@ -230,8 +237,32 @@ export function createHarvestScene(canvas) {
   }
   function draw(state) {
     if (!state) return;
+    const moved = !lastState || state.place !== lastState.place || state.stage !== lastState.stage || state.turn < lastState.turn;
+    const gathered = !moved && state.turn === lastState.turn + 1 && state.basket > lastState.basket;
+    if (moved || gathered) {
+      cancelAnimationFrame(gleanFrame);
+      ruth.waist.rotation.x = 0;
+      ruth.gleaningArm.rotation.x = -.66;
+      if (gathered && !reducedMotion.matches) {
+        let started;
+        const glean = time => {
+          if (walkFrame && !reducedMotion.matches) {
+            gleanFrame = requestAnimationFrame(glean);
+            return;
+          }
+          started ??= time;
+          const progress = reducedMotion.matches ? 1 : Math.min(1, (time - started) / 480);
+          const reach = Math.sin(Math.PI * progress) ** 2;
+          ruth.waist.rotation.x = reach * .72;
+          ruth.gleaningArm.rotation.x = -.66 - reach * .30;
+          stage.render();
+          gleanFrame = progress < 1 ? requestAnimationFrame(glean) : 0;
+        };
+        gleanFrame = requestAnimationFrame(glean);
+      }
+    }
     const [x, z] = sites[state.place];
-    if (!lastState || state.place !== lastState.place || state.stage !== lastState.stage || state.turn < lastState.turn) {
+    if (moved) {
       cancelAnimationFrame(walkFrame);
       walkFrame = 0;
       destination.set(x + 2.55, .05, z + 1.5);
@@ -287,6 +318,7 @@ export function createHarvestScene(canvas) {
   resize.observe(canvas);
   return { draw, dispose() {
     cancelAnimationFrame(walkFrame);
+    cancelAnimationFrame(gleanFrame);
     resize.disconnect();
     stage.dispose();
     pasture.dispose();

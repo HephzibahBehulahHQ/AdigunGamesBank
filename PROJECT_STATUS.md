@@ -2,6 +2,11 @@
 
 ## Ruth at the Harvest progression
 
+Ruth now bends and reaches when she gathers grain. The gesture waits
+for walking to finish and is skipped in reduced-motion mode. All five
+engine tests passed. Chrome at 320 × 568 verified the bend and return
+to standing, the reduced-motion bypass and all four touch harvests.
+
 Ruth now animates between field stops. Reduced-motion preference
 moves her directly to the destination. The 320 × 568 Chrome touch
 fixture observed 45 renders with intermediate positions for the
