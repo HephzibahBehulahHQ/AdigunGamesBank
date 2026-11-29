@@ -117,3 +117,26 @@ test('cars approach marked crossings at a yield when someone waits at the curb',
   move(run, 0, -1, 2);
   assert.ok(car.speed > 0);
 });
+
+test('traffic following decisions are independent of vehicle iteration order', () => {
+  const update = reverse => {
+    const run = createDistrictRun();
+    const [follower, leader] = run.traffic;
+    follower.x = 0;
+    leader.x = 6.99;
+    if (reverse) run.traffic.reverse();
+    moveInDistrict(run, { x: 0, z: 0 }, .01);
+    return { ...follower };
+  };
+  const forward = update(false);
+  assert.equal(forward.braking, true);
+  assert.deepEqual(update(true), forward);
+});
+
+test('avenue traffic retains its remaining travel through the loop boundary', () => {
+  const run = createDistrictRun();
+  const car = run.traffic[0];
+  car.x = 76.98;
+  moveInDistrict(run, { x: 0, z: 0 }, .01);
+  assert.ok(Math.abs(car.x - (-76.94)) < 1e-9);
+});

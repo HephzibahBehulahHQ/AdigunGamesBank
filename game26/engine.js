@@ -83,10 +83,12 @@ function stepTraffic(run, seconds) {
     const yielding = (crossing && ahead > 0 && ahead < LOOKAHEAD) ||
       (crossingAhead > 0 && crossingAhead < 10);
     car.braking = yielding || following;
+  }
+  for (const car of run.traffic) {
     const acceleration = car.braking ? -10 : 2.6;
     car.speed = Math.max(0, Math.min(8, car.speed + acceleration * seconds));
     car.x += car.speed * car.direction * seconds;
-    if (Math.abs(car.x) > TRAFFIC_EDGE) car.x = -TRAFFIC_EDGE * car.direction;
+    if (Math.abs(car.x) > TRAFFIC_EDGE) car.x -= 2 * TRAFFIC_EDGE * car.direction;
   }
 }
 
