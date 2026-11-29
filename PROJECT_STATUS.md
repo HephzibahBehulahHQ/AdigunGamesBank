@@ -192,10 +192,16 @@ Sustained native 16K remains open.
 
 ## Adigun City outskirts
 
+On 6124103, four 8-second fixed dusk passes compared the field
+texture at 15,360 × 8,640 on Intel Arc 140T / Chrome ANGLE D3D11.
+GPU medians were 22.5 and 22.9 ms without the map and 22.2 and
+22.6 ms with it. No WebGL errors, context loss or disjoint queries
+occurred. This view showed no measurable median cost. Active native
+16K frame delivery remains unverified.
+
 The outskirts and western verge share an original field texture with
 world-space alignment. Inspected the east boundary in Chrome WebGL2.
-All 47 district tests and the static build passed. Native 16K timing
-for the texture change is NOT TESTED.
+All 47 district tests and the static build passed.
 
 The terrain outside the district now uses continuous field colors
 between the road edge and hills. Inspected the east-facing boundary
