@@ -97,6 +97,23 @@ test('North Station boarding is on a raised platform beside the level street', (
   assert.equal(districtWalkingHeight(26, 10), avenueWalkingHeight(26, 10));
 });
 
+test('northbound glassware requires inspection and can expire at the register', () => {
+  const run = createDistrictRun(6);
+  Object.assign(run, { x: STATION.x, z: STATION.z, stop: 1, mission: 'deliver' });
+  assert.ok(interactInDistrict(run));
+  for (let frame = 0; frame < 7; frame++) moveInDistrict(run, { x: 0, z: 0 }, .25);
+  assert.equal(districtTarget(run), STATION);
+  moveInDistrict(run, { x: 0, z: 0 }, .25);
+  assert.equal(districtTarget(run), CLINIC);
+
+  Object.assign(run, { stop: 1, seconds: run.route.time - 1 });
+  assert.ok(interactInDistrict(run));
+  for (let frame = 0; frame < 4; frame++) moveInDistrict(run, { x: 0, z: 0 }, .25);
+  assert.equal(run.mission, 'expired');
+  assert.equal(run.inspection, 0);
+  assert.equal(run.stop, 1);
+});
+
 test('clinic glassware limits sprint input to walking pace after pickup', () => {
   const run = createDistrictRun(4);
   const sprintNorth = { x: 0, z: -1, sprint: true };

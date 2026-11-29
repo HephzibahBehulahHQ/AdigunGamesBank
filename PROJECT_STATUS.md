@@ -1,5 +1,13 @@
 # Adigun Game Bank — current project status
 
+## Adigun City Northbound Glassware
+
+North Station now requires a two-second glassware inspection within the
+existing delivery deadline. The engine checks verify that the clinic stays
+locked until inspection clears and the delivery can expire at the register.
+`node --test tests/adigun-city.test.js` passed all 28 tests and
+`node scripts/build.mjs` passed. Full browser playthrough remains unverified.
+
 ## Adigun City cross-district supplies
 
 Cross-district Supplies now awards Gold at 54 seconds, Silver at 60,
