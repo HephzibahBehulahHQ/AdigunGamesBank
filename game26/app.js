@@ -262,6 +262,16 @@ function enterFreeRoam() {
   scene?.draw(run, yaw);
   canvas.focus();
 }
+function startContract(nextContract) {
+  if (!acceptDistrictContract(run, nextContract)) {
+    restartContract(nextContract);
+    return;
+  }
+  contract = nextContract;
+  renderHud();
+  scene?.draw(run, yaw);
+  canvas.focus();
+}
 help.addEventListener('close', () => {
   if (help.returnValue === 'explore') {
     enterFreeRoam();
@@ -269,12 +279,7 @@ help.addEventListener('close', () => {
   }
   const selected = Number(routeSelect.value);
   if (help.returnValue === 'route' && Number.isInteger(selected) && selected >= 0 && selected <= unlocked) {
-    if (acceptDistrictContract(run, selected)) {
-      contract = selected;
-      renderHud();
-      scene?.draw(run, yaw);
-      canvas.focus();
-    } else restartContract(selected);
+    startContract(selected);
   }
 });
 result.addEventListener('close', () => {
@@ -282,7 +287,8 @@ result.addEventListener('close', () => {
     enterFreeRoam();
     return;
   }
-  restartContract(result.returnValue === 'next' ? contract + 1 : contract);
+  if (result.returnValue === 'next') startContract(contract + 1);
+  else restartContract(contract);
 });
 renderHud();
 scene?.draw(run, yaw);

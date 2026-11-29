@@ -72,6 +72,13 @@ test('the delivery is reachable by walking the connected streets', () => {
   assert.ok(Math.hypot(run.x - WORKSHOP.x, run.z - WORKSHOP.z) <= 2);
   assert.equal(interactInDistrict(run), true);
   assert.equal(run.mission, 'delivered');
+  const { x, z } = run;
+  assert.equal(acceptDistrictContract(run, 1), true);
+  assert.deepEqual([run.x, run.z], [x, z]);
+  assert.equal(run.seconds, 0);
+  assert.equal(districtTarget(run), WORKSHOP);
+  assert.equal(interactInDistrict(run), true);
+  assert.equal(districtTarget(run), CLINIC);
 });
 
 test('the delivery clock expires even when standing still', () => {

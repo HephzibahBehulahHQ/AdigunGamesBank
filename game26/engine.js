@@ -70,7 +70,7 @@ export function exploreDistrict(run) {
 
 export function acceptDistrictContract(run, contract) {
   const route = CONTRACTS[contract];
-  if (run.mission !== 'roam' || !Number.isInteger(contract) || !route) return false;
+  if (!['roam', 'delivered'].includes(run.mission) || !Number.isInteger(contract) || !route) return false;
   Object.assign(run, { route, stop: 0, seconds: 0, mission: 'collect', waypoint: undefined });
   return true;
 }

@@ -7,6 +7,10 @@ position and facing direction and leaves traffic running. The delivery
 timer still begins at pickup. Twelve district tests passed. Chrome at
 320 × 568 confirmed the identical player marker before and after
 accepting the workshop delivery.
+The next-contract action after delivery now uses the same in-place
+transition. The district suite verified workshop delivery followed by
+clinic-relay pickup from the same location. The Chrome check covered
+in-place acceptance from Free roam.
 
 Players can explore without a deadline from Help or the delivery result.
 Free roam retains position and traffic, and the map shows the player
