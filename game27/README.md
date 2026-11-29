@@ -1,0 +1,30 @@
+# Samson: The Midnight Ascent
+
+This Bible Chronicles development chapter adapts the gate-carrying episode
+in [Judges 16:1–3, World English Bible Classic](https://ebible.org/eng-web/JDG16.htm).
+The 92-metre course, fatigue, and balancing actions are original gameplay.
+The chapter includes no Scripture quotations or invented character dialogue.
+
+Serve the repository root and open `/game27/`. Select **Start ascent**,
+then use **Pace** to advance and **Brace** to counter the gate’s lean.
+The sliders support touch, pointer and keyboard input. Lower pace to
+recover strength before the steep sections. Help and Pause stop the
+simulation clock.
+
+The original WebGL 2 gate and terrain respond to the simulation. Each of
+four trail sections changes grade and cross-slope. Faster movement adds
+fatigue and increases the force pushing the gate off balance. A drop
+ends the attempt and reaching the summit clears it. The HUD and controls
+remain usable without the WebGL view.
+
+Run `node --test tests/samson-gate.test.js` for the full ascent and failure
+checks. Local Windows Chrome checks at 320 × 568 covered viewport lock,
+WebGL initialization, touch start and pause, keyboard pace, failure
+and retry. At 800 × 600, an automated Chrome run adjusted the actual
+Pace and Brace inputs from the visible lean and fatigue values. It reached
+92/92 metres in 83.0 seconds with zero WebGL or page errors at development
+revision `3a0cc433fbf6690fdca50af4e11a9eadc0785cbf`. Physical touch,
+manual summit completion and assistive-technology play remain untested.
+
+The chapter remains outside the public catalog while its environment,
+character presentation and progression are in development.

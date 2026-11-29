@@ -1,5 +1,5 @@
 import { THREE, box, createStage, fitStudioCamera } from '../shared/three-stage.js';
-import { TRAIL } from './engine.js';
+import { TRAIL, trailSection } from './engine.js';
 
 function altitude(distance) {
   let start = 0, height = 0;
@@ -21,9 +21,11 @@ export function createTrailScene(canvas) {
   const columns = [-92, -26, -5, -2.4, 2.4, 5, 26, 92];
   for (let row = 0; row <= 65; row++) {
     const z = row * 2 - 14;
+    const camber = trailSection(z).camber;
     columns.forEach((x, col) => {
       const shoulder = Math.abs(x) > 2.4 ? Math.sin(z / 8 + col * 2.4) * Math.min(Math.abs(x) / 6, 4) : 0;
-      vertices.push(x, altitude(z) + shoulder, z);
+      const crossSlope = Math.max(-2.4, Math.min(2.4, x)) * camber * .18;
+      vertices.push(x, altitude(z) + crossSlope + shoulder, z);
       if (row > 0 && col > 0) {
         const index = row * columns.length + col;
         const above = index - columns.length;
@@ -41,7 +43,7 @@ export function createTrailScene(canvas) {
   for (let distance = 3; distance <= 90; distance += 6) {
     const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(.66, 0),
       new THREE.MeshStandardMaterial({ color: '#5d5147', roughness: 1 }));
-    rock.position.set(distance % 4 ? -3.3 : 3.5, altitude(distance) + .2, distance);
+    rock.position.set(distance % 12 === 3 ? -3.3 : 3.5, altitude(distance) + .2, distance);
     rock.rotation.y = distance * .83;
     rock.scale.set(1.4, .8, 1);
     scene.add(rock);
