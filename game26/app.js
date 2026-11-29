@@ -12,7 +12,8 @@ const quality = byId('quality');
 const map = byId('district-map');
 const sprintButton = byId('sprint');
 const pressed = new Set();
-const keys = new Set(['w', 'a', 's', 'd', 'q', 'e', 'shift', 'f', 'm']);
+const keys = new Set(['w', 'a', 's', 'd', 'q', 'e', 'arrowup', 'arrowdown', 'home', 'shift', 'f', 'm']);
+const clampPitch = angle => Math.max(-1.1, Math.min(1.1, angle));
 const contractKey = 'adigun-city-contract';
 const bestTimesKey = 'adigun-city-best-times';
 const discoveriesKey = 'adigun-city-discoveries';
@@ -390,7 +391,9 @@ function frame(time) {
     const forward = Number(pressed.has('w')) - Number(pressed.has('s'));
     const right = Number(pressed.has('d')) - Number(pressed.has('a'));
     const turn = Number(pressed.has('e')) - Number(pressed.has('q'));
+    const tilt = Number(pressed.has('arrowup')) - Number(pressed.has('arrowdown'));
     yaw -= turn * Math.min(elapsed, .25) * 1.6;
+    pitch = clampPitch(pitch + tilt * Math.min(elapsed, .25) * 1.4);
     moveInDistrict(run, {
       x: forward * Math.sin(yaw) - right * Math.cos(yaw),
       z: forward * Math.cos(yaw) + right * Math.sin(yaw),
@@ -402,7 +405,7 @@ function frame(time) {
       try { localStorage.setItem(discoveriesKey, JSON.stringify([...discoveries])); } catch {}
     }
     renderHud();
-    if (forward || right || turn || time - lastTrafficDraw >= 33) {
+    if (forward || right || turn || tilt || time - lastTrafficDraw >= 33) {
       scene.draw(run, yaw, pitch);
       lastTrafficDraw = time;
     }
@@ -449,6 +452,8 @@ addEventListener('keydown', event => {
     if (!event.repeat) interact();
   } else if (key === 'm') {
     if (!event.repeat) openMap();
+  } else if (key === 'home') {
+    pitch = 0;
   } else pressed.add(key);
 });
 addEventListener('keyup', event => pressed.delete(event.key.toLowerCase()));
@@ -479,7 +484,7 @@ canvas.addEventListener('pointerdown', event => {
 canvas.addEventListener('pointermove', event => {
   if (event.pointerId !== dragging || !scene) return;
   yaw -= (event.clientX - dragX) * .008;
-  pitch = Math.max(-1.1, Math.min(1.1, pitch + (event.clientY - dragY) * .006));
+  pitch = clampPitch(pitch + (event.clientY - dragY) * .006);
   dragX = event.clientX;
   dragY = event.clientY;
   renderHud();

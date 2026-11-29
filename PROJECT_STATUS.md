@@ -147,6 +147,10 @@ buffer size only for this setup. Sustained interactive 16K remains open.
 
 ## Adigun City free roam
 
+Up and Down arrows control vertical look and Home levels the view.
+Chrome verified distinct up/down render samples and an exact match to
+the original horizon sample after Home. The build and 21 tests passed.
+
 Dragging the scene now changes elevation as well as heading. The shuttle
 keeps its level passenger framing. Chrome at 960 × 540 verified upward
 touch drag, downward mouse drag, stable viewport and no WebGL errors.
