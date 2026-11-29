@@ -88,6 +88,17 @@ without them. The first ride in each browser session had GPU p95 above
 730 ms and the second below 140 ms. This comparison did not show a
 consistent cost from the rooftop batches. Sustained 16K remains open.
 
+## Adigun City native 16K sky profiling
+
+Visible Chrome on Intel Arc 140T / ANGLE D3D11 ran four 12-second dusk
+walks at 15,360 × 8,640 on base 8fc7077. An alternating comparison of
+the existing sky shader and a multiplication-based equivalent for
+the sun haze exponent measured GPU medians of 122.3, 118.4, 134.4,
+and 126.3 ms. Walk distances differed during warmup, and the later
+runs with similar distances showed no gain. The sky shader stays
+as shipped on the branch. No WebGL errors or context loss were
+observed. Sustained 16K remains open.
+
 ## Adigun City native 16K render queue
 
 At `da134bb`, a loopback shader trial checked point and spot light range
