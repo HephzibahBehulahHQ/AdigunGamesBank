@@ -51,22 +51,33 @@ function tailoredFabric(profile, depth) {
 
 const ELBOW_HEIGHT = -.337;
 
-function playerArmGeometry() {
-  const geometry = tailoredFabric([
-    [0,-.619],[.026,-.613],[.029,-.584],[.033,-.549],[.043,-.467],
-    [.05,-.406],[.049,-.371],[.046,ELBOW_HEIGHT],[.049,-.303],
-    [.054,-.27],[.057,-.22],[.065,-.145],[.067,-.071],[0,-.056]
-  ], .98);
+function jointedGeometry(profile, depth, jointHeight, blend) {
+  const geometry = tailoredFabric(profile, depth);
   const positions = geometry.getAttribute('position');
   const indices = [], weights = [];
   for (let vertex = 0; vertex < positions.count; vertex++) {
-    const elbowWeight = THREE.MathUtils.smoothstep(ELBOW_HEIGHT - positions.getY(vertex), -.065, .065);
+    const lowerWeight = THREE.MathUtils.smoothstep(jointHeight - positions.getY(vertex), -blend, blend);
     indices.push(0, 1, 0, 0);
-    weights.push(1 - elbowWeight, elbowWeight, 0, 0);
+    weights.push(1 - lowerWeight, lowerWeight, 0, 0);
   }
   geometry.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(indices, 4));
   geometry.setAttribute('skinWeight', new THREE.Float32BufferAttribute(weights, 4));
   return geometry;
+}
+
+function bindLimb(parent, geometry, skin, jointHeight, radius, name, jointName) {
+  const mesh = new THREE.SkinnedMesh(geometry, skin);
+  mesh.name = name;
+  mesh.castShadow = mesh.receiveShadow = true;
+  mesh.boundingSphere = new THREE.Sphere(new THREE.Vector3(), radius);
+  const upper = new THREE.Bone(), lower = new THREE.Bone();
+  lower.name = jointName;
+  lower.position.y = jointHeight;
+  upper.add(lower);
+  mesh.add(upper);
+  mesh.bind(new THREE.Skeleton([upper, lower]));
+  parent.add(mesh);
+  return lower;
 }
 
 function createJerseyNumberMap(number, background) {
@@ -205,9 +216,13 @@ export function buildFootballScene(stage) {
     waist: tailoredFabric([[0,.773],[.17,.776],[.204,.825],[.208,.897],[.184,.936],[0,.937]], .68),
     sleeve: tailoredFabric([[0,-.174],[.066,-.173],[.071,-.164],[.076,-.116],[.081,-.048],[.079,.004],[.069,.042],[.047,.067],[0,.075]], .90),
     cuff: tailoredFabric([[.083,-.202],[.093,-.207],[.099,-.201],[.101,-.175],[.104,-.038],[.105,.042],[0,.045]], 1.06),
-    thigh: tailoredFabric([[0,-.402],[.059,-.392],[.073,-.357],[.076,-.299],[.087,-.19],[.093,-.075],[.086,.038],[0,.045]], 1.03),
-    shin: tailoredFabric([[0,-.387],[.043,-.373],[.048,-.321],[.058,-.214],[.073,-.119],[.069,-.05],[.065,.027],[0,.034]], 1.08),
-    arm: playerArmGeometry(),
+    leg: jointedGeometry([[0,-.514],[.066,-.506],[.067,-.467],[.064,-.435],[.061,-.404],
+      [.062,-LEG.thigh],[.07,-.336],[.076,-.299],[.087,-.19],[.093,-.075],[.086,.038],[0,.045]], 1.03, -LEG.thigh, .073),
+    sock: tailoredFabric([[0,-.387],[.043,-.373],[.048,-.321],[.058,-.214],[.073,-.119],
+      [.071,-.083],[.068,-.071],[.062,-.072]], 1.08),
+    arm: jointedGeometry([[0,-.619],[.026,-.613],[.029,-.584],[.033,-.549],[.043,-.467],
+      [.05,-.406],[.049,-.371],[.046,ELBOW_HEIGHT],[.049,-.303],
+      [.054,-.27],[.057,-.22],[.065,-.145],[.067,-.071],[0,-.056]], .98, ELBOW_HEIGHT, .065),
     hand: new THREE.SphereGeometry(1, 16, 10).scale(.037, .065, .024),
     glove: tailoredFabric([[0,-.071],[.026,-.068],[.042,-.046],[.044,-.012],[.038,.032],[.035,.06],[0,.064]], .72),
     gloveCuff: tailoredFabric([[.034,-.022],[.039,-.018],[.039,.022],[.035,.026]], .90),
@@ -526,26 +541,14 @@ function makePlayer(face, kitGeometry, team, number, keeper = number === 1) {
   const glovePalm = material('#e3e2d7', { roughness: .82, metalness: 0 });
   for(const sign of [-1,1]) {
     const hip=new THREE.Group();hip.position.set(sign*0.115,LEG.hipHeight,0);root.add(hip);hips.push(hip);
-    mesh(hip,kitGeometry.thigh,skin,[0,0,0]);
     mesh(hip,kitGeometry.cuff,shorts,[0,0,0]);
-    const knee=new THREE.Group();knee.position.y=-LEG.thigh;hip.add(knee);knees.push(knee);
-    mesh(knee,kitGeometry.shin,sock,[0,0,0]);
+    const knee = bindLimb(hip, kitGeometry.leg, skin, -LEG.thigh, .53, 'leg-skin', 'knee-joint');
+    knees.push(knee);
+    mesh(knee,kitGeometry.sock,sock,[0,0,0]);
     mesh(knee,kitGeometry.boot,boot,[0,-LEG.shin,LEG.toeOffset]).name = 'football-boot';
     const arm=new THREE.Group();arm.position.set(sign*.217,1.406,0);upperBody.add(arm);arms.push(arm);
     mesh(arm,kitGeometry.sleeve,kit,[0,0,0]);
-    const armSkin = new THREE.SkinnedMesh(kitGeometry.arm, skin);
-    armSkin.name = 'arm-skin';
-    armSkin.castShadow = armSkin.receiveShadow = true;
-    // All vertices remain within this shoulder-centred bound as the elbow bends.
-    armSkin.boundingSphere = new THREE.Sphere(new THREE.Vector3(), .63);
-    const upperArm = new THREE.Bone();
-    const elbow = new THREE.Bone();
-    elbow.name = 'elbow-joint';
-    elbow.position.y = ELBOW_HEIGHT;
-    upperArm.add(elbow);
-    armSkin.add(upperArm);
-    armSkin.bind(new THREE.Skeleton([upperArm, elbow]));
-    arm.add(armSkin);
+    const elbow = bindLimb(arm, kitGeometry.arm, skin, ELBOW_HEIGHT, .63, 'arm-skin', 'elbow-joint');
     elbows.push(elbow);
     const hand = mesh(elbow,kitGeometry.hand,skin,[0,-.278,.006]);
     hand.name = 'player-hand';

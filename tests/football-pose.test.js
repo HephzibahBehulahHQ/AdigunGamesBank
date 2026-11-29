@@ -92,6 +92,28 @@ test('running bends the continuous arm meshes independently through the elbows',
   assert.ok(elbows.every(elbow => elbow.rotation.x === -.27));
 });
 
+test('the crouching keeper bends a continuous skin mesh through each knee', () => {
+  const visual = buildFootballScene({ scene: new THREE.Scene() });
+  const match = createMatch(1, 'international');
+  const keeper = match.players.find(player => player.id === 'h1');
+  const root = visual.playerRoots.find(model => model.userData.playerId === keeper.id);
+  const leg = root.getObjectByName('leg-skin');
+  const knee = leg.getObjectByName('knee-joint');
+  const positions = leg.geometry.getAttribute('position');
+  const posedVertex = () => {
+    root.updateMatrixWorld(true);
+    return leg.applyBoneTransform(0, new THREE.Vector3().fromBufferAttribute(positions, 0));
+  };
+  startMatch(match);
+  visual.update(match, 0);
+  const standing = posedVertex();
+  Object.assign(match.ball, { owner: null, x: keeper.x + 4, y: keeper.y });
+  visual.update(match, 0);
+  assert.ok(knee.rotation.x > .75);
+  assert.ok(posedVertex().distanceTo(standing) > .08);
+  assert.ok(Math.abs(lowestBootVertex(root)) < .003);
+});
+
 test('the live goalkeeper lowers into a grounded stance as a loose ball approaches', () => {
   const visual = buildFootballScene({ scene: new THREE.Scene() });
   const match = createMatch(1, 'international');

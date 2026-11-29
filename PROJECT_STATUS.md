@@ -2,6 +2,12 @@
 
 ## World Football draft integration
 
+The player model now bends a continuous skin mesh through the knee
+and places the sock below the joint. Forty-seven football tests
+passed, including the weighted knee pose and grounded boot. The
+static build and Chrome roster and keeper catch renders passed.
+Sustained 16K was not remeasured for this revision.
+
 Draft `a7d403a9793e833a0434bb1cd7e1fc38a1e489ea` uses continuous
 skinned arms and corrected shorts hems. All 46 football tests passed.
 Chrome rendered the roster and keeper catch without WebGL errors and
