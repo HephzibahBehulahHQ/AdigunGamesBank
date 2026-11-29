@@ -192,6 +192,13 @@ Sustained native 16K remains open.
 
 ## Adigun City automatic shuttle pause
 
+On a3e557f, visible Chrome on Intel Arc 140T / ANGLE D3D11 resumed
+a timed ride after reload at 15,360 × 8,640 and completed Workshop
+Service Dispatch in 20.8 seconds. A separate Chromium test seeded an
+off-route transit point and verified recovery at the boarding stop
+with its original clock, followed by successful reboarding.
+Sustained native 16K frame delivery remains unverified.
+
 Free-roam shuttle rides now restore their destination, route position,
 camera mode and walking waypoint after reload. Chrome verified the
 Clinic to South Plaza ride, overhead view, preserved South Overlook
