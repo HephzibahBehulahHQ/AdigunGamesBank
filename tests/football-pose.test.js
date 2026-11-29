@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { THREE } from '../shared/three-stage.js';
-import { createMatch, startMatch, stepMatch } from '../game11/engine.js';
+import { createMatch, KICK_POSE_SECONDS, shootBall, startMatch, stepMatch } from '../game11/engine.js';
 import { buildFootballScene } from '../game11/scene.js';
 
 function lowestBootVertex(root) {
@@ -33,4 +33,22 @@ test('the lower boot stays at pitch height through the standing and sprint poses
       stepMatch(run, { x: 1, sprint: true }, 1 / 60);
     }
   }
+});
+
+test('shooting lifts the striking boot while the support boot stays grounded', () => {
+  const visual = buildFootballScene({ scene: new THREE.Scene() });
+  const match = createMatch(1);
+  startMatch(match);
+  const kicker = match.players.find(player => player.id === match.controlledId);
+  const root = visual.playerRoots.find(model => model.userData.playerId === kicker.id);
+  assert.equal(shootBall(match), true);
+  assert.equal(kicker.kickTime, KICK_POSE_SECONDS);
+  visual.update(match, 0);
+  const boots = [];
+  root.traverse(mesh => { if (mesh.name === 'football-boot') boots.push(mesh); });
+  assert.equal(boots.length, 2);
+  assert.ok(boots[1].getWorldPosition(new THREE.Vector3()).y - boots[0].getWorldPosition(new THREE.Vector3()).y > .09);
+  assert.ok(Math.abs(lowestBootVertex(root)) < .003);
+  for (let frame = 0; frame < 30; frame++) stepMatch(match, {}, 1 / 60);
+  assert.equal(kicker.kickTime, 0);
 });

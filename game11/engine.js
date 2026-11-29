@@ -2,6 +2,7 @@ import { LEVEL_COUNT, tierFor, validLevel } from '../shared/progression.js';
 import { FIELD, activePlayer, attackingDirection, inPenaltyArea, offsideSnapshot, tackleDecision } from './rules.js';
 
 export { FIELD };
+export const KICK_POSE_SECONDS = .34;
 const HALF = FIELD.length / 2, SIDE = FIELD.width / 2, DT = 1 / 60;
 const FORMATION = [[-48,0],[-33,-25],[-36,-9],[-36,9],[-33,25],[-18,-20],[-22,0],[-18,20],[-8,-23],[-6,0],[-8,23]];
 const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
@@ -34,7 +35,7 @@ export function createMatch(level = 1, competition = 'club') {
     id: `${team === 0 ? 'h' : 'a'}${i + 1}`, team, number: i + 1, slot: i + 1, keeper: i === 0,
     baseX: x, baseY: y, x: team === 0 ? x : -x, y: team === 0 ? y : -y,
     vx: 0, vy: 0, facingX: team === 0 ? 1 : -1, facingY: 0, stamina: 1,
-    cooldown: 0, decision: i * 0.07, running: 0, active: true, yellowCards: 0, redCard: false, throwTime: 0
+    cooldown: 0, decision: i * 0.07, running: 0, active: true, yellowCards: 0, redCard: false, throwTime: 0, kickTime: 0
   })));
   const match = {
     config, players, controlledId: 'h10', phase: 'ready', pausedFrom: null,
@@ -60,7 +61,7 @@ function prepareKickoff(s, team) {
   s.offside = s.restartKick = s.restartTouch = null;
   for (const p of s.players.filter(activePlayer)) {
     const sign = p.team === 0 ? 1 : -1;
-    p.x = p.baseX * sign; p.y = p.baseY * sign; p.vx = p.vy = 0; p.cooldown = 0;
+    p.x = p.baseX * sign; p.y = p.baseY * sign; p.vx = p.vy = 0; p.cooldown = 0; p.kickTime = 0;
   }
   const available = teamPlayers(s, team);
   const taker = available.find(p => p.slot === 10) || available.find(p => !p.keeper) || available[0];
@@ -100,6 +101,8 @@ function release(s, p, target, speed, lift) {
   b.z = throwing ? 1.8 : FIELD.ballRadius + 0.04;
   b.vx = direction.x * speed; b.vy = direction.y * speed; b.vz = lift;
   if (throwing) { b.vz = 3.1; p.throwTime = 0.6; }
+  p.kickTime = throwing ? 0 : KICK_POSE_SECONDS;
+  p.kickHeading = Math.atan2(direction.x, direction.y);
   b.lastTouch = p.team; b.ignoreId = p.id; b.ignoreTime = 0.38; p.cooldown = 0.6;
   p.facingX = direction.x; p.facingY = direction.y;
   return true;
@@ -235,7 +238,7 @@ function applyQueuedSubstitutions(s) {
     if (subs.lastWindow[q.team] !== s.restartSerial) { subs.windows[q.team]++; subs.lastWindow[q.team] = s.restartSerial; }
     incoming.used = true;
     const replacement = { ...outgoing, id: incoming.id, number: incoming.number, stamina: 1,
-      yellowCards: 0, redCard: false, cooldown: 0, vx: 0, vy: 0, throwTime: 0 };
+      yellowCards: 0, redCard: false, cooldown: 0, vx: 0, vy: 0, throwTime: 0, kickTime: 0 };
     subs.departed.push({ ...outgoing, active: false });
     s.players[index] = replacement; subs.used[q.team]++; s.stats.substitutions[q.team]++;
     if (s.controlledId === outgoing.id) s.controlledId = replacement.id;
@@ -291,7 +294,7 @@ function restart(s, team, x, y, type, reason = '') {
   if (type === 'Corner') { x = Math.sign(x) * (HALF - 0.4); y = Math.sign(y) * (SIDE - 0.4); }
   if (type === 'Indirect free kick' && x * sign > HALF - 5.5 && Math.abs(y) < 9.16) x = sign * (HALF - 5.5);
   for (const p of s.players.filter(activePlayer)) {
-    p.vx = p.vy = 0; p.cooldown = 0;
+    p.vx = p.vy = 0; p.cooldown = 0; p.kickTime = 0;
     if (p.id === taker.id) continue;
     if (type === 'Penalty') {
       if (p.team !== team && p.keeper) { p.x = sign * HALF; p.y = 0; }
@@ -427,6 +430,7 @@ function tick(s, input, dt) {
   for (const p of s.players.filter(activePlayer)) {
     p.cooldown = Math.max(0, p.cooldown - dt);
     p.throwTime = Math.max(0, p.throwTime - dt);
+    p.kickTime = Math.max(0, p.kickTime - dt);
     if (p.id === controlled.id) {
       const dx = clamp(Number(input.x) || 0, -1, 1), dy = clamp(Number(input.y) || 0, -1, 1);
       const sprinting = input.sprint && p.stamina > 0.05 && (dx || dy);

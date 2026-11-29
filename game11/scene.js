@@ -1,5 +1,5 @@
 import { THREE, material, box, cylinder, line3 } from '../shared/three-stage.js';
-import { FIELD } from './engine.js';
+import { FIELD, KICK_POSE_SECONDS } from './engine.js';
 import headMesh from './player-head.json' with { type: 'json' };
 
 const LEG = Object.freeze({ hipHeight: .84, thigh: .37, shin: .37, toeOffset: .055, bootHeight: .048, bootLength: .145 });
@@ -137,17 +137,21 @@ export function buildFootballScene(stage) {
         m.kit.color.set(p.keeper ? (p.team === 0 ? '#D4AF37' : '#22D3EE') : shirts[p.team]);
         const moving = state.phase === 'live' ? Math.min(1, speed / 4.8) * (reducedMotion ? .6 : 1) : 0;
         const stride = Math.sin(p.running * 3.1);
-        const swing = stride * .65 * moving;
-        const leftKnee = Math.max(0, -stride) * .85 * moving;
-        const rightKnee = Math.max(0, stride) * .85 * moving;
+        const kick = state.phase === 'live' ? Math.min(1, p.kickTime / KICK_POSE_SECONDS) : 0;
+        const pose = kick * (reducedMotion ? .55 : 1);
+        const swing = stride * .65 * moving * (1 - kick);
+        const leftHip = swing + .13 * pose, rightHip = -swing - .92 * pose;
+        const leftKnee = Math.max(0, -stride) * .85 * moving * (1 - kick) + .08 * pose;
+        const rightKnee = Math.max(0, stride) * .85 * moving * (1 - kick) + .19 * pose;
         // Anchor the lower rendered sole at pitch height as the legs bend.
-        const lowerSole = Math.min(soleHeight(swing, leftKnee), soleHeight(-swing, rightKnee));
+        const lowerSole = Math.min(soleHeight(leftHip, leftKnee), soleHeight(rightHip, rightKnee));
         m.root.position.set(p.x, -lowerSole, p.y);
-        m.root.rotation.y = Math.atan2(p.facingX, p.facingY);
-        m.leftHip.rotation.x = swing; m.rightHip.rotation.x = -swing;
+        m.root.rotation.y = kick > .35 ? p.kickHeading : Math.atan2(p.facingX, p.facingY);
+        m.leftHip.rotation.x = leftHip; m.rightHip.rotation.x = rightHip;
         m.leftKnee.rotation.x = leftKnee;
         m.rightKnee.rotation.x = rightKnee;
-        m.leftArm.rotation.x = -swing * 0.8; m.rightArm.rotation.x = swing * 0.8;
+        m.leftArm.rotation.x = -swing * .8 + .32 * pose;
+        m.rightArm.rotation.x = swing * .8 - .28 * pose;
         if (p.throwTime > 0 || (state.restartKick?.type === 'Throw-in' && state.restartKick.takerId === p.id)) {
           m.leftArm.rotation.x = m.rightArm.rotation.x = -2.8;
           m.leftArm.rotation.z = 0.15; m.rightArm.rotation.z = -0.15;

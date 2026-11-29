@@ -114,6 +114,8 @@ test('direct throw-in reception is exempt; the receiving player’s next kick cr
   const taker = get(s, s.restartKick.takerId), receiver = s.players.find(p => p.team === 0 && p.id !== taker.id && !p.keeper);
   Object.assign(receiver, { x: 30, y: 15, cooldown: 0 });
   assert.equal(passBall(s, receiver.id, taker.id), true);
+  assert.equal(taker.kickTime, 0);
+  assert.ok(taker.throwTime > 0);
   assert.equal(s.offside.exempt, true); assert.deepEqual(s.offside.candidates, []); assert.equal(s.ball.z, 1.8);
   looseAt(s, receiver.x, receiver.y); stepMatch(s, {}, 1 / 60);
   assert.equal(s.ball.owner, receiver.id); assert.equal(s.stats.offsides[0], 0);
