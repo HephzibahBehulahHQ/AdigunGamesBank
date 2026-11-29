@@ -66,6 +66,12 @@ on Intel Arc 140T with ANGLE D3D11.
 
 ## World Football draft integration
 
+Integrated the automatic buffer change from main `8546cc9`. The static
+build passed. Chrome touch verified 780 × 1688 in portrait, 1688 × 780
+after rotation, and explicit 3840 × 2160. A separate Chrome session
+verified kickoff, a shot, pause and resume with the 15,360 × 8,640
+native buffer and low-latency context still active.
+
 At `951ba39`, desktop Chrome on Intel Arc 140T accepted the native
 16K option from the match guide, switched to Player follow, recorded a
 keyboard shot, froze the clock on pause and advanced it on resume. The
@@ -427,6 +433,14 @@ filtering produced 149 and 109 callbacks, median 58.1 and 58.3 ms, and
 p95 183.4 and 199.8 ms. All four trials completed with zero GL errors
 and no context loss. The results did not show a consistent improvement
 in slow frames, so the candidate retains PCF filtering.
+
+## World Football automatic portrait buffer candidate
+
+Automatic rendering now sizes the drawing buffer to the visible game
+viewport. Chrome touch at device pixel ratio 2 verified 780 × 1688 in
+portrait and 1688 × 780 after rotation. The explicit 4K mode returned
+3840 × 2160, and the player-follow camera, kickoff and a shot worked
+without WebGL errors or page scrolling. The static build passed.
 
 ## World Football corner restart production release
 

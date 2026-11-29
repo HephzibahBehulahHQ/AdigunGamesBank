@@ -16,7 +16,7 @@ const initialLevel = Number.isInteger(requestedLevel) && requestedLevel >= 1 && 
 let match = createMatch(initialLevel, competition), queued = {}, touchSprint = false, lastTime = null, lastUI = -1, lastTactical = -1, lastEvent = -1, lastRoster = -1, recorded = false;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let lastStillFrame = '';
-const stage = createStage({canvas,qualitySelect:$('quality'),status:$('render-status'),position:[0,58,65],target:[0,0,0],start16K:requested16K,onResize:() => { lastStillFrame = ''; }});
+const stage = createStage({canvas,qualitySelect:$('quality'),status:$('render-status'),position:[0,58,65],target:[0,0,0],matchViewport:true,start16K:requested16K,onResize:() => { lastStillFrame = ''; }});
 const renderMode = $('render-mode');
 renderMode.textContent = requested16K ? 'Return to standard rendering' : 'Try native 16K';
 const visual = buildFootballScene(stage), raycaster = new THREE.Raycaster();
