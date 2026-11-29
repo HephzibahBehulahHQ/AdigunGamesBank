@@ -685,6 +685,7 @@ function addNorthStreetMarkings(scene) {
         const fraction = distance / length;
         const x = from.x + fraction * (to.x - from.x);
         const z = from.z + fraction * (to.z - from.z);
+        if (Math.abs(z) <= AVENUE_WALK.outerEdge + 1 && Math.abs(x) <= DISTRICT.halfWidth) continue;
         for (const edge of [-roadHalfWidth, roadHalfWidth]) {
           markings.push({ x: x + Math.cos(yaw) * edge, z: z - Math.sin(yaw) * edge, yaw });
         }

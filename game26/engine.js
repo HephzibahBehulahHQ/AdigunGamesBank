@@ -161,13 +161,15 @@ export function nearbyLandmark(run) {
 const northJunction = { x: 26, z: -54 };
 const eastJunction = { x: 67, z: -54 };
 const westJunction = { x: -44, z: -54 };
+const southJunction = { x: 26, z: SOUTH_PLAZA.z };
 export const SHUTTLE_ROUTES = Object.freeze([
   [STATION, northJunction, eastJunction, WORKSHOP],
   [STATION, northJunction, CLINIC],
   [WORKSHOP, eastJunction, northJunction, CLINIC],
   [WAREHOUSE, westJunction, northJunction, STATION],
   [WAREHOUSE, westJunction, northJunction, CLINIC],
-  [WAREHOUSE, westJunction, northJunction, eastJunction, WORKSHOP]
+  [WAREHOUSE, westJunction, northJunction, eastJunction, WORKSHOP],
+  [CLINIC, southJunction, SOUTH_PLAZA]
 ].map(Object.freeze));
 export const SHUTTLE_STOPS = Object.freeze([...new Set(SHUTTLE_ROUTES.flatMap(route => [route[0], route.at(-1)]))]);
 

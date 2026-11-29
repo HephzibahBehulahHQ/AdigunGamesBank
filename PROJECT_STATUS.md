@@ -2,6 +2,11 @@
 
 ## Adigun City South Plaza
 
+South Plaza and the clinic now have a bidirectional shuttle across the
+avenue. The plaza has a boarding sign and the map shows the route.
+Chrome at 960 × 540 boarded both ways in free roam and verified both
+saved arrivals. Static build and all 32 district tests passed.
+
 The fountain now plays a synthesized water loop within 19 metres. It
 pans with the player's view, fades with distance and stops on mute.
 Instrumented Chrome verified pan and shutdown for both fountain and
