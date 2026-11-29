@@ -90,6 +90,12 @@ the Chrome viewport frame was inspected. The samples reported no
 WebGL errors, context losses or timing disjoints. Sustained 16K remains
 unverified.
 
+An additional 30-second sample from `82068c7` used Chrome ANGLE Vulkan
+1.4.335 on the Arc 140T. Low-latency mode was active at 15,360 × 8,640.
+GPU median/p95 was 34.0/47.3 ms over 447 samples and callback p95 was
+183.3 ms. There were no timer disjoints, context losses or WebGL errors.
+This backend also fell short of sustained native 16K on this adapter.
+
 Integrated main through `594d07f`. Missing camera settings now default
 to Full pitch. The draft retains native 16K, its goalkeeper catch and
 the still-frame rendering behavior. All 62 football and resilience
