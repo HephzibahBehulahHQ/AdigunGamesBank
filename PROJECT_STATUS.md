@@ -2,6 +2,14 @@
 
 ## Adigun City manual driving
 
+On `0b1b1b9`, visible Chrome / ANGLE D3D11 completed the full clinic
+trial through simulated standard-gamepad input at native 15,360 × 8,640.
+The timed route finished in 13.0 seconds by day and 26.3 seconds at dusk.
+An earlier fixed keyboard-input run overshot the turn and did not finish.
+The passing test used steering corrections based on observed heading.
+These runs establish route completion in both light modes, with sustained
+performance and physical input latency still unqualified.
+
 The clinic trial now opens a results dialog with the recorded time,
 personal best and a retry from the original South Plaza starting point.
 Chrome passed the full keyboard drive, verified the results, retried at
