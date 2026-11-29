@@ -121,6 +121,13 @@ test('running bends the continuous arm meshes independently through the elbows',
   assert.ok(elbows.every(elbow => elbow.rotation.x < standingFlex - .45));
   assert.ok(Math.abs(elbows[0].rotation.x - elbows[1].rotation.x) > .25);
   assert.ok(wristPosition().distanceTo(standingWrist) > .12);
+  const torso = root.getObjectByName('torso-pivot');
+  const runLean = torso.rotation.x;
+  player.vx = 8;
+  visual.update(match, 0);
+  assert.ok(torso.rotation.x > runLean + .1);
+  visual.update(match, 0, true);
+  assert.ok(torso.rotation.x < runLean);
   player.throwTime = .1;
   visual.update(match, 0);
   assert.ok(elbows.every(elbow => elbow.rotation.x === -.27));

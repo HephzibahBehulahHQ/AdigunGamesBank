@@ -66,6 +66,12 @@ on Intel Arc 140T with ANGLE D3D11.
 
 ## World Football draft integration
 
+Sprint animation now blends into a deeper forward lean, longer stride
+and stronger arm drive as the player accelerates. Reduced motion uses
+the milder gait. All 51 football tests and the static build passed.
+Chrome verified keyboard sprint, reduced-motion fallback and the
+locked viewport in Player follow on desktop and portrait.
+
 Integrated the automatic buffer change from main `8546cc9`. The static
 build passed. Chrome touch verified 780 × 1688 in portrait, 1688 × 780
 after rotation, and explicit 3840 × 2160. A separate Chrome session

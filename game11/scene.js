@@ -379,10 +379,11 @@ export function buildFootballScene(stage) {
           m.shirtColor = shirtColor;
         }
         const moving = state.phase === 'live' ? Math.min(1, speed / 4.8) * (reducedMotion ? .6 : 1) : 0;
+        const sprintPose = moving && !reducedMotion ? THREE.MathUtils.smoothstep(speed, 6.2, 8) : 0;
         const stride = Math.sin(p.running * 3.1);
         const kick = state.phase === 'live' ? Math.min(1, p.kickTime / KICK_POSE_SECONDS) : 0;
         const pose = kick * (reducedMotion ? .55 : 1);
-        const swing = stride * .65 * moving * (1 - kick);
+        const swing = stride * (.65 + .17 * sprintPose) * moving * (1 - kick);
         const reach = p.keeper && !state.ball.owner && state.phase === 'live'
           ? THREE.MathUtils.smoothstep(12 - Math.hypot(state.ball.x - p.x, state.ball.y - p.y), 0, 8)
           : 0;
@@ -392,8 +393,9 @@ export function buildFootballScene(stage) {
         const ready = Math.max(reach, hold) * (1 - moving) * (1 - kick);
         const leftHip = swing + .13 * pose - .43 * ready;
         const rightHip = -swing - .92 * pose - .43 * ready;
-        const leftKnee = Math.max(0, -stride) * .85 * moving * (1 - kick) + .08 * pose + .84 * ready;
-        const rightKnee = Math.max(0, stride) * .85 * moving * (1 - kick) + .19 * pose + .84 * ready;
+        const kneeFlex = (.85 + .2 * sprintPose) * moving * (1 - kick);
+        const leftKnee = Math.max(0, -stride) * kneeFlex + .08 * pose + .84 * ready;
+        const rightKnee = Math.max(0, stride) * kneeFlex + .19 * pose + .84 * ready;
         // Anchor the lower rendered sole at pitch height as the legs bend.
         const lowerSole = Math.min(soleHeight(leftHip, leftKnee), soleHeight(rightHip, rightKnee));
         m.root.position.set(p.x, -lowerSole * m.root.scale.y, p.y);
@@ -407,14 +409,14 @@ export function buildFootballScene(stage) {
           m.torso.rotation.z = 0;
         }
         m.facingReady = true;
-        m.torso.rotation.x = moving * .2 * (1 - kick) + .1 * pose + .22 * ready;
+        m.torso.rotation.x = moving * (.2 + .13 * sprintPose) * (1 - kick) + .1 * pose + .22 * ready;
         m.torso.rotation.y = -stride * moving * .14 * (1 - kick);
         m.leftHip.rotation.x = leftHip; m.rightHip.rotation.x = rightHip;
         m.leftKnee.rotation.x = leftKnee;
         m.rightKnee.rotation.x = rightKnee;
         m.leftArm.rotation.x = -swing * .8 + .32 * pose;
         m.rightArm.rotation.x = swing * .8 - .28 * pose;
-        const elbowFlex = -.15 - moving * .75;
+        const elbowFlex = -.15 - moving * (.75 + .16 * sprintPose);
         m.leftElbow.rotation.x = elbowFlex - stride * moving * .2;
         m.rightElbow.rotation.x = elbowFlex + stride * moving * .2;
         if (hold > 0) {
