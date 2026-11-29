@@ -404,12 +404,48 @@ function plantParkTree(scene, bed, variety) {
   scene.add(leaves);
 }
 
+function addParkGrass(scene, block, pathX, pathZ) {
+  const blade = new THREE.BufferGeometry();
+  blade.setAttribute('position', new THREE.Float32BufferAttribute([
+    -.012, 0, 0, .012, 0, 0, -.007, .065, .012, .007, .065, .012, 0, .12, .038
+  ], 3));
+  blade.setIndex([0, 1, 2, 2, 1, 3, 2, 3, 4]);
+  blade.computeVertexNormals();
+  const columns = Math.floor((block.x1 - block.x0) * 4);
+  const rows = Math.floor((block.z1 - block.z0) * 4);
+  const grass = new THREE.InstancedMesh(blade,
+    new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: .92, side: THREE.DoubleSide }), columns * rows);
+  const transform = new THREE.Object3D(), pigment = new THREE.Color();
+  let seed = 5717, count = 0;
+  const random = () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+  for (let row = 0; row < rows; row++) for (let column = 0; column < columns; column++) {
+    const x = block.x0 + (column + random()) / 4;
+    const z = block.z0 + (row + random()) / 4;
+    if (Math.abs(x - pathX) < 2.4 || Math.abs(z - pathZ) < 1.86 ||
+        PARK_BEDS.some(bed => Math.hypot(x - bed.x, z - bed.z) < bed.radius + .08)) continue;
+    const patch = .5 + .5 * Math.cos(x * 1.3 + Math.sin(z * .83)) * Math.cos(z * .7);
+    transform.position.set(x, .11, z);
+    transform.rotation.y = random() * Math.PI * 2;
+    transform.scale.set(1 + random() * .5, .44 + patch * .42 + random() * .55, 1);
+    transform.updateMatrix();
+    grass.setMatrixAt(count, transform.matrix);
+    grass.setColorAt(count++, pigment.setHSL(.19 + patch * .07, .32 + random() * .22, .22 + patch * .12));
+  }
+  grass.count = count;
+  grass.receiveShadow = true;
+  scene.add(grass);
+}
+
 function addPark(scene, block) {
   const width = block.x1 - block.x0, length = block.z1 - block.z0;
   const x = (block.x0 + block.x1) / 2, z = (block.z0 + block.z1) / 2;
-  box(scene, [width, .12, length], [x, .05, z], '#65744e', { roughness: 1 });
-  box(scene, [4.7, .03, length], [x, .122, z], '#b7aa8f', { roughness: .94 });
-  box(scene, [width, .034, 3.6], [x, .125, z - 10], '#b7aa8f', { roughness: .94 });
+  box(scene, [width, .12, length], [x, .05, z], '#65744e', { roughness: 1 }).receiveShadow = true;
+  box(scene, [4.7, .03, length], [x, .122, z], '#b7aa8f', { roughness: .94 }).receiveShadow = true;
+  box(scene, [width, .034, 3.6], [x, .125, z - 10], '#b7aa8f', { roughness: .94 }).receiveShadow = true;
+  addParkGrass(scene, block, x, z - 10);
   for (const [index, bed] of PARK_BEDS.entries()) {
     cylinder(scene, bed.radius, .37, [bed.x, .29, bed.z], '#a69880', { roughness: 1 });
     cylinder(scene, bed.radius - .26, .08, [bed.x, .48, bed.z], '#6c553e', { roughness: 1 });

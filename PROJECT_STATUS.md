@@ -2,6 +2,12 @@
 
 ## Adigun City free roam
 
+Park lawns now use a single instanced grass mesh with varied blade
+height and color. Grass stays clear of paths and raised beds. The lawns
+and paths receive shadows. All 18 district tests passed. An inspected
+960 × 540 Chrome frame showed grass on both sides of the clear path.
+Chrome completed Park Service in 28.0 seconds against a 33-second limit.
+
 The street HUD arrow follows the next point on the suggested walking
 route. It advances as the player walks and recalculates when the player
 leaves the route. The distance pill shows estimated remaining walking
