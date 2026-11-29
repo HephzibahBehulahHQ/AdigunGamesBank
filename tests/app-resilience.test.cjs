@@ -66,6 +66,24 @@ async function loadApp(game, { writeFails = false, readFails = false, completed 
   };
 }
 
+test('international football confirms its own save without trusting a club save', async () => {
+  const key = 'adigun.campaign.v1.football-international';
+  const clubKey = 'adigun.campaign.v1.football';
+  for (const silentWriteKeys of [[], [key]]) {
+    const app = await loadApp('game11', { completed: true, silentWriteKeys });
+    app.get('competition').value = 'international';
+    app.trigger('competition', 'change');
+    assert.ok(app.values.has(clubKey));
+    if (silentWriteKeys.length) {
+      assert.equal(app.values.has(key), false);
+      assert.match(app.get('overlay-copy').textContent, /session only/);
+    } else {
+      assert.equal(JSON.parse(app.values.get(key)).completed, 1);
+      assert.match(app.get('overlay-copy').textContent, /saved on this device/);
+    }
+  }
+});
+
 test('football 16K mode reloads the selected unlocked international fixture', async () => {
   const app = await loadApp('game11', {
     savedValues: { 'adigun.campaign.v1.football-international': JSON.stringify({ version: 1, completed: 2, unlocked: 3 }) }

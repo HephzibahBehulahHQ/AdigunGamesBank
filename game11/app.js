@@ -5,7 +5,8 @@ import { buildFootballScene } from './scene.js';
 
 const $ = id => document.getElementById(id);
 const canvas = $('pitch'), held = new Set();
-const saves = { club: campaign('football'), international: campaign('football-international') };
+const campaignIds = { club: 'football', international: 'football-international' };
+const saves = { club: campaign(campaignIds.club), international: campaign(campaignIds.international) };
 const initialRoute = new URL(location.href);
 const requested16K = initialRoute.searchParams.get('render') === '16k';
 const competition = initialRoute.searchParams.get('fixture') === 'international' ? 'international' : 'club';
@@ -58,7 +59,8 @@ function message(text) {
 }
 function progressSaved() {
   try {
-    const stored = JSON.parse(globalThis.localStorage.getItem('adigun.campaign.v1.football') || 'null');
+    const id = campaignIds[match.config.competition];
+    const stored = JSON.parse(globalThis.localStorage.getItem(`adigun.campaign.v1.${id}`) || 'null');
     return validCampaignSave(stored) && stored.completed >= save.completed;
   } catch { return false; }
 }
