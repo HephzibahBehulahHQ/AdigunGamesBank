@@ -406,7 +406,7 @@ export function createDistrictScene(canvas) {
   }
   addAvenueSidewalks(scene);
   const crossingSigns = crossingSignMap();
-  const signFace = new THREE.MeshStandardMaterial({ map: crossingSigns, side: THREE.DoubleSide, roughness: .65 });
+  const signFace = new THREE.MeshStandardMaterial({ map: crossingSigns, roughness: .65 });
   const signGeometry = new THREE.PlaneGeometry(.65, .65);
   const crossingBeacons = new Map();
   for (const x of CROSSINGS) {
@@ -418,10 +418,13 @@ export function createDistrictScene(canvas) {
     for (const side of [-1, 1]) {
       const postX = x + side * 1.85, postZ = side * 9.4;
       cylinder(scene, .04, 2.58, [postX, 1.29, postZ], '#616e73', { metalness: .35 });
-      const sign = new THREE.Mesh(signGeometry, signFace);
-      sign.position.set(postX, 2.15, postZ + side * .05);
-      sign.rotation.y = side < 0 ? Math.PI : 0;
-      scene.add(sign);
+      // Each approach sees a face in front of the post, with the pictogram upright.
+      for (const facing of [-1, 1]) {
+        const sign = new THREE.Mesh(signGeometry, signFace);
+        sign.position.set(postX, 2.15, postZ + facing * .05);
+        sign.rotation.y = facing < 0 ? Math.PI : 0;
+        scene.add(sign);
+      }
       box(scene, [.31, .16, .16], [postX, 2.58, postZ], '#272b2c', { roughness: .72 });
       const lens = box(scene, [.24, .092, .172], [postX, 2.58, postZ], '#96805a', {
         emissive: '#ff9c21', emissiveIntensity: 0, roughness: .44
