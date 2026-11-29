@@ -1,7 +1,7 @@
 html, body, #studio { width: 100vw; height: 100vh; margin: 0; padding: 0; overflow: hidden; }
 body { color: #f9efd9; background: radial-gradient(ellipse at 50% 48%, #4b4b61, #1c273b 72%); font: 15px system-ui, sans-serif; }
 #studio { position: fixed; inset: 0; height: 100dvh; isolation: isolate; }
-#trail { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; }
+#trail, #trail-map { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; }
 .hud, .dock, #help-open { position: absolute; z-index: 3; }
 .hud { top: 16px; left: 16px; display: flex; gap: 4px; pointer-events: none; }
 .hud > span, button, .carry-control, dialog { border: 1px solid #af9f84; background: #202b3ded; color: inherit; }
