@@ -183,7 +183,7 @@ export function buildFootballScene(stage) {
   const kitGeometry = {
     shirt: tailoredFabric([[0,.91],[.18,.92],[.2,.95],[.183,1.08],[.199,1.22],[.237,1.38],[.242,1.43],[.197,1.48],[.091,1.52],[0,1.52]], .63),
     waist: tailoredFabric([[0,.773],[.17,.776],[.204,.825],[.208,.897],[.184,.936],[0,.937]], .68),
-    sleeve: tailoredFabric([[0,-.185],[.076,-.184],[.082,-.176],[.093,-.051],[.092,.027],[.065,.068],[0,.073]], .93),
+    sleeve: tailoredFabric([[0,-.174],[.066,-.173],[.071,-.164],[.076,-.116],[.081,-.048],[.079,.004],[.069,.042],[.047,.067],[0,.075]], .90),
     cuff: tailoredFabric([[0,-.148],[.094,-.146],[.099,-.134],[.104,-.038],[.105,.042],[0,.045]], .92),
     thigh: tailoredFabric([[0,-.402],[.059,-.392],[.073,-.357],[.076,-.299],[.087,-.19],[.093,-.075],[.086,.038],[0,.045]], 1.03),
     shin: tailoredFabric([[0,-.387],[.043,-.373],[.048,-.321],[.058,-.214],[.073,-.119],[.069,-.05],[.065,.027],[0,.034]], 1.08),
@@ -461,7 +461,7 @@ function makePlayer(face, kitGeometry, team, number, keeper = number === 1) {
     const knee=new THREE.Group();knee.position.y=-LEG.thigh;hip.add(knee);knees.push(knee);
     mesh(knee,kitGeometry.shin,sock,[0,0,0]);
     mesh(knee,kitGeometry.boot,boot,[0,-LEG.shin,LEG.toeOffset]).name = 'football-boot';
-    const arm=new THREE.Group();arm.position.set(sign*0.242,1.411,0);arm.rotation.z=-sign*0.12;upperBody.add(arm);arms.push(arm);
+    const arm=new THREE.Group();arm.position.set(sign*.217,1.406,0);arm.rotation.z=-sign*.12;upperBody.add(arm);arms.push(arm);
     mesh(arm,kitGeometry.sleeve,kit,[0,0,0]);
     mesh(arm,kitGeometry.upperArm,skin,[0,0,0]);
     const elbow = new THREE.Group();

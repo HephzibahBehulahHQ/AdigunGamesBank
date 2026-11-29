@@ -56,6 +56,9 @@ Twenty-seven pose and rules tests passed, including grounded boots
 across all starting players. The static build and Chrome broadcast
 check passed. A 960 × 540 roster fixture showed the proportions clearly
 and still shows rigid silhouettes that need further character work.
+The shirt sleeves now use narrower, rounded profiles with the shoulder
+pivots seated closer to the torso. Twenty-seven pose and rules tests,
+the static build and a 960 × 540 Chrome roster inspection passed.
 
 The shirt, shoulders and head now share a torso pivot that leans forward
 and counter-rotates with the stride. The existing leg rig still handles
