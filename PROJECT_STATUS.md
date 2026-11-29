@@ -2,6 +2,13 @@
 
 ## Adigun City third-person walking
 
+On `42c9d3f`, four alternating 12-second daylight walks in visible
+Chrome on Intel Arc 140T / ANGLE D3D11 held 15,360 × 8,640 without
+WebGL errors or context loss. First-person GPU median was 40.1–41.7 ms
+and third-person median was 44.3–46.0 ms. Browser frame interval p95
+was 116.5–125.0 ms and 117.1–125.2 ms respectively. The short daylight
+samples do not qualify sustained performance or cover dusk.
+
 The player model now turns toward the actual direction of travel while
 the camera retains its heading. Chrome verified a sideways movement
 input, character rotation, cargo attached to the player, and the return
