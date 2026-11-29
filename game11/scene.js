@@ -403,7 +403,10 @@ export function buildFootballScene(stage) {
         const stride = Math.sin(p.running * 3.1);
         const kick = state.phase === 'live' ? Math.min(1, p.kickTime / KICK_POSE_SECONDS) : 0;
         const pose = kick * (reducedMotion ? .55 : 1);
-        const swing = stride * (.65 + .17 * sprintPose) * moving * (1 - kick);
+        const touch = state.phase === 'live' && state.ball.owner === p.id
+          ? THREE.MathUtils.smoothstep(p.receiveTime, 0, .24) * (1 - kick) * (reducedMotion ? .45 : 1)
+          : 0;
+        const swing = stride * (.65 + .17 * sprintPose) * moving * (1 - kick) * (1 - touch * .5);
         const reach = p.keeper && !state.ball.owner && state.phase === 'live'
           ? THREE.MathUtils.smoothstep(12 - Math.hypot(state.ball.x - p.x, state.ball.y - p.y), 0, 8)
           : 0;
@@ -412,10 +415,10 @@ export function buildFootballScene(stage) {
           : 0;
         const ready = Math.max(reach, hold) * (1 - moving) * (1 - kick);
         const leftHip = swing + .13 * pose - .43 * ready;
-        const rightHip = -swing - .92 * pose - .43 * ready;
+        const rightHip = -swing - .92 * pose - .43 * ready - .45 * touch;
         const kneeFlex = (.85 + .2 * sprintPose) * moving * (1 - kick);
         const leftKnee = Math.max(0, -stride) * kneeFlex + .08 * pose + .84 * ready;
-        const rightKnee = Math.max(0, stride) * kneeFlex + .19 * pose + .84 * ready;
+        const rightKnee = Math.max(0, stride) * kneeFlex + .19 * pose + .84 * ready + .5 * touch;
         // Anchor the lower rendered sole at pitch height as the legs bend.
         const lowerSole = Math.min(soleHeight(leftHip, leftKnee), soleHeight(rightHip, rightKnee));
         m.root.position.set(p.x, -lowerSole * m.root.scale.y, p.y);
@@ -429,7 +432,7 @@ export function buildFootballScene(stage) {
           m.torso.rotation.z = 0;
         }
         m.facingReady = true;
-        m.torso.rotation.x = moving * (.2 + .13 * sprintPose) * (1 - kick) + .1 * pose + .22 * ready;
+        m.torso.rotation.x = moving * (.2 + .13 * sprintPose) * (1 - kick) + .1 * pose + .22 * ready - .12 * touch;
         m.torso.rotation.y = -stride * moving * .14 * (1 - kick);
         m.leftHip.rotation.x = leftHip; m.rightHip.rotation.x = rightHip;
         m.leftKnee.rotation.x = leftKnee;

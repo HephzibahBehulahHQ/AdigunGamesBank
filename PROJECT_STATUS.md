@@ -66,6 +66,11 @@ on Intel Arc 140T with ANGLE D3D11.
 
 ## World Football draft integration
 
+Outfield players now briefly lift the trapping foot and lean back
+when receiving a fast ball. Reduced motion softens the pose. All 52
+football tests and the static build passed. The 960 × 540 Chrome
+first-touch fixture rendered without WebGL errors and was inspected.
+
 Each player's eye whites and pupils now share an instanced draw while
 keeping their geometry and colors. The 22-player native 16K match
 measured 973 draws per frame, down from 995. All 51 football tests,

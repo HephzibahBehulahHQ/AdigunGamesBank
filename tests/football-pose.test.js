@@ -252,3 +252,29 @@ test('a high save raises the catch before settling back to chest height', () => 
   visual.update(high.match, 0);
   assert.ok(Math.abs(ball.position.y - low.caught) < .03);
 });
+
+test('a fast outfield reception briefly lifts the trapping foot', () => {
+  const visual = buildFootballScene({ scene: new THREE.Scene() });
+  const match = createMatch(1);
+  startMatch(match);
+  const receiver = match.players.find(player => player.id === match.controlledId);
+  for (const player of match.players) {
+    if (player !== receiver) Object.assign(player, { x: -40, y: 25 });
+  }
+  Object.assign(match.ball, { owner: null, ignoreId: null, x: receiver.x - .5, y: receiver.y,
+    z: FIELD.ballRadius, vx: 12, vy: 0, vz: 0 });
+  stepMatch(match, {}, 1 / 60);
+  assert.equal(match.ball.owner, receiver.id);
+  assert.ok(receiver.receiveTime > 0);
+  const model = visual.playerRoots.find(root => root.userData.playerId === receiver.id);
+  const torso = model.getObjectByName('torso-pivot');
+  visual.update(match, 0);
+  const lean = torso.rotation.x;
+  assert.ok(lean < -.08);
+  assert.ok(Math.abs(lowestBootVertex(model)) < .003);
+  visual.update(match, 0, true);
+  assert.ok(torso.rotation.x > lean);
+  receiver.receiveTime = 0;
+  visual.update(match, 0);
+  assert.ok(Math.abs(torso.rotation.x) < .001);
+});
