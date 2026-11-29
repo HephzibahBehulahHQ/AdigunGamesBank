@@ -42,6 +42,14 @@ function updateRoute() {
   target.focus({ preventScroll: true });
 }
 
+// A deep link can initialize the game before the visitor signs in or starts
+// the guest trial. Reload that game when the host account UI unlocks.
+new MutationObserver(records => {
+  if (selectedGame && !arena.inert && records.some(record => record.oldValue !== null)) {
+    frame.src = new URL(`../${selectedGame}/`, import.meta.url);
+  }
+}).observe(arena, { attributes: true, attributeFilter: ['inert'], attributeOldValue: true });
+
 back.addEventListener('click', event => {
   if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
