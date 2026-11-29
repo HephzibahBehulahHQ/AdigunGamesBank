@@ -174,14 +174,13 @@ export function districtShuttleClearance(run, next, distance) {
   const length = Math.hypot(next.x - run.x, next.z - run.z);
   if (!length) return distance;
   const passengerClearance = 1.05;
+  const directionX = (next.x - run.x) / length;
+  const directionZ = (next.z - run.z) / length;
   let clear = distance;
-  for (const car of run.traffic) {
-    const forecastX = car.x + car.direction * car.speed * .3;
-    const envelopeX = CAR.halfLength + passengerClearance;
-    const envelopeZ = CAR.halfWidth + passengerClearance;
+  function checkEnvelope(x, z, forecastX, forecastZ, envelopeX, envelopeZ) {
     const bounds = [
-      [run.x, (next.x - run.x) / length, Math.min(car.x, forecastX) - envelopeX, Math.max(car.x, forecastX) + envelopeX],
-      [run.z, (next.z - run.z) / length, car.z - envelopeZ, car.z + envelopeZ]
+      [run.x, directionX, Math.min(x, forecastX) - envelopeX, Math.max(x, forecastX) + envelopeX],
+      [run.z, directionZ, Math.min(z, forecastZ) - envelopeZ, Math.max(z, forecastZ) + envelopeZ]
     ];
     let entry = -Infinity, exit = Infinity;
     for (const [origin, direction, min, max] of bounds) {
@@ -194,6 +193,18 @@ export function districtShuttleClearance(run, next, distance) {
       exit = Math.min(exit, Math.max(first, second));
     }
     if (exit >= Math.max(0, entry) && entry < length) clear = Math.min(clear, Math.max(0, entry - .03));
+  }
+  for (const car of run.traffic) {
+    checkEnvelope(car.x, car.z, car.x + car.direction * car.speed * .3, car.z,
+      CAR.halfLength + passengerClearance, CAR.halfWidth + passengerClearance);
+  }
+  for (const person of run.pedestrians) {
+    const advance = person.direction * person.pace * .3;
+    // The shuttle needs more room in front than beside its narrow body.
+    checkEnvelope(person.x, person.z, person.x + (person.axis === 'x' ? advance : 0),
+      person.z + (person.axis === 'z' ? advance : 0),
+      WALKER_RADIUS + .7 + .55 * Math.abs(directionX),
+      WALKER_RADIUS + .7 + .55 * Math.abs(directionZ));
   }
   return clear;
 }

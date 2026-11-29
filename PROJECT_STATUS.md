@@ -2,6 +2,12 @@
 
 ## Adigun City crossing queues
 
+The shuttle now checks a pedestrian's projected path before advancing.
+Its clearance is wider along the direction of travel than beside the
+body, which lets it pass the parallel North Station walkway. All 31
+district tests, including crossing and parallel cases, and static build
+passed. Chrome completed the two-shuttle relay in 19.8 of 26 seconds.
+
 An animated commuter now crosses at North Station. The engine test puts
 the commuter and a car on approach, observes the yield, then verifies
 that the commuter clears the road and the car resumes. All 30 district
