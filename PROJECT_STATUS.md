@@ -1,5 +1,17 @@
 # Adigun Game Bank — current project status
 
+## Adigun City Overlook Survey Equipment
+
+The fourteenth authored contract sends a survey kit from Arcade
+through a timed inspection in South Plaza to South Overlook. The
+route goes around the fountain and through the planted border.
+Inspection announcements now say checkpoint so they apply at
+both South Plaza and North Station. Chrome WebGL2 at 680 × 420
+completed an on-foot delivery with Silver in 15.7 of 20 seconds
+using a seeded unlocked contract. All 43 district tests and static
+build passed. Gold, normal unlock progression and native 16K
+performance for the new contract are NOT TESTED.
+
 ## Adigun City avenue entrances
 
 The shared entrance transom material now glows at dusk without adding

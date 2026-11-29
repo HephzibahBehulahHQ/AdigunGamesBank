@@ -187,7 +187,10 @@ export const CONTRACTS = Object.freeze([
     instructions: 'Collect the porcelain at South Plaza. Take the passage to the arcade, then go around the depot block to deliver. Sprinting permanently wears the packing. Walk to preserve it and finish before the timer runs out.' },
   { title: 'Workshop service dispatch', start: { x: -44, z: -53 }, stops: [WAREHOUSE, WORKSHOP], time: 38,
     shuttleLegs: Object.freeze([1]), workshopService: true,
-    instructions: 'Collect the service kit at West Warehouse. Walk or take the shuttle to East Workshop. Complete both panel checks in the covered service bay, then return to the entrance to hand over the kit. The timer pauses while the panel is open.' }
+    instructions: 'Collect the service kit at West Warehouse. Walk or take the shuttle to East Workshop. Complete both panel checks in the covered service bay, then return to the entrance to hand over the kit. The timer pauses while the panel is open.' },
+  { title: 'Overlook survey equipment', start: { x: 4.5, z: 30 }, stops: [ARCADE, SOUTH_PLAZA, SOUTH_OVERLOOK], time: 20,
+    inspectionSeconds: 1.5, medalTimes: Object.freeze({ gold: 13, silver: 17 }),
+    instructions: 'Pick up the survey kit at the arcade. Take the central passage to South Plaza and stay at the checkpoint while the kit is inspected. Go around the fountain, then through the opening between the planted beds to deliver at South Overlook.' }
 ].map(route => Object.freeze({ ...route, start: Object.freeze(route.start), stops: Object.freeze(route.stops) })));
 
 export function createDistrictRun(contract = 0) {

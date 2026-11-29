@@ -515,7 +515,7 @@ function interact() {
   }
   if (!action || !interactInDistrict(run)) return;
   if (!run.inspection) playDeliveryCue(action);
-  if (run.inspection) showText('delivery-announcement', 'Inspection started. Stay near the register.');
+  if (run.inspection) showText('delivery-announcement', 'Inspection started. Stay near the checkpoint.');
   else if (run.mission === 'deliver') {
     showText('delivery-announcement', `${action === 'Pick up' ? 'Cargo collected.' : 'Check-in complete.'} Next stop: ${districtTarget(run).name}.`);
   }
@@ -1097,7 +1097,7 @@ function frame(time) {
       showText('delivery-announcement', `Inspection complete. Next stop: ${districtTarget(run).name}.`);
       saveProgress();
     } else if (wasInspecting && !run.inspection && run.mission === 'deliver') {
-      showText('delivery-announcement', 'Inspection canceled. Return to the register to try again.');
+      showText('delivery-announcement', 'Inspection canceled. Return to the checkpoint to try again.');
       saveProgress();
     }
     const localLandmark = nearbyLandmark(run);
