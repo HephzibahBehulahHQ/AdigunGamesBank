@@ -18,21 +18,31 @@ export function fitStudioCamera(camera, canvas, { verticalFov = 42, minimumAspec
 
 /** A real WebGL render surface. Resolution labels always describe its drawing buffer. */
 export function createStage({ canvas, qualitySelect, status, position = [12, 15, 18], target = [0, 0, 0], shadows = true, matchViewport = false, start16K = false, onResize }) {
+  let nativeContext;
   if (start16K) {
     // An existing context can downsize a large resize request. Allocate the
     // requested backing store before creating the single-sample context.
+    const { width, height } = canvas;
     canvas.width = UHD16_WIDTH;
     canvas.height = UHD16_HEIGHT;
+    nativeContext = canvas.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance' });
+    if (!nativeContext) {
+      canvas.width = width;
+      canvas.height = height;
+    }
   }
   let renderer;
   try {
-    renderer = new THREE.WebGLRenderer({ canvas, antialias: !start16K, alpha: false, powerPreference: 'high-performance' });
+    renderer = new THREE.WebGLRenderer({
+      canvas, context: nativeContext ?? undefined, antialias: !nativeContext,
+      alpha: false, powerPreference: 'high-performance'
+    });
   } catch {
     const message = 'This 3D game needs WebGL 2. Enable hardware acceleration or use a compatible browser.';
     if (status) status.textContent = message;
     throw new Error(message);
   }
-  if (!start16K) renderer.setPixelRatio(1);
+  if (!nativeContext) renderer.setPixelRatio(1);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.15;

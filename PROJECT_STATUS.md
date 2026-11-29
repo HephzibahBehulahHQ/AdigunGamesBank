@@ -2,6 +2,13 @@
 
 ## World Football draft integration
 
+If the browser rejects the oversized WebGL context, football retries
+at standard resolution and reports 16K unavailable. Chrome simulated
+the rejected allocation and verified international kickoff and a shot
+after recovery. The static build and camera/redraw checks passed. A
+separate Intel Arc 140T run still reported an actual 15,360 × 8,640
+buffer with zero WebGL errors. Sustained 16K remains unverified.
+
 The player-model draft incorporates main revision
 `0aa19096e1ba24cc15f4b4086013444c196c6ae7` and retains the corner restart
 rules and painted arcs. The shared renderer preserves APEX portrait

@@ -99,6 +99,24 @@ test('football switches fixture and keeps club and international progression sep
   await expect(page.locator('#level')).toHaveValue('3');
 });
 
+test('football retries a rejected native 16K context at standard resolution', async ({ page }) => {
+  await page.addInitScript(() => {
+    const getContext = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (type, ...args) {
+      if (this.id === 'pitch' && type === 'webgl2' && this.width === 15360 && this.height === 8640) return null;
+      return getContext.call(this, type, ...args);
+    };
+  });
+  await page.goto('/game11/?fixture=international&render=16k');
+  await expect(page.locator('#pitch')).toHaveAttribute('data-renderer', 'WebGL2');
+  await expect(page.locator('#pitch')).not.toHaveAttribute('data-resolution', '15360x8640');
+  await expect(page.locator('#render-status')).toContainText('16K unavailable');
+  await expect(page.locator('#home-team')).toHaveText('Adigun National XI');
+  await page.locator('#start').click();
+  await page.keyboard.press('Space');
+  await expect(page.locator('#home-shots')).not.toHaveText('0');
+});
+
 test('football redraws a still pitch on camera and buffer changes, then animates during play', async ({ page }) => {
   await page.addInitScript(() => {
     const draw = WebGL2RenderingContext.prototype.drawElements;
@@ -111,10 +129,12 @@ test('football redraws a still pitch on camera and buffer changes, then animates
   const draws = () => page.evaluate(() => window.pitchDraws);
   await page.goto('/game11/');
   await expect.poll(draws).toBeGreaterThan(0);
-  await page.waitForTimeout(250);
+  await expect.poll(async () => {
+    const before = await draws();
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    return (await draws()) - before;
+  }).toBe(0);
   const still = await draws();
-  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-  expect(await draws()).toBe(still);
   await page.locator('#help-open').click();
   await page.locator('#match-camera').selectOption('broadcast');
   await expect(page.locator('#pitch')).toHaveAttribute('data-camera', 'broadcast');
