@@ -21,6 +21,21 @@ losses and timer disjoints. A single run per scene and the mixed GPU
 and callback results leave the mesh performance effect inconclusive.
 Neither run meets the sustained 16K target on this adapter.
 
+A separate Chrome frame-loop profile on the same Arc 140T used the
+`a7d403a` game assets at native 16K and 4K with eight seconds of warmup
+and an 18-second capture at each resolution. The loopback harness
+`node test-results/football-frame-loop.mjs 16k 4k` added JavaScript
+wall-clock timestamps without GPU timer queries. At 16K, 167 callbacks
+measured 58.4/374.9 ms median/p95 between frames and 6.9/9.9 ms
+inside a callback. At 4K, 1,195 callbacks measured 16.6/24.9 ms
+between frames and 7.1/10.1 ms inside a callback. Pose updates were
+at or below 0.5 ms p95 at both resolutions. Among the slowest 5% of
+16K intervals, the median interval was 466.8 ms and the median time
+outside the preceding game callback was 460.6 ms. Both resolutions
+reported zero WebGL errors or context losses. This narrows the long
+delays to outside the instrumented game callback. It does not isolate
+asynchronous GPU execution from browser scheduling or presentation.
+
 If the browser rejects the oversized WebGL context, football retries
 at standard resolution and reports 16K unavailable. Chrome simulated
 the rejected allocation and verified international kickoff and a shot
