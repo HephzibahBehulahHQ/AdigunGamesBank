@@ -7,6 +7,12 @@ avenue. The plaza has a boarding sign and the map shows the route.
 Chrome at 960 × 540 boarded both ways in free roam and verified both
 saved arrivals. Static build and all 32 district tests passed.
 
+On `96e70cf`, `node test-results/adigun-city-shuttle-dialog-fit.mjs`
+opened the expanded clinic shuttle menu with touch at 320 × 568 and
+568 × 320. All four route controls fit within the viewport at a minimum
+44 × 44 pixels. Both menus closed by touch without internal overflow
+or browser errors.
+
 The fountain now plays a synthesized water loop within 19 metres. It
 pans with the player's view, fades with distance and stops on mute.
 Instrumented Chrome verified pan and shutdown for both fountain and
