@@ -13,6 +13,15 @@ median 50 ms and p95 207.5 ms. Both runs reported zero WebGL errors and
 no context loss. The candidate retains the existing lighting, given the
 slower p95 in the diffuse trial. Sustained 16K performance remains open.
 
+At `01145131216d34ba2d3fd1916e80cc6f03460a32`, Windows Chrome on the
+same Intel Arc 140T ran four 10-second international kickoff trials at
+15,360 × 8,640 in PCF, basic, basic, PCF order. PCF produced 99 and 96
+callbacks, median 66.7 and 66.4 ms, and p95 225.0 and 174.3 ms. Basic
+filtering produced 149 and 109 callbacks, median 58.1 and 58.3 ms, and
+p95 183.4 and 199.8 ms. All four trials completed with zero GL errors
+and no context loss. The results did not show a consistent improvement
+in slow frames, so the candidate retains PCF filtering.
+
 ## Universal Game Studio redesign
 
 All 24 studio redesigns are integrated and verified live on **2026-11-29
