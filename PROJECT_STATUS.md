@@ -2,6 +2,11 @@
 
 ## Adigun City Overlook Survey Equipment
 
+The distance pill temporarily shows a named inspection countdown.
+Chrome at 680 × 420 verified cancellation by stepping out of range,
+retry, countdown completion and restoration of route distance.
+The static build and 43 district tests passed.
+
 The fourteenth authored contract sends a survey kit from Arcade
 through a timed inspection in South Plaza to South Overlook. The
 route goes around the fountain and through the planted border.

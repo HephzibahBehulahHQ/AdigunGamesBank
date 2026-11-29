@@ -226,7 +226,21 @@ function renderHud() {
   const bearing = yaw - Math.atan2(cue.x - run.x, cue.z - run.z);
   byId('bearing').style.transform = `rotate(${bearing}rad)`;
   showText('objective', run.inspection ? 'Inspecting…' : target.name);
-  showText('distance', `${Math.ceil(distanceBetween(run, cue) + remaining)} m`);
+  const distance = byId('distance');
+  if (run.inspection) {
+    const seconds = (Math.ceil(run.inspection * 10) / 10).toFixed(1);
+    showText('distance', `◈ ${seconds} s`);
+    if (distance.getAttribute('role') !== 'timer') {
+      distance.setAttribute('role', 'timer');
+      distance.setAttribute('aria-label', 'Inspection remaining');
+    }
+  } else {
+    showText('distance', `${Math.ceil(distanceBetween(run, cue) + remaining)} m`);
+    if (distance.hasAttribute('role')) {
+      distance.removeAttribute('role');
+      distance.removeAttribute('aria-label');
+    }
+  }
   showText('clock', `${Math.ceil(run.route.time - run.seconds)} s`);
 }
 
