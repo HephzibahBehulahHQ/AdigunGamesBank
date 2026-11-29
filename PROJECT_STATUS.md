@@ -66,6 +66,13 @@ on Intel Arc 140T with ANGLE D3D11.
 
 ## World Football draft integration
 
+Each player's eye whites and pupils now share an instanced draw while
+keeping their geometry and colors. The 22-player native 16K match
+measured 973 draws per frame, down from 995. All 51 football tests,
+the static build and the Chrome high-catch render passed. The Arc
+140T 12-second sample reported no WebGL errors or context loss. GPU
+median/p95 was 42.4/56.2 ms. This establishes the draw-count reduction.
+
 Sprint animation now blends into a deeper forward lean, longer stride
 and stronger arm drive as the player accelerates. Reduced motion uses
 the milder gait. All 51 football tests and the static build passed.

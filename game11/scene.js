@@ -224,16 +224,36 @@ function paintLine(scene, points, height, paint) {
   scene.add(line);
 }
 
+function createEyeGeometry() {
+  const white = new THREE.SphereGeometry(.0126, 12, 8).translate(0, 0, .069);
+  const pupil = new THREE.SphereGeometry(.0055, 10, 6).scale(1, 1, .56).translate(0, 0, .079);
+  const positions = [], normals = [], colors = [], indices = [];
+  for (const [geometry, tint] of [[white, '#e7dfd0'], [pupil, '#332721']]) {
+    const offset = positions.length / 3;
+    const position = geometry.getAttribute('position');
+    positions.push(...position.array);
+    normals.push(...geometry.getAttribute('normal').array);
+    const color = new THREE.Color(tint);
+    for (let vertex = 0; vertex < position.count; vertex++) colors.push(color.r, color.g, color.b);
+    for (const index of geometry.index.array) indices.push(offset + index);
+    geometry.dispose();
+  }
+  const eye = new THREE.BufferGeometry();
+  eye.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  eye.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+  eye.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  eye.setIndex(indices);
+  return eye;
+}
+
 /** All geometry and kit designs are original procedural artwork for this game. */
 export function buildFootballScene(stage) {
   const { scene, camera } = stage;
   const head = createHeadGeometry(), distantHead = simplifyHead(.006);
   const face = {
     head, scalp: createScalp(head), distantHead, distantScalp: createScalp(distantHead),
-    eye: new THREE.SphereGeometry(.0126, 12, 8),
-    iris: new THREE.SphereGeometry(.0055, 10, 6).scale(1, 1, .56),
-    white: material('#e7dfd0', { roughness: .38, metalness: 0 }),
-    pupil: material('#332721', { roughness: .34, metalness: 0 }),
+    eye: createEyeGeometry(),
+    eyeMaterial: material('#ffffff', { roughness: .36, metalness: 0, vertexColors: true }),
     hair: ['#251d19', '#3a2921', '#534032'].map(color => material(color, { roughness: .94, metalness: 0 }))
   };
   const kitGeometry = {
@@ -590,14 +610,12 @@ function makePlayer(face, kitGeometry, team, number, keeper = number === 1) {
     ? mesh(head,face.scalp,face.hair[(number + team) % face.hair.length],[0,0,0])
     : undefined;
   const eyeTransform = new THREE.Matrix4();
-  for (const [geometry, surface, depth] of [[face.eye, face.white, .069], [face.iris, face.pupil, .079]]) {
-    const pair = new THREE.InstancedMesh(geometry, surface, 2);
-    pair.setMatrixAt(0, eyeTransform.makeTranslation(-.0354, .0959, depth));
-    pair.setMatrixAt(1, eyeTransform.makeTranslation(.0354, .0959, depth));
-    // Keep facial lighting while using the head mesh for the sun shadow silhouette.
-    pair.receiveShadow = true;
-    head.add(pair);
-  }
+  const eyes = new THREE.InstancedMesh(face.eye, face.eyeMaterial, 2);
+  eyes.setMatrixAt(0, eyeTransform.makeTranslation(-.0354, .0959, 0));
+  eyes.setMatrixAt(1, eyeTransform.makeTranslation(.0354, .0959, 0));
+  // Keep facial lighting while using the head mesh for the sun shadow silhouette.
+  eyes.receiveShadow = true;
+  head.add(eyes);
   const hips=[],knees=[],arms=[],elbows=[],hands=[];
   const glovePalm = material('#e3e2d7', { roughness: .82, metalness: 0 });
   for(const sign of [-1,1]) {
