@@ -35,6 +35,31 @@ export function avenueWalkingHeight(x, z) {
 
 export const DEPOT = Object.freeze({ name: 'Depot', x: -66, z: 31 });
 export const WORKSHOP = Object.freeze({ name: 'Workshop', x: 67, z: -32 });
+export const WORKSHOP_CIRCUITS = Object.freeze([
+  { name: 'Exit lights', load: 2 }, { name: 'Extractor', load: 3 },
+  { name: 'Test bench', load: 4 }, { name: 'Display', load: 2 }
+].map(Object.freeze));
+export const WORKSHOP_LIMIT = 7;
+
+export function workshopLoad(panel) {
+  return WORKSHOP_CIRCUITS.reduce((load, circuit, index) => load + (panel.mask & (1 << index) ? circuit.load : 0), 0);
+}
+
+export function toggleWorkshopCircuit(panel, index) {
+  if (panel.tripped || panel.step >= 2 || !Number.isInteger(index) || !WORKSHOP_CIRCUITS[index]) return;
+  panel.mask ^= 1 << index;
+  if (workshopLoad(panel) > WORKSHOP_LIMIT) {
+    panel.mask = 0;
+    panel.tripped = true;
+  }
+}
+
+export function confirmWorkshopStage(panel) {
+  const required = [0b0011, 0b0101][panel.step];
+  if (panel.tripped || panel.mask !== required) return false;
+  panel.step++;
+  return true;
+}
 export const CLINIC = Object.freeze({ name: 'Clinic', x: 26, z: -29 });
 export const CLINIC_DRIVE = Object.freeze({ time: 45, stops: Object.freeze([
   Object.freeze({ name: 'South avenue', x: 26, z: 35, radius: 5 }),

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { acceptDistrictContract, advanceClinicDrive, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, createDistrictRun, CROSSINGS, DEPOT, DISTRICT, districtShuttleClearance, districtFollowDistance, districtTarget, districtWalkingHeight, districtWalkingRoute, driveDistrictVehicle, exploreDistrict, interactInDistrict, moveInDistrict, nearbyContracts, PARK, STATION, STATION_PLATFORM, STATION_RAMP, WORKSHOP } from '../game26/engine.js';
+import { acceptDistrictContract, advanceClinicDrive, confirmWorkshopStage, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, createDistrictRun, CROSSINGS, DEPOT, DISTRICT, districtShuttleClearance, districtFollowDistance, districtTarget, districtWalkingHeight, districtWalkingRoute, driveDistrictVehicle, exploreDistrict, interactInDistrict, moveInDistrict, nearbyContracts, PARK, STATION, STATION_PLATFORM, STATION_RAMP, toggleWorkshopCircuit, workshopLoad, WORKSHOP } from '../game26/engine.js';
 
 test('street traffic and pedestrians advance while the shuttle owns player movement', () => {
   const run = createDistrictRun(5);
@@ -42,6 +42,22 @@ test('the clinic trial requires its checkpoint and a stopped finish before expir
   const late = { stop: 1, seconds: 44 };
   advanceClinicDrive(late, { ...CLINIC, shuttleSpeed: 0 }, 1);
   assert.equal(late.result, 'expired');
+});
+
+test('workshop loads trip the supply and require both service stages', () => {
+  const panel = { mask: 0, step: 0, tripped: false };
+  for (const index of [0, 1, 2]) toggleWorkshopCircuit(panel, index);
+  assert.deepEqual(panel, { mask: 0, step: 0, tripped: true });
+  assert.equal(confirmWorkshopStage(panel), false);
+  panel.tripped = false;
+  for (const index of [0, 1]) toggleWorkshopCircuit(panel, index);
+  assert.equal(workshopLoad(panel), 5);
+  assert.ok(confirmWorkshopStage(panel));
+  assert.equal(confirmWorkshopStage(panel), false);
+  for (const index of [1, 2]) toggleWorkshopCircuit(panel, index);
+  assert.equal(workshopLoad(panel), 6);
+  assert.ok(confirmWorkshopStage(panel));
+  assert.equal(panel.step, 2);
 });
 
 test('the shuttle fits through the plaza passage using its actual width', () => {

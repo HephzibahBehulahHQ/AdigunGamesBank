@@ -82,11 +82,20 @@
       <button value="close">Keep driving</button>
     </form>
   </dialog>
+  <dialog id="workshop-panel" aria-labelledby="workshop-panel-title">
+    <h2 id="workshop-panel-title" tabindex="-1">Workshop control panel</h2>
+    <p id="workshop-stage"></p>
+    <p id="workshop-load" role="status"></p>
+    <div id="workshop-circuits" aria-label="Workshop circuits"></div>
+    <button id="workshop-confirm">Confirm stage</button>
+    <button id="workshop-reset" hidden>Reset supply</button>
+    <form method="dialog"><button value="close">Return to district</button></form>
+  </dialog>
   <dialog id="offer" aria-labelledby="offer-title" aria-describedby="offer-brief">
     <h2 id="offer-title" tabindex="-1"></h2>
     <label id="offer-contract-choice" hidden>Local contract <select id="offer-contract"></select></label>
     <p id="offer-brief"></p>
-    <form method="dialog"><button value="accept" id="offer-accept">Accept contract</button><span id="offer-rides"></span><button value="drive" id="offer-drive" hidden>Drive district shuttle</button><button value="clinic-trial" id="offer-drive-trial" hidden>Start clinic driving trial</button><button value="close">Keep exploring</button></form>
+    <form method="dialog"><button value="accept" id="offer-accept">Accept contract</button><span id="offer-rides"></span><button value="drive" id="offer-drive" hidden>Drive district shuttle</button><button value="clinic-trial" id="offer-drive-trial" hidden>Start clinic driving trial</button><button value="workshop" id="offer-workshop" hidden>Service workshop panel</button><button value="close">Keep exploring</button></form>
   </dialog>
   <p id="graphics-error" role="status" hidden>This build needs WebGL 2 to render the district.</p>
 </main>

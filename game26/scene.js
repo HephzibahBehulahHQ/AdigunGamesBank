@@ -1076,7 +1076,7 @@ function addSouthPlaza(scene) {
   return updateFountain;
 }
 
-export function createDistrictScene(canvas, { start16K = false, qualitySelect, status } = {}) {
+export function createDistrictScene(canvas, { start16K = false, qualitySelect, status, workshopPowered = false } = {}) {
   const stage = createStage({ canvas, position: [0, 1.66, 0], target: [0, 1.4, 1], start16K, qualitySelect, status, matchViewport: true });
   const { camera, scene } = stage;
   const gl = stage.renderer.getContext();
@@ -1202,6 +1202,15 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     storefront(scene, { name: 'ARCADE DISPATCH', x: arcadeX, z: arcadeZ - 3.43, rotation: 0, color: '#dfb067', scale: .76 }),
     storefront(scene, { name: 'ARCADE REPAIR', x: 12.5, z: arcadeZ + 3.43, rotation: Math.PI, color: '#8fb5a6', scale: .76 })
   ];
+  const panelHousing = box(scene, [.14, .72, .49], [62.21, 1.42, WORKSHOP.z - 2], '#414b4e');
+  panelHousing.name = 'workshop-panel-housing';
+  const panelLamp = box(scene, [.06, .11, .23], [62.31, 1.57, WORKSHOP.z - 2], '#3b5955', { emissive: '#8effbb' });
+  const workLamp = box(scene, [.17, .12, 1.4], [62.27, 2.95, WORKSHOP.z], '#6b7167', { emissive: '#fff2ba' });
+  const setWorkshopPower = powered => {
+    panelLamp.material.emissiveIntensity = powered ? 1.25 : 0;
+    workLamp.material.emissiveIntensity = powered ? 1.1 : 0;
+  };
+  setWorkshopPower(workshopPowered);
   for (const landmark of LANDMARKS) signs.push(addLandmarkSign(scene, landmark));
   signs.push(addLandmarkSign(scene, ARCADE, true));
   signs.push(stationSign, warehouseSign);
@@ -1404,7 +1413,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   }
   const resize = new ResizeObserver(() => { if (currentRun) draw(currentRun, currentYaw, currentPitch); });
   resize.observe(canvas);
-  return { draw, setLighting, dispose() {
+  return { draw, setLighting, setWorkshopPower, dispose() {
     resize.disconnect();
     if (pendingFrame && !gl.isContextLost()) gl.deleteSync(pendingFrame);
     stage.dispose();

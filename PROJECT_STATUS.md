@@ -1,5 +1,14 @@
 # Adigun Game Bank — current project status
 
+## Adigun City Workshop service task
+
+East Workshop now offers an interactive two-stage maintenance task in
+free roam. The fictional supply has a seven-unit limit; an overload
+trips it until reset. Finishing ventilation and bench service powers the
+panel and doorway lamp, with the outcome saved across reload. Chrome at
+320 × 568 verified overload, reset, successful service and the saved
+lamp state. All 41 district tests and static build passed.
+
 ## Adigun City roof detail
 
 Standard district roofs now have parapets, ventilation units and angled

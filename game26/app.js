@@ -1,4 +1,4 @@
-import { acceptDistrictContract, advanceClinicDrive, CLINIC_DRIVE, CONTRACTS, createDistrictRun, CROSSINGS, DISTRICT, districtCanSprint, districtDeliveryAction, districtDrivingTarget, districtShuttleClearance, districtShuttleRoutes, districtShuttleExit, districtSurface, districtTarget, districtWalkingRoute, driveDistrictVehicle, exploreDistrict, interactInDistrict, LANDMARKS, moveInDistrict, nearbyContracts, nearbyLandmark, NORTH_CROSSING, PARK_BEDS, PLAZA_FOUNTAIN, PLAZA_PASSAGE, PLAZA_PAVING, PLAZA_PLANTERS, restoreDistrictContract, restoreDistrictRoam, SHUTTLE_ROUTES, SHUTTLE_STOPS, SOUTH_PLAZA, SPRINT_RESERVE, validParkedShuttle } from './engine.js';
+import { acceptDistrictContract, advanceClinicDrive, confirmWorkshopStage, CLINIC_DRIVE, CONTRACTS, createDistrictRun, CROSSINGS, DISTRICT, districtCanSprint, districtDeliveryAction, districtDrivingTarget, districtShuttleClearance, districtShuttleRoutes, districtShuttleExit, districtSurface, districtTarget, districtWalkingRoute, driveDistrictVehicle, exploreDistrict, interactInDistrict, LANDMARKS, moveInDistrict, nearbyContracts, nearbyLandmark, NORTH_CROSSING, PARK_BEDS, PLAZA_FOUNTAIN, PLAZA_PASSAGE, PLAZA_PAVING, PLAZA_PLANTERS, restoreDistrictContract, restoreDistrictRoam, SHUTTLE_ROUTES, SHUTTLE_STOPS, SOUTH_PLAZA, SPRINT_RESERVE, toggleWorkshopCircuit, validParkedShuttle, WORKSHOP, WORKSHOP_CIRCUITS, WORKSHOP_LIMIT, workshopLoad } from './engine.js';
 import { createDistrictScene } from './scene.js';
 
 const byId = id => document.getElementById(id);
@@ -6,6 +6,7 @@ const canvas = byId('district');
 const help = byId('help');
 const result = byId('result');
 const driveResult = byId('drive-result');
+const workshopPanel = byId('workshop-panel');
 const offer = byId('offer');
 const offerContract = byId('offer-contract');
 const lighting = byId('lighting');
@@ -24,6 +25,10 @@ const roamKey = 'adigun-city-roam';
 const runKey = 'adigun-city-active-run';
 const parkingKey = 'adigun-city-parked-shuttle';
 const clinicDriveKey = 'adigun-city-clinic-driving-best';
+const workshopPowerKey = 'adigun-city-workshop-restored';
+let workshopPowered = false;
+try { workshopPowered = localStorage.getItem(workshopPowerKey) === 'yes'; } catch {}
+const panel = { mask: 0, step: 0, tripped: false };
 const graphicsKey = 'adigun-city-graphics';
 const audioKey = 'adigun-city-delivery-audio';
 const routeSelect = byId('contract-select');
@@ -96,7 +101,7 @@ if (run.mission !== 'roam') {
     }
   } catch {}
 }
-const modalOpen = () => help.open || result.open || map.open || offer.open || driveResult.open;
+const modalOpen = () => help.open || result.open || map.open || offer.open || driveResult.open || workshopPanel.open;
 
 function saveProgress() {
   if (run.mission === 'roam') {
@@ -464,6 +469,7 @@ function interact() {
     byId('offer-accept').hidden = !local.length;
     byId('offer-drive').hidden = !nearParkedShuttle();
     byId('offer-drive-trial').hidden = !nearParkedShuttle() || nearbyLandmark(run) !== SOUTH_PLAZA;
+    byId('offer-workshop').hidden = nearbyLandmark(run) !== WORKSHOP;
     byId('offer-rides').replaceChildren(...routes.map(route => {
       const button = document.createElement('button');
       const destination = route.at(-1).name;
@@ -869,7 +875,7 @@ function readGamepad() {
   const buttons = pad?.buttons.map(button => button.pressed) ?? [];
   const tapped = index => buttons[index] && !previousPadButtons[index];
   if (!document.hidden && pad) {
-    const dialog = [help, result, map, offer, driveResult].find(panel => panel.open);
+    const dialog = [help, result, map, offer, driveResult, workshopPanel].find(panel => panel.open);
     if (dialog) {
       if (tapped(1)) (dialog.querySelector('button[value="close"]') ?? dialog.querySelector('button[value="explore"]'))?.click();
       else if (tapped(0) && dialog.contains(document.activeElement) && document.activeElement.tagName === 'BUTTON') {
@@ -911,6 +917,49 @@ function stick(value = 0) {
   const magnitude = Math.abs(value);
   return magnitude > .18 ? Math.sign(value) * (magnitude - .18) / .82 : 0;
 }
+
+function renderWorkshopPanel(feedback = '') {
+  const done = panel.step === 2;
+  showText('workshop-stage', [
+    'Energize the exit lights and extractor to purge the test bay. Supply limit is 7 units.',
+    'Keep the exit lights on. Shed the extractor and energize the test bench.',
+    'Workshop power restored.'
+  ][panel.step]);
+  showText('workshop-load', panel.tripped ? 'Overload. Reset the supply before continuing.'
+    : feedback || `Load ${workshopLoad(panel)} / ${WORKSHOP_LIMIT}`);
+  for (const [index, button] of [...byId('workshop-circuits').children].entries()) {
+    button.setAttribute('aria-pressed', String(Boolean(panel.mask & (1 << index))));
+    button.disabled = panel.tripped || done;
+  }
+  byId('workshop-confirm').disabled = panel.tripped || done;
+  byId('workshop-reset').hidden = !panel.tripped;
+}
+
+for (const [index, circuit] of WORKSHOP_CIRCUITS.entries()) {
+  const button = document.createElement('button');
+  button.textContent = `${circuit.name} · ${circuit.load}`;
+  button.addEventListener('click', () => {
+    toggleWorkshopCircuit(panel, index);
+    renderWorkshopPanel();
+    if (panel.tripped) byId('workshop-reset').focus();
+  });
+  byId('workshop-circuits').append(button);
+}
+byId('workshop-reset').addEventListener('click', () => {
+  panel.tripped = false;
+  renderWorkshopPanel();
+  byId('workshop-circuits').querySelector('button').focus();
+});
+byId('workshop-confirm').addEventListener('click', () => {
+  if (!confirmWorkshopStage(panel)) return renderWorkshopPanel('Check the circuit combination for this stage.');
+  if (panel.step === 2) {
+    workshopPowered = true;
+    try { localStorage.setItem(workshopPowerKey, 'yes'); } catch {}
+    scene?.setWorkshopPower(true);
+  }
+  renderWorkshopPanel();
+  if (panel.step === 2) byId('workshop-panel-title').focus();
+});
 
 function frame(time) {
   if (!scene) return;
@@ -1044,6 +1093,7 @@ function initializeScene() {
   if (scene) return;
   try {
     scene = createDistrictScene(canvas, {
+      workshopPowered,
       start16K: new URLSearchParams(location.search).get('render') === '16k',
       qualitySelect: quality,
       status: byId('render-status')
@@ -1233,6 +1283,13 @@ offer.addEventListener('close', () => {
   if (offer.returnValue === 'accept' && nearbyContracts(run, unlocked).includes(selected)) startContract(selected);
   if (offer.returnValue === 'drive' && nearParkedShuttle()) startManualShuttle();
   if (offer.returnValue === 'clinic-trial' && nearParkedShuttle() && nearbyLandmark(run) === SOUTH_PLAZA) startManualShuttle(true);
+  if (offer.returnValue === 'workshop' && nearbyLandmark(run) === WORKSHOP) {
+    if (panel.step === 2) Object.assign(panel, { mask: 0, step: 0, tripped: false });
+    renderWorkshopPanel();
+    workshopPanel.returnValue = '';
+    workshopPanel.showModal();
+    byId('workshop-panel-title').focus();
+  }
   if (offer.returnValue.startsWith('ride:')) {
     const route = districtShuttleRoutes(run).find(path => path.at(-1).name === offer.returnValue.slice(5));
     if (!route) return;
