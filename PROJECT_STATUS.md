@@ -1,5 +1,14 @@
 # Adigun Game Bank — current project status
 
+## Adigun City verification checkpoint
+
+On `0894b71`, the declared Node suite finished with 299 passed, one
+skipped and no failures. The skip was the local Supabase email-code test.
+`node test-results/adigun-city-axe.mjs` scanned play, Help and map views in
+Chrome touch at 320 × 568 with the WCAG 2.0/2.1 A and AA rules. Axe
+reported zero violations in those three states. This does not cover every
+dialog, screen-reader play or production deployment.
+
 ## Adigun City West Warehouse
 
 During inventory inspection the North Station shelf holds the cargo.
