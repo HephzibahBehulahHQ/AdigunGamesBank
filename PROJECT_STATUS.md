@@ -1,5 +1,18 @@
 # Adigun Game Bank — current project status
 
+## World Football native 16K pitch-shadow measurement
+
+On `15b8cee3609007a7d4b67ba5011fdfe9f5e9151f`, the static build passed.
+`node test-results/football-native16k-turf-shadow.mjs` sampled four
+12-second international Broadcast runs in Windows Chrome on Intel Arc
+140T (ANGLE D3D11). The loopback harness toggled shadow reception only on
+the turf in on/off/off/on order. Every run held a 15,360 × 8,640 buffer
+with zero GL errors or context loss. GPU p95 was 54.1 and 53.4 ms with
+turf shadows, and 49.1 and 50.5 ms without. Callback p95 overlapped at
+125.1–166.5 ms with shadows and 116.8–125.4 ms without. Retain pitch
+shadows and investigate the remaining full-resolution rendering cost.
+Sustained 16K performance remains unqualified. No release code changed.
+
 ## World Football advantage release
 
 [PR #61](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/pull/61)
