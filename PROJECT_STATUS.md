@@ -192,6 +192,13 @@ Sustained native 16K remains open.
 
 ## Adigun City western shuttle corridor
 
+Clinic Instrument Transfer is the fifteenth authored contract. It
+uses fragile cargo, a South Plaza inspection and two shuttle legs
+under one deadline. Chrome started with the contract unlocked, checked
+that sprint is disabled with the case and completed both rides and the
+handover in 30.5 of 42 seconds for Gold. All 46 district tests and the
+static build passed. Native 16K and the normal unlock were NOT TESTED.
+
 West Depot and South Plaza now have a bidirectional shuttle along the
 western and southern streets. The route is included in stop signage
 and the district map. Chrome boarded at the Depot, arrived at South
