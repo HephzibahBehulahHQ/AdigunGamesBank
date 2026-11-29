@@ -1,5 +1,5 @@
 import { THREE, box, cylinder, createStage, fitStudioCamera } from '../shared/three-stage.js';
-import { activeCrossing, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, CROSSINGS, DEPOT, DISTRICT, districtTarget, PARK, PARK_BEDS, WORKSHOP } from './engine.js';
+import { activeCrossing, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, CROSSINGS, DEPOT, DISTRICT, districtTarget, LANDMARKS, PARK, PARK_BEDS, WORKSHOP } from './engine.js';
 
 function masonryTexture() {
   const image = document.createElement('canvas');
@@ -193,6 +193,39 @@ function storefront(scene, { name, x, z, direction, color }) {
     new THREE.MeshBasicMaterial({ map: texture }));
   sign.position.set(0, 3.26, .058);
   front.add(sign);
+  return texture;
+}
+
+function addLandmarkSign(scene, landmark) {
+  const side = Math.sign(landmark.z);
+  const x = landmark.x - side * 2.3, z = side * 11;
+  const ground = avenueWalkingHeight(x, z);
+  const boardHeight = ground + 2.02;
+  cylinder(scene, .038, 2.02, [x, ground + 1.01, z + side * .05], '#66727a', { metalness: .35 });
+  box(scene, [1.44, .46, .045], [x, boardHeight, z], '#33464a', { metalness: .28 });
+
+  const label = document.createElement('canvas');
+  label.width = 384;
+  label.height = 128;
+  const ink = label.getContext('2d');
+  ink.fillStyle = '#204b42';
+  ink.fillRect(0, 0, label.width, label.height);
+  ink.strokeStyle = ink.fillStyle = '#eef5e6';
+  ink.lineWidth = 4;
+  ink.strokeRect(6, 6, 372, 116);
+  ink.beginPath();
+  ink.moveTo(27, 58); ink.lineTo(49, 34); ink.lineTo(71, 58);
+  ink.moveTo(49, 34); ink.lineTo(49, 94);
+  ink.stroke();
+  ink.font = '700 51px system-ui';
+  ink.textBaseline = 'middle';
+  ink.fillText(landmark.name, 92, 65, 263);
+  const texture = new THREE.CanvasTexture(label);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(1.4, .43), new THREE.MeshBasicMaterial({ map: texture }));
+  face.position.set(x, boardHeight, z - side * .025);
+  face.rotation.y = side > 0 ? Math.PI : 0;
+  scene.add(face);
   return texture;
 }
 
@@ -402,6 +435,7 @@ export function createDistrictScene(canvas) {
     storefront(scene, { name: 'EAST WORKSHOP', x: DISTRICT.blocks[4].x1 + .07, z: WORKSHOP.z, direction: 1, color: '#86c5ae' }),
     storefront(scene, { name: 'DISTRICT CLINIC', x: DISTRICT.blocks[2].x1 + .07, z: CLINIC.z, direction: 1, color: '#a8cfed' })
   ];
+  for (const landmark of LANDMARKS) signs.push(addLandmarkSign(scene, landmark));
   const beacon = makeBeacon(scene, DEPOT, '#ffe7a0');
   const waypointPin = new THREE.Mesh(new THREE.OctahedronGeometry(.42),
     new THREE.MeshBasicMaterial({ color: '#ffe7a0' }));

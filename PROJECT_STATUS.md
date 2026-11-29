@@ -2,6 +2,12 @@
 
 ## Adigun City free roam
 
+The four landmark approaches now have street-level directional
+signs. The Chrome 960 × 540 Clinic approach frame was inspected for
+legibility and reported no WebGL errors. All 13 district tests and
+the Chrome Depot discovery and map-fit check passed. The other three
+signs have not yet been individually inspected in Chrome.
+
 Free roam now records landmarks visited on foot and shows the
 discovery count and names in the District map. All 13 district tests
 passed. Chrome at 320 × 568 verified walking to Depot, a 1/4 map
