@@ -74,7 +74,10 @@ Temporary WebGL context loss now pauses play and rebuilds the scene on
 restoration. Chrome touch forced loss and recovery during a delivery,
 verified that the timer held, recovered the 1920 × 1080 buffer, and then
 completed the delivery. The build and all 22 district tests passed.
-Native 16K context recovery remains untested.
+Visible Chrome on Intel Arc 140T (ANGLE D3D11) also recovered an actual
+15,360 × 8,640 WebGL buffer during a Warehouse Inventory shuttle ride.
+The clock held through the loss, the ride resumed, and station check-in
+advanced to Workshop with zero GL errors. This verifies recovery only.
 
 Completing a delivery places the same cargo crate at the destination
 before showing the result. Chrome touch verified carried, placed and
