@@ -1,5 +1,18 @@
 # Adigun Game Bank — current project status
 
+## World Football native 16K performance checkpoint
+
+[Draft PR #43](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/pull/43)
+passed [candidate CI](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46223875242)
+at `fe552718fe8fa851a847bb108ca165db29d40c8f`. On 2026-11-29,
+Windows Chrome on Intel Arc 140T (ANGLE D3D11) ran two local
+12-second matches with an exact 15,360 × 8,640 WebGL drawing buffer.
+The existing pitch lighting delivered 157 callbacks, median 60 ms and
+p95 189.5 ms. A diffuse turf and runoff variant delivered 172 callbacks,
+median 50 ms and p95 207.5 ms. Both runs reported zero WebGL errors and
+no context loss. The candidate retains the existing lighting, given the
+slower p95 in the diffuse trial. Sustained 16K performance remains open.
+
 ## Universal Game Studio redesign
 
 All 24 studio redesigns are integrated and verified live on **2026-11-29
