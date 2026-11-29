@@ -8,8 +8,10 @@ Assist the traveler, choose a route the mount can manage, and pay the
 innkeeper to complete the handoff before nightfall. Players can retry
 after nightfall and unlock the next journey on success.
 
-The three authored journeys introduce a ford that opens late and a ridge
-closure that requires the shaded rest stop. Daylight, stamina, route
+In After the Rain, the ford opens too late for the inn handoff, so the
+player rests the mount in the shade before taking the ridge. In The
+Long Descent, the ridge is closed and the player waits for the ford.
+Daylight, stamina, route
 geometry and closures are original game mechanics. The adapted episode
 is [Luke 10:25–37, World English Bible Classic](https://ebible.org/eng-web/LUK10.htm).
 The game includes no quoted Scripture or invented character dialogue.

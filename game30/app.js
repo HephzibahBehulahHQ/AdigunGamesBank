@@ -104,7 +104,10 @@ function act(id) {
 }
 
 for (const button of dock) button.addEventListener('click', () => act(button.dataset.action));
-$('help-open').addEventListener('click', () => help.showModal());
+$('help-open').addEventListener('click', () => {
+  $('help-journey').textContent = JOURNEYS[state.stage].title;
+  help.showModal();
+});
 result.addEventListener('close', () => {
   state = createJourney(state.stage + Number(result.returnValue === 'next'));
   render();

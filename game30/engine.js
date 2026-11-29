@@ -9,7 +9,7 @@ export const SITES = Object.freeze({
 
 export const JOURNEYS = Object.freeze([
   Object.freeze({ title: 'The roadside', daylight: 10, stamina: 7, fordOpens: 0, blockedRidge: false }),
-  Object.freeze({ title: 'After the rain', daylight: 9, stamina: 6, fordOpens: 6, blockedRidge: false }),
+  Object.freeze({ title: 'After the rain', daylight: 11, stamina: 5, fordOpens: 8, blockedRidge: false }),
   Object.freeze({ title: 'The long descent', daylight: 13, stamina: 5, fordOpens: 7, blockedRidge: true })
 ]);
 

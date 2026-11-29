@@ -27,6 +27,18 @@ test('the closed ridge, ford wait and one-time rest shape the long descent', () 
   assert.equal(state.stamina, 1);
 });
 
+test('after the rain the mount needs a shaded rest before going over the ridge', () => {
+  const initial = createJourney(1);
+  const direct = ['assist', 'ridge'].reduce(advanceJourney, initial);
+  assert.equal(advanceJourney(direct, 'inn'), direct);
+  const rested = ['assist', 'shade', 'rest'].reduce(advanceJourney, initial);
+  const viaFord = ['wait', 'wait', 'wait', 'ford', 'inn', 'handoff'].reduce(advanceJourney, rested);
+  assert.equal(viaFord.phase, 'nightfall');
+  const viaRidge = ['ridge', 'inn', 'handoff'].reduce(advanceJourney, rested);
+  assert.equal(viaRidge.phase, 'sheltered');
+  assert.equal(viaRidge.elapsed, JOURNEYS[1].daylight);
+});
+
 test('all three authored journeys are solvable and waiting can end the day', () => {
   for (const [stage, plan] of JOURNEYS.entries()) {
     let frontier = [createJourney(stage)];

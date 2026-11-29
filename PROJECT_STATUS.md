@@ -2,6 +2,12 @@
 
 ## The Samaritan Road development
 
+After the Rain now needs a shaded rest followed by the ridge track.
+Waiting for the ford leaves too little daylight for handoff. The
+Long Descent still closes the ridge and requires the ford. All four
+engine tests passed. Chrome touch completed all three revised journeys
+from a fresh save at 320 × 568 and 960 × 540.
+
 The chapter now renders a route map when WebGL is unavailable or
 lost. Solid and dashed paths distinguish open and closed routes.
 Chrome at 320 × 568 denied graphics at startup and separately forced
