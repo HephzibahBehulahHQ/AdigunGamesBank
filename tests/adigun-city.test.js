@@ -1,6 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { acceptDistrictContract, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, createDistrictRun, CROSSINGS, DEPOT, DISTRICT, districtTarget, districtWalkingRoute, exploreDistrict, interactInDistrict, moveInDistrict, nearbyContract, PARK, WORKSHOP } from '../game26/engine.js';
+import { acceptDistrictContract, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, createDistrictRun, CROSSINGS, DEPOT, DISTRICT, districtTarget, districtWalkingHeight, districtWalkingRoute, exploreDistrict, interactInDistrict, moveInDistrict, nearbyContract, PARK, STATION, STATION_PLATFORM, WORKSHOP } from '../game26/engine.js';
+
+test('North Station boarding is on a raised platform beside the level street', () => {
+  assert.equal(districtWalkingHeight(STATION.x, STATION.z), STATION_PLATFORM.height);
+  assert.equal(districtWalkingHeight(STATION.x, STATION_PLATFORM.z1 + .05), 0);
+  assert.equal(districtWalkingHeight(STATION_PLATFORM.x1 + .05, STATION.z), 0);
+  assert.equal(districtWalkingHeight(26, 10), avenueWalkingHeight(26, 10));
+});
 
 test('clinic glassware limits sprint input to walking pace after pickup', () => {
   const run = createDistrictRun(4);

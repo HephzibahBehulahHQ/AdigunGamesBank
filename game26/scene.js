@@ -1,5 +1,5 @@
 import { THREE, box, cylinder, createStage, fitStudioCamera, material } from '../shared/three-stage.js';
-import { activeCrossing, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, CROSSINGS, DEPOT, DISTRICT, districtTarget, LANDMARKS, PARK, PARK_BEDS, SHUTTLE_ROUTES, STATION, WORKSHOP } from './engine.js';
+import { activeCrossing, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, CROSSINGS, DEPOT, DISTRICT, districtTarget, districtWalkingHeight, LANDMARKS, PARK, PARK_BEDS, SHUTTLE_ROUTES, STATION, STATION_PLATFORM, WORKSHOP } from './engine.js';
 import { makePedestrians } from './pedestrian.js';
 
 function masonryTexture() {
@@ -256,11 +256,12 @@ function addShuttleSigns(scene) {
   const stops = new Set(SHUTTLE_ROUTES.flatMap(route => [route[0], route.at(-1)]));
   for (const stop of stops) {
     const x = stop.x + (stop === WORKSHOP ? -1.75 : 1.75);
-    cylinder(scene, .045, 1.95, [x, .975, stop.z], '#66727a');
-    box(scene, [1.3, .49, .05], [x, 2.18, stop.z], '#30283c');
+    const ground = districtWalkingHeight(x, stop.z);
+    cylinder(scene, .045, 1.95, [x, ground + .975, stop.z], '#66727a');
+    box(scene, [1.3, .49, .05], [x, ground + 2.18, stop.z], '#30283c');
     for (const side of [-1, 1]) {
       const sign = new THREE.Mesh(panel, face);
-      sign.position.set(x, 2.18, stop.z + side * .027);
+      sign.position.set(x, ground + 2.18, stop.z + side * .027);
       sign.rotation.y = side < 0 ? Math.PI : 0;
       scene.add(sign);
     }
@@ -592,7 +593,8 @@ function buildNorthStation(scene, block, masonry, streetlights) {
   const x = (block.x0 + block.x1) / 2, z = (block.z0 + block.z1) / 2;
   box(scene, [width, 4.15, depth], [x, 2.075, z], '#af9e8b', { map: masonry, roughness: .95 }).castShadow = true;
   box(scene, [width + .8, .27, depth + .55], [x, 4.21, z], '#454c50', { roughness: .74 }).castShadow = true;
-  box(scene, [width, .12, 3.4], [x, .042, block.z1 + 1.7], '#b7ac98', { roughness: .9 }).receiveShadow = true;
+  const platformDepth = STATION_PLATFORM.z1 - STATION_PLATFORM.z0;
+  box(scene, [width, .12, platformDepth], [x, STATION_PLATFORM.height - .075, STATION_PLATFORM.z0 + platformDepth / 2], '#b7ac98', { roughness: .9 }).receiveShadow = true;
   const paving = new THREE.InstancedMesh(
     new THREE.BoxGeometry(1.28, .018, .78), material('#a79c8b', { roughness: .95 }), 40
   );
@@ -601,7 +603,7 @@ function buildNorthStation(scene, block, masonry, streetlights) {
     const pavingZ = block.z1 + .43 + row * .8;
     for (let column = 0; column < 10; column++) {
       const tileX = block.x0 + .65 + column * 1.3;
-      paving.setMatrixAt(row * 10 + column, tile.makeTranslation(tileX, .108, pavingZ));
+      paving.setMatrixAt(row * 10 + column, tile.makeTranslation(tileX, STATION_PLATFORM.height - .009, pavingZ));
     }
   }
   paving.receiveShadow = true;
@@ -804,7 +806,7 @@ export function createDistrictScene(canvas) {
       for (const wheel of wheels) wheel.rotation.z = car.wheelAngle;
     });
     run.pedestrians.forEach((person, index) => walkers[index].pose(person, reducedMotion.matches));
-    const groundHeight = avenueWalkingHeight(run.x, run.z);
+    const groundHeight = run.riding ? 0 : districtWalkingHeight(run.x, run.z);
     camera.position.set(run.x, groundHeight + (run.riding ? 1.91 : 1.66), run.z);
     sky.position.copy(camera.position);
     camera.lookAt(run.x + Math.sin(yaw), camera.position.y - .08, run.z + Math.cos(yaw));

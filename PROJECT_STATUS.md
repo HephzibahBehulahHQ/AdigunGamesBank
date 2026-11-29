@@ -2,6 +2,12 @@
 
 ## Adigun City free roam
 
+Walking onto North Station's platform now raises the first-person camera
+to the paving height. The boarding sign uses the same ground height and
+the shuttle retains its road-level passenger view. The static build and
+20 district tests passed. The Chrome station capture showed the station
+in daylight and dusk with no GL errors.
+
 North Station gained a paved boarding platform, a contrasting edge strip
 and canopy lamps that switch on at dusk. Chrome at 960 × 540 rendered and
 captured the station in daylight and dusk. The final capture showed the

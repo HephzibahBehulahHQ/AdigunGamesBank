@@ -35,7 +35,14 @@ export const CLINIC = Object.freeze({ name: 'Clinic', x: 26, z: -29 });
 export const PARK = Object.freeze({ name: 'Park', x: 47.5, z: 30.5 });
 export const ARCADE = Object.freeze({ name: 'Arcade', x: 4.5, z: 30 });
 export const STATION = Object.freeze({ name: 'North Station', x: 26, z: -60 });
+export const STATION_PLATFORM = Object.freeze({ x0: 20, x1: 33, z0: -63, z1: -59.6, height: .117 });
 export const LANDMARKS = Object.freeze([DEPOT, CLINIC, WORKSHOP, PARK, ARCADE, STATION]);
+
+export function districtWalkingHeight(x, z) {
+  const platform = STATION_PLATFORM;
+  if (x >= platform.x0 && x <= platform.x1 && z >= platform.z0 && z <= platform.z1) return platform.height;
+  return avenueWalkingHeight(x, z);
+}
 const RADIUS = .4;
 const WALKER_RADIUS = .3;
 const INTERACTION_DISTANCE = 2;
