@@ -2,6 +2,13 @@
 
 ## Adigun City free roam
 
+Free roam now saves position, facing direction and waypoint in browser
+storage. Reload resumes exploration. Starting a contract clears the
+checkpoint, and a saved position inside a building is rejected. All
+18 district tests passed. Chrome at 320 × 568 verified the Park waypoint
+and moved position survive reload, a contract clears the saved state,
+and an invalid position falls back to the default contract.
+
 A continuous low-poly ridge frames the district beyond the walkable
 boundary. The mesh uses vertex color and the same lighting and fog as
 the streets. Both 320 × 568 Chrome frames were inspected. Touch lighting

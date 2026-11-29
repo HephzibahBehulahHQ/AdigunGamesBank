@@ -1,4 +1,4 @@
-import { acceptDistrictContract, CONTRACTS, createDistrictRun, CROSSINGS, DISTRICT, districtTarget, districtWalkingRoute, exploreDistrict, interactInDistrict, LANDMARKS, moveInDistrict, nearbyContract, nearbyLandmark, PARK_BEDS } from './engine.js';
+import { acceptDistrictContract, CONTRACTS, createDistrictRun, CROSSINGS, DISTRICT, districtTarget, districtWalkingRoute, exploreDistrict, interactInDistrict, LANDMARKS, moveInDistrict, nearbyContract, nearbyLandmark, PARK_BEDS, restoreDistrictRoam } from './engine.js';
 import { createDistrictScene } from './scene.js';
 
 const byId = id => document.getElementById(id);
@@ -13,6 +13,7 @@ const keys = new Set(['w', 'a', 's', 'd', 'q', 'e', 'shift', 'f', 'm']);
 const contractKey = 'adigun-city-contract';
 const bestTimesKey = 'adigun-city-best-times';
 const discoveriesKey = 'adigun-city-discoveries';
+const roamKey = 'adigun-city-roam';
 const routeSelect = byId('contract-select');
 const headings = ['south', 'southeast', 'east', 'northeast', 'north', 'northwest', 'west', 'southwest'];
 const waypointSelect = byId('waypoint-select');
@@ -41,7 +42,24 @@ let yaw = 0, dragging = null, dragX = 0, sprint = false, previousTime;
 let lastTrafficDraw = 0;
 let scene;
 let navigation;
+let savedRoam;
+let nextRoamSave = 0;
+try {
+  savedRoam = localStorage.getItem(roamKey);
+  const checkpoint = JSON.parse(savedRoam);
+  if (restoreDistrictRoam(run, checkpoint)) yaw = checkpoint.yaw % (Math.PI * 2);
+} catch {}
 const modalOpen = () => help.open || result.open || map.open || offer.open;
+
+function saveRoam() {
+  if (run.mission !== 'roam') return;
+  const data = JSON.stringify({ x: run.x, z: run.z, yaw: yaw % (Math.PI * 2), waypoint: run.waypoint?.name });
+  if (data === savedRoam) return;
+  try {
+    localStorage.setItem(roamKey, data);
+    savedRoam = data;
+  } catch {}
+}
 
 function distanceBetween(a, b) {
   return Math.hypot(a.x - b.x, a.z - b.z);
@@ -206,6 +224,7 @@ function openMap() {
 map.addEventListener('close', () => {
   if (map.returnValue !== 'waypoint' || run.mission !== 'roam') return;
   run.waypoint = waypointSelect.value === '' ? undefined : LANDMARKS[Number(waypointSelect.value)];
+  saveRoam();
   renderHud();
   scene?.draw(run, yaw);
 });
@@ -259,6 +278,10 @@ function frame(time) {
       lastTrafficDraw = time;
     }
     if (run.mission === 'expired') conclude('Delivery time expired');
+    if (run.mission === 'roam' && time >= nextRoamSave) {
+      saveRoam();
+      nextRoamSave = time + 2000;
+    }
   }
   requestAnimationFrame(frame);
 }
@@ -289,7 +312,9 @@ addEventListener('keydown', event => {
 });
 addEventListener('keyup', event => pressed.delete(event.key.toLowerCase()));
 addEventListener('blur', () => pressed.clear());
+addEventListener('pagehide', saveRoam);
 document.addEventListener('visibilitychange', () => {
+  if (document.hidden) saveRoam();
   previousTime = undefined;
   pressed.clear();
 });
@@ -354,11 +379,13 @@ function restartContract(nextContract) {
 function enterFreeRoam() {
   pressed.clear();
   exploreDistrict(run);
+  saveRoam();
   renderHud();
   scene?.draw(run, yaw);
   canvas.focus();
 }
 function startContract(nextContract) {
+  try { localStorage.removeItem(roamKey); savedRoam = undefined; } catch {}
   if (!acceptDistrictContract(run, nextContract)) {
     restartContract(nextContract);
     return;

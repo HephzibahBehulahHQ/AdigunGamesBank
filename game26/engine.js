@@ -108,6 +108,16 @@ function walkable(x, z) {
   });
 }
 
+export function restoreDistrictRoam(run, checkpoint) {
+  if (!checkpoint || ![checkpoint.x, checkpoint.z, checkpoint.yaw].every(Number.isFinite) ||
+      !walkable(checkpoint.x, checkpoint.z)) return false;
+  run.x = checkpoint.x;
+  run.z = checkpoint.z;
+  run.waypoint = LANDMARKS.find(marker => marker.name === checkpoint.waypoint);
+  exploreDistrict(run);
+  return true;
+}
+
 function openAt(x, z, { traffic, pedestrians }) {
   return walkable(x, z)
     && !traffic.some(car => Math.abs(car.x - x) < CAR.halfLength + RADIUS && Math.abs(car.z - z) < CAR.halfWidth + RADIUS)
