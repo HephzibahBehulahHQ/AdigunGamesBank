@@ -733,6 +733,9 @@ function makeCarriedCargo(camera) {
 export function createDistrictScene(canvas, { start16K = false, qualitySelect, status } = {}) {
   const stage = createStage({ canvas, position: [0, 1.66, 0], target: [0, 1.4, 1], start16K, qualitySelect, status, matchViewport: true });
   const { camera, scene } = stage;
+  const sunShadow = stage.light.shadow;
+  let nextShadowUpdate = 0;
+  if (start16K) sunShadow.autoUpdate = false;
   scene.add(camera);
   const cab = makeShuttleCab(camera);
   const { crate, straps } = makeCarriedCargo(camera);
@@ -852,6 +855,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     light.visible = lightFrustum.intersectsSphere(lightRange);
   }
   function setLighting(mode) {
+    nextShadowUpdate = 0;
     dusk = mode === 'dusk';
     scene.background.set(dusk ? '#554e6e' : '#91aebd');
     scene.fog.color.copy(scene.background);
@@ -929,6 +933,13 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
       lightFrustum.setFromProjectionMatrix(viewProjection);
       for (const { light } of streetlights) updateLightVisibility(light);
       for (const { headlight } of cars) updateLightVisibility(headlight);
+    }
+    if (start16K) {
+      const now = performance.now();
+      if (now >= nextShadowUpdate) {
+        sunShadow.needsUpdate = true;
+        nextShadowUpdate = now + 80;
+      }
     }
     stage.render();
   }

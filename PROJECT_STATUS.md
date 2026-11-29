@@ -46,6 +46,15 @@ and all 21 district tests passed.
 
 ## Adigun City native 16K measurement
 
+Native 16K can reuse the sun shadow map for up to 80 ms between render
+submissions and refreshes it after a lighting change. On Intel Arc 140T
+with Chrome D3D11, the candidate and its served `cb53309` baseline both
+completed the Workshop ride at 15,360 × 8,640 with no GL errors. GPU
+median/p95 changed from 45.1/63.0 to 41.8/56.5 ms in daylight and from
+54.7/560.9 to 40.5/268.2 ms at dusk. This is one run per condition.
+Dusk callback p95 was still 816.7 ms, leaving interactive 16K unqualified.
+The static build, 21 tests and ordinary-resolution station smoke passed.
+
 Ordinary graphics modes retain a stable dusk light count. The native 16K
 entry still culls lights for its higher per-pixel cost. The same 4K dusk
 ride on Intel Arc 140T completed in 8.1 seconds, with callback p99 66.8 ms
