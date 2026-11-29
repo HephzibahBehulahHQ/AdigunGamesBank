@@ -8,11 +8,12 @@
   <link rel="stylesheet" href="studio.css">
 </head>
 <body>
+<a class="skip-link" href="#recall-controls">Skip to recall controls</a>
 <main class="game-viewport" id="studio" aria-label="Synapse Sprint">
   <section class="memory-field" aria-label="Memory playfield">
     <canvas id="pulse-scene" aria-hidden="true"></canvas>
     <p id="phase" role="status">Ready</p>
-    <div id="lights" aria-label="Sequence positions"></div>
+    <div id="lights" aria-hidden="true"></div>
     <span class="sr-only" id="cue" aria-live="assertive"></span>
     <p id="msg" role="status"></p>
   </section>
@@ -22,7 +23,7 @@
     <span aria-label="Best stage cleared"><span aria-hidden="true">★</span> <b id="best">0</b></span>
   </div>
   <button type="button" id="help-open" class="memory-help" aria-label="Help" aria-haspopup="dialog">?</button>
-  <form class="memory-controls">
+  <form id="recall-controls" class="memory-controls" tabindex="-1">
     <input id="entry" inputmode="numeric" maxlength="16" pattern="[1-6]+" autocomplete="off" aria-label="Recall the sequence using digits 1 to 6" placeholder="1–6" disabled hidden>
     <button type="button" id="start">Start sequence</button>
     <button type="submit" id="check" disabled hidden>Check</button>

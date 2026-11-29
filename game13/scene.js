@@ -1,7 +1,7 @@
 import { THREE, box, createStage, cylinder, fitStudioCamera, material } from '../shared/three-stage.js';
 
 export function createPulseScene(canvas, colors) {
-  const stage = createStage({ canvas, position: [0, 10, 14], target: [0, 0, 1], shadows: false });
+  const stage = createStage({ canvas, position: [0, 10, 14], target: [0, 0, 4], shadows: false });
   const { scene, camera } = stage;
   scene.background = new THREE.Color('#0a1022');
   scene.add(new THREE.GridHelper(54, 54, '#353b62', '#1b2944'));
@@ -29,6 +29,15 @@ export function createPulseScene(canvas, colors) {
   for (const z of [-2.13, .93]) box(scene, [12.8, .03, .045], [0, .35, z], '#6e92bd');
 
   function draw() {
+    const width = canvas.clientWidth, height = canvas.clientHeight;
+    if (!width || !height) return;
+    const density = Math.min(devicePixelRatio, 2, 2560 / Math.max(width, height));
+    const bufferWidth = Math.round(width * density), bufferHeight = Math.round(height * density);
+    if (canvas.width !== bufferWidth || canvas.height !== bufferHeight) {
+      stage.renderer.setSize(bufferWidth, bufferHeight, false);
+      const gl = stage.renderer.getContext();
+      canvas.dataset.resolution = `${gl.drawingBufferWidth}x${gl.drawingBufferHeight}`;
+    }
     fitStudioCamera(camera, canvas, { verticalFov: 51, minimumAspect: .92 });
     stage.render();
   }
