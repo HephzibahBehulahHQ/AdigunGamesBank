@@ -184,6 +184,12 @@ Sustained native 16K remains open.
 
 ## Adigun City automatic shuttle pause
 
+The district map opens during automatic rides and shows the remaining
+shuttle path and distance. The ride and delivery clock pause with
+the map open. Chrome verified M, the route summary, disabled waypoint
+editing and a complete Workshop Service Dispatch in 21.0 seconds.
+All 46 district tests and the static build passed.
+
 The pause button is now on the top right for walking and driving too.
 The map sits in the lower-left corner. Touch-enabled Chrome verified
 pause, resume, map and viewport lock at 320 × 568 and 568 × 320.

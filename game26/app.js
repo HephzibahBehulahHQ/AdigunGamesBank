@@ -755,6 +755,7 @@ driveResult.addEventListener('close', () => {
 });
 
 function openMap() {
+  if (!scene || modalOpen()) return;
   pressed.clear();
   releaseMouse();
   const view = byId('map-canvas');
@@ -765,19 +766,23 @@ function openMap() {
   const x = value => view.width / 2 + value * scale;
   const y = value => view.height / 2 + value * scale;
   const waypoint = run.waypoint;
-  const destination = districtTarget(run) ?? (run.driving ? districtDrivingTarget(run) : waypoint);
-  const route = destination && !run.driving ? districtWalkingRoute(run, destination) : [];
-  const shuttleLeg = run.mission === 'deliver' ? districtShuttleRoutes(run)[0] : undefined;
+  const destination = ride ? ride.at(-1) : districtTarget(run) ?? (run.driving ? districtDrivingTarget(run) : waypoint);
+  const route = destination && !run.riding ? districtWalkingRoute(run, destination) : [];
+  const shuttleLeg = ride ?? (run.mission === 'deliver' ? districtShuttleRoutes(run)[0] : undefined);
   const heading = headings[((Math.round(yaw / (Math.PI / 4)) % headings.length) + headings.length) % headings.length];
   const positionSummary = `The cyan arrow marks your position and faces ${heading}.`;
-  byId('waypoint-controls').hidden = run.mission !== 'roam' || Boolean(run.drivingTrial && !run.drivingTrial.result);
+  byId('waypoint-controls').hidden = Boolean(ride) || run.mission !== 'roam' || Boolean(run.drivingTrial && !run.drivingTrial.result);
   parkedWaypointOption.hidden = !run.parkedShuttle;
   waypointSelect.value = waypoint?.name === parkedWaypointName ? parkedWaypointOption.value
     : waypoint === WORKSHOP_SERVICE_POINT ? serviceBayOption.value
     : waypoint ? String(LANDMARKS.indexOf(waypoint)) : '';
   const routeLength = walkingLength(route);
   const directDistance = destination ? distanceBetween(run, destination) : 0;
-  const mapSummary = destination
+  const mapSummary = ride
+    ? destination
+      ? `Shuttle to ${destination.name} · ${Math.ceil(walkingLength([run, ...ride]))} m remaining. ${positionSummary}`
+      : `Shuttle is arriving. ${positionSummary}`
+    : destination
     ? `${destination.name} is ${Math.ceil(route.length ? routeLength : directDistance)} m ${route.length ? 'on foot' : 'away'}. ${positionSummary}${route.length ? ' Follow the dashed route to the gold ring.' : ''}`
     : `${positionSummary} There is no active delivery.`;
   const visited = LANDMARKS.filter(({ name }) => discoveries.has(name)).map(({ name }) => name);
@@ -791,7 +796,8 @@ function openMap() {
     const state = index < run.stop ? 'done' : index === run.stop ? 'current' : 'upcoming';
     return `${name} (${state})`;
   }).join(' → ');
-  const transitSummary = shuttleLeg ? ' Purple marks the shuttle option. The delivery timer still runs.' : '';
+  const transitSummary = ride ? ' Purple marks the remaining shuttle route. The ride pauses while the map is open.'
+    : shuttleLeg ? ' Purple marks the shuttle option. The delivery timer continues during the ride.' : '';
   const vehicleSummary = run.parkedShuttle ? ' The purple vehicle marker shows your parked shuttle.' : '';
   const serviceSummary = run.mission === 'roam' ? ` Workshop service bay ${workshopPowered ? 'powered' : 'awaits repair'}.` : '';
   showText('map-summary', mapSummary + exploration + transitSummary + vehicleSummary + serviceSummary + (schedule ? ` Stops: ${schedule}.` : ''));
@@ -922,6 +928,11 @@ function openMap() {
 }
 
 map.addEventListener('close', () => {
+  if (ride) {
+    previousTime = undefined;
+    canvas.focus();
+    return;
+  }
   if (map.returnValue !== 'waypoint' || run.mission !== 'roam') return;
   run.waypoint = waypointSelect.value === parkedWaypointOption.value && run.parkedShuttle
     ? { ...run.parkedShuttle, name: parkedWaypointName }
@@ -994,6 +1005,7 @@ function readGamepad() {
       }
     } else if (ride) {
       if (tapped(3)) toggleCameraView();
+      if (tapped(8)) openMap();
       if (tapped(9)) pauseRide.click();
     } else {
       if (tapped(0)) interact();
@@ -1262,7 +1274,7 @@ addEventListener('keydown', event => {
     toggleCameraView();
     return;
   }
-  if (!keys.has(key) || modalOpen() || ride || event.ctrlKey || event.altKey || event.metaKey) return;
+  if (!keys.has(key) || modalOpen() || (ride && key !== 'm') || event.ctrlKey || event.altKey || event.metaKey) return;
   if (!event.repeat && 'wasd'.includes(key)) enableStreetAudio();
   event.preventDefault();
   if (key === 'f') {
@@ -1454,7 +1466,7 @@ offer.addEventListener('close', () => {
     byId('walk-view').hidden = true;
     syncShuttleSound();
     pressed.clear();
-    byId('map-open').disabled = byId('help-open').disabled = true;
+    byId('help-open').disabled = true;
     document.querySelector('.controls').hidden = true;
     byId('bearing').hidden = byId('distance').hidden = true;
     showText('objective', `Shuttle to ${route.at(-1).name}`);
