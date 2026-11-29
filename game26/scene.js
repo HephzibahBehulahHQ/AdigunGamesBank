@@ -1,5 +1,5 @@
 import { THREE, box, cylinder, createStage, fitStudioCamera, material } from '../shared/three-stage.js';
-import { activeCrossing, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, CROSSINGS, DEPOT, DISTRICT, districtTarget, districtWalkingHeight, LANDMARKS, PARK, PARK_ACCESS, NORTH_CROSSING, PARK_BEDS, PLAZA_FOUNTAIN, PLAZA_PAVING, PLAZA_PLANTERS, SOUTH_PLAZA, SHUTTLE_ROUTES, SHUTTLE_STOPS, STATION, STATION_PLATFORM, STATION_RAMP, WAREHOUSE, WAREHOUSE_PALLETS, WORKSHOP } from './engine.js';
+import { activeCrossing, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, CROSSINGS, DEPOT, DISTRICT, districtTarget, districtWalkingHeight, LANDMARKS, PARK, PARK_ACCESS, NORTH_CROSSING, PARK_BEDS, PLAZA_FOUNTAIN, PLAZA_PASSAGE, PLAZA_PAVING, PLAZA_PLANTERS, SOUTH_PLAZA, SHUTTLE_ROUTES, SHUTTLE_STOPS, STATION, STATION_PLATFORM, STATION_RAMP, WAREHOUSE, WAREHOUSE_PALLETS, WORKSHOP } from './engine.js';
 import { makePedestrians } from './pedestrian.js';
 
 function masonryTexture() {
@@ -919,6 +919,13 @@ function makeCarriedCargo(camera) {
 }
 
 function addSouthPlaza(scene) {
+  const passage = PLAZA_PASSAGE;
+  const connector = new THREE.Mesh(new THREE.PlaneGeometry(passage.x1 - passage.x0, passage.z1 - passage.z0),
+    material('#8b8375', { roughness: .92 }));
+  connector.rotation.x = -Math.PI / 2;
+  connector.position.set((passage.x0 + passage.x1) / 2, .026, (passage.z0 + passage.z1) / 2);
+  connector.receiveShadow = true;
+  scene.add(connector);
   const { x0, x1, z0, z1 } = PLAZA_PAVING;
   const tile = new THREE.PlaneGeometry(.96, .96);
   const paving = new THREE.InstancedMesh(tile, material('#958e80', { roughness: .9 }), (x1 - x0) * (z1 - z0));

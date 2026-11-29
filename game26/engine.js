@@ -1,4 +1,5 @@
 // District coordinates are metres. Navigation and future scene geometry share this layout.
+export const PLAZA_PASSAGE = Object.freeze({ x0: 2, x1: 8, z0: 30, z1: 52 });
 export const DISTRICT = Object.freeze({
   halfWidth: 72,
   halfLength: 72,
@@ -9,7 +10,8 @@ export const DISTRICT = Object.freeze({
     { x0: -11, x1: 20, z0: 13, z1: 26.5 },
     { x0: 33, x1: 62, z0: -48, z1: -13 },
     { x0: 33, x1: 62, z0: 13, z1: 48, park: true },
-    { x0: -11, x1: 20, z0: 33.5, z1: 48 },
+    { x0: -11, x1: PLAZA_PASSAGE.x0, z0: 33.5, z1: 48 },
+    { x0: PLAZA_PASSAGE.x1, x1: 20, z0: 33.5, z1: 48 },
     { x0: 20, x1: 33, z0: -68, z1: -63, station: true },
     { x0: -54, x1: -34, z0: -69, z1: -62, warehouse: true }
   ].map(Object.freeze))
@@ -61,7 +63,7 @@ const districtSolids = [...DISTRICT.blocks.filter(block => !block.park), ...WARE
 export const LANDMARKS = Object.freeze([DEPOT, CLINIC, WORKSHOP, PARK, ARCADE, STATION, WAREHOUSE, SOUTH_PLAZA]);
 
 export function districtSurface(x, z) {
-  if (x >= PLAZA_PAVING.x0 && x <= PLAZA_PAVING.x1 && z >= PLAZA_PAVING.z0 && z <= PLAZA_PAVING.z1) return 'paving';
+  if ([PLAZA_PAVING, PLAZA_PASSAGE].some(area => x >= area.x0 && x <= area.x1 && z >= area.z0 && z <= area.z1)) return 'paving';
   const mainPath = x >= PARK_ACCESS.x0 && x <= PARK_ACCESS.x1;
   if (mainPath && z >= PARK_ACCESS.z0 && z <= PARK_ACCESS.z1) return 'paving';
   if (x < parkBlock.x0 || x > parkBlock.x1 || z < parkBlock.z0 || z > parkBlock.z1) return 'street';

@@ -62,6 +62,12 @@ clinic arrival without mouse or keyboard input or browser errors.
 
 ## Adigun City South Plaza
 
+A six-metre pedestrian passage now connects the arcade directly to the
+plaza. The two building footprints, walking collision and map agree on
+the opening. Chrome at 960 × 540 walked straight through from under the
+arcade roof, discovered South Plaza and opened its map. The sightline to
+the fountain was inspected. Static build and all 33 district tests passed.
+
 The district map now draws the plaza paving, both planter footprints
 and the fountain. Its coordinates come from the same district data as
 the 3D scene. Chrome verified all four features in the map canvas after
