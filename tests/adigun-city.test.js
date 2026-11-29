@@ -153,6 +153,17 @@ test('clinic glassware limits sprint input to walking pace after pickup', () => 
   assert.equal(run.seconds, .25);
 });
 
+test('a long frame advances the delivery clock without a large movement jump', () => {
+  const run = createDistrictRun();
+  Object.assign(run, { x: DEPOT.x, z: DEPOT.z });
+  assert.ok(interactInDistrict(run));
+  moveInDistrict(run, { x: 0, z: 1 }, 1.8);
+  assert.equal(run.seconds, 1.8);
+  assert.ok(Math.abs(run.z - DEPOT.z - .875) < 1e-8);
+  moveInDistrict(run, { x: 0, z: 0 }, run.route.time);
+  assert.equal(run.mission, 'expired');
+});
+
 function move(run, x, z, frames) {
   for (let frame = 0; frame < frames; frame++) moveInDistrict(run, { x, z, sprint: true }, .25);
 }

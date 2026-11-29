@@ -1,5 +1,14 @@
 # Adigun Game Bank — current project status
 
+## Adigun City delivery timing
+
+Delivery and inspection clocks use elapsed active time even when a frame
+takes over 250 ms. Movement simulation still limits each catch-up step.
+Chrome verified a 2.8-second Help pause left the clock unchanged and a
+2.8-second active frame stall expired a seeded delivery near its deadline.
+All 33 district tests and static build passed. Existing native 16K timings
+predate this clock change and do not qualify timed play.
+
 ## Adigun City gamepad controls
 
 Standard-mapped gamepads can walk, look, sprint, interact and navigate

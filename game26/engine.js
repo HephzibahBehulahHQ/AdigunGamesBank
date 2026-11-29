@@ -436,7 +436,7 @@ export function moveInDistrict(run, direction, seconds) {
     stepPedestrians(run, frameTime / steps);
   }
   if (run.mission === 'deliver') {
-    run.seconds = Math.min(run.route.time, run.seconds + frameTime);
+    run.seconds = Math.min(run.route.time, run.seconds + seconds);
     if (run.seconds >= run.route.time) {
       run.mission = 'expired';
       run.inspection = 0;
@@ -444,7 +444,7 @@ export function moveInDistrict(run, direction, seconds) {
       const target = districtTarget(run);
       if (Math.hypot(run.x - target.x, run.z - target.z) > INTERACTION_DISTANCE) run.inspection = 0;
       else {
-        run.inspection = Math.max(0, run.inspection - frameTime);
+        run.inspection = Math.max(0, run.inspection - seconds);
         if (!run.inspection) run.stop++;
       }
     }
