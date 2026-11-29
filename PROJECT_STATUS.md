@@ -121,6 +121,13 @@ Sustained native 16K remains open.
 
 ## Adigun City automatic shuttle pause
 
+On ef9eddb, visible Chrome on Intel Arc 140T / ANGLE D3D11 verified
+the 15,360 × 8,640 buffer during a dusk Workshop Service Dispatch.
+Injected standard gamepad Menu and B inputs paused and resumed the
+ride. The visible delivery clock held for 1.5 seconds and the route
+finished in 25.3 of 38 seconds with no page errors. Physical controller
+input and sustained frame delivery remain unverified.
+
 Automatic rides offer a pause button, P shortcut and gamepad Menu
 control. The pause button uses the map slot during automatic travel.
 Chrome at 680 × 420 paused a timed Workshop Service Dispatch ride,
