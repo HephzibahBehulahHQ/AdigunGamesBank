@@ -10,6 +10,7 @@
 <body>
 <main class="game-viewport" id="studio" aria-label="Synapse Sprint">
   <section class="memory-field" aria-label="Memory playfield">
+    <canvas id="pulse-scene" aria-hidden="true"></canvas>
     <p id="phase" role="status">Ready</p>
     <div id="lights" aria-label="Sequence positions"></div>
     <span class="sr-only" id="cue" aria-live="assertive"></span>
@@ -34,6 +35,6 @@
   </dialog>
 </main>
 <script src="../assets/game-levels.js"></script>
-<script src="../assets/game13.js"></script>
+<script type="module" src="../assets/game13.js"></script>
 </body>
 </html>

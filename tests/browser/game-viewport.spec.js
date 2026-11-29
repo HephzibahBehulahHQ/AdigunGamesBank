@@ -133,17 +133,21 @@ test('Synapse Sprint displays numbered pulses and saves a keyboard recall', asyn
       const pulse = document.querySelector('#lights .active');
       const digit = pulse?.textContent;
       if (digit && window.pulses.at(-1)?.element !== pulse) {
-        window.pulses.push({ element: pulse, digit });
+        window.pulses.push({ element: pulse, digit, rendered: document.querySelector('#pulse-scene').dataset.pulse });
       }
     }).observe(document, { subtree: true, attributes: true, childList: true });
   });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/game13/');
+  const pulseScene = page.locator('#pulse-scene');
+  await expect(pulseScene).toHaveAttribute('data-renderer', 'WebGL2');
   await page.getByRole('button', { name: 'Start sequence' }).press('Enter');
   const entry = page.getByRole('textbox', { name: /Recall the sequence/ });
   await expect(entry).toBeEnabled({ timeout: 10000 });
   const digits = await page.evaluate(() => window.pulses.map(pulse => pulse.digit).join(''));
   expect(digits).toMatch(/^[1-6]{3}$/);
+  expect(await page.evaluate(() => window.pulses.map(pulse => pulse.rendered).join(''))).toBe(digits);
+  await expect(pulseScene).toHaveAttribute('data-pulse', '');
   await entry.fill(digits);
   await entry.press('Enter');
   await expect(page.locator('#phase')).toHaveText('Correct');
