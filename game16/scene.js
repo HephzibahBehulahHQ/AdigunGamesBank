@@ -4,6 +4,7 @@ const track = new THREE.CatmullRomCurve3([
   [-46, -24], [20, -29], [47, -18], [46, 4], [22, 13],
   [11, 29], [-32, 26], [-48, 10], [-35, -4]
 ].map(([x, z]) => new THREE.Vector3(x, 0, z)), true);
+const finish = .09;
 
 function surface(scene, inner, outer, height, color) {
   const vertices = [], triangles = [];
@@ -57,6 +58,18 @@ export function createRaceScene(canvas, colors) {
   const asphalt = surface(scene, -4.8, 4.8, .019, '#222b39');
   surface(scene, -4.66, -4.43, .035, '#f7f3df');
   surface(scene, 4.43, 4.66, .035, '#f7f3df');
+  const finishPoint = track.getPointAt(finish);
+  const finishDirection = track.getTangentAt(finish);
+  const finishLine = new THREE.Group();
+  finishLine.position.copy(finishPoint);
+  finishLine.rotation.y = -Math.atan2(finishDirection.z, finishDirection.x);
+  for (let column = 0; column < 12; column++) {
+    for (let row = 0; row < 2; row++) {
+      box(finishLine, [.4, .012, .76], [row * .4 - .2, .037, (column - 5.5) * .76],
+        (row + column) % 2 ? '#e7edf7' : '#121922');
+    }
+  }
+  scene.add(finishLine);
   const cars = new Map(Object.entries(colors).map(([id, color]) => [id, makeCar(scene, color)]));
   const point = new THREE.Vector3(), tangent = new THREE.Vector3();
   let latest;
@@ -72,10 +85,15 @@ export function createRaceScene(canvas, colors) {
     asphalt.material.roughness = race.events.at(-1)?.weather === 'Wet' ? .26 : .9;
     const active = order.filter(driver => !driver.status.startsWith('DNF'));
     for (const [id, car] of cars) car.visible = active.some(driver => driver.id === id);
+    let spacing = -.022;
+    const leader = active[0];
     active.forEach((driver, index) => {
       const car = cars.get(driver.id);
-      // Display classification snapshots, not inferred continuous race positions.
-      const fraction = ((race.lap * .137 - index * .028) % 1 + 1) % 1;
+      // Approximate spacing at the leader's finish using cumulative time gaps.
+      // Keep close cars separated and cap the view to one circuit.
+      const gap = (driver.time - leader.time) / (leader.lapTime || 94);
+      spacing = Math.min(.92, Math.max(gap, spacing + .022));
+      const fraction = (finish - spacing + 1) % 1;
       track.getPointAt(fraction, point);
       track.getTangentAt(fraction, tangent);
       const lane = index % 2 ? -1.5 : 1.5;

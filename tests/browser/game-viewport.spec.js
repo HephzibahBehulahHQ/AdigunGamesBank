@@ -197,6 +197,25 @@ test('APEX Strategy renders a 3D circuit, preserves its lap chart and completes 
   await expect(page.getByRole('button', { name: 'Start race' })).toBeVisible();
 });
 
+test('APEX Strategy keeps the strategy controls and timing chart without WebGL', async ({ page }) => {
+  await page.addInitScript(() => {
+    const getContext = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (type, ...args) {
+      return type === 'webgl2' ? null : getContext.call(this, type, ...args);
+    };
+  });
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto('/game16/');
+  await expect(page.locator('#chart')).toBeVisible();
+  await expect(page.locator('#race-circuit')).toBeHidden();
+  await page.getByRole('button', { name: 'Start race' }).click();
+  await expect(page.locator('#lap-label')).toHaveText('1/10');
+  expect(await page.evaluate(() => {
+    scrollTo(100, 100);
+    return [scrollX, scrollY];
+  })).toEqual([0, 0]);
+});
+
 test('Debate Arena validates arguments, reviews three rounds and starts a new debate', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/game18/');
