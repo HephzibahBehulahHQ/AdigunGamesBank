@@ -10,6 +10,10 @@ football and resilience tests, the static build, and three targeted
 Chrome tests passed. A short Windows Chrome Intel Arc 140T probe
 reported an actual 15,360 × 8,640 drawing buffer with zero WebGL errors.
 The probe does not establish sustained performance.
+On the exact `78a6219` draft, the package unit command run directly with
+Node reported 284 passing tests and one skipped account-email integration
+check, whose local service was unconfigured. `node scripts/check-release.mjs`
+passed its catalog, local links, pinned policy, artwork and syntax checks.
 
 ## World Football pitch corners
 
