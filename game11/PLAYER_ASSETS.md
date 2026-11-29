@@ -22,5 +22,9 @@ including substitutes. Skin color varies through the existing materials.
 A Windows Chrome smoke test booted the normal game, started a match, and
 inspected a close frame from the same match scene. It confirmed that all
 22 active players have the mesh and share one geometry with zero WebGL
-errors. Full character modeling, eye and hair detail, animation quality
-and sustained hardware performance remain open.
+errors. The eye positions are fitted from the upstream eye joint centers.
+The eye geometry and colors are original. The short-hair layer reuses
+the top surface of the head with a small normal offset. A separate
+international-match close-up verified both additions with zero WebGL
+errors. Full body modeling, animation quality and sustained hardware
+performance remain open.

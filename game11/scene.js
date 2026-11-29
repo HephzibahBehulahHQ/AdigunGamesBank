@@ -11,10 +11,37 @@ function createHeadGeometry() {
   return geometry;
 }
 
+function createScalp(head) {
+  const normals = head.getAttribute('normal');
+  const positions = headMesh.positions.map((value, index) => value + normals.array[index] * .0016);
+  const scalp = new THREE.BufferGeometry();
+  scalp.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  const indices = [];
+  for (let offset = 0; offset < headMesh.indices.length; offset += 3) {
+    const triangle = headMesh.indices.slice(offset, offset + 3);
+    if (triangle.every(index => {
+      const y = positions[index * 3 + 1], z = positions[index * 3 + 2];
+      return y > .132 + Math.max(0, z) * .65;
+    })) indices.push(...triangle);
+  }
+  scalp.setIndex(indices);
+  scalp.computeVertexNormals();
+  scalp.computeBoundingSphere();
+  return scalp;
+}
+
 /** All geometry and kit designs are original procedural artwork for this game. */
 export function buildFootballScene(stage) {
   const { scene } = stage;
   const head = createHeadGeometry();
+  const face = {
+    head, scalp: createScalp(head),
+    eye: new THREE.SphereGeometry(.0126, 12, 8),
+    iris: new THREE.SphereGeometry(.0055, 10, 6),
+    white: material('#e7dfd0', { roughness: .38, metalness: 0 }),
+    pupil: material('#332721', { roughness: .34, metalness: 0 }),
+    hair: ['#251d19', '#3a2921', '#534032'].map(color => material(color, { roughness: .94, metalness: 0 }))
+  };
   scene.background = new THREE.Color('#8fa6b3');
   scene.fog = new THREE.Fog('#8fa6b3', 150, 290);
   box(scene, [134, 0.4, 96], [0, -0.24, 0], '#31573a');
@@ -46,7 +73,7 @@ export function buildFootballScene(stage) {
   buildStands(scene);
   const models = new Map();
   for (const team of [0, 1]) for (let number = 1; number <= 11; number++) {
-    const id = `${team === 0 ? 'h' : 'a'}${number}`, model = makePlayer(head, team, number);
+    const id = `${team === 0 ? 'h' : 'a'}${number}`, model = makePlayer(face, team, number);
     model.root.userData.playerId = id;
     scene.add(model.root); models.set(id, model);
   }
@@ -79,7 +106,7 @@ export function buildFootballScene(stage) {
       for (const p of state.players) {
         if (p.active === false || p.redCard) continue;
         if (!models.has(p.id)) {
-          const model = makePlayer(head, p.team, p.number, p.keeper);
+          const model = makePlayer(face, p.team, p.number, p.keeper);
           model.root.userData.playerId = p.id; scene.add(model.root); models.set(p.id, model); playerRoots.push(model.root);
         }
         const m = models.get(p.id), speed = Math.hypot(p.vx, p.vy);
@@ -165,7 +192,7 @@ function buildStands(scene) {
   }
   for(const {items,options} of groups.values()) instancedBoxes(scene,items,options);
 }
-function makePlayer(head, team, number, keeper = number === 1) {
+function makePlayer(face, team, number, keeper = number === 1) {
   const root = new THREE.Group();
   const kit = material(keeper ? (team===0?'#D4AF37':'#22D3EE') : (team===0?'#2563EB':'#ef7022'), {roughness:0.92,metalness:0});
   const shorts = material(team===0?'#13223c':'#172334',{roughness:1,metalness:0});
@@ -176,7 +203,17 @@ function makePlayer(head, team, number, keeper = number === 1) {
   mesh(root,new THREE.CapsuleGeometry(0.215,0.36,5,10),kit,[0,1.19,0]);
   mesh(root,new THREE.BoxGeometry(0.39,0.23,0.26),shorts,[0,0.87,0]);
   mesh(root,new THREE.CylinderGeometry(0.073,0.085,0.16,10),skin,[0,1.54,0]);
-  mesh(root,head,skin,[0,1.562,0]).name = 'anatomical-head';
+  const head = mesh(root,face.head,skin,[0,1.562,0]);
+  head.name = 'anatomical-head';
+  if ((number + team * 2) % 5) {
+    mesh(head,face.scalp,face.hair[(number + team) % face.hair.length],[0,0,0]);
+  }
+  for (const side of [-1, 1]) {
+    const x = side * .0354;
+    mesh(head,face.eye,face.white,[x,.0959,.069]);
+    const iris = mesh(head,face.iris,face.pupil,[x,.0959,.079]);
+    iris.scale.z = .56;
+  }
   const hips=[],knees=[],arms=[];
   for(const sign of [-1,1]) {
     const hip=new THREE.Group();hip.position.set(sign*0.115,0.84,0);root.add(hip);hips.push(hip);
