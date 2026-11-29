@@ -61,7 +61,7 @@ test('shooting lifts the striking boot while the support boot stays grounded', (
   assert.equal(kicker.kickTime, 0);
 });
 
-test('running flexes the two elbows independently and shares anatomical forearm geometry', () => {
+test('running bends the continuous arm meshes independently through the elbows', () => {
   const visual = buildFootballScene({ scene: new THREE.Scene() });
   const match = createMatch(1, 'international');
   const player = match.players.find(candidate => candidate.id === match.controlledId);
@@ -69,15 +69,24 @@ test('running flexes the two elbows independently and shares anatomical forearm 
   const elbows = [];
   root.traverse(joint => { if (joint.name === 'elbow-joint') elbows.push(joint); });
   assert.equal(elbows.length, 2);
-  assert.equal(elbows[0].getObjectByName('forearm').geometry, elbows[1].getObjectByName('forearm').geometry);
+  const arms = elbows.map(elbow => elbow.parent.parent);
+  assert.equal(arms[0].geometry, arms[1].geometry);
+  const positions = arms[0].geometry.getAttribute('position');
+  const wrist = 0;
+  const wristPosition = () => {
+    root.updateMatrixWorld(true);
+    return arms[0].applyBoneTransform(wrist, new THREE.Vector3().fromBufferAttribute(positions, wrist));
+  };
   visual.update(match, 0);
   const standingFlex = elbows[0].rotation.x;
+  const standingWrist = wristPosition();
   startMatch(match);
   player.vx = 5;
   player.running = .4;
   visual.update(match, 0);
   assert.ok(elbows.every(elbow => elbow.rotation.x < standingFlex - .45));
   assert.ok(Math.abs(elbows[0].rotation.x - elbows[1].rotation.x) > .25);
+  assert.ok(wristPosition().distanceTo(standingWrist) > .12);
   player.throwTime = .1;
   visual.update(match, 0);
   assert.ok(elbows.every(elbow => elbow.rotation.x === -.27));
