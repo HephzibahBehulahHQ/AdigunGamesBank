@@ -339,6 +339,7 @@ function openMap() {
   const waypoint = run.waypoint;
   const destination = districtTarget(run) ?? waypoint;
   const route = destination ? districtWalkingRoute(run, destination) : [];
+  const shuttleLeg = run.mission === 'deliver' ? districtShuttleRoutes(run)[0] : undefined;
   const heading = headings[((Math.round(yaw / (Math.PI / 4)) % headings.length) + headings.length) % headings.length];
   const positionSummary = `The cyan arrow marks your position and faces ${heading}.`;
   byId('waypoint-controls').hidden = run.mission !== 'roam';
@@ -359,7 +360,8 @@ function openMap() {
     const state = index < run.stop ? 'done' : index === run.stop ? 'current' : 'upcoming';
     return `${name} (${state})`;
   }).join(' → ');
-  showText('map-summary', mapSummary + exploration + (schedule ? ` Stops: ${schedule}.` : ''));
+  const transitSummary = shuttleLeg ? ' Purple marks the shuttle option. The delivery timer still runs.' : '';
+  showText('map-summary', mapSummary + exploration + transitSummary + (schedule ? ` Stops: ${schedule}.` : ''));
   if (ctx) {
     ctx.fillStyle = '#17242e';
     ctx.fillRect(0, 0, view.width, view.height);
@@ -396,6 +398,14 @@ function openMap() {
         ctx.arc(x(stop.x), y(stop.z), 3.5, 0, Math.PI * 2);
         ctx.fill();
       }
+    }
+    if (shuttleLeg) {
+      ctx.strokeStyle = '#c7a8f6';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(x(run.x), y(run.z));
+      for (const stop of shuttleLeg) ctx.lineTo(x(stop.x), y(stop.z));
+      ctx.stroke();
     }
     if (route.length) {
       ctx.save();

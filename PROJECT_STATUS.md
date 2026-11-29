@@ -17,6 +17,11 @@ dialog, screen-reader play or production deployment.
 
 ## Adigun City West Warehouse
 
+The active Warehouse Inventory map now shows the authorized shuttle leg
+in purple alongside the walking route when the player can board. Chrome
+touch verified the rendered route and text, then repeated timed ride
+reload and expiry checks. The build and all 22 district tests passed.
+
 During inventory inspection the North Station shelf holds the cargo.
 Chrome touch captured the crate on the shelf and verified it returned
 to the first-person view on completion. The build and 22 tests passed.
