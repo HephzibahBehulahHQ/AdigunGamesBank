@@ -1,4 +1,4 @@
-import { advanceWatch, createWatch, lapseLimit, STAGES, supportNeeded, WATCHES } from './engine.js';
+import { advanceWatch, createWatch, lapseLimit, resumeWatch, STAGES, supportNeeded, WATCHES } from './engine.js';
 import { campaign } from '../shared/progression.js';
 
 const byId = id => document.getElementById(id);
@@ -12,12 +12,29 @@ const help = byId('studio-help');
 const result = byId('result');
 const stageSelect = byId('stage-select');
 const progress = campaign('rephidim');
+const attemptKey = 'adigun.rephidim.watch.v1';
 const plate = new Image();
 plate.addEventListener('load', draw);
 plate.src = new URL('./rephidim.jpg', import.meta.url);
 let state = createWatch(Math.min(progress.unlocked, STAGES.length) - 1);
+let choices = [];
+try {
+  const saved = JSON.parse(localStorage.getItem(attemptKey));
+  if (saved?.stage >= 0 && saved.stage < Math.min(progress.unlocked, STAGES.length)) {
+    const restored = resumeWatch(saved.stage, saved.choices);
+    if (restored) {
+      state = restored;
+      choices = saved.choices;
+    }
+  }
+} catch {}
 const support = [false, false];
 let scene;
+
+function discardAttempt() {
+  choices = [];
+  try { localStorage.removeItem(attemptKey); } catch {}
+}
 
 function draw() {
   if (!ctx) return;
@@ -79,7 +96,13 @@ helpers.forEach((button, side) => button.addEventListener('click', () => {
   render();
 }));
 advance.addEventListener('click', () => {
-  state = advanceWatch(state, support);
+  const next = advanceWatch(state, support);
+  if (next === state) return;
+  state = next;
+  choices.push([...support]);
+  if (state.phase === 'playing') {
+    try { localStorage.setItem(attemptKey, JSON.stringify({ stage: state.stage, choices })); } catch {}
+  } else discardAttempt();
   support.fill(false);
   render();
   if (state.phase !== 'playing') {
@@ -111,6 +134,7 @@ help.addEventListener('close', () => {
   const stage = Number(stageSelect.value);
   if (!Number.isInteger(stage) || stage < 0 || stage >= Math.min(progress.unlocked, STAGES.length)) return;
   state = createWatch(stage);
+  discardAttempt();
   support.fill(false);
   render();
   advance.focus();

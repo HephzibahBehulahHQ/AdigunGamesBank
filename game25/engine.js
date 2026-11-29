@@ -46,3 +46,15 @@ export function advanceWatch(state, brace) {
     helpers: state.helpers.map((energy, side) => Math.min(MAX_ENERGY, energy + (brace[side] ? -2 : 3)))
   };
 }
+
+export function resumeWatch(stage, choices) {
+  if (!Number.isInteger(stage) || !STAGES[stage] || !Array.isArray(choices) || choices.length >= WATCHES) return null;
+  let state = createWatch(stage);
+  for (const choice of choices) {
+    if (!Array.isArray(choice) || choice.length !== 2 || choice.some(value => typeof value !== 'boolean')) return null;
+    const next = advanceWatch(state, choice);
+    if (next === state || next.phase !== 'playing') return null;
+    state = next;
+  }
+  return state;
+}

@@ -1,6 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { advanceWatch, createWatch, STAGES, supportNeeded, WATCHES } from '../game25/engine.js';
+import { advanceWatch, createWatch, resumeWatch, STAGES, supportNeeded, WATCHES } from '../game25/engine.js';
+
+test('resuming replays confirmed watches and rejects invalid or exhausted attempts', () => {
+  const recorded = [[true, false], [false, true]];
+  assert.deepEqual(resumeWatch(0, recorded), recorded.reduce(advanceWatch, createWatch(0)));
+  assert.equal(resumeWatch(0, [[true, 'rest']]), null);
+  assert.equal(resumeWatch(0, Array.from({ length: 3 }, () => [true, true])), null);
+  assert.equal(resumeWatch(4, recorded), null);
+});
 
 const choices = [[true, true], [true, false], [false, true], [false, false]];
 const stateKey = state => JSON.stringify([state.turn, state.moses, state.helpers, state.lapses]);

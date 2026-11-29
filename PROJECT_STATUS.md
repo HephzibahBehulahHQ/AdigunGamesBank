@@ -1,5 +1,12 @@
 # Adigun Game Bank — current project status
 
+## Rephidim watch resume
+
+Reload replays committed brace choices for an unfinished stage. It
+restores energy, watch number and lapses, and clears any unconfirmed
+selection. All four engine tests passed. Chrome resumed after the
+first watch and finished all four stages from the same fresh save.
+
 ## Rephidim overlook actors
 
 Moses sits on the overlook with Aaron and Hur. The 3D helpers raise
