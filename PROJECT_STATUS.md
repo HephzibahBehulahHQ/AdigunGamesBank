@@ -11,6 +11,16 @@ with 1,006 draw calls, GPU median/p95 of 42.8/210.1 ms and callback
 p95 of 333.3 ms. It reported no errors or context loss. The sample
 does not establish a repeatable frame-time improvement or sustained 16K.
 
+A matched 12-second repeat on the same Arc 140T ran the 32-segment
+`b6476b3` scene, the 20-segment `214d2d0` scene twice, then the
+32-segment scene again. The reference GPU medians were 41.8 and
+51.2 ms. The smaller mesh measured 48.5 and 44.8 ms. Callback p95
+was 366.7 and 508.4 ms for the reference and 466.7 and 425.0 ms for
+the smaller mesh. All four runs held 15,360 × 8,640 with 1,006 draw
+calls and no WebGL errors, context loss or timer disjoints. The
+results overlap, so this is a verified geometry reduction with no
+repeatable frame-time gain established on this hardware.
+
 The player model now bends a continuous skin mesh through the knee
 and places the sock below the joint. Forty-seven football tests
 passed, including the weighted knee pose and grounded boot. The
