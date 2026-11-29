@@ -12,6 +12,7 @@ const keys = new Set(['w', 'a', 's', 'd', 'q', 'e', 'shift', 'f', 'm']);
 const contractKey = 'adigun-city-contract';
 let contract = 0;
 try { contract = localStorage.getItem(contractKey) === '1' ? 1 : 0; } catch {}
+let unlocked = contract;
 let run = createDistrictRun(contract);
 let yaw = 0, dragging = null, dragX = 0, sprint = false, previousTime;
 let lastTrafficDraw = 0;
@@ -73,6 +74,10 @@ function conclude(title) {
   pressed.clear();
   byId('result-title').textContent = title;
   const next = run.mission === 'delivered' && contract + 1 < contractCount;
+  if (next && unlocked < contract + 1) {
+    unlocked = contract + 1;
+    try { localStorage.setItem(contractKey, String(unlocked)); } catch {}
+  }
   byId('next-contract').hidden = !next;
   result.returnValue = '';
   result.showModal();
@@ -164,18 +169,28 @@ sprintButton.addEventListener('click', () => {
 });
 byId('help-open').addEventListener('click', () => {
   pressed.clear();
+  showText('route-help', contract === 0
+    ? 'Pick up at West Depot and deliver to East Workshop before time runs out.'
+    : 'Pick up at East Workshop, stop at the District Clinic, then deliver to West Depot. The timer continues through both stops.');
+  const switchRoute = byId('switch-route');
+  switchRoute.hidden = unlocked === 0;
+  switchRoute.textContent = contract === 0 ? 'Restart on clinic relay' : 'Restart on workshop delivery';
   help.showModal();
 });
-result.addEventListener('close', () => {
-  if (result.returnValue === 'next') {
-    contract++;
-    try { localStorage.setItem(contractKey, String(contract)); } catch {}
-  }
+function restartContract(nextContract) {
+  contract = nextContract;
   run = createDistrictRun(contract);
   yaw = 0;
   scene?.draw(run, yaw);
   renderHud();
   canvas.focus();
+}
+byId('switch-route').addEventListener('click', () => {
+  help.close();
+  restartContract(contract === 0 ? unlocked : 0);
+});
+result.addEventListener('close', () => {
+  restartContract(result.returnValue === 'next' ? contract + 1 : contract);
 });
 renderHud();
 scene?.draw(run, yaw);
