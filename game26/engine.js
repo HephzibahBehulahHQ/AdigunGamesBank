@@ -1,7 +1,7 @@
 // District coordinates are metres. Navigation and future scene geometry share this layout.
 export const DISTRICT = Object.freeze({
   halfWidth: 72,
-  halfLength: 58,
+  halfLength: 72,
   blocks: Object.freeze([
     { x0: -61, x1: -23, z0: -48, z1: -13 },
     { x0: -61, x1: -23, z0: 13, z1: 48 },
@@ -9,7 +9,8 @@ export const DISTRICT = Object.freeze({
     { x0: -11, x1: 20, z0: 13, z1: 26.5 },
     { x0: 33, x1: 62, z0: -48, z1: -13 },
     { x0: 33, x1: 62, z0: 13, z1: 48, park: true },
-    { x0: -11, x1: 20, z0: 33.5, z1: 48 }
+    { x0: -11, x1: 20, z0: 33.5, z1: 48 },
+    { x0: 20, x1: 33, z0: -68, z1: -63, station: true }
   ].map(Object.freeze))
 });
 
@@ -33,7 +34,8 @@ export const WORKSHOP = Object.freeze({ name: 'Workshop', x: 67, z: -32 });
 export const CLINIC = Object.freeze({ name: 'Clinic', x: 26, z: -29 });
 export const PARK = Object.freeze({ name: 'Park', x: 47.5, z: 30.5 });
 export const ARCADE = Object.freeze({ name: 'Arcade', x: 4.5, z: 30 });
-export const LANDMARKS = Object.freeze([DEPOT, CLINIC, WORKSHOP, PARK, ARCADE]);
+export const STATION = Object.freeze({ name: 'North Station', x: 26, z: -60 });
+export const LANDMARKS = Object.freeze([DEPOT, CLINIC, WORKSHOP, PARK, ARCADE, STATION]);
 const RADIUS = .4;
 const WALKER_RADIUS = .3;
 const INTERACTION_DISTANCE = 2;
@@ -52,7 +54,9 @@ export const CONTRACTS = Object.freeze([
   { title: 'Arcade dispatch', start: { x: -15, z: 30 }, stops: [ARCADE, PARK, DEPOT], time: 42,
     instructions: 'Collect the dispatch under the arcade, stop at the park, then take the covered passage back to West Depot.' },
   { title: 'Clinic glassware', start: { x: 47.5, z: 39 }, stops: [PARK, CLINIC], time: 29, fragile: true,
-    instructions: 'Pick up the donated glassware at the park and deliver it to the clinic. Carry it at walking pace and use the central crossing.' }
+    instructions: 'Pick up the donated glassware at the park and deliver it to the clinic. Carry it at walking pace and use the central crossing.' },
+  { title: 'Station dispatch', start: { x: 26, z: -53 }, stops: [STATION, CLINIC, PARK], time: 25,
+    instructions: 'Collect the dispatch at North Station, check in at the clinic, then take the central crossing to the park before the deadline.' }
 ].map(route => Object.freeze({ ...route, start: Object.freeze(route.start), stops: Object.freeze(route.stops) })));
 
 export function createDistrictRun(contract = 0) {

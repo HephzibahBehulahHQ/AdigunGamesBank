@@ -2,6 +2,12 @@
 
 ## Adigun City free roam
 
+The district extends to North Station, a sixth discoverable landmark
+and map waypoint. Station Dispatch starts there, checks in at the
+clinic and ends at the park. All 19 district tests passed. Chrome
+keyboard completed the new contract in 20.2 seconds against its
+25-second deadline. A 960 × 540 street-level station frame was inspected.
+
 Clinic Glassware is the fifth authored contract. Players pick up at the
 park and carry the glassware on foot to the clinic within 29 seconds.
 Sprint input is capped at walking pace after pickup and the sprint

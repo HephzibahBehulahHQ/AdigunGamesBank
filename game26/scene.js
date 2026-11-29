@@ -1,5 +1,5 @@
 import { THREE, box, cylinder, createStage, fitStudioCamera } from '../shared/three-stage.js';
-import { activeCrossing, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, CROSSINGS, DEPOT, DISTRICT, districtTarget, LANDMARKS, PARK, PARK_BEDS, WORKSHOP } from './engine.js';
+import { activeCrossing, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, CROSSINGS, DEPOT, DISTRICT, districtTarget, LANDMARKS, PARK, PARK_BEDS, STATION, WORKSHOP } from './engine.js';
 import { makePedestrians } from './pedestrian.js';
 
 function masonryTexture() {
@@ -202,7 +202,7 @@ function addLandmarkSign(scene, landmark, eastArcade = false) {
   const side = Math.sign(landmark.z);
   const arcade = landmark === ARCADE;
   const x = arcade ? (eastArcade ? 21.7 : -12.7) : landmark.x - side * 2.3;
-  const z = arcade ? ARCADE.z + (eastArcade ? 2.6 : -2.6) : side * 11;
+  const z = landmark === STATION ? -47 : arcade ? ARCADE.z + (eastArcade ? 2.6 : -2.6) : side * 11;
   const ground = avenueWalkingHeight(x, z);
   const post = new THREE.Group();
   post.position.set(x, ground, z);
@@ -554,6 +554,21 @@ function districtSky(scene, sun) {
   return { sky, uniforms };
 }
 
+function buildNorthStation(scene, block, masonry) {
+  const width = block.x1 - block.x0, depth = block.z1 - block.z0;
+  const x = (block.x0 + block.x1) / 2, z = (block.z0 + block.z1) / 2;
+  box(scene, [width, 4.15, depth], [x, 2.075, z], '#af9e8b', { map: masonry, roughness: .95 }).castShadow = true;
+  box(scene, [width + .8, .27, depth + .55], [x, 4.21, z], '#454c50', { roughness: .74 }).castShadow = true;
+  box(scene, [width, .12, 3.4], [x, .042, block.z1 + 1.7], '#b7ac98', { roughness: .9 }).receiveShadow = true;
+  box(scene, [width, .14, 1.1], [x, 2.75, block.z1 + .51], '#454c50', { metalness: .2 }).castShadow = true;
+  for (const offset of [-4.7, 4.7]) {
+    box(scene, [2.15, 1.16, .045], [x + offset, 1.56, block.z1 + .027], '#4a575a', { roughness: .36 });
+    for (const trim of [-.97, 0, .97]) box(scene, [.06, 1.25, .065], [x + offset + trim, 1.56, block.z1 + .06], '#d6c9ac');
+    box(scene, [2.24, .14, .28], [x + offset, .95, block.z1 + .14], '#7b6e5e');
+  }
+  return storefront(scene, { name: 'NORTH STATION', x, z: block.z1 + .022, rotation: 0, color: '#9bc5c8', scale: 1.05 });
+}
+
 export function createDistrictScene(canvas) {
   const stage = createStage({ canvas, position: [0, 1.66, 0], target: [0, 1.4, 1] });
   const { camera, scene } = stage;
@@ -565,7 +580,12 @@ export function createDistrictScene(canvas) {
   const ground = box(scene, [480, .35, 480], [0, -.185, 0], '#b4b9b7', { map: asphalt, roughness: .98 });
   ground.receiveShadow = true;
   addDistrictHills(scene);
+  let stationSign;
   DISTRICT.blocks.forEach((block, index) => {
+    if (block.station) {
+      stationSign = buildNorthStation(scene, block, masonry);
+      return;
+    }
     if (block.park) {
       addPark(scene, block);
       return;
@@ -643,6 +663,7 @@ export function createDistrictScene(canvas) {
   ];
   for (const landmark of LANDMARKS) signs.push(addLandmarkSign(scene, landmark));
   signs.push(addLandmarkSign(scene, ARCADE, true));
+  signs.push(stationSign);
   const beacon = makeBeacon(scene, DEPOT, '#ffe7a0');
   const waypointPin = new THREE.Mesh(new THREE.OctahedronGeometry(.42),
     new THREE.MeshBasicMaterial({ color: '#ffe7a0' }));
@@ -685,7 +706,7 @@ export function createDistrictScene(canvas) {
     }
     const waypoint = run.mission === 'roam' ? run.waypoint : undefined;
     const target = districtTarget(run) ?? waypoint;
-    if (target) beacon.position.set(target.x, target === PARK ? .15 : .025, target.z);
+    if (target) beacon.position.set(target.x, target === PARK || target === STATION ? .15 : .025, target.z);
     beacon.visible = Boolean(waypoint) || run.mission === 'collect' || run.mission === 'deliver';
     waypointPin.visible = Boolean(waypoint);
     if (waypoint) waypointPin.position.set(waypoint.x, 2.1, waypoint.z);
