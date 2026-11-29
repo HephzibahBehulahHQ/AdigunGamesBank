@@ -164,6 +164,13 @@ and all 21 district tests passed.
 
 ## Adigun City native 16K measurement
 
+Compared rotating wheel batches (`4eac79b`) against `93e850a` with four
+12-second eastbound walks at 15,360 × 8,640 on Intel Arc 140T D3D11.
+Baseline/candidate/candidate/baseline GPU median was 64.8/67.3/68.2/65.1
+ms, with p95 71.5/78.6/82.0/77.5 ms. All four moved through the avenue
+without GL errors. Reverted the wheel batch only. The static build
+matches the previous wheel renderer and all 26 district tests passed.
+
 At `2976729`, compared both geometry batching changes with `67c54b2`
 in four 12-second daylight avenue views in Chrome on Intel Arc 140T
 (ANGLE D3D11), at 15,360 × 8,640. Baseline/candidate/candidate/baseline

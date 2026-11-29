@@ -382,6 +382,9 @@ function avenueCar(scene, color) {
   group.add(headlight, headlight.target);
   const tailLens = new THREE.BoxGeometry(.045, .095, .29);
   const wheels = [];
+  const spokeGeometry = new THREE.BoxGeometry(.12, .031, .014);
+  const spokeMaterial = new THREE.MeshStandardMaterial({ color: '#a1a9ad', metalness: .65 });
+  const spokeTransform = new THREE.Object3D();
   for (const side of [-1, 1]) {
     const frontLens = new THREE.Mesh(headlampLens, headlamp);
     frontLens.position.set(2.115, .6, side * .5);
@@ -393,49 +396,27 @@ function avenueCar(scene, color) {
     box(group, [.24, .12, .14], [.59, 1.04, side * .8], color);
     box(group, [.042, .39, .023], [-.38, 1.08, side * .769], '#1e262b');
     for (const x of [-1.28, 1.3]) {
-      wheels.push({ x, side });
-    }
-  }
-  const discBatches = [[CAR.wheelRadius, .19, .806, '#202125'], [.195, .021, .912, '#363f47'], [.072, .024, .927, '#68727b']]
-    .map(([radius, depth, offset, color]) => {
-      const mesh = new THREE.InstancedMesh(new THREE.CylinderGeometry(radius, radius, depth, 20), material(color), wheels.length);
-      mesh.castShadow = mesh.receiveShadow = true;
-      mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-      group.add(mesh);
-      return { mesh, offset };
-    });
-  const spokes = new THREE.InstancedMesh(
-    new THREE.BoxGeometry(.12, .031, .014), material('#a1a9ad', { metalness: .65 }), wheels.length * 5
-  );
-  spokes.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-  group.add(spokes);
-  const transform = new THREE.Object3D();
-  transform.rotation.order = 'ZXY';
-  let currentWheelAngle;
-  function spinWheels(angle) {
-    if (angle === currentWheelAngle) return;
-    currentWheelAngle = angle;
-    for (const [index, { x, side }] of wheels.entries()) {
-      for (const { mesh, offset } of discBatches) {
-        transform.position.set(x, CAR.wheelRadius, side * offset);
-        transform.rotation.set(Math.PI / 2, 0, angle);
-        transform.updateMatrix();
-        mesh.setMatrixAt(index, transform.matrix);
+      const hub = new THREE.Group();
+      hub.position.set(x, CAR.wheelRadius, 0);
+      group.add(hub);
+      wheels.push(hub);
+      for (const [radius, depth, offset, finish] of [[CAR.wheelRadius, .19, .806, '#202125'], [.195, .021, .912, '#363f47'], [.072, .024, .927, '#68727b']]) {
+        const disc = cylinder(hub, radius, depth, [0, 0, side * offset], finish);
+        disc.rotation.x = Math.PI / 2;
       }
+      const spokes = new THREE.InstancedMesh(spokeGeometry, spokeMaterial, 5);
       for (let spoke = 0; spoke < 5; spoke++) {
-        const rotation = angle + spoke * Math.PI * 2 / 5;
-        transform.position.set(x + .125 * Math.cos(rotation), CAR.wheelRadius + .125 * Math.sin(rotation), side * .929);
-        transform.rotation.set(0, 0, rotation);
-        transform.updateMatrix();
-        spokes.setMatrixAt(index * 5 + spoke, transform.matrix);
+        const angle = spoke * Math.PI * 2 / 5;
+        spokeTransform.position.set(.125 * Math.cos(angle), .125 * Math.sin(angle), side * .929);
+        spokeTransform.rotation.z = angle;
+        spokeTransform.updateMatrix();
+        spokes.setMatrixAt(spoke, spokeTransform.matrix);
       }
+      hub.add(spokes);
     }
-    for (const { mesh } of discBatches) mesh.instanceMatrix.needsUpdate = true;
-    spokes.instanceMatrix.needsUpdate = true;
   }
-  spinWheels(0);
   scene.add(group);
-  return { group, headlamp, headlight, tailLamp, spinWheels };
+  return { group, headlamp, headlight, tailLamp, wheels };
 }
 
 function plantParkTree(scene, bed, variety) {
@@ -1133,11 +1114,11 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     waypointPin.visible = Boolean(waypoint);
     if (waypoint) waypointPin.position.set(waypoint.x, 2.1, waypoint.z);
     run.traffic.forEach((car, index) => {
-      const { group, tailLamp, spinWheels } = cars[index];
+      const { group, tailLamp, wheels } = cars[index];
       group.position.set(car.x, 0, car.z);
       group.rotation.y = car.direction === 1 ? 0 : Math.PI;
       tailLamp.emissiveIntensity = car.braking ? 1.8 : dusk ? .45 : .05;
-      spinWheels(car.wheelAngle);
+      for (const wheel of wheels) wheel.rotation.z = car.wheelAngle;
     });
     run.pedestrians.forEach((person, index) => walkers[index].pose(person, reducedMotion.matches));
     const groundHeight = run.riding ? 0 : districtWalkingHeight(run.x, run.z);
