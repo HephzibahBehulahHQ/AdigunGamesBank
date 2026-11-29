@@ -2,6 +2,13 @@
 
 ## Adigun City manual driving
 
+On `aa51740`, visible Chrome on Intel Arc 140T / ANGLE D3D11 used the
+native 15,360 × 8,640 buffer to drive, steer, brake, exit and save the
+shuttle in both daylight and dusk. Browser frame interval p95 during
+the short overhead acceleration samples was 150.3 ms by day and
+199.9 ms at dusk. Neither run produced a GL error or context loss.
+The short samples do not qualify sustained 16K performance.
+
 The district map shows the parked shuttle at its saved position and
 heading. Players can set a walking waypoint to it. Chrome verified
 the marker, waypoint selection, waypoint restoration after reload and
