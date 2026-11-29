@@ -1266,18 +1266,18 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   const stage = createStage({ canvas, position: [0, 1.66, 0], target: [0, 1.4, 1], start16K, qualitySelect, status, matchViewport: true });
   const { camera, scene } = stage;
   const gl = stage.renderer.getContext();
-  const limitRenderQueue = start16K && gl.drawingBufferWidth === 15360 && gl.drawingBufferHeight === 8640;
+  const native16K = start16K && gl.drawingBufferWidth === 15360 && gl.drawingBufferHeight === 8640;
   let pendingFrame;
   const sunShadow = stage.light.shadow;
   let nextShadowUpdate = 0;
-  if (start16K) sunShadow.autoUpdate = false;
+  if (native16K) sunShadow.autoUpdate = false;
   scene.add(camera);
   const { cab, updateSpeed, texture: speedometer, wheelPivot } = makeShuttleCab(camera);
   const { crate, straps } = makeCarriedCargo(camera);
   // The camera-centered sky covers every pixel left by opaque geometry.
   // Native 16K can skip clearing the color buffer and still clear depth.
-  if (start16K) stage.renderer.autoClearColor = false;
-  scene.background = start16K ? null : new THREE.Color('#91aebd');
+  if (native16K) stage.renderer.autoClearColor = false;
+  scene.background = native16K ? null : new THREE.Color('#91aebd');
   scene.fog = new THREE.Fog('#91aebd', 72, 200);
   const { sky, uniforms: skyColors } = districtSky(scene, stage.light);
   const asphalt = asphaltMap();
@@ -1612,7 +1612,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     fitStudioCamera(camera, canvas, { verticalFov: 61, minimumAspect: .85 });
     // Native 16K benefits from rejecting lights before shading. At ordinary
     // resolutions a stable light count avoids rebuilding shaders during travel.
-    if (dusk && start16K) {
+    if (dusk && native16K) {
       camera.updateMatrixWorld();
       viewProjection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
       lightFrustum.setFromProjectionMatrix(viewProjection);
@@ -1621,7 +1621,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
       if (shuttle.headlight.visible) updateLightVisibility(shuttle.headlight);
       if (workshopLight.visible) updateLightVisibility(workshopLight);
     }
-    if (start16K) {
+    if (native16K) {
       const now = performance.now();
       if (now >= nextShadowUpdate) {
         sunShadow.needsUpdate = true;
@@ -1629,7 +1629,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
       }
     }
     stage.render();
-    if (limitRenderQueue) {
+    if (native16K) {
       pendingFrame = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
       gl.flush();
     }

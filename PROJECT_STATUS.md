@@ -418,6 +418,12 @@ variant did not show a repeatable gain and remains outside the game.
 
 ## Adigun City native 16K settings
 
+Native rendering changes now require the actual 15,360 × 8,640 buffer.
+Chrome clamped the requested buffer in a loopback test and verified
+the 16K unavailable status, enabled resolution controls, and standard
+color clearing and shadow updates. The exact native mode also passed.
+All 46 district tests and the static build passed.
+
 The graphics recovery overlay offers Exit native 16K when startup
 fails. Chrome simulated WebGL2 initialization failure only in native
 mode, then exited from the overlay and restored normal rendering,
