@@ -280,9 +280,10 @@ test('goal-kick/corner placement and opponent separation stay legal at the field
   for (const p of s.players.filter(p => p.team === 0)) assert.equal(inPenaltyArea(p, 1), false);
   s.phase = 'live'; s.restartKick = null;
   s.players.filter(p => p.team === 1).forEach(p => Object.assign(p, { x: 51.8, y: 33 }));
+  Object.assign(get(s, 'a2'), { x: 42.8, y: 33.9 });
   looseAt(s, 52.3, 32, 30); s.ball.lastTouch = 1; stepMatch(s, {}, 1 / 60);
-  assert.equal(s.restartKick.type, 'Corner'); assert.ok(Math.hypot(52.5 - s.ball.x, 34 - s.ball.y) <= 1);
-  for (const p of s.players.filter(p => p.team === 1)) assert.ok(Math.hypot(p.x - s.ball.x, p.y - s.ball.y) >= 9.15);
+  assert.equal(s.restartKick.type, 'Corner'); assert.ok(Math.hypot(52.5 - s.ball.x, 34 - s.ball.y) <= FIELD.cornerRadius);
+  for (const p of s.players.filter(p => p.team === 1)) assert.ok(Math.hypot(p.x - 52.5, p.y - 34) - FIELD.cornerRadius >= 9.15);
 });
 
 test('a keeper contact before the goal line stops a fast ball before it can score in the same time step', () => {

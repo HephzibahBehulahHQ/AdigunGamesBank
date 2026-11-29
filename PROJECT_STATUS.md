@@ -5,6 +5,10 @@
 The draft adds one-metre painted corner arcs and 1.55 m posts. All 22
 football tests and the static build passed. Windows Chrome rendered an
 inspected 960 × 540 corner fixture with zero WebGL errors.
+Corner restarts now use the same radius as the rendered arc. Opponents
+are placed at least 9.15 m from the arc, measured at the simulated player
+centre. The 22-test football suite passed with a regression case that
+previously satisfied distance from the ball but infringed the arc.
 
 ## World Football running form
 

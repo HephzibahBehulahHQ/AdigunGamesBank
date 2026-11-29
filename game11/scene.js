@@ -222,7 +222,7 @@ export function buildFootballScene(stage) {
       const z = side * halfWidth;
       const cornerArc = Array.from({ length: 17 }, (_, index) => {
         const angle = index * Math.PI / 32;
-        return [edge - sign * Math.cos(angle), z - side * Math.sin(angle)];
+        return [edge - sign * FIELD.cornerRadius * Math.cos(angle), z - side * FIELD.cornerRadius * Math.sin(angle)];
       });
       markings(cornerArc);
       cylinder(scene, 0.035, 1.55, [edge, 0.775, z], white);
