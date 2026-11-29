@@ -244,7 +244,14 @@ function openMap() {
   const exploration = run.mission === 'roam'
     ? ` Shuttle stops: North Station, Clinic and Workshop. Follow the purple line. Discovered ${visited.length}/${LANDMARKS.length}${visited.length ? ` (${visited.join(', ')})` : ''}.`
     : '';
-  showText('map-summary', mapSummary + exploration);
+  const itinerary = districtTarget(run) && ['collect', 'deliver'].includes(run.mission)
+    ? run.route.stops
+    : [];
+  const schedule = itinerary.map(({ name }, index) => {
+    const state = index < run.stop ? 'done' : index === run.stop ? 'current' : 'upcoming';
+    return `${name} (${state})`;
+  }).join(' → ');
+  showText('map-summary', mapSummary + exploration + (schedule ? ` Stops: ${schedule}.` : ''));
   if (ctx) {
     ctx.fillStyle = '#17242e';
     ctx.fillRect(0, 0, view.width, view.height);
@@ -304,6 +311,13 @@ function openMap() {
       const labelX = Math.max(halfLabel + 8, Math.min(view.width - halfLabel - 8, x(landmark.x)));
       const labelY = y(landmark.z) + (landmark.z < 0 ? -12 : 24);
       ctx.fillText(landmark.name, labelX, labelY);
+    }
+    for (const [index, stop] of itinerary.entries()) {
+      if (index === run.stop) continue;
+      ctx.fillStyle = index < run.stop ? '#a7e9ad' : '#eef4e8';
+      ctx.beginPath();
+      ctx.arc(x(stop.x), y(stop.z), 3.5, 0, Math.PI * 2);
+      ctx.fill();
     }
     if (destination) {
       ctx.strokeStyle = '#ffe7a0';

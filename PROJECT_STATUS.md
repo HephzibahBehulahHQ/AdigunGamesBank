@@ -2,6 +2,11 @@
 
 ## Adigun City Northbound Glassware
 
+The delivery map lists completed, current and upcoming stops and marks
+them on the district map. At 320 × 568 Chrome touch verified the itinerary
+before and after a North Station check-in and no dialog overflow. The
+static build and all 21 district tests passed.
+
 In-range delivery actions identify the current step as Pick up, Check in
 or Deliver. They disappear outside the interaction radius. The engine
 shares that radius between the prompt and interaction. Chrome completed
