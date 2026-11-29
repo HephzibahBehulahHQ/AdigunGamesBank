@@ -1,7 +1,7 @@
 import { THREE, box, createStage, cylinder, fitStudioCamera } from '../shared/three-stage.js';
 
 export function createEvidenceScene(canvas) {
-  const stage = createStage({ canvas, position: [5, 9, 12], target: [0, -.8, 4], shadows: false });
+  const stage = createStage({ canvas, position: [5, 9, 12], target: [1.5, -.8, 4], shadows: false });
   const { scene, camera, renderer } = stage;
   scene.background = new THREE.Color('#0c211c');
   scene.fog = new THREE.FogExp2('#0c211c', .046);
