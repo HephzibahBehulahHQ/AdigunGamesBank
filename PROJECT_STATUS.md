@@ -2,6 +2,12 @@
 
 ## The Samaritan Road development
 
+An original 3D mount now appears beside the active stop and faces
+the direction of the most recent leg. Chrome touch completed all
+three journeys at 320 × 568 and 960 × 540. The wide shaded-stop
+frame showed the mount beside the route button. All three engine
+tests passed. Full locomotion and human characters remain open.
+
 An original terrain mesh now rises west of the road and cuts a
 stream channel at the ford. Water rises over the ford crossing
 while it is closed and falls as the route opens. Chrome touch

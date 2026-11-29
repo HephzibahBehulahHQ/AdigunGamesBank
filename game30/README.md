@@ -17,6 +17,8 @@ The game includes no quoted Scripture or invented character dialogue.
 ## Rendering and verification
 
 The WebGL 2 route scene uses original procedural environment geometry.
+The mount is an original model of a donkey. The choice of animal is an
+artistic interpretation of the unnamed animal in the parable.
 Desktop Windows Chrome with touch emulation at 320 × 568 completed all
 three journeys, verified reload progression, and reported no page errors
 or page scrolling. The drawing buffer was not measured for a 4K claim.

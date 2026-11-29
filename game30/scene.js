@@ -1,5 +1,6 @@
 import { THREE, box, createStage, cylinder, fitStudioCamera, material } from '../shared/three-stage.js';
 import { JOURNEYS, ROADS } from './engine.js';
+import { makeMount } from './mount.js';
 
 const sites = { road: [-7, 7], ridge: [-6, -.8], shade: [5, 3], ford: [5.5, -5], inn: [-1, -9] };
 const groundRoutes = ROADS.map(([from, to]) => {
@@ -79,7 +80,10 @@ export function createRoadScene(canvas) {
   const marker = new THREE.Mesh(new THREE.RingGeometry(.52, .63, 32), new THREE.MeshBasicMaterial({ color: '#ffdc90' }));
   marker.rotation.x = -Math.PI / 2;
   scene.add(marker);
+  const mount = makeMount(scene);
+  mount.rotation.y = .9;
   const point = new THREE.Vector3();
+  let previousPlace;
   function draw(state) {
     fitStudioCamera(camera, canvas, { verticalFov: 48, minimumAspect: .76 });
     const plan = JOURNEYS[state.stage];
@@ -87,6 +91,12 @@ export function createRoadScene(canvas) {
     water.position.y = fordClosed ? .08 : -.045;
     const [x, z] = sites[state.place];
     marker.position.set(x, .09, z);
+    if (previousPlace && previousPlace !== state.place) {
+      const [previousX, previousZ] = sites[previousPlace];
+      mount.rotation.y = Math.atan2(x - previousX, z - previousZ);
+    }
+    previousPlace = state.place;
+    mount.position.set(x + 3.35, hillsideHeight(x + 3.35, z + .64), z + .64);
     for (const { from, to, track } of roads) {
       const closed = (plan.blockedRidge && [from, to].includes('ridge'))
         || (fordClosed && [from, to].includes('ford'));
