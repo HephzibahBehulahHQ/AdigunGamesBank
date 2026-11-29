@@ -44,6 +44,11 @@ campaign progression.
 
 ## World Football idle rendering
 
+Startup and reset now schedule the still pitch through the same frame
+loop. The draft no longer draws immediately and then repeats that work
+on the first scheduled frame. Eleven resilience tests, the static build,
+and Chrome fixture, camera, pause and restart checks passed.
+
 The draft redraws the briefing, paused pitch and final frame only when the
 view, controlled player or render buffer changes. Active play still renders
 each animation frame. On 2026-11-29, Windows Chrome measured stable draw

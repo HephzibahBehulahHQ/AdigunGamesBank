@@ -156,7 +156,15 @@ function updateUI(force = false) {
   }
   $('next').hidden=!(finished&&match.qualified&&match.config.level<10000&&save.unlocked>match.config.level);
 }
-function reset(level=match.config.level, competition=match.config.competition) { clearInput();match=createMatch(level,competition);lastTime=null;lastUI=-1;lastTactical=-1;lastEvent=-1;lastRoster=-1;recorded=false;$('sub-feedback').textContent='';brief();updateUI(true);visual.update(match,0,reducedMotion.matches);paintPitch(); }
+function reset(level=match.config.level, competition=match.config.competition) {
+  clearInput();
+  match=createMatch(level,competition);
+  lastTime=null;lastUI=-1;lastTactical=-1;lastEvent=-1;lastRoster=-1;recorded=false;
+  lastStillFrame = '';
+  $('sub-feedback').textContent='';
+  brief();
+  updateUI(true);
+}
 function kickOff() { if(startMatch(match)) { lastTime=null;updateUI(true);focusPitch(); } }
 function togglePause() {
   if(match.phase==='paused') resumeMatch(match);else pauseMatch(match);
@@ -258,7 +266,9 @@ function frame(time) {
   updateUI(before!==match.phase);
   requestAnimationFrame(frame);
 }
-brief();updateUI(true);visual.update(match,0,reducedMotion.matches);paintPitch();requestAnimationFrame(frame);
+brief();
+updateUI(true);
+requestAnimationFrame(frame);
 window.addEventListener('pagehide',event=>{
   if(event.persisted)return;
   visual.dispose();

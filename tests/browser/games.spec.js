@@ -135,6 +135,12 @@ test('football redraws a still pitch on camera and buffer changes, then animates
   expect(await draws()).toBe(paused);
   await page.locator('#pause').click();
   await expect.poll(draws).toBeGreaterThan(paused);
+  await page.locator('#pause').click();
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  const beforeRestart = await draws();
+  await page.locator('#restart').click();
+  await expect(page.locator('#start')).toBeVisible();
+  await expect.poll(draws).toBeGreaterThan(beforeRestart);
 });
 
 test('football renders 4K, accepts movement/shot input, pauses and reaches a full-time result', async ({ page }) => {
