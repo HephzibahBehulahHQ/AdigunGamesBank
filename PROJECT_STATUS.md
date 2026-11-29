@@ -18,6 +18,14 @@ on Intel Arc 140T measured 44.8/53.6 ms GPU median/p95 for the single
 batch and 40.7/53.4 ms for stand sections, with no WebGL errors or context
 loss. This single comparison does not establish a sustained frame-rate gain.
 
+Draw-call instrumentation at broadcast kickoff found that Three.js's
+default sphere bounds still submitted all four sections. Explicit
+camera-frustum checks against each stand's seat bounds reduced the
+observed draw from 5,760 to 1,920 seat and seat-back instances per frame.
+The visible stand remained present in the inspected native 16K preview.
+Eleven resilience tests, the static build and the Chrome camera/redraw
+test passed. Live-match performance for the tighter culling is unmeasured.
+
 The stadium runoff now uses a perimeter mesh joined to the pitch edge,
 removing the opaque surface previously drawn beneath the grass. Two
 Windows Chrome fixture and redraw checks passed. At native 15,360 × 8,640,
