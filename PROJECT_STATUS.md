@@ -56,6 +56,15 @@ and all 21 district tests passed.
 
 ## Adigun City native 16K measurement
 
+At `0254c79`, the current accelerating shuttle completed four North
+Station → Workshop rides at 15,360 × 8,640 in visible Chrome on Intel Arc
+140T. `node test-results/adigun-city-native16k-vulkan.mjs` measured GPU
+median/p95 of 45.4/66.5 ms day and 40.9/830.9 ms dusk. The D3D11 run
+measured 46.9/61.3 ms day and 55.5/524.2 ms dusk. Both backends saved
+arrival without GL errors or context loss. Vulkan's lower median at dusk
+came with a longer ride and worse GPU tail. Neither configuration
+qualified for sustained interactive 16K. No renderer code changed.
+
 At `31c6d57`, served a loopback-only Lambert asphalt material and compared
 with the existing standard asphalt in visible Chrome D3D11 on Intel Arc
 140T. Both completed daylight and dusk rides at 15,360 × 8,640 with the
