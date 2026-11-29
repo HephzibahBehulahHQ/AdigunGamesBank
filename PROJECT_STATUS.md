@@ -2,6 +2,12 @@
 
 ## Ruth at the Harvest progression
 
+The WebGL field now uses original seeded soil textures with visible
+furrows and lighter haze. All five engine tests passed. Chrome touch
+completed all four harvests at 960 × 540 with the revised textures,
+and the turn-12 ridge frame was inspected for visible furrows, grain
+and readable controls.
+
 The fourth harvest now shows tied sheaves on the ridge when the
 scheduled grain becomes available. The sheaf count follows the
 remaining grain. Chrome touch completed all four harvests at

@@ -6,6 +6,44 @@ const sites = {
   ridge: [4.5, -5.2], far: [-4.3, -9.1]
 };
 
+function soilTexture(furrowed) {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 256;
+  const context = canvas.getContext('2d');
+  const image = context.createImageData(canvas.width, canvas.height);
+  let seed = 813;
+  const random = () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296 - .5;
+  };
+  const size = 19;
+  const clods = Array.from({ length: size * size }, random);
+  const sample = (column, row) => clods[(row % size) * size + column % size];
+  for (let y = 0; y < canvas.height; y++) {
+    for (let x = 0; x < canvas.width; x++) {
+      const u = x / canvas.width, v = y / canvas.height;
+      const column = Math.floor(u * size), row = Math.floor(v * size);
+      const dx = u * size - column, dy = v * size - row;
+      const top = THREE.MathUtils.lerp(sample(column, row), sample(column + 1, row), dx);
+      const bottom = THREE.MathUtils.lerp(sample(column, row + 1), sample(column + 1, row + 1), dx);
+      const clumps = THREE.MathUtils.lerp(top, bottom, dy);
+      const ridge = furrowed ? Math.cos((v - .136) * 11 * Math.PI + .16 * Math.sin(6 * Math.PI * u)) : 0;
+      const value = 161 + 46 * clumps + 31 * random() + 35 * ridge;
+      const index = (y * canvas.width + x) * 4;
+      image.data.set([value, value * .94, value * .83, 255], index);
+    }
+  }
+  context.putImageData(image, 0, 0);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  if (!furrowed) {
+    texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+    texture.repeat.set(13, 13);
+  }
+  texture.anisotropy = 4;
+  return texture;
+}
+
 function makeReaperBundles(scene) {
   const [x, z] = sites.ridge;
   const stem = new THREE.CylinderGeometry(.018, .018, .88, 5);
@@ -42,8 +80,9 @@ export function createHarvestScene(canvas) {
   const stage = createStage({ canvas, position: [0, 25, 19], target: [0, 0, 0], shadows: false });
   const { camera, scene, renderer, light } = stage;
   scene.background = new THREE.Color('#302c21');
-  scene.fog = new THREE.FogExp2('#302c21', .027);
-  box(scene, [75, .28, 75], [0, -.17, 0], '#7c7046', { roughness: 1 });
+  scene.fog = new THREE.FogExp2('#302c21', .014);
+  const pasture = soilTexture(false), furrows = soilTexture(true);
+  box(scene, [75, .28, 75], [0, -.17, 0], '#aaa16d', { map: pasture, roughness: 1 });
   for (const [from, neighbors] of Object.entries(LOCATIONS)) {
     const [x, z] = sites[from];
     for (const to of neighbors) {
@@ -66,7 +105,7 @@ export function createHarvestScene(canvas) {
   cylinder(scene, .67, .09, [wellX, .42, wellZ], '#315058');
 
   const rows = Object.entries(sites).filter(([id]) => id !== 'home' && id !== 'well').map(([id, [x, z]]) => {
-    box(scene, [5.2, .12, 3.08], [x, .055, z], '#86633f', { roughness: 1 });
+    box(scene, [5.2, .12, 3.08], [x, .055, z], '#b48960', { map: furrows, roughness: 1 });
     const heads = new THREE.InstancedMesh(new THREE.ConeGeometry(.083, .57, 5),
       material('#ffffff', { roughness: .96 }), 80);
     const transform = new THREE.Object3D(), color = new THREE.Color();
@@ -119,5 +158,10 @@ export function createHarvestScene(canvas) {
   }
   const resize = new ResizeObserver(() => draw(lastState));
   resize.observe(canvas);
-  return { draw, dispose() { resize.disconnect(); stage.dispose(); } };
+  return { draw, dispose() {
+    resize.disconnect();
+    stage.dispose();
+    pasture.dispose();
+    furrows.dispose();
+  } };
 }
