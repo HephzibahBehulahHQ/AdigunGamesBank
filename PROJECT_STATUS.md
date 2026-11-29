@@ -15,6 +15,22 @@ after adding a keyboard skip link to the trading controls.
 Next: verify exact candidate CI and production publication. Physical touch,
 4K and expanded progression remain unverified.
 
+## Cortex Prime 3D integration
+
+[PR #45](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/pull/45)
+renders the current sequence, matrix and rule puzzles on a WebGL 2 display
+rack. The accessible text puzzle remains available when graphics fail.
+On 2026-11-29, Windows Chrome passed three focused `game-viewport.spec.js`
+tests at scene revision `3216862`, including a measured 320 × 568 drawing
+buffer, saved stage progress and keyboard completion after context loss.
+All three modes were visually inspected at 320 × 568. The catalog change
+also passed the static build and the Cortex Prime 320px keyboard/reflow/axe
+check in `accessibility.spec.js`.
+
+The combined candidate passed [full CI](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46225423858)
+and merged at `60149fb790c16a0063df71d24d0b12164585479f`.
+Production, physical touch, 4K and the full progression remain unverified.
+
 ## Universal Game Studio redesign
 
 All 24 studio redesigns are integrated and verified live on **2026-11-29
