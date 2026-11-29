@@ -2,6 +2,14 @@
 
 ## Adigun City free roam
 
+The street HUD arrow follows the next point on the suggested walking
+route. It advances as the player walks and recalculates when the player
+leaves the route. The distance pill still shows straight-line distance.
+All 18 district tests passed. Chrome at 320 × 568 verified the Park
+cue starts east and turns north as the player moves, plus waypoint
+clearing, map overflow and return to contract play. This is a development
+checkpoint for the unpublished city.
+
 The district map now draws suggested walking routes for delivery
 stops and Free roam waypoints using the district's static collision
 rules. The planner favors marked crossings and can use the arcade

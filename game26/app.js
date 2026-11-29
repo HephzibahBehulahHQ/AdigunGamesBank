@@ -40,7 +40,25 @@ let run = createDistrictRun(contract);
 let yaw = 0, dragging = null, dragX = 0, sprint = false, previousTime;
 let lastTrafficDraw = 0;
 let scene;
+let navigation;
 const modalOpen = () => help.open || result.open || map.open || offer.open;
+
+function streetCue(target) {
+  if (Math.hypot(target.x - run.x, target.z - run.z) <= 2) return target;
+  const distanceTo = point => Math.hypot(run.x - point.x, run.z - point.z);
+  if (navigation?.run !== run || navigation.target !== target ||
+      distanceTo(navigation.from) + distanceTo(navigation.to) >
+        Math.hypot(navigation.to.x - navigation.from.x, navigation.to.z - navigation.from.z) + 1.25) {
+    const origin = { x: run.x, z: run.z };
+    const points = districtWalkingRoute(origin, target).slice(1);
+    navigation = { run, target, from: origin, to: points.shift() ?? target, points };
+  }
+  while (navigation.points.length && distanceTo(navigation.to) <= .5) {
+    navigation.from = navigation.to;
+    navigation.to = navigation.points.shift();
+  }
+  return navigation.to;
+}
 
 function renderHud() {
   const delivering = run.mission === 'deliver';
@@ -52,11 +70,13 @@ function renderHud() {
   byId('interact').hidden = !delivery && !localOffer;
   showText('interact', localOffer ? 'Contract' : 'Interact');
   if (!target) {
+    navigation = undefined;
     showText('objective', 'Free roam');
     return;
   }
   const dx = target.x - run.x, dz = target.z - run.z;
-  const bearing = yaw - Math.atan2(dx, dz);
+  const cue = streetCue(target);
+  const bearing = yaw - Math.atan2(cue.x - run.x, cue.z - run.z);
   byId('bearing').style.transform = `rotate(${bearing}rad)`;
   showText('objective', target.name);
   showText('distance', `${Math.ceil(Math.hypot(dx, dz))} m`);
