@@ -1,0 +1,84 @@
+import { THREE, box, createStage, cylinder, fitStudioCamera, material } from '../shared/three-stage.js';
+import { HARVESTS, LOCATIONS } from './engine.js';
+
+const sites = {
+  home: [-5.4, 6.9], well: [4.8, 3.5], near: [-5.7, -.1],
+  ridge: [4.5, -5.2], far: [-4.3, -9.1]
+};
+
+export function createHarvestScene(canvas) {
+  const stage = createStage({ canvas, position: [0, 25, 19], target: [0, 0, 0], shadows: false });
+  const { camera, scene, renderer, light } = stage;
+  scene.background = new THREE.Color('#302c21');
+  scene.fog = new THREE.FogExp2('#302c21', .027);
+  box(scene, [75, .28, 75], [0, -.17, 0], '#7c7046', { roughness: 1 });
+  for (const [from, neighbors] of Object.entries(LOCATIONS)) {
+    const [x, z] = sites[from];
+    for (const to of neighbors) {
+      if (from >= to) continue;
+      const [u, v] = sites[to];
+      const path = box(scene, [Math.hypot(u - x, v - z), .04, .64], [(x + u) / 2, .013, (z + v) / 2], '#b0a079');
+      path.rotation.y = -Math.atan2(v - z, u - x);
+    }
+  }
+  const [homeX, homeZ] = sites.home;
+  box(scene, [3.5, 1.78, 2.7], [homeX, .89, homeZ], '#c3aa79', { roughness: .98 });
+  box(scene, [3.9, .22, 3.08], [homeX, 1.86, homeZ], '#8a6346', { roughness: .96 });
+  box(scene, [.73, 1.2, .045], [homeX + .51, .6, homeZ + 1.36], '#4e3c2e');
+  const [wellX, wellZ] = sites.well;
+  const stone = new THREE.Mesh(new THREE.TorusGeometry(.83, .19, 7, 18), material('#a29b89', { roughness: .98 }));
+  stone.rotation.x = -Math.PI / 2;
+  stone.position.set(wellX, .54, wellZ);
+  scene.add(stone);
+  cylinder(scene, .81, .42, [wellX, .22, wellZ], '#6e685d');
+  cylinder(scene, .67, .09, [wellX, .42, wellZ], '#315058');
+
+  const rows = Object.entries(sites).filter(([id]) => id !== 'home' && id !== 'well').map(([id, [x, z]]) => {
+    box(scene, [5.2, .12, 3.08], [x, .055, z], '#86633f', { roughness: 1 });
+    const heads = new THREE.InstancedMesh(new THREE.ConeGeometry(.083, .57, 5),
+      material('#ffffff', { roughness: .96 }), 80);
+    const transform = new THREE.Object3D(), color = new THREE.Color();
+    const colors = ['#c4a46b', '#d4ae61', '#ad894e'];
+    for (let index = 0; index < heads.count; index++) {
+      const column = index % 16, row = Math.floor(index / 16);
+      transform.position.set(x - 2.23 + column * .297, .28, z - 1.12 + row * .56);
+      transform.rotation.z = Math.sin(column * 13 + row * 9) * .19;
+      transform.updateMatrix();
+      heads.setMatrixAt(index, transform.matrix);
+      heads.setColorAt(index, color.set(colors[(row + column) % colors.length]));
+    }
+    scene.add(heads);
+    return { id, heads };
+  });
+  const marker = new THREE.Mesh(new THREE.RingGeometry(.94, 1.04, 38),
+    new THREE.MeshBasicMaterial({ color: '#ffe4a1', side: THREE.DoubleSide }));
+  marker.rotation.x = -Math.PI / 2;
+  scene.add(marker);
+  const point = new THREE.Vector3();
+  let lastState;
+  function draw(state) {
+    if (!state) return;
+    lastState = state;
+    const width = canvas.clientWidth, height = canvas.clientHeight;
+    if (!width || !height) return;
+    const density = Math.min(devicePixelRatio, 2, 2560 / Math.max(width, height));
+    const w = Math.round(width * density), h = Math.round(height * density);
+    if (canvas.width !== w || canvas.height !== h) renderer.setSize(w, h, false);
+    const gl = renderer.getContext();
+    canvas.dataset.resolution = `${gl.drawingBufferWidth}x${gl.drawingBufferHeight}`;
+    fitStudioCamera(camera, canvas, { verticalFov: 51, minimumAspect: .69 });
+    const plan = HARVESTS[state.stage];
+    for (const { id, heads } of rows) heads.count = state.turn < plan.ripe[id] ? 80 : state.grain[id] * 6;
+    const [x, z] = sites[state.place];
+    marker.position.set(x, .143, z + 1.48);
+    light.intensity = 3.2 - 1.75 * state.turn / plan.turns;
+    stage.render();
+    return Object.fromEntries(Object.entries(sites).map(([id, [siteX, siteZ]]) => {
+      point.set(siteX, .55, siteZ + 1.85).project(camera);
+      return [id, { x: (point.x + 1) * 50, y: (1 - point.y) * 50 }];
+    }));
+  }
+  const resize = new ResizeObserver(() => draw(lastState));
+  resize.observe(canvas);
+  return { draw, dispose() { resize.disconnect(); stage.dispose(); } };
+}

@@ -1,7 +1,8 @@
 html, body, #studio { width:100vw; height:100vh; margin:0; padding:0; overflow:hidden; }
 body { color:#fff2d7; background:#242319; font:15px system-ui,sans-serif; }
 #studio { position:fixed; inset:0; height:100dvh; isolation:isolate; }
-#map, #field { position:absolute; inset:0; width:100%; height:100%; }
+#map, #field, #harvest-scene { position:absolute; inset:0; width:100%; height:100%; }
+#harvest-scene { pointer-events:none; }
 #field { z-index:2; pointer-events:none; }
 .hud, #help-open, .dock { position:absolute; z-index:3; }
 .hud { top:16px; left:12px; display:flex; gap:4px; pointer-events:none; font-size:12px; }

@@ -15,6 +15,7 @@ const help = byId('help');
 const result = byId('result');
 const progress = campaign('ruth-harvest');
 let state = createHarvest(Math.min(HARVESTS.length, progress.unlocked) - 1);
+let scene;
 const buttons = Object.fromEntries(Object.entries(plots).map(([id, plot]) => {
   const button = document.createElement('button');
   button.className = 'location';
@@ -30,6 +31,13 @@ const buttons = Object.fromEntries(Object.entries(plots).map(([id, plot]) => {
 const actions = ['glean', 'drink', 'unload', 'wait'];
 
 function draw() {
+  if (scene) {
+    for (const [id, point] of Object.entries(scene.draw(state) ?? {})) {
+      buttons[id].button.style.left = `${point.x}%`;
+      buttons[id].button.style.top = `${point.y}%`;
+    }
+    return;
+  }
   if (!ctx) return;
   const { width, height } = canvas.getBoundingClientRect();
   const density = Math.min(devicePixelRatio, 2);
@@ -73,6 +81,7 @@ function render() {
   }
   for (const action of actions) byId(action).disabled = !legal.includes(action);
   byId('status').textContent = `${plots[state.place].name}. ${plan.turns - state.turn} turns left. Energy ${state.energy}. Basket ${state.basket} of ${plan.basket}. Delivered ${state.bank} of ${plan.goal}.`;
+  if (scene) draw();
 }
 
 function act(action) {
@@ -120,3 +129,21 @@ result.addEventListener('close', () => restart(state.stage + Number(result.retur
 new ResizeObserver(draw).observe(canvas);
 draw();
 render();
+const terrain = byId('harvest-scene');
+if (window.WebGL2RenderingContext) {
+  import('./scene.js').then(({ createHarvestScene }) => {
+    terrain.hidden = false;
+    scene = createHarvestScene(terrain);
+    draw();
+  }).catch(() => { terrain.hidden = true; });
+  terrain.addEventListener('stage-lost', () => {
+    scene?.dispose();
+    scene = undefined;
+    terrain.hidden = true;
+    for (const [id, plot] of Object.entries(plots)) {
+      buttons[id].button.style.left = `${plot.x * 100}%`;
+      buttons[id].button.style.top = `${plot.y * 100}%`;
+    }
+    draw();
+  });
+}
