@@ -4,6 +4,8 @@ html, body, #studio { width:100vw; height:100vh; margin:0; padding:0; overflow:h
 #studio { position:fixed; inset:0; height:100dvh; isolation:isolate; }
 .game-play-surface { position:absolute; inset:0; z-index:1; }
 #arena { display:block; width:100%; height:100%; touch-action:none; }
+#arena-terrain, #arena { position:absolute; inset:0; width:100%; height:100%; }
+#arena-terrain { pointer-events:none; }
 #arena:focus-visible { outline-offset:-3px; }
 .signal-hud, .signal-menu, .signal-controls, #touch-pad { position:fixed; z-index:3; display:flex; gap:4px; align-items:center; }
 .signal-hud { top:16px; left:16px; pointer-events:none; }

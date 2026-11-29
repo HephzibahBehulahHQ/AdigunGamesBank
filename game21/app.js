@@ -1,5 +1,7 @@
 import{MAP,COVER,makeMatch,step,standings}from"./engine.js";
 const $=s=>document.querySelector(s),c=$("#arena"),x=c.getContext("2d");
+const terrainCanvas = $("#arena-terrain");
+let terrain, terrainResize;
 let m=makeMatch(),running=false,last=0,lastSecond=-1,aim={x:MAP.cx,y:MAP.cy},keys=new Set(),startHeld=false,paused=false;
 const help=$("#studio-help"), result=$("#end-screen"), touchKeys=new Set();
 let view={scale:1,left:0,top:0};
@@ -13,11 +15,16 @@ function resize(){
 const angle=()=>Math.atan2(aim.y-m.actors[0].y,aim.x-m.actors[0].x);
 function draw(){
  if(!x)return;
- x.resetTransform();x.fillStyle="#08121d";x.fillRect(0,0,c.width,c.height);
+ x.resetTransform();x.clearRect(0,0,c.width,c.height);
+ terrain?.draw(c.width, c.height, view.scale, m.zoneRadius);
+ if (!terrain) { x.fillStyle="#08121d";x.fillRect(0,0,c.width,c.height); }
  x.setTransform(view.scale,0,0,view.scale,view.left,view.top);
- const w=MAP.width,h=MAP.height,g=x.createLinearGradient(0,0,w,h);g.addColorStop(0,"#102630");g.addColorStop(1,"#08121d");x.fillStyle=g;x.fillRect(0,0,w,h);
+ const w=MAP.width,h=MAP.height;
+ if (!terrain) {
+ const g=x.createLinearGradient(0,0,w,h);g.addColorStop(0,"#102630");g.addColorStop(1,"#08121d");x.fillStyle=g;x.fillRect(0,0,w,h);
  x.strokeStyle="#7bdfff13";x.lineWidth=1;for(let i=0;i<=w;i+=50){x.beginPath();x.moveTo(i,0);x.lineTo(i,h);x.stroke()}for(let i=0;i<=h;i+=50){x.beginPath();x.moveTo(0,i);x.lineTo(w,i);x.stroke()}
  for(const o of COVER){x.fillStyle="#263747";x.fillRect(o.x,o.y,o.w,o.h);x.strokeStyle="#92b7ca";x.strokeRect(o.x+1,o.y+1,o.w-2,o.h-2)}
+ }
  x.save();x.beginPath();x.rect(0,0,w,h);x.arc(MAP.cx,MAP.cy,m.zoneRadius,0,Math.PI*2,true);x.fillStyle="#ff456d18";x.fill("evenodd");x.restore();
  x.beginPath();x.arc(MAP.cx,MAP.cy,m.zoneRadius,0,Math.PI*2);x.strokeStyle="#ff6688";x.lineWidth=3;x.setLineDash([10,8]);x.stroke();x.setLineDash([]);
  for(const q of m.loot)if(!q.taken){x.fillStyle=q.kind==="med"?"#56ffb0":"#ffc966";x.shadowColor=x.fillStyle;x.shadowBlur=12;x.fillRect(q.x-8,q.y-8,16,16);x.shadowBlur=0;x.fillStyle="#07131c";x.font="bold 12px sans-serif";x.textAlign="center";x.fillText(q.kind==="med"?"+":"A",q.x,q.y+4)}
@@ -97,3 +104,19 @@ for(const button of $("#touch-pad").children){
 window.addEventListener("blur",()=>{if(running)setPaused(true);});
 new ResizeObserver(resize).observe(c);
 ui(true);resize();requestAnimationFrame(frame);
+if (window.WebGL2RenderingContext) {
+  import("./scene.js").then(({ createArenaTerrain }) => {
+    terrainCanvas.hidden = false;
+    terrain = createArenaTerrain(terrainCanvas);
+    terrainResize = new ResizeObserver(resize);
+    terrainResize.observe(terrainCanvas);
+    draw();
+  }).catch(() => { terrainCanvas.hidden = true; });
+  terrainCanvas.addEventListener("stage-lost", () => {
+    terrainResize?.disconnect();
+    terrain?.dispose();
+    terrain = undefined;
+    terrainCanvas.hidden = true;
+    draw();
+  });
+}
