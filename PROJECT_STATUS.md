@@ -373,6 +373,11 @@ clinic arrival without mouse or keyboard input or browser errors.
 
 ## Adigun City South Plaza
 
+South Overlook now faces a contoured meadow with scattered stone outcrops.
+Chrome WebGL2 verified the walking route, landmark discovery and map
+waypoint. Inspected the 960 × 540 terrace frame. All 43 district tests and
+the static build passed. Native 16K performance for this view is NOT TESTED.
+
 South Overlook extends the plaza's walkable central exit onto a paved terrace.
 The railing stops movement at the district edge. Chrome WebGL2 confirmed that
 walking onto the terrace discovers the landmark and adds it to the map waypoint

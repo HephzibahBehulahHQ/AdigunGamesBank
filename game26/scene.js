@@ -684,6 +684,59 @@ function addDistrictHills(scene) {
   scene.add(new THREE.Mesh(terrain, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 })));
 }
 
+function addOverlookMeadow(scene) {
+  const columns = 72, rows = 32;
+  const positions = [], colors = [], indices = [];
+  const dryGrass = new THREE.Color('#888365');
+  const greenGrass = new THREE.Color('#59674c');
+  const color = new THREE.Color();
+  const ridgeAt = (x, distance) => Math.sin(x * .085 + distance * 8) * Math.cos(distance * 5 - x * .026);
+  const detailAt = (x, row) => Math.sin(x * .93 + row * 1.71) * Math.cos(x * .48 - row * 1.22);
+  const reliefAt = (distance, ridge, detail) => .014 + Math.sin(distance * Math.PI) * (.78 + ridge * .61 + detail * .12);
+  for (let row = 0; row <= rows; row++) {
+    const distance = row / rows;
+    for (let column = 0; column <= columns; column++) {
+      const x = (column - columns / 2) * 2;
+      const z = OVERLOOK_PAVING.z1 + distance * 42;
+      const ridge = ridgeAt(x, distance);
+      const detail = detailAt(x, row);
+      positions.push(x, reliefAt(distance, ridge, detail), z);
+      color.copy(greenGrass).lerp(dryGrass, .46 + ridge * .23 + detail * .17);
+      colors.push(color.r, color.g, color.b);
+      if (row && column) {
+        const corner = row * (columns + 1) + column;
+        const above = corner - columns - 1;
+        indices.push(above - 1, corner - 1, above, above, corner - 1, corner);
+      }
+    }
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  const meadow = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 }));
+  meadow.receiveShadow = true;
+  scene.add(meadow);
+
+  const rocks = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1),
+    material('#8a8373', { roughness: .98, flatShading: true }), 48);
+  const rock = new THREE.Object3D();
+  for (let index = 0; index < rocks.count; index++) {
+    const x = ((index * 17) % 53 - 26) * 2.4 + Math.sin(index) * 1.5;
+    const distance = .15 + (index * 29 % 47) / 66;
+    const size = .18 + (index * 13 % 23) / 44;
+    rock.position.set(x, reliefAt(distance, ridgeAt(x, distance), detailAt(x, distance * rows)) + .04,
+      OVERLOOK_PAVING.z1 + distance * 42);
+    rock.rotation.set(.22, index * 2.4, .5);
+    rock.scale.set(size * 1.7, size * .44, size);
+    rock.updateMatrix();
+    rocks.setMatrixAt(index, rock.matrix);
+  }
+  rocks.receiveShadow = true;
+  scene.add(rocks);
+}
+
 function districtSky(scene, sun) {
   const uniforms = {
     horizon: { value: scene.fog.color },
@@ -1168,6 +1221,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   // Opaque street geometry can reject hidden asphalt fragments before lighting.
   ground.renderOrder = .5;
   addDistrictHills(scene);
+  addOverlookMeadow(scene);
   const updateFountain = addSouthPlaza(scene);
   const stationLights = [];
   let stationSign, warehouseSign;
