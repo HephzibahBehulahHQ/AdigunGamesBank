@@ -135,6 +135,18 @@ changes the lighting and was excluded from the game. The difference
 supports investigating lights whose shading is limited to their
 screen footprints. Sustained 16K remains open.
 
+## Adigun City native 16K GPU completion cadence
+
+On 3a83704, a 20-second dusk walk east from the west avenue in visible
+Chrome on Intel Arc 140T / ANGLE D3D11 used a 15,360 × 8,640 drawing
+buffer. A loopback probe measured 70 render intervals between observed
+GPU fence completions. Median/p95/max were 141.9/2283.5/2833.9 ms.
+GPU timer median/p95 was 120.6/988.3 ms. Animation callback
+median/p95 was 8.3/8.7 ms, and saved x advanced from -64 to -23.08.
+No GL errors, disjoint queries or context loss occurred. The fence
+probe measures GPU completion as observed by the app. Compositor
+presentation remains NOT TESTED. Sustained 16K gameplay is open.
+
 ## Adigun City native 16K render queue
 
 At `da134bb`, a loopback shader trial checked point and spot light range
