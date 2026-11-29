@@ -1,7 +1,7 @@
 import { THREE, box, createStage, fitStudioCamera, material } from '../shared/three-stage.js';
 
 export function createCortexScene(canvas) {
-  const stage = createStage({ canvas, position: [0, 10, 9], target: [0, 0, 0], shadows: false });
+  const stage = createStage({ canvas, position: [0, 11, 8], target: [0, 0, 0], shadows: false });
   const { scene, camera, renderer } = stage;
   scene.background = new THREE.Color('#080c19');
   scene.fog = new THREE.FogExp2('#080c19', .048);
@@ -10,9 +10,17 @@ export function createCortexScene(canvas) {
   scene.add(rack);
   box(rack, [13.4, .42, 6.7], [0, .22, 0], '#202b45', { metalness: .65, roughness: .35 });
   box(rack, [12.95, .06, 6.28], [0, .46, 0], '#131b2d', { metalness: .45 });
+  const fastener = new THREE.CylinderGeometry(.081, .081, .045, 6);
+  const steel = material('#637b9b', { metalness: .66, roughness: .27 });
   for (const x of [-6.43, 6.43]) {
-    box(rack, [.055, .035, 6.13], [x, .51, 0], '#71a6ee', { emissive: '#4770c1', emissiveIntensity: .65 });
+    box(rack, [.15, .075, 6.13], [x, .51, 0], '#647a9a', { metalness: .52 });
+    for (const z of [-2.8, 0, 2.8]) {
+      const bolt = new THREE.Mesh(fastener, steel);
+      bolt.position.set(x, .563, z);
+      rack.add(bolt);
+    }
   }
+  for (const z of [-3.03, 3.03]) box(rack, [12.6, .05, .032], [0, .506, z], '#334f73');
   const displays = [];
   const face = new THREE.PlaneGeometry(1.63, 1.12);
   face.rotateX(-Math.PI / 2);
@@ -29,7 +37,7 @@ export function createCortexScene(canvas) {
     const texture = new THREE.CanvasTexture(image);
     texture.colorSpace = THREE.SRGBColorSpace;
     texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-    const screen = new THREE.Mesh(face, new THREE.MeshBasicMaterial({ map: texture, toneMapped: false }));
+    const screen = new THREE.Mesh(face, new THREE.MeshBasicMaterial({ map: texture, toneMapped: false, fog: false }));
     screen.position.y = .161;
     tile.add(housing, screen);
     rack.add(tile);
@@ -44,7 +52,7 @@ export function createCortexScene(canvas) {
     if (canvas.width !== bufferWidth || canvas.height !== bufferHeight) renderer.setSize(bufferWidth, bufferHeight, false);
     const gl = renderer.getContext();
     canvas.dataset.resolution = `${gl.drawingBufferWidth}x${gl.drawingBufferHeight}`;
-    fitStudioCamera(camera, canvas, { verticalFov: 46, minimumAspect: 1.12 });
+    fitStudioCamera(camera, canvas, { verticalFov: 46, minimumAspect: 1.31 });
     stage.render();
   }
   const observer = new ResizeObserver(draw);
@@ -71,7 +79,7 @@ export function createCortexScene(canvas) {
         ink.lineWidth = 4;
         ink.strokeRect(9, 9, 366, 238);
         ink.fillStyle = glow;
-        ink.font = '700 112px system-ui';
+        ink.font = '700 152px system-ui';
         ink.textAlign = 'center';
         ink.textBaseline = 'middle';
         ink.fillText(String(value), 192, 128, 340);
