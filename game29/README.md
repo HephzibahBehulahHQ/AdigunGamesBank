@@ -1,0 +1,23 @@
+# Ruth at the Harvest
+
+## Identity and scope
+
+Development chapter for the Bible Chronicles campaign, game29, under
+Evangelism. The planned platform is the browser. Ruth gathers grain
+behind the reapers and returns the harvest to Naomi. The rules distinguish
+between grain in the basket and grain unloaded at home. Walking and
+gleaning require energy, water restores it, and each action costs daylight.
+
+## Rendering and levels
+
+The engine contains two authored harvest schedules. Tests verify that both
+can be completed, that uncleared rows cannot be gleaned, and that sunset
+ends an unfinished attempt. Interactive controls, saving, a 3D scene,
+accessibility, render quality, and publication are pending.
+
+## Scripture and asset rights
+
+The source is [Ruth 2:2–9, 15–18, World English Bible Classic](https://ebible.org/eng-web/RUT02.htm),
+a public-domain translation. The plot layout, energy, turns, numeric yield
+and basket limits are original game mechanics. The chapter uses no
+Scripture quotations or invented dialogue at this checkpoint.
