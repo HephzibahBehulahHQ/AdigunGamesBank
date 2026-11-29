@@ -1,5 +1,13 @@
 # Adigun Game Bank — current project status
 
+## Adigun City pedestrian transitions
+
+Pedestrian gait and facing now blend using elapsed render time.
+Node verified walking-to-standing and turning transitions and an
+immediate neutral stance under reduced motion. Chrome verified walking
+and switching between third- and first-person views. All 46 district
+tests and the static build passed.
+
 ## Adigun City walking navigation
 
 A world-space diamond now marks the next walking turn while the floor

@@ -62,13 +62,19 @@ export function makePedestrians(scene) {
       add(arm, round, skinTone, [0, -.577, .013], [.036,.065,.029]);
       arms.push(arm);
     }
+    let strideWeight = 0;
     return {
       root,
-      pose(person, reducedMotion) {
-        const swing = person.walking && !reducedMotion ? Math.sin(person.distance * 5.4) * .29 : 0;
+      pose(person, reducedMotion, elapsed) {
+        const blend = reducedMotion || elapsed === undefined ? 1 : 1 - Math.exp(-16 * elapsed);
+        const strideTarget = person.walking && !reducedMotion ? 1 : 0;
+        strideWeight += (strideTarget - strideWeight) * blend;
+        const swing = Math.sin(person.distance * 5.4) * .29 * strideWeight;
         const ground = Math.max(person.axis === 'x' ? .025 : 0, districtWalkingHeight(person.x, person.z));
         root.position.set(person.x, ground + Math.abs(swing) * .07, person.z);
-        root.rotation.y = person.yaw ?? (person.axis === 'x' ? person.direction * Math.PI / 2 : person.direction > 0 ? 0 : Math.PI);
+        const heading = person.yaw ?? (person.axis === 'x' ? person.direction * Math.PI / 2 : person.direction > 0 ? 0 : Math.PI);
+        const turn = heading - root.rotation.y;
+        root.rotation.y += Math.atan2(Math.sin(turn), Math.cos(turn)) * blend;
         legs[0].rotation.x = swing;
         legs[1].rotation.x = -swing;
         arms[1].rotation.x = person.carrying ? -.86 : swing;
