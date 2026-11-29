@@ -73,6 +73,30 @@ function createJerseyNumberMap(number, background) {
   return texture;
 }
 
+function createTurfMap() {
+  const side = 128;
+  const pixels = new Uint8Array(side * side * 4);
+  let seed = 41661;
+  for (let y = 0; y < side; y++) {
+    for (let x = 0; x < side; x++) {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      const grain = (seed >>> 24) / 255;
+      const bands = Math.sin(x * Math.PI / 8) * Math.sin(y * Math.PI / 16);
+      const shade = Math.round(230 + grain * 16 + bands * 9);
+      pixels.set([shade - 3, shade, shade - 6, 255], (y * side + x) * 4);
+    }
+  }
+  const texture = new THREE.DataTexture(pixels, side, side);
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  texture.repeat.set(20, 13);
+  texture.generateMipmaps = true;
+  texture.minFilter = THREE.LinearMipmapLinearFilter;
+  texture.magFilter = THREE.LinearFilter;
+  texture.anisotropy = 2;
+  texture.needsUpdate = true;
+  return texture;
+}
+
 function buildTurf(scene) {
   const stripes = 21;
   const geometry = new THREE.PlaneGeometry(FIELD.length, FIELD.width, stripes, 1).toNonIndexed();
@@ -84,10 +108,12 @@ function buildTurf(scene) {
     for (let vertex = 0; vertex < 6; vertex++) shade.toArray(colors, (stripe * 6 + vertex) * 3);
   }
   geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-  const turf = new THREE.Mesh(geometry, material('#ffffff', { vertexColors: true, roughness: 1, metalness: 0 }));
+  const map = createTurfMap();
+  const turf = new THREE.Mesh(geometry, material('#ffffff', { vertexColors: true, roughness: 1, metalness: 0, map }));
   turf.name = 'pitch-turf';
   turf.receiveShadow = true;
   scene.add(turf);
+  return map;
 }
 
 function buildRunoff(scene) {
@@ -170,7 +196,7 @@ export function buildFootballScene(stage) {
   scene.background = new THREE.Color('#8fa6b3');
   scene.fog = new THREE.Fog('#8fa6b3', 150, 290);
   buildRunoff(scene);
-  buildTurf(scene);
+  const turfMap = buildTurf(scene);
   const white = '#e7eedb', lineY = 0.035;
   const pitchPaint = material(white, { roughness: 1, metalness: 0 });
   const markings = points => paintLine(scene, points, lineY, pitchPaint);
@@ -227,6 +253,7 @@ export function buildFootballScene(stage) {
   return {
     playerRoots,
     dispose() {
+      turfMap.dispose();
       for (const texture of jerseyMaps.values()) texture?.dispose();
       jerseyMaps.clear();
     },

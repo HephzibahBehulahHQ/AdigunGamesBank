@@ -11,6 +11,15 @@ passed. This change has no measured effect on live 16K frame rates.
 
 ## World Football native 16K performance checkpoint
 
+The pitch now uses an original mipmapped turf texture over the mowing
+stripes. All 21 football rules tests passed, as did the static build and
+Chrome camera check. The inspected native 16K broadcast preview showed
+visible turf detail with intact markings and shadows. One 12-second
+comparison on Intel Arc 140T measured 41.6/46.2 ms GPU median/p95 with
+flat turf and 37.1/47.3 ms with the texture. Both trials had zero WebGL
+errors and no context loss. The single comparison leaves the sustained
+performance impact unverified.
+
 Stadium seat instances are grouped by stand so the broadcast camera can
 cull whole sections outside the frame. The static build and Chrome
 camera/redraw test passed. One native 16K, 12-second broadcast comparison
