@@ -491,6 +491,11 @@ function stepShuttle(seconds) {
 }
 
 function finishShuttle() {
+  if (run.driving) {
+    pressed.clear();
+    sprint = false;
+    sprintButton.setAttribute('aria-pressed', 'false');
+  }
   ride = undefined;
   run.riding = run.driving = false;
   syncShuttleSound();

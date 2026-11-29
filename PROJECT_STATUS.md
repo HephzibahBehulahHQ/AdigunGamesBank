@@ -8,8 +8,10 @@ exit. It reuses the cabin and overhead camera. Chrome at 960 × 540
 boarded, switched cameras, accelerated, braked, exited and saved the
 new walking position. The engine verified stopping at a building and
 steering away in reverse. All 35 district tests and static build passed.
-Touch and physical gamepad driving, native 16K and production release
-remain unverified.
+Chrome touch at 320 × 568 verified simultaneous acceleration and
+steering, camera switching, braking and exit. Exiting clears held input
+and the brake toggle so it cannot carry over to walking sprint.
+Physical gamepad driving, native 16K and production release remain open.
 
 ## Adigun City overhead shuttle camera
 
