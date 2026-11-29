@@ -107,6 +107,33 @@ function crossingSignMap() {
   return texture;
 }
 
+function addAvenueSidewalks(scene) {
+  const edge = DISTRICT.halfWidth;
+  const rampHalfWidth = 1.45;
+  const sections = [-edge, ...CROSSINGS.flatMap(x => [x - rampHalfWidth, x + rampHalfWidth]), edge];
+  const concrete = new THREE.MeshStandardMaterial({ color: '#a9a494', roughness: .92, side: THREE.DoubleSide });
+  for (const side of [-1, 1]) {
+    for (let index = 0; index < sections.length; index += 2) {
+      const from = sections[index], to = sections[index + 1];
+      const center = (from + to) / 2;
+      box(scene, [to - from, .12, 3.4], [center, .04, side * 9.7], '#a9a494', { roughness: .92 });
+      box(scene, [to - from, .15, .16], [center, .04, side * 8.08], '#c5bba7', { roughness: .92 });
+    }
+    for (const x of CROSSINGS) {
+      const rampGeometry = new THREE.BufferGeometry();
+      rampGeometry.setAttribute('position', new THREE.Float32BufferAttribute([
+        x - rampHalfWidth, .006, side * 8, x + rampHalfWidth, .006, side * 8,
+        x + rampHalfWidth, .10, side * 11.4, x - rampHalfWidth, .10, side * 11.4
+      ], 3));
+      rampGeometry.setIndex(side < 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]);
+      rampGeometry.computeVertexNormals();
+      const ramp = new THREE.Mesh(rampGeometry, concrete);
+      ramp.receiveShadow = true;
+      scene.add(ramp);
+    }
+  }
+}
+
 function makeBeacon(scene, destination, color) {
   const marker = new THREE.Mesh(new THREE.RingGeometry(.77, 1.02, 40),
     new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide }));
@@ -327,6 +354,7 @@ export function createDistrictScene(canvas) {
   for (let x = -67; x <= 67; x += 6) {
     if (CROSSINGS.every(crossing => Math.abs(crossing - x) > 2.8)) box(scene, [3, .008, .13], [x, 0, 0], '#dcd1a7');
   }
+  addAvenueSidewalks(scene);
   const crossingSigns = crossingSignMap();
   const signFace = new THREE.MeshStandardMaterial({ map: crossingSigns, side: THREE.DoubleSide, roughness: .65 });
   const signGeometry = new THREE.PlaneGeometry(.65, .65);
