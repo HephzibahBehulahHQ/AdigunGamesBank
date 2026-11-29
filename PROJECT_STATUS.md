@@ -46,6 +46,14 @@ and all 21 district tests passed.
 
 ## Adigun City native 16K measurement
 
+At `644bada`, a loopback-only BasicShadowMap override completed both native
+16K shuttle legs to Workshop with no GL errors on Chrome D3D11 and Intel
+Arc 140T. GPU median/p95 was 49.5/70.5 ms in daylight and 39.3/235.7 ms
+at dusk. Compared with the previous PCF sample (41.8/56.5 and 40.5/268.2
+ms), Basic regressed daylight and dusk callback p95. The inspected arrival
+frame showed a visibly jagged building shadow edge. Retained PCF and the
+existing shadow-map reuse. No game code changed in this checkpoint.
+
 Native 16K can reuse the sun shadow map for up to 80 ms between render
 submissions and refreshes it after a lighting change. On Intel Arc 140T
 with Chrome D3D11, the candidate and its served `cb53309` baseline both
