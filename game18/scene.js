@@ -20,7 +20,23 @@ export function createScoreStage(canvas) {
         { metalness: .29, roughness: .34, emissive: color, emissiveIntensity: .13 });
       return { side, bar };
     });
-    return { metric, bars };
+    const plate = document.createElement('canvas');
+    plate.width = 384;
+    plate.height = 96;
+    const ink = plate.getContext('2d');
+    ink.fillStyle = '#b9ccd8';
+    ink.font = 'bold 55px system-ui';
+    ink.textAlign = 'center';
+    ink.textBaseline = 'middle';
+    ink.fillText(metric.toUpperCase(), 192, 48);
+    const legend = new THREE.CanvasTexture(plate);
+    legend.colorSpace = THREE.SRGBColorSpace;
+    const label = new THREE.Mesh(new THREE.PlaneGeometry(2.48, .62),
+      new THREE.MeshBasicMaterial({ map: legend, transparent: true, depthWrite: false }));
+    label.rotation.x = -Math.PI / 2;
+    label.position.set(x, .096, .87);
+    scene.add(label);
+    return { metric, bars, legend };
   });
 
   function draw() {
@@ -31,7 +47,7 @@ export function createScoreStage(canvas) {
     if (canvas.width !== w || canvas.height !== h) renderer.setSize(w, h, false);
     const gl = renderer.getContext();
     canvas.dataset.resolution = `${gl.drawingBufferWidth}x${gl.drawingBufferHeight}`;
-    fitStudioCamera(camera, canvas, { verticalFov: 47, minimumAspect: .87 });
+    fitStudioCamera(camera, canvas, { verticalFov: 47, minimumAspect: 1 });
     stage.render();
   }
   const observer = new ResizeObserver(draw);
@@ -51,6 +67,7 @@ export function createScoreStage(canvas) {
     },
     dispose() {
       observer.disconnect();
+      for (const { legend } of tracks) legend.dispose();
       stage.dispose();
     }
   };
