@@ -1,0 +1,26 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { createCarry, stepCarry, TRAIL } from '../game27/engine.js';
+
+test('an unbalanced carry drops the gate and freezes the attempt', () => {
+  const run = createCarry();
+  for (let frame = 0; frame < 600 && run.phase === 'carrying'; frame++) {
+    stepCarry(run, { pace: 1, brace: 0 }, 1 / 60);
+  }
+  assert.equal(run.phase, 'dropped');
+  const terminal = { ...run };
+  stepCarry(run, { pace: 0, brace: -1 }, .25);
+  assert.deepEqual(run, terminal);
+});
+
+test('bracing and resting allow a full ascent over changing ground', () => {
+  const run = createCarry();
+  for (let frame = 0; frame < 12000 && run.phase === 'carrying'; frame++) {
+    const pace = run.fatigue < .63 ? .85 : 0;
+    const brace = Math.max(-1, Math.min(1, -3 * run.lean - 1.1 * run.angularSpeed));
+    stepCarry(run, { pace, brace }, 1 / 60);
+  }
+  assert.equal(run.phase, 'summit');
+  assert.equal(run.distance, TRAIL.at(-1).end);
+  assert.ok(run.fatigue < 1);
+});
