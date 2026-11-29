@@ -236,3 +236,27 @@ test('a saved shot appears between the keeper gloves before returning to the pit
   assert.equal(rendered.position.y, match.ball.z);
   assert.ok(headHeight() > readyHeight + .03, 'Keeper stands back up after the catch');
 });
+
+test('a high save raises the catch before settling back to chest height', () => {
+  const scene = new THREE.Scene();
+  const visual = buildFootballScene({ scene });
+  const ball = scene.getObjectByName('match-ball');
+  function saveAt(height) {
+    const match = createMatch(1);
+    startMatch(match);
+    const keeper = match.players.find(player => player.id === 'a1');
+    Object.assign(keeper, { x: 52, y: 0, cooldown: 0 });
+    Object.assign(match.ball, { owner: null, x: 51.8, y: 0, z: height, vx: 65, vy: 0, vz: 0 });
+    stepMatch(match, {}, 1 / 60);
+    assert.equal(match.ball.owner, keeper.id);
+    assert.equal(keeper.saveHeight, height);
+    visual.update(match, 0);
+    return { keeper, match, caught: ball.position.y };
+  }
+  const low = saveAt(FIELD.ballRadius);
+  const high = saveAt(1.95);
+  assert.ok(high.caught > low.caught + .15);
+  high.keeper.saveTime = .16;
+  visual.update(high.match, 0);
+  assert.ok(Math.abs(ball.position.y - low.caught) < .03);
+});

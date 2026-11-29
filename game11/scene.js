@@ -420,10 +420,14 @@ export function buildFootballScene(stage) {
         if (hold > 0) {
           catchBlend = hold;
           catchModel = m;
-          m.leftArm.rotation.x = THREE.MathUtils.lerp(m.leftArm.rotation.x, -1.08, hold);
-          m.rightArm.rotation.x = THREE.MathUtils.lerp(m.rightArm.rotation.x, -1.08, hold);
-          m.leftElbow.rotation.x = THREE.MathUtils.lerp(m.leftElbow.rotation.x, -1.33, hold);
-          m.rightElbow.rotation.x = THREE.MathUtils.lerp(m.rightElbow.rotation.x, -1.33, hold);
+          const highCatch = THREE.MathUtils.smoothstep(p.saveHeight ?? 0, 1.1, 1.9) *
+            THREE.MathUtils.smoothstep(p.saveTime, .16, .36);
+          const shoulder = -1.08 - .82 * highCatch;
+          const elbow = -1.33 + .45 * highCatch;
+          m.leftArm.rotation.x = THREE.MathUtils.lerp(m.leftArm.rotation.x, shoulder, hold);
+          m.rightArm.rotation.x = THREE.MathUtils.lerp(m.rightArm.rotation.x, shoulder, hold);
+          m.leftElbow.rotation.x = THREE.MathUtils.lerp(m.leftElbow.rotation.x, elbow, hold);
+          m.rightElbow.rotation.x = THREE.MathUtils.lerp(m.rightElbow.rotation.x, elbow, hold);
           m.leftArm.rotation.z = -.16 + .34 * catchBlend;
           m.rightArm.rotation.z = .16 - .34 * catchBlend;
         } else if (p.throwTime > 0 || (state.restartKick?.type === 'Throw-in' && state.restartKick.takerId === p.id)) {

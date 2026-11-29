@@ -206,6 +206,7 @@ function claim(s, p, keeperSave = false) {
   p.cooldown = keeperSave ? 0.45 : 0.13;
   if (p.team === 0) s.controlledId = p.id;
   if (keeperSave) {
+    p.saveHeight = s.ball.z;
     p.saveTime = .36;
     s.stats.saves[p.team]++;
     announce(s, `${teamName(s, p.team)} goalkeeper holds the shot.`);

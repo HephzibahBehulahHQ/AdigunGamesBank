@@ -46,6 +46,11 @@ on Intel Arc 140T with ANGLE D3D11.
 
 ## World Football draft integration
 
+Goalkeepers now raise their gloves for high catches and bring the ball
+down to chest height. The animation uses the height at swept contact.
+All 51 football tests and the static build passed. The high and low
+960 × 540 Chrome catch renders were inspected without WebGL errors.
+
 Ball panels now roll around the world-space axis perpendicular to
 travel when a pass changes direction. The rendered ball holds its
 orientation in a keeper catch. All 50 football tests and the static
