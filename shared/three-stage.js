@@ -25,7 +25,9 @@ export function createStage({ canvas, qualitySelect, status, position = [12, 15,
     const { width, height } = canvas;
     canvas.width = UHD16_WIDTH;
     canvas.height = UHD16_HEIGHT;
-    nativeContext = canvas.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance' });
+    nativeContext = canvas.getContext('webgl2', {
+      alpha: false, antialias: false, desynchronized: true, powerPreference: 'high-performance'
+    });
     if (!nativeContext) {
       canvas.width = width;
       canvas.height = height;

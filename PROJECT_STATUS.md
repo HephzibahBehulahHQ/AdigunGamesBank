@@ -63,6 +63,18 @@ on Intel Arc 140T with ANGLE D3D11.
 
 ## World Football draft integration
 
+The native 16K context now requests low-latency presentation. A matched
+12-second reference/candidate/candidate/reference comparison on Intel
+Arc 140T (Chrome ANGLE D3D11) held 15,360 × 8,640 and 995 draws. Chrome
+reported the request active. GPU p95 was 56.6–58.5 ms with it and
+180.0–243.3 ms without it. Callback p95 was 141.4–141.7 ms with it and
+341.7–408.3 ms without it. GPU median remained 49.0–51.2 ms across runs.
+A separate 30-second candidate run measured GPU median/p95 of
+42.2/54.7 ms and callback p95 of 133.4 ms. The static build passed and
+the Chrome viewport frame was inspected. The samples reported no
+WebGL errors, context losses or timing disjoints. Sustained 16K remains
+unverified.
+
 Integrated main through `594d07f`. Missing camera settings now default
 to Full pitch. The draft retains native 16K, its goalkeeper catch and
 the still-frame rendering behavior. All 62 football and resilience
