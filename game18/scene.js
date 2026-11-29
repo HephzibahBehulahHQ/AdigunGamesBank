@@ -1,4 +1,4 @@
-import { box, createStage, fitStudioCamera } from '../shared/three-stage.js';
+import { THREE, box, createStage, fitStudioCamera } from '../shared/three-stage.js';
 
 export function createScoreStage(canvas) {
   const stage = createStage({ canvas, position: [4.4, 7.3, 14], target: [.8, -.5, 3], shadows: false });
