@@ -6,7 +6,15 @@ Character clothing now follows separate knee and elbow joints.
 Chrome verified a third-person turn with cargo, then switched back to
 first person and verified camera-relative placement. Inspected the
 third-person cargo frame. All 46 district tests and the static build
-passed. Native 16K performance for the new rig is NOT TESTED.
+passed.
+
+On 023abe4, two 8-second fixed-view dusk runs compared the original
+and articulated rigs at 15,360 × 8,640 in Chrome on Intel Arc 140T /
+ANGLE D3D11. Traffic and pedestrians were held at matched positions.
+Renderer counts changed from 512 to 536 calls and 214,368 to 215,424
+triangles. GPU median was 37.1 ms before and 36.4 ms after. Both p95
+values were 49.0 ms. No WebGL errors or context loss occurred. This
+tests the fixed view. Sustained native 16K gameplay remains open.
 
 Pedestrian gait and facing now blend using elapsed render time.
 Node verified walking-to-standing and turning transitions and an
