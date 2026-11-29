@@ -1,4 +1,4 @@
-import { acceptDistrictContract, CONTRACTS, createDistrictRun, CROSSINGS, DISTRICT, districtCanSprint, districtDeliveryAction, districtShuttleRoutes, districtTarget, districtWalkingRoute, exploreDistrict, interactInDistrict, LANDMARKS, moveInDistrict, nearbyContracts, nearbyLandmark, NORTH_CROSSING, PARK_BEDS, restoreDistrictContract, restoreDistrictRoam, SHUTTLE_ROUTES, SHUTTLE_STOPS, SPRINT_RESERVE } from './engine.js';
+import { acceptDistrictContract, CONTRACTS, createDistrictRun, CROSSINGS, DISTRICT, districtCanSprint, districtDeliveryAction, districtShuttleClearance, districtShuttleRoutes, districtTarget, districtWalkingRoute, exploreDistrict, interactInDistrict, LANDMARKS, moveInDistrict, nearbyContracts, nearbyLandmark, NORTH_CROSSING, PARK_BEDS, restoreDistrictContract, restoreDistrictRoam, SHUTTLE_ROUTES, SHUTTLE_STOPS, SPRINT_RESERVE } from './engine.js';
 import { createDistrictScene } from './scene.js';
 
 const byId = id => document.getElementById(id);
@@ -297,6 +297,13 @@ function stepShuttle(seconds) {
   while (ride.length) {
     const next = ride[0], length = distanceBetween(run, next);
     if (length > 0) heading = Math.atan2(next.x - run.x, next.z - run.z);
+    if (!instant) {
+      const clear = districtShuttleClearance(run, next, distance);
+      if (clear < distance) {
+        distance = clear;
+        run.shuttleSpeed = 0;
+      }
+    }
     if (length > distance) {
       run.x += (next.x - run.x) * distance / length;
       run.z += (next.z - run.z) * distance / length;

@@ -157,6 +157,34 @@ export function districtShuttleRoutes(run) {
     .filter(route => !carrying || route.at(-1) === districtTarget(run));
 }
 
+export function districtShuttleClearance(run, next, distance) {
+  const length = Math.hypot(next.x - run.x, next.z - run.z);
+  if (!length) return distance;
+  const passengerClearance = 1.05;
+  let clear = distance;
+  for (const car of run.traffic) {
+    const forecastX = car.x + car.direction * car.speed * .3;
+    const envelopeX = CAR.halfLength + passengerClearance;
+    const envelopeZ = CAR.halfWidth + passengerClearance;
+    const bounds = [
+      [run.x, (next.x - run.x) / length, Math.min(car.x, forecastX) - envelopeX, Math.max(car.x, forecastX) + envelopeX],
+      [run.z, (next.z - run.z) / length, car.z - envelopeZ, car.z + envelopeZ]
+    ];
+    let entry = -Infinity, exit = Infinity;
+    for (const [origin, direction, min, max] of bounds) {
+      if (!direction) {
+        if (origin < min || origin > max) exit = -Infinity;
+        continue;
+      }
+      const first = (min - origin) / direction, second = (max - origin) / direction;
+      entry = Math.max(entry, Math.min(first, second));
+      exit = Math.min(exit, Math.max(first, second));
+    }
+    if (exit >= Math.max(0, entry) && entry < length) clear = Math.min(clear, Math.max(0, entry - .03));
+  }
+  return clear;
+}
+
 export function nearbyContracts(run, unlocked) {
   const landmark = nearbyLandmark(run);
   return landmark ? CONTRACTS.flatMap((route, index) =>

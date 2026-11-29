@@ -289,6 +289,12 @@ buffer size only for this setup. Sustained interactive 16K remains open.
 
 ## Adigun City free roam
 
+The shuttle now stops short of cars that cross its path. Clearance uses
+the current car footprint and a short motion forecast. A regression
+verified blocking, a clear parallel lane, and movement after the car
+clears. Chrome completed Warehouse Inventory via shuttle in 24.8 seconds.
+The build and all 26 district tests passed.
+
 The shuttle motor sound follows speed and the HUD mute control. It stops
 on arrival, browser hide or graphics loss. Chrome touch verified motor
 start, mute during travel and no restart before arrival. Build and all

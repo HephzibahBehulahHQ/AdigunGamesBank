@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { acceptDistrictContract, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, createDistrictRun, CROSSINGS, DEPOT, DISTRICT, districtTarget, districtWalkingHeight, districtWalkingRoute, exploreDistrict, interactInDistrict, moveInDistrict, nearbyContracts, PARK, STATION, STATION_PLATFORM, STATION_RAMP, WORKSHOP } from '../game26/engine.js';
+import { acceptDistrictContract, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, createDistrictRun, CROSSINGS, DEPOT, DISTRICT, districtShuttleClearance, districtTarget, districtWalkingHeight, districtWalkingRoute, exploreDistrict, interactInDistrict, moveInDistrict, nearbyContracts, PARK, STATION, STATION_PLATFORM, STATION_RAMP, WORKSHOP } from '../game26/engine.js';
 
 test('street traffic and pedestrians advance while the shuttle owns player movement', () => {
   const run = createDistrictRun(5);
@@ -52,6 +52,17 @@ test('northern traffic yields at North Station and ignores the avenue crossing',
   Object.assign(run, { x: 24, z: northCar.z });
   moveInDistrict(run, { x: 0, z: 0 }, .1);
   assert.equal(northCar.braking, true);
+});
+
+test('the shuttle stops short of a car crossing its route and continues after it clears', () => {
+  const run = createDistrictRun();
+  Object.assign(run, { x: 26, z: -54 });
+  const car = run.traffic.at(-1);
+  Object.assign(car, { x: 22, speed: 8 });
+  assert.ok(districtShuttleClearance(run, { x: 26, z: -29 }, 2) < 1);
+  assert.equal(districtShuttleClearance(run, { x: 67, z: -54 }, 2), 2);
+  car.x = 37;
+  assert.equal(districtShuttleClearance(run, { x: 26, z: -29 }, 2), 2);
 });
 
 test('warehouse inspection consumes delivery time and restarts if the player leaves', () => {
