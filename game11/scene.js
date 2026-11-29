@@ -1,9 +1,20 @@
 import { THREE, material, box, cylinder, line3 } from '../shared/three-stage.js';
 import { FIELD } from './engine.js';
+import headMesh from './player-head.json' with { type: 'json' };
+
+function createHeadGeometry() {
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(headMesh.positions, 3));
+  geometry.setIndex(headMesh.indices);
+  geometry.computeVertexNormals();
+  geometry.computeBoundingSphere();
+  return geometry;
+}
 
 /** All geometry and kit designs are original procedural artwork for this game. */
 export function buildFootballScene(stage) {
   const { scene } = stage;
+  const head = createHeadGeometry();
   scene.background = new THREE.Color('#8fa6b3');
   scene.fog = new THREE.Fog('#8fa6b3', 150, 290);
   box(scene, [134, 0.4, 96], [0, -0.24, 0], '#31573a');
@@ -35,7 +46,7 @@ export function buildFootballScene(stage) {
   buildStands(scene);
   const models = new Map();
   for (const team of [0, 1]) for (let number = 1; number <= 11; number++) {
-    const id = `${team === 0 ? 'h' : 'a'}${number}`, model = makePlayer(team, number);
+    const id = `${team === 0 ? 'h' : 'a'}${number}`, model = makePlayer(head, team, number);
     model.root.userData.playerId = id;
     scene.add(model.root); models.set(id, model);
   }
@@ -68,7 +79,7 @@ export function buildFootballScene(stage) {
       for (const p of state.players) {
         if (p.active === false || p.redCard) continue;
         if (!models.has(p.id)) {
-          const model = makePlayer(p.team, p.number, p.keeper);
+          const model = makePlayer(head, p.team, p.number, p.keeper);
           model.root.userData.playerId = p.id; scene.add(model.root); models.set(p.id, model); playerRoots.push(model.root);
         }
         const m = models.get(p.id), speed = Math.hypot(p.vx, p.vy);
@@ -154,7 +165,7 @@ function buildStands(scene) {
   }
   for(const {items,options} of groups.values()) instancedBoxes(scene,items,options);
 }
-function makePlayer(team, number, keeper = number === 1) {
+function makePlayer(head, team, number, keeper = number === 1) {
   const root = new THREE.Group();
   const kit = material(keeper ? (team===0?'#D4AF37':'#22D3EE') : (team===0?'#2563EB':'#ef7022'), {roughness:0.92,metalness:0});
   const shorts = material(team===0?'#13223c':'#172334',{roughness:1,metalness:0});
@@ -165,9 +176,7 @@ function makePlayer(team, number, keeper = number === 1) {
   mesh(root,new THREE.CapsuleGeometry(0.215,0.36,5,10),kit,[0,1.19,0]);
   mesh(root,new THREE.BoxGeometry(0.39,0.23,0.26),shorts,[0,0.87,0]);
   mesh(root,new THREE.CylinderGeometry(0.073,0.085,0.16,10),skin,[0,1.54,0]);
-  mesh(root,new THREE.SphereGeometry(0.135,12,10),skin,[0,1.72,0]);
-  mesh(root,new THREE.SphereGeometry(0.138,12,8,0,Math.PI*2,0,Math.PI*0.52),material('#211d1a',{roughness:1}),[0,1.73,-0.006]);
-  mesh(root,new THREE.SphereGeometry(0.026,6,5),skin,[0,1.7,0.132]);
+  mesh(root,head,skin,[0,1.562,0]).name = 'anatomical-head';
   const hips=[],knees=[],arms=[];
   for(const sign of [-1,1]) {
     const hip=new THREE.Group();hip.position.set(sign*0.115,0.84,0);root.add(hip);hips.push(hip);

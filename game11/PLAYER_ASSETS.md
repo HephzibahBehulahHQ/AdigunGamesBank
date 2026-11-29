@@ -17,5 +17,10 @@ of the extracted Z bounds as the Z origin. The resulting asset has 3,926
 vertices and 7,748 triangles.
 
 The mesh is a generic character base without a real player likeness.
-Browser integration, mesh appearance, animation and hardware performance
-are separate development checks.
+The development renderer uses one shared geometry for the players,
+including substitutes. Skin color varies through the existing materials.
+A Windows Chrome smoke test booted the normal game, started a match, and
+inspected a close frame from the same match scene. It confirmed that all
+22 active players have the mesh and share one geometry with zero WebGL
+errors. Full character modeling, eye and hair detail, animation quality
+and sustained hardware performance remain open.
