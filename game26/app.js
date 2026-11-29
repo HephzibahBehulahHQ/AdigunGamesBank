@@ -82,6 +82,7 @@ if (run.mission !== 'roam') {
 const modalOpen = () => help.open || result.open || map.open || offer.open;
 
 function saveProgress() {
+  if (ride) return;
   if (run.mission === 'roam') {
     saveRoam();
     return;
@@ -201,7 +202,7 @@ function interact() {
   if (local.length || routes.length) {
     pressed.clear();
     const localContract = CONTRACTS[local.at(-1)];
-    showText('offer-title', routes.length ? nearbyLandmark(run).name : localContract.title);
+    showText('offer-title', routes.length ? (nearbyLandmark(run) ?? run.route.stops[run.stop - 1]).name : localContract.title);
     showText('offer-brief', localContract?.instructions ?? 'Choose a shuttle destination.');
     offerContract.replaceChildren(...local.map(index => new Option(CONTRACTS[index].title, index)));
     offerContract.value = String(local.at(-1) ?? '');
@@ -273,12 +274,16 @@ function stepShuttle(seconds) {
     if (!wasMoving) arrivalPause -= elapsed;
     if (arrivalPause > 0) return;
   }
+  finishShuttle();
+}
+
+function finishShuttle() {
   ride = undefined;
   run.riding = false;
   byId('map-open').disabled = byId('help-open').disabled = false;
   document.querySelector('.controls').hidden = false;
   navigation = undefined;
-  saveRoam();
+  saveProgress();
   renderHud();
 }
 
@@ -442,7 +447,13 @@ function frame(time) {
   if (!document.hidden && !modalOpen()) {
     if (ride) {
       moveInDistrict(run, { x: 0, z: 0 }, elapsed);
-      stepShuttle(elapsed);
+      if (run.mission === 'expired') {
+        finishShuttle();
+        conclude('Delivery time expired');
+      } else {
+        if (run.mission === 'deliver') showText('clock', `${Math.ceil(run.route.time - run.seconds)} s`);
+        stepShuttle(elapsed);
+      }
       scene.draw(run, yaw, pitch);
       requestAnimationFrame(frame);
       return;
@@ -652,7 +663,7 @@ offer.addEventListener('close', () => {
   if (offer.returnValue.startsWith('ride:')) {
     const route = districtShuttleRoutes(run).find(path => path.at(-1).name === offer.returnValue.slice(5));
     if (!route) return;
-    saveRoam();
+    saveProgress();
     ride = route;
     arrivalPause = .35;
     run.shuttleSpeed = 0;

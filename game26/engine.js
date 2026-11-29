@@ -86,8 +86,8 @@ export const CONTRACTS = Object.freeze([
     instructions: 'Collect the dispatch at North Station, check in at the clinic, then take the central crossing to the park before the deadline.' },
   { title: 'Northbound glassware', start: { x: 67, z: -39 }, stops: [WORKSHOP, STATION, CLINIC], time: 33, fragile: true,
     instructions: 'Collect the replacement glass at East Workshop. Take the northern street to North Station for inspection, then carry it to the clinic. The glass must travel at walking pace.' },
-  { title: 'Warehouse inventory', start: { x: -44, z: -53 }, stops: [WAREHOUSE, STATION, WORKSHOP], time: 29,
-    instructions: 'Pick up the inventory at West Warehouse, check it against the register at North Station, and deliver it to East Workshop via the northern streets.' }
+  { title: 'Warehouse inventory', start: { x: -44, z: -53 }, stops: [WAREHOUSE, STATION, WORKSHOP], time: 32, shuttleLeg: 1,
+    instructions: 'Pick up at West Warehouse. Walk or take the shuttle to the register at North Station, then deliver to East Workshop. The timer keeps running on the shuttle.' }
 ].map(route => Object.freeze({ ...route, start: Object.freeze(route.start), stops: Object.freeze(route.stops) })));
 
 export function createDistrictRun(contract = 0) {
@@ -136,10 +136,13 @@ export const SHUTTLE_ROUTES = Object.freeze([
 export const SHUTTLE_STOPS = Object.freeze([...new Set(SHUTTLE_ROUTES.flatMap(route => [route[0], route.at(-1)]))]);
 
 export function districtShuttleRoutes(run) {
-  const stop = nearbyLandmark(run);
+  const carrying = run.mission === 'deliver' && run.stop === run.route.shuttleLeg;
+  const origin = carrying ? run.route.stops[run.stop - 1] : undefined;
+  const stop = origin && Math.hypot(run.x - origin.x, run.z - origin.z) <= INTERACTION_DISTANCE ? origin : nearbyLandmark(run);
   return SHUTTLE_ROUTES
     .filter(route => route[0] === stop || route.at(-1) === stop)
-    .map(route => route[0] === stop ? route.slice(1) : route.slice(0, -1).reverse());
+    .map(route => route[0] === stop ? route.slice(1) : route.slice(0, -1).reverse())
+    .filter(route => !carrying || route.at(-1) === districtTarget(run));
 }
 
 export function nearbyContracts(run, unlocked) {

@@ -959,7 +959,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
       updateSpeed(run.shuttleSpeed);
       wheelPivot.rotation.z = run.shuttleSteering ?? 0;
     }
-    crate.visible = run.mission === 'deliver';
+    crate.visible = run.mission === 'deliver' && !run.riding;
     cargoX = run.x;
     cargoZ = run.z;
     if (crate.visible) {

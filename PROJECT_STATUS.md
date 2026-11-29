@@ -2,6 +2,13 @@
 
 ## Adigun City West Warehouse
 
+Warehouse Inventory now lets the player carry cargo by shuttle from
+West Warehouse to North Station. The delivery timer runs throughout and
+the next leg is on foot. Interruption before arrival restores boarding
+state. Chrome completed the combined route in 23.6 of 32 seconds and
+verified the timer advanced during travel. Build and 21 tests passed.
+Expiry aboard and reload while aboard were not browser-tested.
+
 West Warehouse is the fourth shuttle stop. All stop pairs connect via
 the northern streets. The map, signs, and boarding menus use the same
 stop data. Chrome touch at 390 × 844 verified the warehouse-to-station
