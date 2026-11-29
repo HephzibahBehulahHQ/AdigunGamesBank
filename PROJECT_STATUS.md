@@ -2,6 +2,11 @@
 
 ## Adigun City Overlook Survey Equipment
 
+A field bench with an equipment case and plan now marks the survey
+handoff. The model and pedestrian collision share the bench footprint.
+Chrome inspected the bench and completed the survey in 15.5 seconds
+for Silver. All 45 district tests and the static build passed.
+
 Terrace routes now use a one-metre navigation grid so the route can
 turn between the fountain and the planted border. The canonical
 plaza-to-terrace path is 17 m in both directions. Chrome showed an

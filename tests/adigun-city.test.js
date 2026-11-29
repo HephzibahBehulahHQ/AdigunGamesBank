@@ -326,6 +326,17 @@ test('walking directions use the planted border opening in both directions', () 
   }
 });
 
+test('the overlook survey bench stops walking without blocking the delivery point', () => {
+  const run = createDistrictRun();
+  exploreDistrict(run);
+  Object.assign(run, { x: 7, z: 68 });
+  move(run, 0, 1, 2);
+  assert.ok(run.z > 69 && run.z < 69.6);
+  Object.assign(run, { x: 5, z: 68 });
+  move(run, 0, 1, .5);
+  assert.ok(run.z > 69);
+});
+
 test('a street offer appears only at an unlocked pickup during free roam', () => {
   const run = createDistrictRun(3);
   Object.assign(run, { x: ARCADE.x, z: ARCADE.z });

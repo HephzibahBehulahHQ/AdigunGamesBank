@@ -102,6 +102,7 @@ export const WAREHOUSE = Object.freeze({ name: 'West Warehouse', x: -44, z: -58 
 export const SOUTH_PLAZA = Object.freeze({ name: 'South Plaza', x: 5, z: 58 });
 export const SOUTH_OVERLOOK = Object.freeze({ name: 'South Overlook', x: 5, z: 69 });
 export const OVERLOOK_PAVING = Object.freeze({ x0: -6, x1: 16, z0: 66.3, z1: 71.4 });
+export const OVERLOOK_SURVEY_BENCH = Object.freeze({ x0: 6.1, x1: 8.05, z0: 69.9, z1: 70.65 });
 export const PLAZA_PAVING = Object.freeze({ x0: -6, x1: 16, z0: 52, z1: 65 });
 export const PLAZA_FOUNTAIN = Object.freeze({ x: 5, z: 62.2, radius: 2.05 });
 export const PLAZA_PLANTERS = Object.freeze([
@@ -117,7 +118,7 @@ export const WAREHOUSE_PALLETS = Object.freeze([
   { x0: -38.7, x1: -36, z0: -60.2, z1: -58.35 }
 ].map(Object.freeze));
 const districtSolids = [...DISTRICT.blocks.filter(block => !block.park), ...WAREHOUSE_PALLETS,
-  ...PLAZA_PLANTERS, ...PLAZA_BORDER_BEDS, ...WORKSHOP_BAY_SOLIDS,
+  ...PLAZA_PLANTERS, ...PLAZA_BORDER_BEDS, ...WORKSHOP_BAY_SOLIDS, OVERLOOK_SURVEY_BENCH,
   { x0: OVERLOOK_PAVING.x0, x1: OVERLOOK_PAVING.x1, z0: OVERLOOK_PAVING.z1 - .065, z1: OVERLOOK_PAVING.z1 + .065 }];
 export const LANDMARKS = Object.freeze([DEPOT, CLINIC, WORKSHOP, PARK, ARCADE, STATION, WAREHOUSE, SOUTH_PLAZA, SOUTH_OVERLOOK]);
 

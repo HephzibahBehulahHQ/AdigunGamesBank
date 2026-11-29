@@ -1,5 +1,5 @@
 import { THREE, box, cylinder, createStage, fitStudioCamera, material } from '../shared/three-stage.js';
-import { activeCrossing, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, CROSSINGS, DEPOT, DISTRICT, districtDrivingTarget, districtFollowDistance, districtTarget, districtWalkingHeight, LANDMARKS, PARK, PARK_ACCESS, NORTH_CROSSING, OVERLOOK_PAVING, PARK_BEDS, PLAZA_BORDER_BEDS, PLAZA_FOUNTAIN, PLAZA_PASSAGE, PLAZA_PAVING, PLAZA_PLANTERS, SOUTH_OVERLOOK, SOUTH_PLAZA, SHUTTLE_ROUTES, SHUTTLE_STOPS, STATION, STATION_PLATFORM, STATION_RAMP, WAREHOUSE, WAREHOUSE_PALLETS, WORKSHOP, WORKSHOP_BAY, WORKSHOP_BAY_SOLIDS } from './engine.js';
+import { activeCrossing, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, CROSSINGS, DEPOT, DISTRICT, districtDrivingTarget, districtFollowDistance, districtTarget, districtWalkingHeight, LANDMARKS, PARK, PARK_ACCESS, NORTH_CROSSING, OVERLOOK_PAVING, OVERLOOK_SURVEY_BENCH, PARK_BEDS, PLAZA_BORDER_BEDS, PLAZA_FOUNTAIN, PLAZA_PASSAGE, PLAZA_PAVING, PLAZA_PLANTERS, SOUTH_OVERLOOK, SOUTH_PLAZA, SHUTTLE_ROUTES, SHUTTLE_STOPS, STATION, STATION_PLATFORM, STATION_RAMP, WAREHOUSE, WAREHOUSE_PALLETS, WORKSHOP, WORKSHOP_BAY, WORKSHOP_BAY_SOLIDS } from './engine.js';
 import { makePedestrians } from './pedestrian.js';
 
 function masonryTexture() {
@@ -1108,6 +1108,22 @@ function addWorkshopBay(scene) {
   box(scene, [.56, .08, .47], [benchX, 1.28, benchZ + .86], '#b1a485');
 }
 
+function addSurveyBench(scene) {
+  const { x0, x1, z0, z1 } = OVERLOOK_SURVEY_BENCH;
+  const x = (x0 + x1) / 2, z = (z0 + z1) / 2;
+  for (const side of [-1, 1]) {
+    box(scene, [.09, .89, .61], [x + .81 * side, .455, z], '#454e4e', { metalness: .48 });
+  }
+  box(scene, [x1 - x0, .09, z1 - z0], [x, .95, z], '#847966', { roughness: .76 });
+  box(scene, [.79, .26, .49], [x + .45, 1.13, z], '#525a46', { roughness: .81 });
+  box(scene, [.82, .055, .51], [x + .45, 1.28, z], '#65705a', { roughness: .76 });
+  for (const side of [-1, 1]) {
+    box(scene, [.05, .08, .035], [x + .45 + .24 * side, 1.24, z - .26], '#b3ae9d', { metalness: .64 });
+  }
+  const plan = box(scene, [.56, .012, .39], [x - .45, 1.006, z - .04], '#cac2ac', { roughness: .95 });
+  plan.rotation.y = -.19;
+}
+
 function addSouthPlaza(scene) {
   const overlook = OVERLOOK_PAVING;
   const terrace = new THREE.Mesh(new THREE.PlaneGeometry(overlook.x1 - overlook.x0, overlook.z1 - overlook.z0),
@@ -1123,6 +1139,7 @@ function addSouthPlaza(scene) {
   railing.castShadow = true;
   scene.add(railing);
   box(scene, [22.1, .065, .13], [SOUTH_OVERLOOK.x, 1.04, overlook.z1], '#42494a', { metalness: .34 });
+  addSurveyBench(scene);
   const passage = PLAZA_PASSAGE;
   const connector = new THREE.Mesh(new THREE.PlaneGeometry(passage.x1 - passage.x0, passage.z1 - passage.z0),
     material('#8b8375', { roughness: .92 }));
