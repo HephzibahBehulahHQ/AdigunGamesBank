@@ -48,7 +48,7 @@ async function loadApp(game, { writeFails = false, readFails = false, completed 
     THREE: { Raycaster: class {}, Vector2: class {} },
     createStage: () => ({ render() {}, dispose() {} }),
     fitStudioCamera() {},
-    buildFootballScene: () => ({ update() {}, cullStands() {}, playerRoots: [] }),
+    buildFootballScene: () => ({ update() {}, playerRoots: [] }),
     buildValleyScene: () => ({ update() {} }),
     createBench: () => ({ render() { rendered++; }, dispose() { disposed++; }, view() {} })
   });

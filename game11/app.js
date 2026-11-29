@@ -46,7 +46,6 @@ function paintPitch(seconds = 0) {
   if (broadcastActive !== broadcast) canvas.dataset.camera = broadcast ? 'broadcast' : 'wide';
   broadcastActive = broadcast;
   fitStudioCamera(camera, canvas);
-  visual.cullStands(camera);
   stage.render();
 }
 let noticeTimer;

@@ -196,8 +196,7 @@ export function buildFootballScene(stage) {
       box(scene, [0.45, 0.3, 0.025], [edge+sign*0.2, 1.3, z], '#D4AF37');
     }
   }
-  const stands = buildStands(scene);
-  const stadiumFrustum = new THREE.Frustum(), viewProjection = new THREE.Matrix4();
+  buildStands(scene);
   const models = new Map();
   for (const team of [0, 1]) for (let number = 1; number <= 11; number++) {
     const id = `${team === 0 ? 'h' : 'a'}${number}`, model = makePlayer(face, kitGeometry, team, number);
@@ -227,14 +226,6 @@ export function buildFootballScene(stage) {
   const playerRoots = [...models.values()].map(model => model.root);
   return {
     playerRoots,
-    cullStands(camera) {
-      camera.updateMatrixWorld();
-      viewProjection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
-      stadiumFrustum.setFromProjectionMatrix(viewProjection);
-      for (const { seats, backs, bounds } of stands) {
-        seats.visible = backs.visible = stadiumFrustum.intersectsBox(bounds);
-      }
-    },
     dispose() {
       for (const texture of jerseyMaps.values()) texture?.dispose();
       jerseyMaps.clear();
@@ -364,7 +355,6 @@ function buildStands(scene) {
   const seatGeometry = new THREE.BoxGeometry(.55,.12,.47);
   const backGeometry = new THREE.BoxGeometry(.55,.48,.075);
   const dummy = new THREE.Object3D();
-  const seatBatches = [];
   for (const seatPositions of seatSections) {
     const seats = new THREE.InstancedMesh(seatGeometry, seatMaterial, seatPositions.length);
     const backs = new THREE.InstancedMesh(backGeometry, seatMaterial, seatPositions.length);
@@ -381,9 +371,6 @@ function buildStands(scene) {
       backs.setColorAt(index, color);
     });
     seats.receiveShadow = backs.receiveShadow = true;
-    seats.computeBoundingBox();
-    backs.computeBoundingBox();
-    seatBatches.push({ seats, backs, bounds: seats.boundingBox.clone().union(backs.boundingBox) });
     scene.add(seats, backs);
   }
   for (const x of [-57,57]) for (const z of [-39,39]) {
@@ -392,7 +379,6 @@ function buildStands(scene) {
     for(let i=0;i<5;i++) for(let j=0;j<2;j++) addBox([0.46,0.46,0.06],[x-1.3+i*0.65,17.6+j*0.7,z-Math.sign(z)*0.22],'#e8f2fa',{emissive:'#d7e9ff',emissiveIntensity:0.35,roughness:0.2});
   }
   for(const {items,options} of groups.values()) instancedBoxes(scene,items,options);
-  return seatBatches;
 }
 function makePlayer(face, kitGeometry, team, number, keeper = number === 1) {
   const root = new THREE.Group();
