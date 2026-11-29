@@ -45,6 +45,64 @@ function buildHillside(scene) {
   scene.add(new THREE.Mesh(ground, material('#ffffff', { vertexColors: true, roughness: 1 })));
 }
 
+function buildInn(scene) {
+  const [x, z] = sites.inn;
+  const inn = new THREE.Group();
+  inn.position.set(x, 0, z - 2.1);
+  scene.add(inn);
+  const plaster = '#b99a7b', wood = '#75503a', stone = ['#bda78f', '#9c866e', '#ae967a', '#c4ad8f'];
+  box(inn, [4.3, .18, 3.15], [0, .08, 0], '#ad9478');
+  box(inn, [4.1, 1.75, .23], [0, 1.04, -1.37], plaster);
+  for (const side of [-1, 1]) {
+    box(inn, [.23, 1.75, 2.74], [side * 1.94, 1.04, 0], plaster);
+    box(inn, [1.59, 1.75, .23], [side * 1.255, 1.04, 1.37], plaster);
+    box(inn, [4.28, .21, .13], [0, 2.13, side * 1.49], '#a68a70');
+    box(inn, [.13, .21, 3.0], [side * 2.08, 2.13, 0], '#a68a70');
+    for (let course = 0; course < 4; course++) {
+      for (let block = 0; block < 4; block++) {
+        const offset = .5 + block * .39 + course % 2 * .08;
+        box(inn, [.33, .127, .09], [side * offset, .25 + course * .144, 1.505], stone[(course + block) % stone.length]);
+      }
+    }
+    box(inn, [.33, .43, .028], [side * 1.31, 1.3, 1.504], '#594638');
+    box(inn, [.39, .055, .125], [side * 1.31, 1.075, 1.53], '#938270');
+  }
+  box(inn, [4.25, .15, 3.03], [0, 1.965, 0], '#977252');
+  box(inn, [1.08, .24, .29], [0, 1.7, 1.39], wood);
+  box(inn, [1.08, .072, .45], [0, .165, 1.59], '#b49c80');
+  const jar = new THREE.LatheGeometry([[0,0],[.15,0],[.22,.17],[.16,.33],[.091,.39],[.11,.43]]
+    .map(point => new THREE.Vector2(...point)), 14);
+  for (const side of [-1, 1]) {
+    const pot = new THREE.Mesh(jar, material(side < 0 ? '#a67353' : '#9b6546', { roughness: .96 }));
+    pot.position.set(side * .94, .02, 1.81);
+    inn.add(pot);
+  }
+}
+
+function buildShadedStop(scene) {
+  const [x, z] = sites.shade;
+  const shelter = new THREE.Group();
+  shelter.position.set(x, 0, z - 2.3);
+  scene.add(shelter);
+  const wood = '#80604a';
+  for (const side of [-1, 1]) {
+    for (const depth of [-.91, .91]) {
+      const height = depth > 0 ? 2.16 : 1.94;
+      cylinder(shelter, .071, height, [side * 1.32, height / 2, depth], wood);
+    }
+    const rail = box(shelter, [.12, .13, 2.15], [side * 1.32, 2.06, 0], wood);
+    rail.rotation.x = -.12;
+  }
+  for (let slat = 0; slat < 13; slat++) {
+    const depth = -1.16 + slat * .19;
+    const reed = box(shelter, [2.94, .065, .207], [0, 2.13 + depth * .12, depth],
+      ['#be9c66', '#a98757', '#c5a26b'][slat % 3]);
+    reed.rotation.x = -.12;
+  }
+  box(shelter, [2.08, .09, .38], [0, .43, -.55], '#95785c');
+  for (const side of [-1, 1]) box(shelter, [.22, .4, .26], [side * .79, .2, -.55], '#9c856c');
+}
+
 export function createRoadScene(canvas) {
   const stage = createStage({ canvas, position: [0, 24, 24], target: [0, 0, 0], shadows: false });
   const { scene, camera } = stage;
@@ -57,16 +115,8 @@ export function createRoadScene(canvas) {
     track.rotation.y = -Math.atan2(v - z, u - x);
     return { from, to, track };
   });
-  const [innX, innZ] = sites.inn;
-  box(scene, [2.8, 1.42, 2.1], [innX, .71, innZ - 1], '#d5b993');
-  box(scene, [3, .2, 2.24], [innX, 1.48, innZ - 1], '#916342');
-  box(scene, [.63, 1.06, .12], [innX, .53, innZ + .07], '#654730');
-  const [shadeX, shadeZ] = sites.shade;
-  for (const offset of [-1, 1]) {
-    cylinder(scene, .085, 2.14, [shadeX + offset, 1.07, shadeZ - 1.45], '#79563c');
-    cylinder(scene, .085, 2.14, [shadeX + offset, 1.07, shadeZ - 2.65], '#79563c');
-  }
-  box(scene, [2.36, .085, 1.54], [shadeX, 2.18, shadeZ - 2.06], '#92794d');
+  buildInn(scene);
+  buildShadedStop(scene);
   const water = box(scene, [8.2, .014, 1.32], [6.1, -.045, -5.68], '#637c78', { metalness: .12, roughness: .44 });
   const rocks = new THREE.DodecahedronGeometry(1, 0);
   const limestone = ['#a88466', '#b49c80', '#8f7460'].map(color => material(color, { roughness: 1 }));

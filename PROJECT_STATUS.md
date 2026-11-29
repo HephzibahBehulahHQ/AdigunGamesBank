@@ -2,6 +2,12 @@
 
 ## The Samaritan Road development
 
+The inn now has an open doorway, stone courses and storage jars.
+The shaded stop has a sloped reed canopy and a bench. The updated
+landmarks were inspected in a 960 × 540 Chrome frame. Chrome touch
+completed all three journeys at 320 × 568 and 960 × 540, and all
+four engine tests passed.
+
 Connected routes now show the stamina required when the mount
 cannot take them. The live status announces the same requirement.
 Chrome touch at 320 × 568 verified the disabled Inn route after a
