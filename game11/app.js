@@ -14,7 +14,8 @@ const requestedLevel = Number(initialRoute.searchParams.get('level'));
 const initialLevel = Number.isInteger(requestedLevel) && requestedLevel >= 1 && requestedLevel <= save.unlocked ? requestedLevel : save.unlocked;
 let match = createMatch(initialLevel, competition), queued = {}, touchSprint = false, lastTime = null, lastUI = -1, lastTactical = -1, lastEvent = -1, lastRoster = -1, recorded = false;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const stage = createStage({canvas,qualitySelect:$('quality'),status:$('render-status'),position:[0,58,65],target:[0,0,0],start16K:requested16K});
+let lastStillFrame = '';
+const stage = createStage({canvas,qualitySelect:$('quality'),status:$('render-status'),position:[0,58,65],target:[0,0,0],start16K:requested16K,onResize:() => { lastStillFrame = ''; }});
 const renderMode = $('render-mode');
 renderMode.textContent = requested16K ? 'Return to standard rendering' : 'Try native 16K';
 const visual = buildFootballScene(stage), raycaster = new THREE.Raycaster();
@@ -242,8 +243,18 @@ function frame(time) {
     sprint:touchSprint||down('shift'),aim:Number($('aim').value),...queued
   },seconds);
   if(seconds>0)queued={};
-  visual.update(match,activePhases.includes(match.phase)?seconds:0,reducedMotion.matches);
-  updateUI(before!==match.phase);paintPitch(seconds);requestAnimationFrame(frame);
+  const playing = activePhases.includes(match.phase);
+  const stillFrame = playing ? '' : [
+    match.phase, match.controlledId, cameraView.value, reducedMotion.matches,
+    canvas.clientWidth, canvas.clientHeight
+  ].join(':');
+  if (playing || stillFrame !== lastStillFrame) {
+    visual.update(match, playing ? seconds : 0, reducedMotion.matches);
+    paintPitch(playing ? seconds : 0);
+    lastStillFrame = stillFrame;
+  }
+  updateUI(before!==match.phase);
+  requestAnimationFrame(frame);
 }
 brief();updateUI(true);visual.update(match,0,reducedMotion.matches);paintPitch();requestAnimationFrame(frame);
 window.addEventListener('pagehide',event=>{

@@ -99,6 +99,37 @@ test('football switches fixture and keeps club and international progression sep
   await expect(page.locator('#level')).toHaveValue('3');
 });
 
+test('football redraws a still pitch on camera and buffer changes, then animates at kickoff', async ({ page }) => {
+  await page.addInitScript(() => {
+    const draw = WebGL2RenderingContext.prototype.drawElements;
+    window.pitchDraws = 0;
+    WebGL2RenderingContext.prototype.drawElements = function (...args) {
+      if (this.canvas.id === 'pitch') window.pitchDraws++;
+      return draw.apply(this, args);
+    };
+  });
+  const draws = () => page.evaluate(() => window.pitchDraws);
+  await page.goto('/game11/');
+  await expect.poll(draws).toBeGreaterThan(0);
+  await page.waitForTimeout(250);
+  const still = await draws();
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  expect(await draws()).toBe(still);
+  await page.locator('#help-open').click();
+  await page.locator('#match-camera').selectOption('broadcast');
+  await expect(page.locator('#pitch')).toHaveAttribute('data-camera', 'broadcast');
+  await expect.poll(draws).toBeGreaterThan(still);
+  const beforeResize = await draws();
+  await page.locator('#quality').selectOption('1080');
+  await expect(page.locator('#pitch')).toHaveAttribute('data-resolution', '1920x1080');
+  await expect.poll(draws).toBeGreaterThan(beforeResize);
+  await page.locator('#quality').selectOption('auto');
+  await page.keyboard.press('Escape');
+  await page.locator('#start').click();
+  const kickoff = await draws();
+  await expect.poll(draws).toBeGreaterThan(kickoff);
+});
+
 test('football renders 4K, accepts movement/shot input, pauses and reaches a full-time result', async ({ page }) => {
   test.setTimeout(300000);
   const errors = []; page.on('pageerror', error => errors.push(error.message));

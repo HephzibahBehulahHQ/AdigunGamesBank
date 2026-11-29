@@ -17,7 +17,7 @@ export function fitStudioCamera(camera, canvas, { verticalFov = 42, minimumAspec
 }
 
 /** A real WebGL render surface. Resolution labels always describe its drawing buffer. */
-export function createStage({ canvas, qualitySelect, status, position = [12, 15, 18], target = [0, 0, 0], shadows = true, start16K = false }) {
+export function createStage({ canvas, qualitySelect, status, position = [12, 15, 18], target = [0, 0, 0], shadows = true, start16K = false, onResize }) {
   if (start16K) {
     // An existing context can downsize a large resize request. Allocate the
     // requested backing store before creating the single-sample context.
@@ -78,6 +78,7 @@ export function createStage({ canvas, qualitySelect, status, position = [12, 15,
     canvas.dataset.resolution = `${actualWidth}x${actualHeight}`;
     const mode = native16K ? '16K UHD' : unavailable16K ? '16K unavailable on this setup' : quality === '4k' ? '4K UHD' : '3D';
     if (status) status.textContent = `${actualWidth.toLocaleString()} × ${actualHeight.toLocaleString()} · WebGL 2 · ${mode}`;
+    onResize?.();
   }
   const setQuality = (value) => { quality = ['auto', '1080', '4k'].includes(value) ? value : 'auto'; resize(); };
   const onQuality = () => setQuality(qualitySelect.value);
