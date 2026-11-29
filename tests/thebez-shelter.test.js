@@ -30,6 +30,17 @@ test('capacity and simultaneous movement reject impossible plans without mutatio
   assert.equal(advanceShelterPlan(incomplete, {}), incomplete);
 });
 
+test('the tower doors open after two rounds while the approach passages remain available', () => {
+  const start = createShelterPlan(4);
+  assert.deepEqual(passageLimits(start), [2, 4, 3, 3, 0, 0]);
+  const first = advanceShelterPlan(start, { 'market-court': 2, 'market-stair': 4 });
+  assert.throws(() => advanceShelterPlan(first, { 'court-shelter': 1 }), RangeError);
+  const second = advanceShelterPlan(first, { 'terraces-stair': 3 });
+  assert.deepEqual(passageLimits(second), [2, 4, 3, 3, 2, 4]);
+  const third = advanceShelterPlan(second, { 'court-shelter': 2, 'stair-shelter': 4 });
+  assert.equal(third.groups.shelter, 6);
+});
+
 test('each scenario admits a complete plan under its own bottlenecks', () => {
   for (let stage = 0; stage < SCENARIOS.length; stage++) {
     const scenario = SCENARIOS[stage];

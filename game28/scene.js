@@ -36,7 +36,7 @@ export function createThebezScene(canvas) {
   for (const x of [-2.8, -1.4, 0, 1.4, 2.8]) {
     for (const z of [-18.62, -13.38]) box(builds, [.67, .7, .5], [x, 5.17, z], stone).castShadow = true;
   }
-  box(builds, [1.05, 1.64, .14], [0, .82, -13.16], '#453b3d');
+  const entrance = box(builds, [1.05, 1.64, .14], [0, .82, -13.16], '#453b3d');
   for (let index = 0; index < 3; index++) {
     const x = -12.2 + index * 2.2;
     box(builds, [1.6, .65, 1.25], [x, .33, 15], '#695044');
@@ -125,6 +125,8 @@ export function createThebezScene(canvas) {
     paths.forEach((path, index) => {
       path.material.color.set(allocations[PATHS[index].id] ? '#ffd384' : limits[index] === 0 ? '#65514a' : '#b7906b');
     });
+    const entranceOpen = PATHS.some(({ to }, index) => to === 'shelter' && limits[index] > 0);
+    entrance.material.color.set(entranceOpen ? '#453b3d' : '#9f7651');
     stage.renderer.render(scene, camera);
     return Object.fromEntries(Object.entries(stops).map(([id, [x, z]]) => {
       const y = id === 'shelter' ? 5.7 : 1.5;

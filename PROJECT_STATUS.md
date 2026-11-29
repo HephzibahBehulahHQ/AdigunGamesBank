@@ -1,5 +1,12 @@
 # Adigun Game Bank — current project status
 
+## Thebez Tower Doors
+
+The fifth scenario gives players two staging rounds before tower intake
+opens. The closed approach markers and tower entrance reflect the rule.
+All four engine tests passed. Chrome touch at 320 × 568 verified the
+closure, reopening and sheltering all 22 residents within six rounds.
+
 ## Thebez resident movement
 
 Residents now move along the passages that the player commits. Route

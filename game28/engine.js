@@ -22,7 +22,9 @@ export const SCENARIOS = Object.freeze([
   { title: 'Crowded courtyard', market: 15, terraces: 11, rounds: 7, limits: [3, 4, 2, 4, 2, 4] },
   { title: 'Alternating passages', market: 12, terraces: 11, rounds: 8,
     limits: [4, 4, 3, 3, 4, 4],
-    alternating: Object.freeze([[4, 0, 3, 0, 4, 0], [0, 4, 0, 3, 0, 4]].map(Object.freeze)) }
+    alternating: Object.freeze([[4, 0, 3, 0, 4, 0], [0, 4, 0, 3, 0, 4]].map(Object.freeze)) },
+  { title: 'The tower doors', market: 12, terraces: 10, rounds: 6,
+    limits: [2, 4, 3, 3, 2, 4], shelterOpens: 2 }
 ].map(scenario => Object.freeze({ ...scenario, limits: Object.freeze(scenario.limits) })));
 
 export function createShelterPlan(stage = 0) {
@@ -33,7 +35,9 @@ export function createShelterPlan(stage = 0) {
 
 export function passageLimits(state) {
   const scenario = SCENARIOS[state.stage];
-  return scenario.alternating?.[state.round % scenario.alternating.length] ?? scenario.limits;
+  const limits = scenario.alternating?.[state.round % scenario.alternating.length] ?? scenario.limits;
+  if (state.round >= (scenario.shelterOpens ?? 0)) return limits;
+  return limits.map((limit, index) => PATHS[index].to === 'shelter' ? 0 : limit);
 }
 
 export function advanceShelterPlan(state, allocation) {
