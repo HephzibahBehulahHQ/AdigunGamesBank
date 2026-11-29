@@ -6,7 +6,11 @@ North Station now requires a two-second glassware inspection within the
 existing delivery deadline. The engine checks verify that the clinic stays
 locked until inspection clears and the delivery can expire at the register.
 `node --test tests/adigun-city.test.js` passed all 28 tests and
-`node scripts/build.mjs` passed. Full browser playthrough remains unverified.
+`node scripts/build.mjs` passed. On `922ae64`, Chrome WebGL2 at 680 × 420
+completed the full keyboard route in 31.7 of 33 seconds with
+`node test-results/adigun-city-northbound-inspection.mjs`. It observed
+the inspection announcement, the clock advancing during inspection,
+the clinic objective after clearance, and the saved best time in results.
 
 ## Adigun City cross-district supplies
 
