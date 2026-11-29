@@ -1,8 +1,23 @@
 # Adigun Game Bank — current project status
 
-## Cortex Prime 3D development candidate
+## Market Duel 3D development candidate
 
-[Draft PR #45](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/pull/45)
+[Draft PR #46](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/pull/46)
+renders the selected simulated closing-price history as an extruded WebGL 2
+chart using the same price and day coordinates as the 2D fallback.
+Windows Chrome completed the 30-day order and replay flow, measured
+320 × 568 and 390 × 844 drawing buffers, and verified fallback after deliberate
+context loss. Day 24 frames inspected at 320 × 568 and 1366 × 768 revealed
+the phone hotbar covered some day labels. The candidate now positions the
+chart above the measured hotbar. The 320px keyboard/reflow/axe check passed
+after adding a keyboard skip link to the trading controls.
+
+Next: verify exact candidate CI and production publication. Physical touch,
+4K and expanded progression remain unverified.
+
+## Cortex Prime 3D integration
+
+[PR #45](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/pull/45)
 renders the current sequence, matrix and rule puzzles on a WebGL 2 display
 rack. The accessible text puzzle remains available when graphics fail.
 On 2026-11-29, Windows Chrome passed three focused `game-viewport.spec.js`
@@ -12,9 +27,9 @@ All three modes were visually inspected at 320 × 568. The catalog change
 also passed the static build and the Cortex Prime 320px keyboard/reflow/axe
 check in `accessibility.spec.js`.
 
-Next: verify full candidate CI and publish only after applicable checks pass.
-Production, physical touch, 4K and the full progression remain unverified for
-this candidate.
+The combined candidate passed [full CI](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46225423858)
+and merged at `60149fb790c16a0063df71d24d0b12164585479f`.
+Production, physical touch, 4K and the full progression remain unverified.
 
 ## Universal Game Studio redesign
 

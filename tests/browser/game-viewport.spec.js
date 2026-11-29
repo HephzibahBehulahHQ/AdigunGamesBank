@@ -302,6 +302,9 @@ test('Casefile interviews a suspect, preserves literal notes and resolves an acc
 test('Market Duel selects a stock, settles an order and completes the market', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto('/game20/');
+  const scene = page.locator('#market-scene');
+  await expect(scene).toHaveAttribute('data-renderer', 'WebGL2');
+  await expect(scene).toHaveAttribute('data-resolution', '320x568');
   await page.getByRole('button', { name: 'Open market' }).press('Enter');
   await page.getByRole('button', { name: 'QuantaForge Systems' }).click();
   await page.getByRole('button', { name: 'Trade shares' }).click();
@@ -315,8 +318,13 @@ test('Market Duel selects a stock, settles an order and completes the market', a
   for (let day = 0; day < 30; day++) await page.getByRole('button', { name: 'Next day' }).click();
   await expect(page.locator('#day')).toHaveText('30');
   await expect(page.locator('#end-screen')).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(scene).toHaveAttribute('data-resolution', '390x844');
+  await scene.evaluate(canvas => canvas.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext());
+  await expect(scene).toBeHidden();
   await page.getByRole('button', { name: 'Trade again' }).click();
   await expect(page.locator('#day')).toHaveText('0');
+  await expect(page.locator('#chart')).toBeVisible();
 });
 
 test('Valley of Elah can complete a shield attempt without WebGL', async ({ page }) => {
