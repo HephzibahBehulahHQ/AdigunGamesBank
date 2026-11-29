@@ -1005,6 +1005,9 @@ function addSouthPlaza(scene) {
 export function createDistrictScene(canvas, { start16K = false, qualitySelect, status } = {}) {
   const stage = createStage({ canvas, position: [0, 1.66, 0], target: [0, 1.4, 1], start16K, qualitySelect, status, matchViewport: true });
   const { camera, scene } = stage;
+  const gl = stage.renderer.getContext();
+  const limitRenderQueue = start16K && gl.drawingBufferWidth === 15360 && gl.drawingBufferHeight === 8640;
+  let pendingFrame;
   const sunShadow = stage.light.shadow;
   let nextShadowUpdate = 0;
   if (start16K) sunShadow.autoUpdate = false;
@@ -1309,12 +1312,22 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
         nextShadowUpdate = now + 80;
       }
     }
+    // Keep simulation frames running when the native buffer is GPU-bound.
+    if (pendingFrame) {
+      if (gl.clientWaitSync(pendingFrame, 0, 0) === gl.TIMEOUT_EXPIRED) return;
+      gl.deleteSync(pendingFrame);
+    }
     stage.render();
+    if (limitRenderQueue) {
+      pendingFrame = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+      gl.flush();
+    }
   }
   const resize = new ResizeObserver(() => { if (currentRun) draw(currentRun, currentYaw, currentPitch); });
   resize.observe(canvas);
   return { draw, setLighting, dispose() {
     resize.disconnect();
+    if (pendingFrame && !gl.isContextLost()) gl.deleteSync(pendingFrame);
     stage.dispose();
     asphalt.dispose();
     masonry.dispose();

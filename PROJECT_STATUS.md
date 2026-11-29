@@ -1,5 +1,16 @@
 # Adigun Game Bank — current project status
 
+## Adigun City native 16K render queue
+
+The scene now waits for the previous GPU frame before submitting more
+native 16K work. Its simulation can keep processing input meanwhile.
+In a paired dusk walk on Intel Arc 140T / ANGLE D3D11, animation callback
+p95 fell from 2441.6 to 8.7 ms, while actual GPU rendering remained slow
+at 122.0 ms median with the fence. Callback cadence does not measure
+presented frames. At 15,360 × 8,640 the final source narrowly completed
+the 26-second dusk Maintenance Relay and passed context-loss recovery.
+All 40 district tests and static build passed. Sustained 16K remains open.
+
 ## Adigun City asphalt draw order
 
 The renderer now shades asphalt after opaque street objects so depth
