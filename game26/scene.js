@@ -818,21 +818,22 @@ function addAvenueMarkings(scene) {
     if (CROSSINGS.every(crossing => Math.abs(crossing - x) > 2.8)) positions.push(x);
   }
   const centerline = new THREE.InstancedMesh(
-    new THREE.BoxGeometry(3, .008, .13), material('#dcd1a7'), positions.length
+    new THREE.PlaneGeometry(3, .13), material('#dcd1a7'), positions.length
   );
   const transform = new THREE.Matrix4();
-  positions.forEach((x, index) => centerline.setMatrixAt(index, transform.makeTranslation(x, 0, 0)));
-  centerline.castShadow = centerline.receiveShadow = true;
+  transform.makeRotationX(-Math.PI / 2);
+  positions.forEach((x, index) => centerline.setMatrixAt(index, transform.setPosition(x, .004, 0)));
+  centerline.receiveShadow = true;
   scene.add(centerline);
 
-  const stripe = new THREE.BoxGeometry(2.9, .009, .42);
+  const stripe = new THREE.PlaneGeometry(2.9, .42);
   const paint = material('#e2d6bf', { roughness: .94 });
   for (const x of CROSSINGS) {
     const crosswalk = new THREE.InstancedMesh(stripe, paint, 16);
     for (let index = 0; index < crosswalk.count; index++) {
-      crosswalk.setMatrixAt(index, transform.makeTranslation(x, .002, -7.5 + index));
+      crosswalk.setMatrixAt(index, transform.setPosition(x, .0065, -7.5 + index));
     }
-    crosswalk.castShadow = crosswalk.receiveShadow = true;
+    crosswalk.receiveShadow = true;
     scene.add(crosswalk);
   }
 }

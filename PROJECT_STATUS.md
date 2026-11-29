@@ -52,6 +52,15 @@ survey at 15,360 × 8,640 in 15.8 seconds for Silver. These runs
 do not qualify sustained 16K frame delivery. All 43 district tests
 and the static build passed.
 
+## Adigun City avenue paint
+
+Avenue lane paint and zebra stripes now use flat instanced geometry
+that receives shadows without entering the shadow-caster pass. Chrome
+WebGL2 at 960 × 540 verified the crossing in daylight and dusk. The dusk
+frame retained the markings, building shadows and a vehicle headlight
+beam. All 46 district tests and the static build passed. Native 16K
+performance for this change is NOT TESTED.
+
 ## Adigun City avenue entrances
 
 The shared entrance transom material now glows at dusk without adding
