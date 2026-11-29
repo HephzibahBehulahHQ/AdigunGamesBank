@@ -1,0 +1,19 @@
+html, body, #studio { width: 100vw; height: 100vh; margin: 0; padding: 0; overflow: hidden; }
+body { color: #f9efd9; background: radial-gradient(ellipse at 50% 48%, #4b4b61, #1c273b 72%); font: 15px system-ui, sans-serif; }
+#studio { position: fixed; inset: 0; height: 100dvh; isolation: isolate; }
+#trail { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; }
+.hud, .dock, #help-open { position: absolute; z-index: 3; }
+.hud { top: 16px; left: 16px; display: flex; gap: 4px; pointer-events: none; }
+.hud > span, button, .carry-control, dialog { border: 1px solid #af9f84; background: #202b3ded; color: inherit; }
+.hud > span { padding: 4px 7px; border-radius: 999px; font-size: 12px; }
+#help-open { top: 16px; right: 16px; }
+.dock { bottom: max(16px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; width: max-content; }
+.carry-control { display: grid; width: min(21vw, 108px); padding: 3px 9px; border-radius: 10px; font-size: 12px; font-weight: 650; }
+.carry-control input { margin: 0; width: 100%; height: 36px; accent-color: #e9c88c; }
+button { min-width: 44px; min-height: 44px; padding: 5px 9px; border-radius: 9px; font: inherit; font-weight: 650; cursor: pointer; }
+#start, button[aria-pressed="true"] { background: #f2d29a; color: #202838; }
+:focus-visible { outline: 2px solid #f2d29a; outline-offset: 2px; }
+dialog { z-index: 20; border-radius: 14px; width: min(28rem, calc(100vw - 56px)); max-height: calc(100dvh - 56px); }
+dialog::backdrop { background: #131929d6; }
+a { color: #ffe0a4; }
+#studio [hidden] { display: none !important; }
