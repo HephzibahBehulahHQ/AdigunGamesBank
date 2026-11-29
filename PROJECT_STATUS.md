@@ -32,7 +32,9 @@ A 960 × 540 Chrome street-level fixture drew the signs with zero WebGL
 errors. The 320 × 568 map heading and waypoint flow also passed.
 The avenue has raised sidewalks and sloped curb cuts aligned with the
 crossing stripes. Chrome inspected a 960 × 540 street view and verified
-the 320 × 568 touch waypoint flow. The curb contours are visual geometry.
+the 320 × 568 touch waypoint flow. The first-person eye height now follows
+the avenue surface profile. Twelve district tests passed, including
+height transitions for all six ramps.
 
 Vehicle brake lights now respond to the same braking state used when
 traffic yields to the player or slows behind another car. Eight district

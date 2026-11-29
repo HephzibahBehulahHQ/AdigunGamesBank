@@ -1,5 +1,5 @@
 import { THREE, box, cylinder, createStage, fitStudioCamera } from '../shared/three-stage.js';
-import { CAR, CLINIC, CROSSINGS, DEPOT, DISTRICT, districtTarget, PARK, PARK_BEDS, WORKSHOP } from './engine.js';
+import { AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, CROSSINGS, DEPOT, DISTRICT, districtTarget, PARK, PARK_BEDS, WORKSHOP } from './engine.js';
 
 function masonryTexture() {
   const image = document.createElement('canvas');
@@ -109,21 +109,21 @@ function crossingSignMap() {
 
 function addAvenueSidewalks(scene) {
   const edge = DISTRICT.halfWidth;
-  const rampHalfWidth = 1.45;
+  const { roadEdge, outerEdge, height, rampStart, rampHalfWidth } = AVENUE_WALK;
   const sections = [-edge, ...CROSSINGS.flatMap(x => [x - rampHalfWidth, x + rampHalfWidth]), edge];
   const concrete = new THREE.MeshStandardMaterial({ color: '#a9a494', roughness: .92, side: THREE.DoubleSide });
   for (const side of [-1, 1]) {
     for (let index = 0; index < sections.length; index += 2) {
       const from = sections[index], to = sections[index + 1];
       const center = (from + to) / 2;
-      box(scene, [to - from, .12, 3.4], [center, .04, side * 9.7], '#a9a494', { roughness: .92 });
-      box(scene, [to - from, .15, .16], [center, .04, side * 8.08], '#c5bba7', { roughness: .92 });
+      box(scene, [to - from, .12, outerEdge - roadEdge], [center, height - .06, side * (roadEdge + outerEdge) / 2], '#a9a494', { roughness: .92 });
+      box(scene, [to - from, .15, .16], [center, height - .06, side * (roadEdge + .08)], '#c5bba7', { roughness: .92 });
     }
     for (const x of CROSSINGS) {
       const rampGeometry = new THREE.BufferGeometry();
       rampGeometry.setAttribute('position', new THREE.Float32BufferAttribute([
-        x - rampHalfWidth, .006, side * 8, x + rampHalfWidth, .006, side * 8,
-        x + rampHalfWidth, .10, side * 11.4, x - rampHalfWidth, .10, side * 11.4
+        x - rampHalfWidth, rampStart, side * roadEdge, x + rampHalfWidth, rampStart, side * roadEdge,
+        x + rampHalfWidth, height, side * outerEdge, x - rampHalfWidth, height, side * outerEdge
       ], 3));
       rampGeometry.setIndex(side < 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]);
       rampGeometry.computeVertexNormals();
@@ -397,8 +397,9 @@ export function createDistrictScene(canvas) {
       group.rotation.y = car.direction === 1 ? 0 : Math.PI;
       tailLamp.emissiveIntensity = car.braking ? 1.8 : .05;
     });
-    camera.position.set(run.x, 1.66, run.z);
-    camera.lookAt(run.x + Math.sin(yaw), 1.58, run.z + Math.cos(yaw));
+    const groundHeight = avenueWalkingHeight(run.x, run.z);
+    camera.position.set(run.x, groundHeight + 1.66, run.z);
+    camera.lookAt(run.x + Math.sin(yaw), groundHeight + 1.58, run.z + Math.cos(yaw));
     fitStudioCamera(camera, canvas, { verticalFov: 61, minimumAspect: .85 });
     stage.render();
   }

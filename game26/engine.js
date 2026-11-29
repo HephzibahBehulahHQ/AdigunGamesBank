@@ -17,6 +17,15 @@ export const PARK_BEDS = Object.freeze([
   Object.freeze({ x: 55, z: 31.5, radius: 4.2 })
 ]);
 export const CROSSINGS = Object.freeze([-66, 26, 67]);
+export const AVENUE_WALK = Object.freeze({ roadEdge: 8, outerEdge: 11.4, height: .10, rampStart: .006, rampHalfWidth: 1.45 });
+
+export function avenueWalkingHeight(x, z) {
+  const { roadEdge, outerEdge, height, rampStart, rampHalfWidth } = AVENUE_WALK;
+  const distance = Math.abs(z);
+  if (distance < roadEdge || distance > outerEdge) return 0;
+  if (!CROSSINGS.some(crossing => Math.abs(crossing - x) <= rampHalfWidth)) return height;
+  return rampStart + (height - rampStart) * (distance - roadEdge) / (outerEdge - roadEdge);
+}
 
 export const DEPOT = Object.freeze({ name: 'Depot', x: -66, z: 31 });
 export const WORKSHOP = Object.freeze({ name: 'Workshop', x: 67, z: -32 });
@@ -73,7 +82,7 @@ function openAt(x, z, traffic) {
 
 function stepTraffic(run, seconds) {
   const priorityCrossing = Math.abs(run.z) <= 10.5
-    ? CROSSINGS.find(x => Math.abs(x - run.x) <= 1.45)
+    ? CROSSINGS.find(x => Math.abs(x - run.x) <= AVENUE_WALK.rampHalfWidth)
     : undefined;
   for (const car of run.traffic) {
     const crossing = Math.abs(car.z - run.z) < 2;

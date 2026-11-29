@@ -1,10 +1,21 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { CLINIC, createDistrictRun, DEPOT, DISTRICT, districtTarget, exploreDistrict, interactInDistrict, moveInDistrict, PARK, WORKSHOP } from '../game26/engine.js';
+import { AVENUE_WALK, avenueWalkingHeight, CLINIC, createDistrictRun, CROSSINGS, DEPOT, DISTRICT, districtTarget, exploreDistrict, interactInDistrict, moveInDistrict, PARK, WORKSHOP } from '../game26/engine.js';
 
 function move(run, x, z, frames) {
   for (let frame = 0; frame < frames; frame++) moveInDistrict(run, { x, z, sprint: true }, .25);
 }
+
+test('all six curb ramps join the road and sidewalk at the rendered heights', () => {
+  const { roadEdge, outerEdge, height, rampStart } = AVENUE_WALK;
+  for (const x of CROSSINGS) for (const side of [-1, 1]) {
+    assert.equal(avenueWalkingHeight(x, side * (roadEdge - .01)), 0);
+    assert.equal(avenueWalkingHeight(x, side * roadEdge), rampStart);
+    assert.ok(Math.abs(avenueWalkingHeight(x, side * (roadEdge + outerEdge) / 2) - (rampStart + height) / 2) < 1e-9);
+    assert.equal(avenueWalkingHeight(x, side * outerEdge), height);
+    assert.equal(avenueWalkingHeight(x + 2, side * roadEdge), height);
+  }
+});
 
 test('free roam keeps position, movement and traffic without a delivery deadline', () => {
   const run = createDistrictRun();
