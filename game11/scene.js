@@ -48,9 +48,14 @@ function simplifyHead(cellSize) {
   return createHeadGeometry(positions, indices);
 }
 
-function createScalp(head) {
+function createScalp(head, style) {
   const normals = head.getAttribute('normal');
-  const positions = head.getAttribute('position').array.map((value, index) => value + normals.array[index] * .0016);
+  const sourcePositions = head.getAttribute('position').array;
+  const positions = sourcePositions.map((value, index) => {
+    const base = index - index % 3;
+    const crown = THREE.MathUtils.smoothstep(sourcePositions[base + 1], .145, .225);
+    return value + normals.array[index] * (.0016 + crown * style.lift);
+  });
   const scalp = new THREE.BufferGeometry();
   scalp.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   const indices = [];
@@ -58,8 +63,8 @@ function createScalp(head) {
   for (let offset = 0; offset < source.length; offset += 3) {
     const triangle = source.subarray(offset, offset + 3);
     if (triangle.every(index => {
-      const y = positions[index * 3 + 1], z = positions[index * 3 + 2];
-      return y > .132 + Math.max(0, z) * .65;
+      const [x, y, z] = positions.subarray(index * 3, index * 3 + 3);
+      return y > style.line + Math.max(0, z) * style.front + Math.abs(x) * style.temple;
     })) indices.push(...triangle);
   }
   scalp.setIndex(indices);
@@ -250,8 +255,14 @@ function createEyeGeometry() {
 export function buildFootballScene(stage) {
   const { scene, camera } = stage;
   const head = createHeadGeometry(), distantHead = simplifyHead(.006);
+  const haircuts = [
+    { line: .123, front: .64, temple: .05, lift: .001 },
+    { line: .144, front: .53, temple: .18, lift: .009 },
+    { line: .119, front: .69, temple: .02, lift: .014 }
+  ];
   const face = {
-    head, scalp: createScalp(head), distantHead, distantScalp: createScalp(distantHead),
+    head, distantHead,
+    scalps: haircuts.map(style => ({ close: createScalp(head, style), distant: createScalp(distantHead, style) })),
     eye: createEyeGeometry(),
     eyeMaterial: material('#ffffff', { roughness: .36, metalness: 0, vertexColors: true }),
     hair: ['#251d19', '#3a2921', '#534032'].map(color => material(color, { roughness: .94, metalness: 0 }))
@@ -361,7 +372,7 @@ export function buildFootballScene(stage) {
         if (part.isInstancedMesh) part.dispose();
       });
       turfMap.dispose();
-      for (const geometry of [face.head, face.scalp, face.distantHead, face.distantScalp]) geometry.dispose();
+      for (const geometry of [face.head, face.distantHead, ...face.scalps.flatMap(({ close, distant }) => [close, distant])]) geometry.dispose();
       for (const texture of jerseyMaps.values()) texture?.dispose();
       jerseyMaps.clear();
     },
@@ -381,7 +392,7 @@ export function buildFootballScene(stage) {
           const distance = Math.hypot(camera.position.x - p.x, camera.position.y - 1.55, camera.position.z - p.y);
           const distant = distance > (m.head.geometry === face.head ? 34 : 30);
           m.head.geometry = distant ? face.distantHead : face.head;
-          if (m.scalp) m.scalp.geometry = distant ? face.distantScalp : face.scalp;
+          if (m.scalp) m.scalp.geometry = distant ? m.haircut.distant : m.haircut.close;
         }
         for (const { hand, glove } of m.hands) {
           hand.visible = !p.keeper;
@@ -614,9 +625,11 @@ function makePlayer(face, kitGeometry, team, number, keeper = number === 1) {
   const head = mesh(upperBody,face.head,skin,[0,1.562,0]);
   head.name = 'anatomical-head';
   head.scale.set(.97 + (number % 4) * .02, .98 + ((number + team) % 3) * .02, 1);
+  const haircut = face.scalps[(number + team * 2) % face.scalps.length];
   const scalp = (number + team * 2) % 5
-    ? mesh(head,face.scalp,face.hair[(number + team) % face.hair.length],[0,0,0])
+    ? mesh(head,haircut.close,face.hair[(number + team) % face.hair.length],[0,0,0])
     : undefined;
+  if (scalp) scalp.name = 'player-hair';
   const eyeTransform = new THREE.Matrix4();
   const eyes = new THREE.InstancedMesh(face.eye, face.eyeMaterial, 2);
   eyes.setMatrixAt(0, eyeTransform.makeTranslation(-.0354, .0959, 0));
@@ -647,7 +660,7 @@ function makePlayer(face, kitGeometry, team, number, keeper = number === 1) {
     thumb.rotation.z = -sign * .32;
     hands.push({ hand, glove });
   }
-  return { root,head,scalp,torso,kit,shirt,hands,leftHip:hips[0],rightHip:hips[1],leftKnee:knees[0],rightKnee:knees[1],
+  return { root,head,scalp,haircut,torso,kit,shirt,hands,leftHip:hips[0],rightHip:hips[1],leftKnee:knees[0],rightKnee:knees[1],
     leftArm:arms[0],rightArm:arms[1],leftElbow:elbows[0],rightElbow:elbows[1] };
 }
 

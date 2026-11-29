@@ -24,6 +24,9 @@ test('different player builds and head proportions keep standing boots on the sa
   visual.update(createMatch(1, 'international'), 0);
   assert.ok(new Set(visual.playerRoots.map(root => root.scale.y)).size >= 4);
   assert.ok(new Set(visual.playerRoots.map(root => root.getObjectByName('anatomical-head').scale.x)).size >= 4);
+  const hair = visual.playerRoots.map(root => root.getObjectByName('player-hair')?.geometry);
+  assert.equal(new Set(hair.filter(Boolean)).size, 3);
+  assert.ok(hair.includes(undefined));
   for (const root of visual.playerRoots) assert.ok(Math.abs(lowestBootVertex(root)) < .003);
 });
 
@@ -36,12 +39,16 @@ test('the broadcast camera switches to a simpler head and close views restore th
   camera.position.set(player.x, 1.55, player.y + 5);
   visual.update(match, 0);
   const original = head.geometry;
+  const hair = head.getObjectByName('player-hair');
+  const originalHair = hair.geometry;
   camera.position.y = 70;
   visual.update(match, 0);
   assert.ok(head.geometry.index.count < original.index.count * .7);
+  assert.notEqual(hair.geometry, originalHair);
   camera.position.set(player.x, 1.55, player.y + 5);
   visual.update(match, 0);
   assert.equal(head.geometry, original);
+  assert.equal(hair.geometry, originalHair);
 });
 
 test('the lower boot stays at pitch height through the standing and sprint poses', () => {

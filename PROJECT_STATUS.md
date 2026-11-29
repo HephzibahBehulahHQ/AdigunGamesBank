@@ -66,6 +66,11 @@ on Intel Arc 140T with ANGLE D3D11.
 
 ## World Football draft integration
 
+The roster now uses three close-cut hair silhouettes and a shaved
+option. Each haircut stays consistent across the close and distant
+head meshes. All 52 football tests and the static build passed. The
+960 × 540 Chrome roster frame was inspected with no WebGL errors.
+
 Fast receptions now angle the trapping pose toward the swept contact
 point and blend back to the player's heading. Reduced motion keeps the
 player's heading. All 52 football tests and the static build passed.
