@@ -2,6 +2,15 @@
 
 ## Adigun City free roam
 
+The central south block now has a traversable arcade and a fifth
+discoverable landmark. The fourth contract, Arcade Dispatch, uses
+the passage between pickup, Park and West Depot. All 14 district
+tests passed, including the blocked wall alongside the passage.
+Windows Chrome at 680 × 420 completed the dispatch by keyboard in
+37.9 seconds and showed the saved best. The fixture seeded the
+first three unlocks. The 960 × 540 entrance frame was inspected
+and reported no WebGL errors. Adigun City remains in development.
+
 Six street lamps now illuminate the curbs and marked crossings at
 dusk. Chrome rendered all four dusk landmark approaches at
 960 × 540 without WebGL errors. The Clinic frame was inspected for
