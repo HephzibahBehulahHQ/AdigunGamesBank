@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Ruth at the Harvest | Game Bank</title>
+  <link rel="stylesheet" href="studio.css">
+</head>
+<body>
+<a class="skip" href="#field">Skip to the field</a>
+<main id="studio" aria-label="Ruth at the Harvest">
+  <canvas id="map" aria-hidden="true"></canvas>
+  <div class="hud" aria-label="Harvest progress">
+    <span title="Daylight">◷ <b id="daylight"></b></span>
+    <span title="Energy">✦ <b id="energy"></b></span>
+    <span title="Grain in basket">▣ <b id="basket"></b></span>
+    <span title="Grain delivered">⌂ <b id="bank"></b></span>
+  </div>
+  <button id="help-open" aria-label="Help" aria-haspopup="dialog">?</button>
+  <section id="field" aria-label="Harvest locations" tabindex="-1"></section>
+  <div class="dock" aria-label="Harvest actions">
+    <button id="glean">Glean</button>
+    <button id="drink">Drink</button>
+    <button id="unload">Unload</button>
+    <button id="wait">Wait</button>
+  </div>
+  <p id="status" class="sr-only" role="status"></p>
+  <dialog id="help" aria-labelledby="help-title">
+    <h1 id="help-title">Ruth at the Harvest</h1>
+    <p>Follow the paths and glean only in rows the reapers have cleared. Walking and gleaning cost energy. Drink at the well, and unload your basket at Naomi’s home before sunset.</p>
+    <p>Every action uses one turn of daylight. A field marker shows when a row clears or how many measures of loose grain remain.</p>
+    <p>The gleaning episode is from <a href="https://ebible.org/eng-web/RUT02.htm">Ruth 2:2–9, 15–18</a>. The route, yield targets, and timing are original game rules.</p>
+    <form method="dialog">
+      <label for="stage">Harvest</label>
+      <select id="stage"></select>
+      <button value="restart">Restart selected harvest</button>
+      <button value="close" autofocus>Close</button>
+    </form>
+  </dialog>
+  <dialog id="result" aria-labelledby="result-title">
+    <h2 id="result-title"></h2>
+    <p id="result-copy"></p>
+    <form method="dialog">
+      <button id="next" value="next" hidden>Next harvest</button>
+      <button value="retry">Try again</button>
+    </form>
+  </dialog>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

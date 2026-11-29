@@ -12,8 +12,11 @@ gleaning require energy, water restores it, and each action costs daylight.
 
 The engine contains two authored harvest schedules. Tests verify that both
 can be completed, that uncleared rows cannot be gleaned, and that sunset
-ends an unfinished attempt. Interactive controls, saving, a 3D scene,
-accessibility, render quality, and publication are pending.
+ends an unfinished attempt. Windows Chrome at 320 × 568 completed both
+harvests through emulated touch with no page scroll and verified both
+completions after reload. The canvas map and accessible buttons are the
+foundation for the 3D scene. Physical touch, production art, render quality,
+and publication remain pending.
 
 ## Scripture and asset rights
 
