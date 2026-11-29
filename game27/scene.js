@@ -63,22 +63,49 @@ function makeCarrier(scene) {
   return { root, torso, feet };
 }
 
+function trailTexture() {
+  const side = 128, pixels = new Uint8Array(side * side * 4);
+  let seed = 25417;
+  for (let y = 0; y < side; y++) for (let x = 0; x < side; x++) {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    const grain = seed >>> 26;
+    const mottling = 13 * Math.cos(x * Math.PI / 16) * Math.sin(y * Math.PI / 8);
+    const tone = Math.round(145 + grain + mottling);
+    pixels.set([tone + 6, tone + 1, tone - 5, 255], (y * side + x) * 4);
+  }
+  const texture = new THREE.DataTexture(pixels, side, side);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  texture.generateMipmaps = true;
+  texture.minFilter = THREE.LinearMipmapLinearFilter;
+  texture.magFilter = THREE.LinearFilter;
+  texture.anisotropy = 4;
+  texture.needsUpdate = true;
+  return texture;
+}
+
 export function createTrailScene(canvas) {
   const stage = createStage({ canvas, matchViewport: true });
   const { camera, scene } = stage;
   scene.background = new THREE.Color('#25374e');
   scene.fog = new THREE.Fog('#25374e', 42, 125);
   stage.light.color.set('#d7e5ff');
+  stage.light.intensity = 1.75;
   stage.light.position.set(-16, 30, -20);
-  const vertices = [], faces = [];
-  const columns = [-92, -26, -5, -2.4, 2.4, 5, 26, 92];
+  scene.children.find(child => child.isHemisphereLight).intensity = 1.75;
+  const vertices = [], faces = [], uv = [], colors = [];
+  const columns = [-92, -26, -5, -2.75, -2.4, 2.4, 2.75, 5, 26, 92];
+  const track = new THREE.Color('#c6b79f'), shoulderColor = new THREE.Color('#958b7c');
   for (let row = 0; row <= 65; row++) {
     const z = row * 2 - 14;
     const camber = trailSection(z).camber;
     columns.forEach((x, col) => {
-      const shoulder = Math.abs(x) > 2.4 ? Math.sin(z / 8 + col * 2.4) * Math.min(Math.abs(x) / 6, 4) : 0;
+      const shoulder = Math.abs(x) > 2.75 ? Math.sin(z / 8 + Math.abs(x) * .91) * Math.min(Math.abs(x) / 6, 4) : 0;
       const crossSlope = Math.max(-2.4, Math.min(2.4, x)) * camber * .18;
       vertices.push(x, altitude(z) + crossSlope + shoulder, z);
+      uv.push(x / 2, z / 2);
+      const tint = Math.abs(x) <= 2.4 ? track : shoulderColor;
+      colors.push(tint.r, tint.g, tint.b);
       if (row > 0 && col > 0) {
         const index = row * columns.length + col;
         const above = index - columns.length;
@@ -88,9 +115,12 @@ export function createTrailScene(canvas) {
   }
   const terrain = new THREE.BufferGeometry();
   terrain.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+  terrain.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  terrain.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
   terrain.setIndex(faces);
   terrain.computeVertexNormals();
-  const slope = new THREE.Mesh(terrain, new THREE.MeshStandardMaterial({ color: '#8d785e', roughness: .95 }));
+  const gravel = trailTexture();
+  const slope = new THREE.Mesh(terrain, new THREE.MeshStandardMaterial({ vertexColors: true, map: gravel, roughness: .95 }));
   slope.receiveShadow = true;
   scene.add(slope);
   for (let distance = 3; distance <= 90; distance += 6) {
@@ -134,5 +164,5 @@ export function createTrailScene(canvas) {
   }
   const resized = new ResizeObserver(() => { if (run) draw(run); });
   resized.observe(canvas);
-  return { draw, dispose() { resized.disconnect(); stage.dispose(); } };
+  return { draw, dispose() { resized.disconnect(); stage.dispose(); gravel.dispose(); } };
 }

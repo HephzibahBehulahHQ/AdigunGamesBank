@@ -1,5 +1,11 @@
 # Adigun Game Bank — current project status
 
+## Samson trail surface
+
+The uphill track now has a seeded gravel texture, distinct shoulders
+and cooler moonlit shading. Chrome at 390 × 844 rendered the track and
+verified pause, reload, resume and restart in both WebGL and fallback.
+
 ## Samson carrier render
 
 The gate now has a visible 3D carrier, with a gait driven by distance
