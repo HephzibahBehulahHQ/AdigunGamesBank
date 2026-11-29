@@ -64,10 +64,24 @@ test('all authored journeys are solvable and waiting can end the day', () => {
       frontier = [...next.values()];
     }
     assert.ok(sheltered, plan.title);
-    const stalled = Array(plan.daylight).fill('wait').reduce(advanceJourney, advanceJourney(createJourney(stage), 'assist'));
+    const start = createJourney(stage);
+    const ready = plan.bindWounds ? advanceJourney(start, 'bind') : start;
+    const stalled = Array(plan.daylight).fill('wait').reduce(advanceJourney, advanceJourney(ready, 'assist'));
     assert.equal(stalled.phase, 'nightfall');
     assert.deepEqual(journeyActions(stalled), []);
   }
+});
+
+test('roadside care requires binding wounds and fits the direct ford route', () => {
+  const start = createJourney(4);
+  assert.deepEqual(journeyActions(start).map(action => action.id), ['bind']);
+  assert.equal(advanceJourney(start, 'assist'), start);
+  const route = ['bind', 'assist', 'shade', 'rest', 'ford', 'inn'];
+  const arrived = route.reduce(advanceJourney, start);
+  assert.deepEqual(resumeJourney(4, route), arrived);
+  const completed = advanceJourney(arrived, 'handoff');
+  assert.equal(completed.elapsed, 11);
+  assert.equal(completed.phase, 'sheltered');
 });
 
 test('a partial attempt replays exactly and invalid action histories are rejected', () => {

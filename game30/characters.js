@@ -45,7 +45,7 @@ export function makeTravelers(mount, scene, [innX, innZ]) {
     add(root, belt, sandals, [0, waist + .18, 0]);
     add(root, head, skin, [0, waist + .563, 0]);
     add(root, round, standing ? scarf : wool, [0, waist + .725, -.036], [.103, .105, .081]);
-    const legs = [];
+    const legs = [], forearms = [];
     for (const side of [-1, 1]) {
       add(root, round, eyeWhite, [side * .0354, waist + .6589, .069], [.011, .007, .008]);
       add(root, round, eyeDark, [side * .0354, waist + .6589, .076], [.005, .005, .004]);
@@ -55,6 +55,7 @@ export function makeTravelers(mount, scene, [innX, innZ]) {
       const forearm = add(root, profileMesh([[0,-.244],[.035,-.23],[.028,-.183],[.037,-.102],[.047,-.029],[.047,.026],[0,.045]], .9),
         skin, [side * .224, waist + .283, .009]);
       forearm.rotation.x = -.33;
+      forearms.push(forearm);
       const leg = new THREE.Group();
       leg.position.set(side * .13, waist - .1, 0);
       root.add(leg);
@@ -65,15 +66,18 @@ export function makeTravelers(mount, scene, [innX, innZ]) {
       add(leg, round, sandals, [0, standing ? -.703 : -.667, shinDepth + .045], [.064, .04, .113]);
       legs.push(leg);
     }
-    return { root, legs };
+    return { root, legs, forearms };
   }
   const guide = buildPerson(mount, 'samaritan', { skin: '#8b5e4b', tunic: '#68503c', wool: '#ab9979' }, true);
   const passenger = buildPerson(mount, 'traveler', { skin: '#b38668', tunic: '#827c64', wool: '#6a5d49' }, false);
+  const bandage = add(passenger.forearms[0], profileMesh([[.038,-.168],[.041,-.142],[.043,-.121],[.043,-.105]], .94),
+    material('#e7d5b2', { roughness: .98 }), [0, 0, 0]);
   const keeper = buildPerson(scene, 'innkeeper', { skin: '#a97757', tunic: '#87634b', wool: '#a99b85' }, true);
   guide.root.position.set(.69, 0, .24);
   keeper.root.position.set(innX - .72, 0, innZ - .19);
   return {
     arrange(state, mounting = 1) {
+      bandage.visible = state.bound === true;
       const sheltered = state.phase === 'sheltered';
       const parent = sheltered ? scene : mount;
       if (passenger.root.parent !== parent) parent.add(passenger.root);

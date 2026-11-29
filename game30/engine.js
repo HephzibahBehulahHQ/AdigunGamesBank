@@ -11,7 +11,8 @@ export const JOURNEYS = Object.freeze([
   Object.freeze({ title: 'The roadside', daylight: 10, stamina: 7, fordOpens: 0, blockedRidge: false }),
   Object.freeze({ title: 'After the rain', daylight: 11, stamina: 5, fordOpens: 8, blockedRidge: false }),
   Object.freeze({ title: 'The long descent', daylight: 13, stamina: 5, fordOpens: 7, blockedRidge: true }),
-  Object.freeze({ title: 'Between floods', daylight: 13, stamina: 5, fordOpens: 5, fordCloses: 10, blockedRidge: true })
+  Object.freeze({ title: 'Between floods', daylight: 13, stamina: 5, fordOpens: 5, fordCloses: 10, blockedRidge: true }),
+  Object.freeze({ title: 'Roadside care', daylight: 12, stamina: 5, fordOpens: 6, fordCloses: 10, bindWounds: true })
 ]);
 
 export const ROADS = Object.freeze([
@@ -55,8 +56,11 @@ export function journeyRoutes(state) {
 
 export function journeyActions(state) {
   if (state.phase !== 'travel') return [];
-  if (!state.passenger) return [{ id: 'assist', turns: 1, effort: 0 }];
   const plan = JOURNEYS[state.stage];
+  if (!state.passenger) {
+    const preparation = plan.bindWounds && !state.bound ? 'bind' : 'assist';
+    return [{ id: preparation, turns: 1, effort: 0 }];
+  }
   const actions = journeyRoutes(state).filter(route => !route.closed && state.stamina >= route.effort);
   if (state.place === 'shade' && !state.rested && state.stamina < plan.stamina) {
     actions.push({ id: 'rest', turns: 1, effort: 0 });
@@ -73,7 +77,8 @@ export function advanceJourney(state, id) {
   const next = { ...state, elapsed: Math.min(plan.daylight, state.elapsed + action.turns) };
   const fitsDaylight = state.elapsed + action.turns <= plan.daylight;
   if (fitsDaylight) {
-    if (id === 'assist') next.passenger = true;
+    if (id === 'bind') next.bound = true;
+    else if (id === 'assist') next.passenger = true;
     else if (id === 'rest') {
       next.rested = true;
       next.stamina = plan.stamina;

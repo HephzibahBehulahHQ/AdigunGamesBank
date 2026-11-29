@@ -12,7 +12,10 @@ In After the Rain, the ford opens too late for the inn handoff, so the
 player rests the mount in the shade before taking the ridge. In The
 Long Descent, the ridge is closed and the player waits for the ford.
 Between Floods adds a closing time. Both ford legs must fit in the
-open window. Daylight, stamina, route geometry and closures are
+open window. Roadside Care uses the first-aid sequence in Luke 10:34
+and spends one daylight turn binding wounds before the traveler can
+mount. The shaded route leaves time for a rest and both ford legs.
+Daylight, stamina, route geometry and closures are
 original game mechanics. The adapted episode
 is [Luke 10:25–37, World English Bible Classic](https://ebible.org/eng-web/LUK10.htm).
 The game includes no quoted Scripture or invented character dialogue.

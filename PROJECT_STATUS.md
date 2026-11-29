@@ -2,6 +2,12 @@
 
 ## The Samaritan Road development
 
+Roadside Care is the fifth journey. It adapts Luke 10:34 by requiring
+the player to bind the traveler's wounds before lifting him onto the
+mount. The time spent on care affects the ford route. All seven engine
+tests passed. Chrome at 320 × 568 completed all five journeys by touch,
+including a reload after binding and the final two-denarii handoff.
+
 An original seeded gravel texture now covers the hillsides and
 tracks. The trail sits closer to the ground in the close camera.
 The 320 × 568 roadside frame was inspected. Chrome touch completed
