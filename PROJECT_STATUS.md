@@ -174,6 +174,12 @@ buffer size only for this setup. Sustained interactive 16K remains open.
 
 ## Adigun City free roam
 
+The shuttle's three-spoke steering wheel turns with the current heading
+correction and recenters on straight roads. Chrome at 390 × 844 verified
+wheel rotation above .5 radians and return within .05 radians of center
+before Workshop arrival. A separate last-visible speed assertion was
+timing-sensitive. The build and 21 district tests passed.
+
 The passenger dashboard now shows actual shuttle speed in km/h. Chrome
 at 390 × 844 captured the gauge in the cab and verified readings above
 30 km/h on the straight and below 10 km/h before arrival. The static

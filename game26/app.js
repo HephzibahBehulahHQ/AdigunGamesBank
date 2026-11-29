@@ -255,6 +255,7 @@ function stepShuttle(seconds) {
       run.z += (next.z - run.z) * distance / length;
       const difference = heading - yaw;
       const turn = Math.atan2(Math.sin(difference), Math.cos(difference));
+      run.shuttleSteering = Math.max(-1, Math.min(1, turn * 1.2));
       yaw += turn * (1 - Math.exp(-8 * seconds));
       return;
     }
@@ -267,6 +268,7 @@ function stepShuttle(seconds) {
   ride = undefined;
   run.riding = false;
   run.shuttleSpeed = 0;
+  run.shuttleSteering = 0;
   byId('map-open').disabled = byId('help-open').disabled = false;
   document.querySelector('.controls').hidden = false;
   navigation = undefined;
@@ -650,6 +652,7 @@ offer.addEventListener('close', () => {
     saveRoam();
     ride = route;
     run.shuttleSpeed = 0;
+    run.shuttleSteering = 0;
     run.riding = true;
     pressed.clear();
     byId('map-open').disabled = byId('help-open').disabled = true;

@@ -703,11 +703,21 @@ function makeShuttleCab(camera) {
     const post = box(cab, [.07, 1.08, .095], [side * .69, -.02, -1.02], '#414b4d', { roughness: .78 });
     post.rotation.z = side * .13;
   }
+  const wheelPivot = new THREE.Group();
+  wheelPivot.position.set(.4, -.42, -.68);
+  wheelPivot.rotation.x = -.25;
+  cab.add(wheelPivot);
   const wheel = new THREE.Mesh(new THREE.TorusGeometry(.16, .023, 8, 24),
     new THREE.MeshStandardMaterial({ color: '#25292a', roughness: .78 }));
-  wheel.position.set(.4, -.42, -.68);
-  wheel.rotation.x = -.25;
-  cab.add(wheel);
+  wheelPivot.add(wheel);
+  for (const angle of [-Math.PI / 2, Math.PI / 6, Math.PI * 5 / 6]) {
+    const spoke = box(wheelPivot, [.132, .027, .027], [Math.cos(angle) * .082, Math.sin(angle) * .082, 0], '#343a3c');
+    spoke.rotation.z = angle;
+  }
+  const hub = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), wheel.material);
+  hub.scale.set(.063, .045, .029);
+  hub.position.z = .012;
+  wheelPivot.add(hub);
   for (const inset of [-.087, 0, .087]) {
     box(cab, [.046, .047, .012], [.40 + inset, -.454, -.722], '#7bb5b1', { emissive: '#244748', emissiveIntensity: .5 });
   }
@@ -734,7 +744,7 @@ function makeShuttleCab(camera) {
     ink.fillText('km/h', 101, 58);
     texture.needsUpdate = true;
   }
-  return { cab, updateSpeed, texture };
+  return { cab, updateSpeed, texture, wheelPivot };
 }
 
 function makeCarriedCargo(camera) {
@@ -771,7 +781,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   let nextShadowUpdate = 0;
   if (start16K) sunShadow.autoUpdate = false;
   scene.add(camera);
-  const { cab, updateSpeed, texture: speedometer } = makeShuttleCab(camera);
+  const { cab, updateSpeed, texture: speedometer, wheelPivot } = makeShuttleCab(camera);
   const { crate, straps } = makeCarriedCargo(camera);
   scene.background = new THREE.Color('#91aebd');
   scene.fog = new THREE.Fog('#91aebd', 72, 200);
@@ -923,7 +933,10 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
       for (const lamp of lamps) lamp.emissiveIntensity = crossings.includes(x) ? 1.6 : 0;
     }
     cab.visible = Boolean(run.riding);
-    if (cab.visible) updateSpeed(run.shuttleSpeed);
+    if (cab.visible) {
+      updateSpeed(run.shuttleSpeed);
+      wheelPivot.rotation.z = run.shuttleSteering ?? 0;
+    }
     crate.visible = run.mission === 'deliver';
     cargoX = run.x;
     cargoZ = run.z;
