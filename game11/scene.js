@@ -143,6 +143,29 @@ function createJerseyNumberMap(number, background) {
   const markings = color.r * .2126 + color.g * .7152 + color.b * .0722 > .27 ? '#172136' : '#fffaf0';
   ink.fillStyle = background;
   ink.fillRect(0, 0, image.width, image.height);
+  // The lathe UV wraps from the chest through the side, back and opposite side.
+  ink.fillStyle = 'rgba(255,255,255,.09)';
+  for (let y = 2; y < image.height; y += 4) {
+    for (let x = y % 8; x < image.width; x += 8) ink.fillRect(x, y, 2, 1);
+  }
+  for (const side of [128, 384]) {
+    ink.fillStyle = 'rgba(12,18,29,.10)';
+    ink.beginPath();
+    ink.moveTo(side - 13, 65);
+    ink.quadraticCurveTo(side + 3, 153, side - 9, 256);
+    ink.lineTo(side + 12, 256);
+    ink.quadraticCurveTo(side + 22, 156, side + 12, 68);
+    ink.closePath();
+    ink.fill();
+    ink.strokeStyle = 'rgba(255,255,255,.18)';
+    ink.lineWidth = 1;
+    ink.setLineDash([2, 3]);
+    ink.beginPath();
+    ink.moveTo(side - 12, 72);
+    ink.quadraticCurveTo(side + 3, 153, side - 9, 255);
+    ink.stroke();
+  }
+  ink.setLineDash([]);
   ink.fillStyle = markings;
   ink.textAlign = 'center';
   ink.textBaseline = 'middle';

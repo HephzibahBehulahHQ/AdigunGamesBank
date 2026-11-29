@@ -66,6 +66,11 @@ on Intel Arc 140T with ANGLE D3D11.
 
 ## World Football draft integration
 
+Shirt textures now include a knit pattern and stitched side panels
+on the existing number map. All 52 football tests and the static build
+passed. Front and side-angle Chrome roster frames were inspected with
+no WebGL errors.
+
 Hair meshes now intersect each edge at the intended hairline to avoid
 jagged cutouts in close views. Close and distant styles retain their
 individual shape. All 52 football tests and the static build passed.
