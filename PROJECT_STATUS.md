@@ -6,7 +6,10 @@ Selecting a passage previews the next resident counts on the map and in
 the accessible status. It uses the same simultaneous movement rules as
 Advance Round. Three engine tests passed. Windows Chrome at 320 × 568
 verified touch selection, unchanged round before advance, a single commit
-and the WebGL map labels. The title remains in development.
+and the WebGL map labels. A second Chrome touch run forced WebGL context
+loss before advancing. The fallback map retained the preview and the
+original round, then committed the selection once. The title remains in
+development.
 
 ## Universal Game Studio redesign
 
