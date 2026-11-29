@@ -2,6 +2,12 @@
 
 ## Adigun City contract resume
 
+Carried cargo now sways with actual walking distance, settles when the
+player stops and stays steady with reduced motion. Fragile cargo has
+smaller sway. Chrome at 680 × 420 showed the amber straps after pickup
+and completed Clinic Glassware at walking pace in 23.8 seconds. The
+static build and all 21 district tests passed.
+
 Active deliveries show a first-person slatted cargo crate. Fragile cargo
 uses amber straps. Chrome captured the visible crate after reloading a
 depot pickup, with the Workshop objective and timer intact. The build

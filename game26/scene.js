@@ -790,6 +790,7 @@ export function createDistrictScene(canvas, { start16K = false } = {}) {
   const sun = scene.children.find(object => object.isDirectionalLight);
   let dusk = false;
   let currentRun, currentYaw;
+  let cargoX, cargoZ, cargoStride = 0, cargoSway = 0;
   const lightFrustum = new THREE.Frustum();
   const viewProjection = new THREE.Matrix4();
   const lightRange = new THREE.Sphere();
@@ -821,6 +822,9 @@ export function createDistrictScene(canvas, { start16K = false } = {}) {
     if (currentRun) draw(currentRun, currentYaw);
   }
   function draw(run, yaw) {
+    const cargoTravel = run === currentRun && crate.visible && run.mission === 'deliver'
+      ? Math.hypot(run.x - cargoX, run.z - cargoZ)
+      : 0;
     currentRun = run;
     currentYaw = yaw;
     const crossings = [run, ...run.pedestrians].map(activeCrossing);
@@ -829,9 +833,22 @@ export function createDistrictScene(canvas, { start16K = false } = {}) {
     }
     cab.visible = Boolean(run.riding);
     crate.visible = run.mission === 'deliver';
+    cargoX = run.x;
+    cargoZ = run.z;
     if (crate.visible) {
       const strapColor = run.route.fragile ? '#b8822c' : '#293034';
       for (const strap of straps) strap.color.set(strapColor);
+      if (reducedMotion.matches) {
+        cargoStride = cargoSway = 0;
+      } else {
+        cargoStride = (cargoStride + cargoTravel * Math.PI * 2 / 1.3) % (Math.PI * 2);
+        cargoSway += ((cargoTravel > .001 ? 1 : 0) - cargoSway) * .28;
+      }
+      const sway = cargoSway * (run.route.fragile ? .45 : 1);
+      crate.position.y = -.40 + Math.sin(cargoStride * 2) * .012 * sway;
+      crate.rotation.z = Math.sin(cargoStride) * .022 * sway;
+    } else {
+      cargoStride = cargoSway = 0;
     }
     const waypoint = run.mission === 'roam' && !run.riding ? run.waypoint : undefined;
     const target = districtTarget(run) ?? waypoint;
