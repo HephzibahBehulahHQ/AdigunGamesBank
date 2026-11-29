@@ -1,5 +1,5 @@
 import { THREE, box, cylinder, createStage, fitStudioCamera, material } from '../shared/three-stage.js';
-import { activeCrossing, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, CROSSINGS, DEPOT, DISTRICT, districtTarget, districtWalkingHeight, LANDMARKS, PARK, PARK_ACCESS, PARK_BEDS, SHUTTLE_ROUTES, STATION, STATION_PLATFORM, STATION_RAMP, WAREHOUSE, WORKSHOP } from './engine.js';
+import { activeCrossing, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, CROSSINGS, DEPOT, DISTRICT, districtTarget, districtWalkingHeight, LANDMARKS, PARK, PARK_ACCESS, PARK_BEDS, SHUTTLE_ROUTES, SHUTTLE_STOPS, STATION, STATION_PLATFORM, STATION_RAMP, WAREHOUSE, WORKSHOP } from './engine.js';
 import { makePedestrians } from './pedestrian.js';
 
 function masonryTexture() {
@@ -254,8 +254,7 @@ function addShuttleSigns(scene) {
   texture.colorSpace = THREE.SRGBColorSpace;
   const panel = new THREE.PlaneGeometry(1.27, .46);
   const face = new THREE.MeshBasicMaterial({ map: texture });
-  const stops = new Set(SHUTTLE_ROUTES.flatMap(route => [route[0], route.at(-1)]));
-  for (const stop of stops) {
+  for (const stop of SHUTTLE_STOPS) {
     const x = stop.x + (stop === WORKSHOP ? -1.75 : 1.75);
     const ground = districtWalkingHeight(x, stop.z);
     cylinder(scene, .045, 1.95, [x, ground + .975, stop.z], '#66727a');

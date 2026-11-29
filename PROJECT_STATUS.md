@@ -2,6 +2,12 @@
 
 ## Adigun City West Warehouse
 
+West Warehouse is the fourth shuttle stop. All stop pairs connect via
+the northern streets. The map, signs, and boarding menus use the same
+stop data. Chrome touch at 390 × 844 verified the warehouse-to-station
+round trip, saved arrivals and zero page scroll in both motion modes.
+The static build and 21 district tests passed.
+
 The northwest warehouse adds a landmark, exterior loading bays and an
 eighth authored contract. Warehouse Inventory unlocks after Northbound
 Glassware. Collect at West Warehouse, check in at North Station and
