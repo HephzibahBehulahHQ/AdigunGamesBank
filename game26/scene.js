@@ -703,11 +703,28 @@ function addNorthStreetMarkings(scene) {
   }
   paint.receiveShadow = true;
   scene.add(paint);
-  const { x, z0, z1 } = NORTH_CROSSING;
+  const { x, z0, z1, laneZ } = NORTH_CROSSING;
+  const crossingPaint = [];
+  const triangle = (ax, az, bx, bz, cx, cz) => {
+    crossingPaint.push(ax, -.001, az, bx, -.001, bz, cx, -.001, cz);
+  };
   for (let z = z0 + .25; z < z1; z += .65) {
-    const stripe = box(scene, [2.55, .008, .34], [x, -.005, z], '#d9d7c8', { roughness: .94 });
-    stripe.castShadow = false;
+    const left = x - 1.275, right = x + 1.275, near = z - .17, far = z + .17;
+    triangle(left, near, left, far, right, near);
+    triangle(right, near, left, far, right, far);
   }
+  // The west approach is the inbound vehicle lane at North Station.
+  for (const offset of [-.72, -.24, .24, .72]) {
+    const z = laneZ + offset;
+    triangle(x - 3.7, z, x - 3.17, z + .18, x - 3.17, z - .18);
+  }
+  const crossingGeometry = new THREE.BufferGeometry();
+  crossingGeometry.setAttribute('position', new THREE.Float32BufferAttribute(crossingPaint, 3));
+  crossingGeometry.computeVertexNormals();
+  const stripes = new THREE.Mesh(crossingGeometry, material('#d9d7c8', { roughness: .94 }));
+  stripes.name = 'north-station-crossing-paint';
+  stripes.receiveShadow = true;
+  scene.add(stripes);
 }
 
 const inspectionShelf = { x: STATION.x + 2.3, y: 1.07, z: STATION_PLATFORM.z0 + .25 };

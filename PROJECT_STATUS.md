@@ -1,5 +1,12 @@
 # Adigun Game Bank — current project status
 
+## Adigun City North Station road markings
+
+The eastbound approach now has a yield line before the zebra crossing.
+The line and zebra stripes share one road-surface mesh. Chrome WebGL2
+captures at 960 × 540 showed both markings by day and at dusk, with no
+browser or GL errors. Static build and all 28 district tests passed.
+
 ## Adigun City street audio
 
 Nearby vehicles now synthesize engine sound that changes with speed,
