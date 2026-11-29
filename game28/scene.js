@@ -1,5 +1,5 @@
 import { THREE, box, createStage } from '../shared/three-stage.js';
-import { PATHS } from './engine.js';
+import { PATHS, SCENARIOS } from './engine.js';
 
 const stops = {
   market: [-10, 15],
@@ -52,6 +52,58 @@ export function createThebezScene(canvas) {
   }
 
   const point = new THREE.Vector3();
+  const maximum = Math.max(...SCENARIOS.map(({ market, terraces }) => market + terraces));
+  const robes = new THREE.InstancedMesh(new THREE.CylinderGeometry(.23, .32, 1.15, 10),
+    new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: .98 }), maximum);
+  const heads = new THREE.InstancedMesh(new THREE.SphereGeometry(.186, 10, 8),
+    new THREE.MeshStandardMaterial({ color: '#b08365', roughness: .94 }), maximum);
+  robes.name = 'evacuating-residents';
+  for (const mesh of [robes, heads]) {
+    mesh.count = 0;
+    mesh.frustumCulled = false;
+    mesh.castShadow = true;
+    scene.add(mesh);
+  }
+  const transform = new THREE.Object3D();
+  const fabric = ['#954d39', '#798580', '#bf9a68', '#6c5848'].map(color => new THREE.Color(color));
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let walkFrame = 0;
+  function clearWalk() {
+    cancelAnimationFrame(walkFrame);
+    robes.count = heads.count = 0;
+  }
+  function animateWalk(allocation) {
+    clearWalk();
+    if (reducedMotion.matches) return;
+    const walkers = PATHS.flatMap(({ id, from, to }) => Array.from({ length: allocation[id] ?? 0 }, (_, order) => ({ from, to, order })));
+    if (!walkers.length) return;
+    const start = performance.now();
+    const duration = 950 + Math.max(...walkers.map(walker => walker.order)) * 100;
+    const step = time => {
+      const elapsed = time - start;
+      let visible = 0;
+      for (const [index, { from, to, order }] of walkers.entries()) {
+        const fraction = (elapsed - order * 100) / 950;
+        if (fraction < 0 || fraction >= 1 || reducedMotion.matches) continue;
+        const [x0, z0] = stops[from], [x1, z1] = to === 'shelter' ? [0, -13.1] : stops[to];
+        const x = THREE.MathUtils.lerp(x0, x1, fraction), z = THREE.MathUtils.lerp(z0, z1, fraction);
+        const bob = .075 * Math.abs(Math.sin(fraction * 11 * Math.PI));
+        transform.position.set(x, .7 + bob, z);
+        transform.updateMatrix();
+        robes.setMatrixAt(visible, transform.matrix);
+        robes.setColorAt(visible, fabric[index % fabric.length]);
+        transform.position.y = 1.4 + bob;
+        transform.updateMatrix();
+        heads.setMatrixAt(visible++, transform.matrix);
+      }
+      robes.count = heads.count = visible;
+      robes.instanceMatrix.needsUpdate = heads.instanceMatrix.needsUpdate = true;
+      if (robes.instanceColor) robes.instanceColor.needsUpdate = true;
+      stage.renderer.render(scene, camera);
+      if (elapsed < duration && !reducedMotion.matches) walkFrame = requestAnimationFrame(step);
+    };
+    walkFrame = requestAnimationFrame(step);
+  }
   let assignment;
   let refresh;
   function draw(allocations, limits) {
@@ -84,7 +136,9 @@ export function createThebezScene(canvas) {
   resize.observe(canvas);
   return {
     draw,
+    animateWalk,
+    clearWalk,
     onResize(callback) { refresh = callback; },
-    dispose() { resize.disconnect(); stage.dispose(); }
+    dispose() { clearWalk(); resize.disconnect(); stage.dispose(); }
   };
 }

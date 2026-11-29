@@ -1,5 +1,13 @@
 # Adigun Game Bank — current project status
 
+## Thebez resident movement
+
+Residents now move along the passages that the player commits. Route
+previews preserve the current counts and leave residents in place.
+Reduced motion skips the walking sequence. All three engine tests
+passed. Chrome at 320 × 568 verified preview, a single committed move,
+the visible resident and the unchanged graphics-loss fallback.
+
 ## Thebez round preview
 
 Selecting a passage previews the next resident counts on the map and in

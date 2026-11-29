@@ -155,6 +155,7 @@ function render() {
 
 advance.addEventListener('click', () => {
   state = advanceShelterPlan(state, allocations);
+  scene?.animateWalk(allocations);
   clearAssignments();
   render();
   if (state.phase !== 'planning') {
@@ -172,6 +173,7 @@ function clearAssignments() {
 }
 
 result.addEventListener('close', () => {
+  scene?.clearWalk();
   state = createShelterPlan(result.returnValue === 'next' ? state.stage + 1 : state.stage);
   render();
   tiles[0].button.focus();
@@ -190,6 +192,7 @@ help.addEventListener('close', () => {
   const stage = Number(scenarioSelect.value);
   if (!Number.isInteger(stage) || stage < 0 || stage >= Math.min(progress.unlocked, SCENARIOS.length)) return;
   state = createShelterPlan(stage);
+  scene?.clearWalk();
   clearAssignments();
   render();
   tiles[0].button.focus();
