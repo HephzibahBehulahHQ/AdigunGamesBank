@@ -83,7 +83,7 @@ test('running flexes the two elbows independently and shares anatomical forearm 
   assert.ok(elbows.every(elbow => elbow.rotation.x === -.27));
 });
 
-test('resting hands clear the shorts and the goalkeeper spreads both arms', () => {
+test('the live goalkeeper lowers into a grounded stance as a loose ball approaches', () => {
   const visual = buildFootballScene({ scene: new THREE.Scene() });
   const match = createMatch(1, 'international');
   const keeper = match.players.find(player => player.id === 'h1');
@@ -91,13 +91,21 @@ test('resting hands clear the shorts and the goalkeeper spreads both arms', () =
   const hands = [];
   root.traverse(mesh => { if (mesh.name === 'player-hand') hands.push(mesh); });
   const separation = () => hands.map(hand => root.worldToLocal(hand.getWorldPosition(new THREE.Vector3())).x);
+  startMatch(match);
   visual.update(match, 0);
   const resting = separation();
+  const standingHeight = root.getObjectByName('anatomical-head').getWorldPosition(new THREE.Vector3()).y;
   assert.ok(resting[0] < -.27 && resting[1] > .27);
-  Object.assign(match.ball, { owner: null, x: keeper.x + 5, y: keeper.y });
+  Object.assign(match.ball, { owner: null, x: keeper.x + 8, y: keeper.y });
+  visual.update(match, 0);
+  const approaching = separation();
+  match.ball.x = keeper.x + 4;
   visual.update(match, 0);
   const spread = separation();
-  assert.ok(spread[0] < resting[0] - .2 && spread[1] > resting[1] + .2);
+  assert.ok(spread[0] < approaching[0] && approaching[0] < resting[0]);
+  assert.ok(spread[1] > approaching[1] && approaching[1] > resting[1]);
+  assert.ok(root.getObjectByName('anatomical-head').getWorldPosition(new THREE.Vector3()).y < standingHeight - .03);
+  assert.ok(Math.abs(lowestBootVertex(root)) < .003);
 });
 
 test('gloves follow the active goalkeeper role', () => {

@@ -308,10 +308,10 @@ export function buildFootballScene(stage) {
           ? THREE.MathUtils.smoothstep(12 - Math.hypot(state.ball.x - p.x, state.ball.y - p.y), 0, 8)
           : 0;
         const ready = reach * (1 - moving) * (1 - kick);
-        const leftHip = swing + .13 * pose - .34 * ready;
-        const rightHip = -swing - .92 * pose - .34 * ready;
-        const leftKnee = Math.max(0, -stride) * .85 * moving * (1 - kick) + .08 * pose + .66 * ready;
-        const rightKnee = Math.max(0, stride) * .85 * moving * (1 - kick) + .19 * pose + .66 * ready;
+        const leftHip = swing + .13 * pose - .43 * ready;
+        const rightHip = -swing - .92 * pose - .43 * ready;
+        const leftKnee = Math.max(0, -stride) * .85 * moving * (1 - kick) + .08 * pose + .84 * ready;
+        const rightKnee = Math.max(0, stride) * .85 * moving * (1 - kick) + .19 * pose + .84 * ready;
         // Anchor the lower rendered sole at pitch height as the legs bend.
         const lowerSole = Math.min(soleHeight(leftHip, leftKnee), soleHeight(rightHip, rightKnee));
         m.root.position.set(p.x, -lowerSole * m.root.scale.y, p.y);
