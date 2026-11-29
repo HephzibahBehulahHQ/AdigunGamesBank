@@ -307,7 +307,10 @@ export function buildFootballScene(stage) {
         const reach = p.keeper && !state.ball.owner && state.phase === 'live'
           ? THREE.MathUtils.smoothstep(12 - Math.hypot(state.ball.x - p.x, state.ball.y - p.y), 0, 8)
           : 0;
-        const ready = reach * (1 - moving) * (1 - kick);
+        const hold = p.keeper && state.ball.owner === p.id
+          ? THREE.MathUtils.smoothstep(p.saveTime, 0, .12)
+          : 0;
+        const ready = Math.max(reach, hold) * (1 - moving) * (1 - kick);
         const leftHip = swing + .13 * pose - .43 * ready;
         const rightHip = -swing - .92 * pose - .43 * ready;
         const leftKnee = Math.max(0, -stride) * .85 * moving * (1 - kick) + .08 * pose + .84 * ready;
@@ -326,11 +329,13 @@ export function buildFootballScene(stage) {
         const elbowFlex = -.15 - moving * .75;
         m.leftElbow.rotation.x = elbowFlex - stride * moving * .2;
         m.rightElbow.rotation.x = elbowFlex + stride * moving * .2;
-        if (p.keeper && p.saveTime > 0 && state.ball.owner === p.id) {
-          catchBlend = Math.min(1, p.saveTime / .12);
+        if (hold > 0) {
+          catchBlend = hold;
           catchModel = m;
-          m.leftArm.rotation.x = m.rightArm.rotation.x = -1.08 * catchBlend;
-          m.leftElbow.rotation.x = m.rightElbow.rotation.x = -.15 - 1.18 * catchBlend;
+          m.leftArm.rotation.x = THREE.MathUtils.lerp(m.leftArm.rotation.x, -1.08, hold);
+          m.rightArm.rotation.x = THREE.MathUtils.lerp(m.rightArm.rotation.x, -1.08, hold);
+          m.leftElbow.rotation.x = THREE.MathUtils.lerp(m.leftElbow.rotation.x, -1.33, hold);
+          m.rightElbow.rotation.x = THREE.MathUtils.lerp(m.rightElbow.rotation.x, -1.33, hold);
           m.leftArm.rotation.z = -.16 + .34 * catchBlend;
           m.rightArm.rotation.z = .16 - .34 * catchBlend;
         } else if (p.throwTime > 0 || (state.restartKick?.type === 'Throw-in' && state.restartKick.takerId === p.id)) {
