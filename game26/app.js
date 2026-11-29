@@ -1,4 +1,4 @@
-import { acceptDistrictContract, advanceClinicDrive, confirmWorkshopStage, CLINIC_DRIVE, CONTRACTS, createDistrictRun, CROSSINGS, DISTRICT, districtCanSprint, districtDeliveryAction, districtDrivingTarget, districtShuttleClearance, districtShuttleRoutes, districtShuttleExit, districtSurface, districtTarget, districtWalkingRoute, driveDistrictVehicle, exploreDistrict, inWorkshopBay, interactInDistrict, LANDMARKS, moveInDistrict, nearbyContracts, nearbyLandmark, NORTH_CROSSING, PARK_BEDS, PLAZA_FOUNTAIN, PLAZA_PASSAGE, PLAZA_PAVING, PLAZA_PLANTERS, restoreDistrictContract, restoreDistrictRoam, restoreWorkshopPanel, SHUTTLE_ROUTES, SHUTTLE_STOPS, SOUTH_PLAZA, SPRINT_RESERVE, toggleWorkshopCircuit, validParkedShuttle, WORKSHOP, WORKSHOP_BAY, WORKSHOP_SERVICE_POINT, WORKSHOP_CIRCUITS, WORKSHOP_LIMIT, workshopLoad } from './engine.js';
+import { acceptDistrictContract, advanceClinicDrive, confirmWorkshopStage, CLINIC_DRIVE, CONTRACTS, createDistrictRun, CROSSINGS, DISTRICT, districtCanSprint, districtDeliveryAction, districtDrivingTarget, districtShuttleClearance, districtShuttleRoutes, districtShuttleExit, districtSurface, districtTarget, districtWalkingRoute, driveDistrictVehicle, exploreDistrict, inWorkshopBay, interactInDistrict, LANDMARKS, moveInDistrict, nearbyContracts, nearbyLandmark, NORTH_CROSSING, PARK_BEDS, PLAZA_BORDER_BEDS, PLAZA_FOUNTAIN, PLAZA_PASSAGE, PLAZA_PAVING, PLAZA_PLANTERS, restoreDistrictContract, restoreDistrictRoam, restoreWorkshopPanel, SHUTTLE_ROUTES, SHUTTLE_STOPS, SOUTH_PLAZA, SPRINT_RESERVE, toggleWorkshopCircuit, validParkedShuttle, WORKSHOP, WORKSHOP_BAY, WORKSHOP_SERVICE_POINT, WORKSHOP_CIRCUITS, WORKSHOP_LIMIT, workshopLoad } from './engine.js';
 import { createDistrictScene } from './scene.js';
 
 const byId = id => document.getElementById(id);
@@ -745,7 +745,7 @@ function openMap() {
     ctx.fillStyle = workshopPowered ? '#8fddb0' : '#e0a779';
     ctx.fillRect(x(bay.x0), y(bay.z0), (bay.x1 - bay.x0) * scale, (bay.z1 - bay.z0) * scale);
     ctx.fillStyle = '#83ac78';
-    for (const bed of PLAZA_PLANTERS) {
+    for (const bed of [...PLAZA_PLANTERS, ...PLAZA_BORDER_BEDS]) {
       ctx.fillRect(x(bed.x0), y(bed.z0), (bed.x1 - bed.x0) * scale, (bed.z1 - bed.z0) * scale);
     }
     ctx.fillStyle = '#8fc5cf';

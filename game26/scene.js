@@ -1,5 +1,5 @@
 import { THREE, box, cylinder, createStage, fitStudioCamera, material } from '../shared/three-stage.js';
-import { activeCrossing, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, CROSSINGS, DEPOT, DISTRICT, districtDrivingTarget, districtFollowDistance, districtTarget, districtWalkingHeight, LANDMARKS, PARK, PARK_ACCESS, NORTH_CROSSING, PARK_BEDS, PLAZA_FOUNTAIN, PLAZA_PASSAGE, PLAZA_PAVING, PLAZA_PLANTERS, SOUTH_PLAZA, SHUTTLE_ROUTES, SHUTTLE_STOPS, STATION, STATION_PLATFORM, STATION_RAMP, WAREHOUSE, WAREHOUSE_PALLETS, WORKSHOP, WORKSHOP_BAY, WORKSHOP_BAY_SOLIDS } from './engine.js';
+import { activeCrossing, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, CROSSINGS, DEPOT, DISTRICT, districtDrivingTarget, districtFollowDistance, districtTarget, districtWalkingHeight, LANDMARKS, PARK, PARK_ACCESS, NORTH_CROSSING, PARK_BEDS, PLAZA_BORDER_BEDS, PLAZA_FOUNTAIN, PLAZA_PASSAGE, PLAZA_PAVING, PLAZA_PLANTERS, SOUTH_PLAZA, SHUTTLE_ROUTES, SHUTTLE_STOPS, STATION, STATION_PLATFORM, STATION_RAMP, WAREHOUSE, WAREHOUSE_PALLETS, WORKSHOP, WORKSHOP_BAY, WORKSHOP_BAY_SOLIDS } from './engine.js';
 import { makePedestrians } from './pedestrian.js';
 
 function masonryTexture() {
@@ -1076,6 +1076,28 @@ function addSouthPlaza(scene) {
     box(scene, [2.8, .035, 2.8], [x, .476, z], '#55432f', { roughness: 1 });
     plantParkTree(scene, { x, z }, planterIndex + 2);
   }
+  const shrubs = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.5, 2),
+    material('#506746', { roughness: .95 }), PLAZA_BORDER_BEDS.length * 13);
+  let shrubIndex = 0;
+  for (const bed of PLAZA_BORDER_BEDS) {
+    const x = (bed.x0 + bed.x1) / 2, z = (bed.z0 + bed.z1) / 2;
+    const width = bed.x1 - bed.x0;
+    box(scene, [width, .43, bed.z1 - bed.z0], [x, .215, z], '#8b8676', { roughness: .9 });
+    box(scene, [width - .24, .03, .8], [x, .439, z + .25], '#534632', { roughness: 1 });
+    for (let slat = 0; slat < 4; slat++) {
+      box(scene, [2.55, .045, .085], [x, .462, z - .66 + slat * .096], '#9c7854', { roughness: .84 });
+    }
+    for (let index = 0; index < 13; index++) {
+      pose.position.set(bed.x0 + .42 + index * .58, .58, z + .22 + .12 * (index % 3));
+      pose.rotation.set(0, index * 1.97, 0);
+      pose.scale.set(.9 + .14 * (index % 3), .64 + .13 * (index % 4), .81);
+      pose.updateMatrix();
+      shrubs.setMatrixAt(shrubIndex++, pose.matrix);
+      shrubs.setColorAt(shrubIndex - 1, tint.setScalar(.66 + .07 * (index % 5)));
+    }
+  }
+  shrubs.castShadow = shrubs.receiveShadow = true;
+  scene.add(shrubs);
   let lastUpdate = -Infinity;
   function updateFountain(time, cameraPosition, reducedMotion) {
     spray.visible = !reducedMotion && Math.hypot(cameraPosition.x - fountainX, cameraPosition.z - fountainZ) < 35;

@@ -106,11 +106,16 @@ export const PLAZA_PLANTERS = Object.freeze([
   { x0: -4.5, x1: -1.5, z0: 59, z1: 62 },
   { x0: 11.5, x1: 14.5, z0: 59, z1: 62 }
 ].map(Object.freeze));
+export const PLAZA_BORDER_BEDS = Object.freeze([
+  { x0: -5.5, x1: 2.4, z0: 64.7, z1: 66.3 },
+  { x0: 7.6, x1: 15.5, z0: 64.7, z1: 66.3 }
+].map(Object.freeze));
 export const WAREHOUSE_PALLETS = Object.freeze([
   { x0: -52, x1: -49.5, z0: -60.5, z1: -58.7 },
   { x0: -38.7, x1: -36, z0: -60.2, z1: -58.35 }
 ].map(Object.freeze));
-const districtSolids = [...DISTRICT.blocks.filter(block => !block.park), ...WAREHOUSE_PALLETS, ...PLAZA_PLANTERS, ...WORKSHOP_BAY_SOLIDS];
+const districtSolids = [...DISTRICT.blocks.filter(block => !block.park), ...WAREHOUSE_PALLETS,
+  ...PLAZA_PLANTERS, ...PLAZA_BORDER_BEDS, ...WORKSHOP_BAY_SOLIDS];
 export const LANDMARKS = Object.freeze([DEPOT, CLINIC, WORKSHOP, PARK, ARCADE, STATION, WAREHOUSE, SOUTH_PLAZA]);
 
 export function districtSurface(x, z) {

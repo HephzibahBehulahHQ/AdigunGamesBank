@@ -301,6 +301,17 @@ test('the following camera retracts near a building and extends on an open stree
   assert.ok(districtFollowDistance(0, 49, 0) < .9);
 });
 
+test('the planted plaza border blocks the beds but leaves its central exit open', () => {
+  const run = createDistrictRun();
+  exploreDistrict(run);
+  Object.assign(run, { x: 5, z: 65 });
+  move(run, 0, 1, 2);
+  assert.ok(run.z > 67);
+  Object.assign(run, { x: 10, z: 63 });
+  move(run, 0, 1, 2);
+  assert.ok(run.z <= 64.3);
+});
+
 test('a street offer appears only at an unlocked pickup during free roam', () => {
   const run = createDistrictRun(3);
   Object.assign(run, { x: ARCADE.x, z: ARCADE.z });

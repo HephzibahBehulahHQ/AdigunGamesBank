@@ -326,6 +326,12 @@ clinic arrival without mouse or keyboard input or browser errors.
 
 ## Adigun City South Plaza
 
+The southern plaza edge now has two planted beds with built-in seating
+and a clear passage between them. Their footprints update the map and
+collisions. Chrome verified movement and camera switching beside the
+fountain and the plaza frame was inspected. Static build and all 43
+district tests passed, including central passage and blocked beds.
+
 Porcelain Courier signals low packing integrity at 25% with an amber
 warning icon, live announcement and a descending audio cue. Chrome
 verified the threshold announcement, HUD warning and saved warning
