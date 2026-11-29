@@ -291,6 +291,8 @@ export function buildFootballScene(stage) {
         const lowerSole = Math.min(soleHeight(leftHip, leftKnee), soleHeight(rightHip, rightKnee));
         m.root.position.set(p.x, -lowerSole, p.y);
         m.root.rotation.y = kick > .35 ? p.kickHeading : Math.atan2(p.facingX, p.facingY);
+        m.torso.rotation.x = moving * .2 * (1 - kick) + .1 * pose;
+        m.torso.rotation.y = -stride * moving * .14 * (1 - kick);
         m.leftHip.rotation.x = leftHip; m.rightHip.rotation.x = rightHip;
         m.leftKnee.rotation.x = leftKnee;
         m.rightKnee.rotation.x = rightKnee;
@@ -416,11 +418,18 @@ function makePlayer(face, kitGeometry, team, number, keeper = number === 1) {
   const boot = material('#172024',{roughness:0.65,metalness:0});
   const mesh = (parent,geometry,mat,position) => { const m=new THREE.Mesh(geometry,mat);m.position.set(...position);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m; };
   const shirt = kit.clone();
-  mesh(root,kitGeometry.shirt,shirt,[0,0,0]).name = 'tailored-shirt';
+  const torso = new THREE.Group();
+  torso.name = 'torso-pivot';
+  torso.position.y = .92;
+  root.add(torso);
+  const upperBody = new THREE.Group();
+  upperBody.position.y = -torso.position.y;
+  torso.add(upperBody);
+  mesh(upperBody,kitGeometry.shirt,shirt,[0,0,0]).name = 'tailored-shirt';
   mesh(root,kitGeometry.waist,shorts,[0,0,0]);
-  mesh(root,kitGeometry.collar,shorts,[0,1.514,0]);
-  mesh(root,new THREE.CylinderGeometry(0.073,0.085,0.16,10),skin,[0,1.54,0]);
-  const head = mesh(root,face.head,skin,[0,1.562,0]);
+  mesh(upperBody,kitGeometry.collar,shorts,[0,1.514,0]);
+  mesh(upperBody,new THREE.CylinderGeometry(0.073,0.085,0.16,10),skin,[0,1.54,0]);
+  const head = mesh(upperBody,face.head,skin,[0,1.562,0]);
   head.name = 'anatomical-head';
   if ((number + team * 2) % 5) {
     mesh(head,face.scalp,face.hair[(number + team) % face.hair.length],[0,0,0]);
@@ -439,7 +448,7 @@ function makePlayer(face, kitGeometry, team, number, keeper = number === 1) {
     const knee=new THREE.Group();knee.position.y=-LEG.thigh;hip.add(knee);knees.push(knee);
     mesh(knee,kitGeometry.shin,sock,[0,0,0]);
     mesh(knee,kitGeometry.boot,boot,[0,-LEG.shin,LEG.toeOffset]).name = 'football-boot';
-    const arm=new THREE.Group();arm.position.set(sign*0.242,1.411,0);arm.rotation.z=-sign*0.12;root.add(arm);arms.push(arm);
+    const arm=new THREE.Group();arm.position.set(sign*0.242,1.411,0);arm.rotation.z=-sign*0.12;upperBody.add(arm);arms.push(arm);
     mesh(arm,kitGeometry.sleeve,kit,[0,0,0]);
     mesh(arm,kitGeometry.upperArm,skin,[0,0,0]);
     const elbow = new THREE.Group();
@@ -450,7 +459,7 @@ function makePlayer(face, kitGeometry, team, number, keeper = number === 1) {
     mesh(elbow,kitGeometry.forearm,skin,[0,0,0]).name = 'forearm';
     mesh(elbow,kitGeometry.hand,skin,[0,-.278,.006]);
   }
-  return { root,kit,shirt,leftHip:hips[0],rightHip:hips[1],leftKnee:knees[0],rightKnee:knees[1],
+  return { root,torso,kit,shirt,leftHip:hips[0],rightHip:hips[1],leftKnee:knees[0],rightKnee:knees[1],
     leftArm:arms[0],rightArm:arms[1],leftElbow:elbows[0],rightElbow:elbows[1] };
 }
 

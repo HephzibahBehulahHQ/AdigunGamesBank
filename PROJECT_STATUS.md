@@ -1,5 +1,13 @@
 # Adigun Game Bank — current project status
 
+## World Football running form
+
+The shirt, shoulders and head now share a torso pivot that leans forward
+and counter-rotates with the stride. The existing leg rig still handles
+foot placement. All 22 football rules and rendering tests passed,
+including reduced-motion and paused poses. The static build passed and
+a 1280 × 720 Chrome broadcast running frame was inspected.
+
 ## World Football idle rendering
 
 The draft redraws the briefing, paused pitch and final frame only when the
