@@ -1,4 +1,4 @@
-import { acceptDistrictContract, CONTRACTS, createDistrictRun, CROSSINGS, DISTRICT, districtTarget, exploreDistrict, interactInDistrict, LANDMARKS, moveInDistrict, nearbyContract, nearbyLandmark, PARK_BEDS } from './engine.js';
+import { acceptDistrictContract, CONTRACTS, createDistrictRun, CROSSINGS, DISTRICT, districtTarget, districtWalkingRoute, exploreDistrict, interactInDistrict, LANDMARKS, moveInDistrict, nearbyContract, nearbyLandmark, PARK_BEDS } from './engine.js';
 import { createDistrictScene } from './scene.js';
 
 const byId = id => document.getElementById(id);
@@ -96,12 +96,16 @@ function openMap() {
   const y = value => view.height / 2 + value * scale;
   const waypoint = run.waypoint;
   const destination = districtTarget(run) ?? waypoint;
+  const route = destination ? districtWalkingRoute(run, destination) : [];
   const heading = headings[((Math.round(yaw / (Math.PI / 4)) % headings.length) + headings.length) % headings.length];
   const positionSummary = `The cyan arrow marks your position and faces ${heading}.`;
   byId('waypoint-controls').hidden = run.mission !== 'roam';
   waypointSelect.value = waypoint ? String(LANDMARKS.indexOf(waypoint)) : '';
+  const routeLength = route.slice(1).reduce((total, point, index) =>
+    total + Math.hypot(point.x - route[index].x, point.z - route[index].z), 0);
+  const directDistance = destination ? Math.hypot(run.x - destination.x, run.z - destination.z) : 0;
   const mapSummary = destination
-    ? `${destination.name} is ${Math.ceil(Math.hypot(run.x - destination.x, run.z - destination.z))} metres away. ${positionSummary} The gold ring marks the ${run.mission === 'roam' ? 'waypoint' : 'delivery stop'}.`
+    ? `${destination.name} is ${Math.ceil(route.length ? routeLength : directDistance)} m ${route.length ? 'on foot' : 'away'}. ${positionSummary}${route.length ? ' Follow the dashed route to the gold ring.' : ''}`
     : `${positionSummary} There is no active delivery.`;
   const visited = LANDMARKS.filter(({ name }) => discoveries.has(name)).map(({ name }) => name);
   const exploration = run.mission === 'roam'
@@ -129,6 +133,17 @@ function openMap() {
       ctx.lineTo(x(crossing), y(8));
     }
     ctx.stroke();
+    if (route.length) {
+      ctx.save();
+      ctx.strokeStyle = '#ffe7a0';
+      ctx.lineWidth = 3;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.moveTo(x(route[0].x), y(route[0].z));
+      for (const point of route.slice(1)) ctx.lineTo(x(point.x), y(point.z));
+      ctx.stroke();
+      ctx.restore();
+    }
     ctx.font = '600 16px system-ui';
     ctx.textAlign = 'center';
     for (const landmark of LANDMARKS) {

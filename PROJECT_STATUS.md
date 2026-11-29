@@ -2,6 +2,13 @@
 
 ## Adigun City free roam
 
+The district map now draws suggested walking routes for delivery
+stops and Free roam waypoints using the district's static collision
+rules. The planner favors marked crossings and can use the arcade
+shortcut. All 18 district tests passed. Chrome at 320 × 568 verified
+a dashed route to Park, waypoint clearing, a return to contract play
+and a map dialog with no scroll.
+
 Unlocked contracts can now be accepted from their pickup locations
 during Free roam. The street offer pauses play and acceptance keeps
 the player in place. The delivery timer starts at pickup. All 17

@@ -97,10 +97,8 @@ export function acceptDistrictContract(run, contract) {
   return true;
 }
 
-function openAt(x, z, { traffic, pedestrians }) {
+function walkable(x, z) {
   if (Math.abs(x) > DISTRICT.halfWidth - RADIUS || Math.abs(z) > DISTRICT.halfLength - RADIUS) return false;
-  if (traffic.some(car => Math.abs(car.x - x) < CAR.halfLength + RADIUS && Math.abs(car.z - z) < CAR.halfWidth + RADIUS)) return false;
-  if (pedestrians.some(person => Math.hypot(person.x - x, person.z - z) < RADIUS + WALKER_RADIUS)) return false;
   if (PARK_BEDS.some(bed => Math.hypot(x - bed.x, z - bed.z) < bed.radius + RADIUS)) return false;
   return !DISTRICT.blocks.some(block => {
     if (block.park) return false;
@@ -108,6 +106,55 @@ function openAt(x, z, { traffic, pedestrians }) {
     const dz = Math.max(block.z0 - z, z - block.z1, 0);
     return Math.hypot(dx, dz) < RADIUS;
   });
+}
+
+function openAt(x, z, { traffic, pedestrians }) {
+  return walkable(x, z)
+    && !traffic.some(car => Math.abs(car.x - x) < CAR.halfLength + RADIUS && Math.abs(car.z - z) < CAR.halfWidth + RADIUS)
+    && !pedestrians.some(person => Math.hypot(person.x - x, person.z - z) < RADIUS + WALKER_RADIUS);
+}
+
+export function districtWalkingRoute(start, destination) {
+  const step = 2;
+  const key = (x, z) => `${x},${z}`;
+  const gridPoint = ({ x, z }) => {
+    const baseX = Math.round(x / step) * step, baseZ = Math.round(z / step) * step;
+    const candidates = [];
+    for (const dx of [-step, 0, step]) for (const dz of [-step, 0, step]) {
+      const point = { x: baseX + dx, z: baseZ + dz };
+      if ([.25, .5, .75, 1].every(t => walkable(x + (point.x - x) * t, z + (point.z - z) * t))) candidates.push(point);
+    }
+    return candidates.sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z))[0];
+  };
+  const origin = gridPoint(start), goal = gridPoint(destination);
+  if (!origin || !goal) return [];
+  const estimate = (x, z) => Math.abs(goal.x - x) + Math.abs(goal.z - z);
+  const queue = new Map([[key(origin.x, origin.z), { ...origin, cost: 0 }]]);
+  const visited = new Set();
+  const goalKey = key(goal.x, goal.z);
+  while (queue.size) {
+    let selected, best = Infinity;
+    for (const [id, node] of queue) {
+      const score = node.cost + estimate(node.x, node.z);
+      if (score < best) { best = score; selected = id; }
+    }
+    const current = queue.get(selected);
+    queue.delete(selected);
+    if (selected === goalKey) {
+      const route = [destination];
+      for (let node = current; node; node = node.previous) route.push({ x: node.x, z: node.z });
+      return [...route, start].reverse();
+    }
+    visited.add(selected);
+    for (const [dx, dz] of [[step, 0], [-step, 0], [0, step], [0, -step]]) {
+      const x = current.x + dx, z = current.z + dz, id = key(x, z);
+      if (visited.has(id) || !walkable(x, z) || !walkable(x - dx / 2, z - dz / 2)) continue;
+      const offCrossing = Math.abs(z) < AVENUE_WALK.roadEdge && CROSSINGS.every(crossing => Math.abs(crossing - x) > AVENUE_WALK.rampHalfWidth);
+      const cost = current.cost + (offCrossing ? step * 4 : step);
+      if (cost < (queue.get(id)?.cost ?? Infinity)) queue.set(id, { x, z, cost, previous: current });
+    }
+  }
+  return [];
 }
 
 function stepPedestrians(run, seconds) {

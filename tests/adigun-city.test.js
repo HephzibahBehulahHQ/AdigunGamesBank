@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { acceptDistrictContract, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, createDistrictRun, CROSSINGS, DEPOT, DISTRICT, districtTarget, exploreDistrict, interactInDistrict, moveInDistrict, nearbyContract, PARK, WORKSHOP } from '../game26/engine.js';
+import { acceptDistrictContract, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, createDistrictRun, CROSSINGS, DEPOT, DISTRICT, districtTarget, districtWalkingRoute, exploreDistrict, interactInDistrict, moveInDistrict, nearbyContract, PARK, WORKSHOP } from '../game26/engine.js';
 
 function move(run, x, z, frames) {
   for (let frame = 0; frame < frames; frame++) moveInDistrict(run, { x, z, sprint: true }, .25);
@@ -79,6 +79,18 @@ test('the arcade shortcut opens under the roof and makes the dispatch deadline r
   assert.equal(interactInDistrict(run), true);
   assert.equal(run.mission, 'delivered');
   assert.ok(run.seconds < run.route.time);
+});
+
+test('walking directions use the arcade shortcut and prefer marked crossings', () => {
+  const start = { x: -15, z: 30 };
+  const arcade = districtWalkingRoute(start, PARK);
+  assert.deepEqual(arcade[0], start);
+  assert.equal(arcade.at(-1), PARK);
+  const middle = arcade.find(point => point.x === 4);
+  assert.equal(middle.z, 30);
+  const road = districtWalkingRoute(CLINIC, PARK).filter(point => Math.abs(point.z) < 8);
+  assert.ok(road.length);
+  assert.ok(road.every(point => CROSSINGS.some(crossing => Math.abs(crossing - point.x) <= 1.45)));
 });
 
 test('all six curb ramps join the road and sidewalk at the rendered heights', () => {
