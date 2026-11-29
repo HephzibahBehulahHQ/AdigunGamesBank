@@ -2,6 +2,13 @@
 
 ## Adigun City native 16K color clear
 
+At `1cf0844`, the zero-contribution shader guard was also tested with
+exact light culling, using `node test-results/adigun-city-native16k-guarded-culled.mjs`.
+Both dusk rides completed at native 16K without GL errors or context loss.
+The guard raised GPU median/p95 from 59.3/532.5 to 68.9/933.5 ms and
+browser frame interval p95 from 1375.0 to 1558.2 ms in this paired run.
+The unchanged renderer remains the development candidate.
+
 At `5531831`, a loopback shader trial skipped direct-light BRDF work for
 point and spot lights that contribute zero. With a fixed light count the
 dusk shuttle completed at native 16K with GPU median/p95 of 97.3/126.5 ms,
