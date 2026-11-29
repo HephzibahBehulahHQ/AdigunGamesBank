@@ -2,6 +2,13 @@
 
 ## Adigun City free roam
 
+Two animated pedestrians now patrol opposite sides of the arcade,
+stop for the player and leave the center passage clear. The CC0
+head derivative and original clothing are documented in the game
+folder. All 15 district tests passed. The 960 × 540 Chrome entrance
+frame showed both pedestrians without WebGL errors. Chrome keyboard
+completed Arcade Dispatch in 37.3 seconds against a 42-second limit.
+
 The arcade now has two distinct storefronts, signs at both entrances,
 and three ceiling lamps that switch on at dusk. The 960 × 540 Chrome
 east entrance was inspected under dusk lighting. All 14 district tests
