@@ -220,10 +220,12 @@ function renderHud() {
   showText('interact', localRide ? 'Stop' : localOffer ? 'Contract' : canDrive ? 'Drive' : canService ? 'Service panel' : deliveryAction || 'Interact');
   if (!target) {
     navigation = undefined;
+    scene?.setWalkingCue(undefined);
     showText('objective', 'Free roam');
     return;
   }
   const { to: cue, remaining } = streetCue(target);
+  scene?.setWalkingCue(!run.riding && !run.inspection && cue !== target ? cue : undefined);
   const bearing = yaw - Math.atan2(cue.x - run.x, cue.z - run.z);
   byId('bearing').style.transform = `rotate(${bearing}rad)`;
   showText('objective', run.inspection ? 'Inspecting…' : target.name);

@@ -2,6 +2,11 @@
 
 ## Adigun City walking navigation
 
+A world-space diamond now marks the next walking turn while the floor
+ring still marks the destination. Chrome verified the diamond advances
+when walking the South Plaza route and agrees with the map and distance
+cue. All 46 district tests and the static build passed.
+
 Static collision now compares squared distances during simulation and
 camera checks. A Node benchmark ran 16,200 movement and camera samples
 from nine landmarks with identical final simulation state to 9ca3e62.

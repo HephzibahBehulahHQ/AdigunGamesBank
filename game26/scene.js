@@ -1418,6 +1418,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   const waypointPin = new THREE.Mesh(new THREE.OctahedronGeometry(.42),
     new THREE.MeshBasicMaterial({ color: '#ffe7a0' }));
   scene.add(waypointPin);
+  let walkingCue;
   const cars = ['#8b333d', '#344a6d', '#b6b8af', '#456658', '#66645b'].map(color => avenueCar(scene, color));
   const shuttle = avenueCar(scene, '#4c4676');
   shuttle.group.visible = false;
@@ -1577,8 +1578,12 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     const target = districtTarget(run) ?? waypoint;
     if (target) beacon.position.set(target.x, districtWalkingHeight(target.x, target.z) + .025, target.z);
     beacon.visible = Boolean(waypoint) || run.mission === 'collect' || run.mission === 'deliver';
-    waypointPin.visible = Boolean(waypoint);
-    if (waypoint) waypointPin.position.set(waypoint.x, 2.1, waypoint.z);
+    const pinTarget = !run.riding && beacon.visible && walkingCue ? walkingCue : waypoint;
+    waypointPin.visible = Boolean(pinTarget);
+    if (pinTarget) {
+      const height = districtWalkingHeight(pinTarget.x, pinTarget.z) + (pinTarget === walkingCue ? 1.05 : 2.1);
+      waypointPin.position.set(pinTarget.x, height, pinTarget.z);
+    }
     run.traffic.forEach((car, index) => {
       const { group, tailLamp, wheels } = cars[index];
       group.position.set(car.x, 0, car.z);
@@ -1624,7 +1629,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   }
   const resize = new ResizeObserver(() => { if (currentRun) draw(currentRun, currentYaw, currentPitch); });
   resize.observe(canvas);
-  return { draw, setLighting, setWorkshopPower, dispose() {
+  return { draw, setLighting, setWorkshopPower, setWalkingCue(cue) { walkingCue = cue; }, dispose() {
     resize.disconnect();
     if (pendingFrame && !gl.isContextLost()) gl.deleteSync(pendingFrame);
     stage.dispose();
