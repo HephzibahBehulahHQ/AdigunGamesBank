@@ -71,13 +71,16 @@ for (let game = 1; game <= 24; game++) {
   });
 }
 
-test('Last Signal keeps help independent of the match and accepts touch input', async ({ browser, baseURL }) => {
+test('Last Signal keeps help independent of the match and accepts touch input', async ({ browser, baseURL }, testInfo) => {
   const context = await browser.newContext({ baseURL, hasTouch: true, viewport: { width: 390, height: 844 } });
   const page = await context.newPage();
   // Seed the match so a random supply pickup cannot alter the first shot's ammo count.
   await page.clock.setFixedTime(21001);
   await page.addInitScript(() => { Math.random = () => 0; });
   await page.goto('/game21/');
+  const terrain = page.locator('#arena-terrain');
+  await expect(terrain).toHaveAttribute('data-renderer', 'WebGL2');
+  await expect(terrain).toHaveAttribute('data-resolution', '390x844');
   const toggle = page.getByRole('button', { name: 'Help and match information' });
   const start = page.getByRole('button', { name: 'Drop into the basin' });
   const again = page.getByRole('button', { name: 'Drop again' });
@@ -94,11 +97,17 @@ test('Last Signal keeps help independent of the match and accepts touch input', 
   const ammo = Number(await page.locator('#ammo').textContent());
   await arena.tap({ position: { x: 310, y: 508 } });
   await expect(page.locator('#ammo')).toHaveText(String(ammo - 1));
+  await page.screenshot({ path: testInfo.outputPath('last-signal-live-terrain.png') });
   await toggle.tap();
   await expect(page.locator('#studio-help')).toBeVisible();
   const clock = await page.locator('#clock').textContent();
   await page.waitForTimeout(1100);
   await expect(page.locator('#clock')).toHaveText(clock);
+  await terrain.evaluate(canvas => canvas.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext());
+  await expect(terrain).toBeHidden();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#clock')).not.toHaveText(clock);
+  await expect(arena).toBeVisible();
   await context.close();
 });
 
