@@ -135,6 +135,17 @@ changes the lighting and was excluded from the game. The difference
 supports investigating lights whose shading is limited to their
 screen footprints. Sustained 16K remains open.
 
+## Adigun City native 16K light retention trial
+
+At 4d5823d, four 16-second dusk walks alternated normal culling and
+a loopback variant that extended the culling radius by 2 m only for
+lights visible on the previous render. The physical falloff remained
+unchanged. Visible Chrome on Intel Arc 140T / ANGLE D3D11 verified
+15,360 × 8,640 without GL errors or context loss. Fence interval p95
+was 1925.2, 232.8, 208.2 and 208.1 ms in run order. The final baseline
+matched the best variant p95 and had the lowest maximum gap. The
+variant did not show a repeatable gain and remains outside the game.
+
 ## Adigun City native 16K GPU completion cadence
 
 On 3a83704, a 20-second dusk walk east from the west avenue in visible
