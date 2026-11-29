@@ -48,6 +48,11 @@ tests and the static build passed.
 
 ## Adigun City traffic audio
 
+Moving cars now add speed-dependent road noise through the same
+stereo panner as their engine. Chrome verified that muting stops
+both audio sources. All 46 district tests and the static build
+passed. Physical audio output was not measured.
+
 Traffic pitch now accounts for player motion as well as vehicle motion.
 The audio velocity estimate resets when muted or paused and rejects
 position jumps. Chrome verified a nonzero listener contribution while

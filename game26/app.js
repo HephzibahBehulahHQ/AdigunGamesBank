@@ -258,6 +258,7 @@ let deliveryAudio;
 let shuttleAudio;
 let fountainAudio, fountainBuffer;
 const trafficAudio = new Map();
+let roadNoiseBuffer;
 let nextStreetAudio = 0;
 let streetListener;
 let footstepBuffer;
@@ -409,22 +410,45 @@ function syncStreetSound(time = performance.now()) {
       if (voice) {
         voice.gain.gain.setTargetAtTime(0, context.currentTime, .04);
         voice.motor.stop(context.currentTime + .2);
+        voice.road.stop(context.currentTime + .2);
         trafficAudio.delete(index);
       }
       continue;
     }
     if (!voice) {
+      if (!roadNoiseBuffer) {
+        roadNoiseBuffer = context.createBuffer(1, Math.round(context.sampleRate * .8), context.sampleRate);
+        const samples = roadNoiseBuffer.getChannelData(0);
+        let seed = 28411;
+        for (let sample = 0; sample < samples.length; sample++) {
+          seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+          samples[sample] = seed / 2147483648 - 1;
+        }
+      }
       const motor = context.createOscillator();
       const filter = context.createBiquadFilter();
       const gain = context.createGain();
       const pan = context.createStereoPanner();
+      const road = context.createBufferSource();
+      const roadFilter = context.createBiquadFilter();
+      const roadGain = context.createGain();
       motor.type = 'sawtooth';
       filter.type = 'lowpass';
       gain.gain.value = 0;
+      road.buffer = roadNoiseBuffer;
+      road.loop = true;
+      roadFilter.type = 'bandpass';
+      roadFilter.Q.value = .6;
+      roadGain.gain.value = 0;
+      road.connect(roadFilter).connect(roadGain).connect(gain);
       motor.connect(filter).connect(gain).connect(pan).connect(context.destination);
-      motor.onended = () => { motor.disconnect(); filter.disconnect(); gain.disconnect(); pan.disconnect(); };
+      motor.onended = () => {
+        motor.disconnect(); filter.disconnect(); gain.disconnect(); pan.disconnect();
+        road.disconnect(); roadFilter.disconnect(); roadGain.disconnect();
+      };
       motor.start();
-      voice = { motor, filter, gain, pan };
+      road.start(0, index * .13);
+      voice = { motor, filter, gain, pan, road, roadFilter, roadGain };
       trafficAudio.set(index, voice);
     }
     const radialDistance = Math.max(1, distance);
@@ -436,6 +460,8 @@ function syncStreetSound(time = performance.now()) {
     const now = context.currentTime;
     voice.motor.frequency.setTargetAtTime((38 + car.speed * 4 + index * 2) * pitchShift, now, .08);
     voice.filter.frequency.setTargetAtTime(115 + car.speed * 17, now, .08);
+    voice.roadFilter.frequency.setTargetAtTime(430 + car.speed * 38, now, .12);
+    voice.roadGain.gain.setTargetAtTime(.38 * Math.min(1, car.speed / 8) ** 2, now, .12);
     voice.pan.pan.setTargetAtTime(side * .78, now, .08);
     voice.gain.gain.setTargetAtTime(.043 * falloff * (ride ? .45 : 1), now, .08);
   }
