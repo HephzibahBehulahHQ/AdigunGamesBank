@@ -1,5 +1,5 @@
 import { THREE, box, cylinder, createStage, fitStudioCamera } from '../shared/three-stage.js';
-import { CAR, DEPOT, DISTRICT, WORKSHOP } from './engine.js';
+import { CAR, CLINIC, DEPOT, DISTRICT, districtTarget, WORKSHOP } from './engine.js';
 
 function buildBlock(scene, block, index) {
   const width = block.x1 - block.x0, depth = block.z1 - block.z0;
@@ -135,17 +135,18 @@ export function createDistrictScene(canvas) {
   for (let x = -67; x <= 67; x += 6) box(scene, [3, .008, .13], [x, 0, 0], '#dcd1a7');
   const signs = [
     storefront(scene, { name: 'WEST DEPOT', x: DISTRICT.blocks[1].x0 - .07, z: DEPOT.z, direction: -1, color: '#dfb067' }),
-    storefront(scene, { name: 'EAST WORKSHOP', x: DISTRICT.blocks[4].x1 + .07, z: WORKSHOP.z, direction: 1, color: '#86c5ae' })
+    storefront(scene, { name: 'EAST WORKSHOP', x: DISTRICT.blocks[4].x1 + .07, z: WORKSHOP.z, direction: 1, color: '#86c5ae' }),
+    storefront(scene, { name: 'DISTRICT CLINIC', x: DISTRICT.blocks[2].x1 + .07, z: CLINIC.z, direction: 1, color: '#a8cfed' })
   ];
-  const depot = makeBeacon(scene, DEPOT, '#ffe7a0');
-  const workshop = makeBeacon(scene, WORKSHOP, '#80f0d6');
+  const beacon = makeBeacon(scene, DEPOT, '#ffe7a0');
   const cars = ['#8b333d', '#344a6d', '#b6b8af', '#456658'].map(color => avenueCar(scene, color));
   let currentRun, currentYaw;
   function draw(run, yaw) {
     currentRun = run;
     currentYaw = yaw;
-    depot.visible = run.mission === 'collect';
-    workshop.visible = run.mission === 'deliver';
+    const target = districtTarget(run);
+    beacon.position.set(target.x, .025, target.z);
+    beacon.visible = run.mission === 'collect' || run.mission === 'deliver';
     run.traffic.forEach((car, index) => {
       cars[index].position.set(car.x, 0, car.z);
       cars[index].rotation.y = car.direction === 1 ? 0 : Math.PI;

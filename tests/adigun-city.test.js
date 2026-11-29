@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createDistrictRun, DEPOT, DISTRICT, interactInDistrict, moveInDistrict, WORKSHOP } from '../game26/engine.js';
+import { CLINIC, createDistrictRun, DEPOT, DISTRICT, districtTarget, interactInDistrict, moveInDistrict, WORKSHOP } from '../game26/engine.js';
 
 function move(run, x, z, frames) {
   for (let frame = 0; frame < frames; frame++) moveInDistrict(run, { x, z, sprint: true }, .25);
@@ -37,6 +37,28 @@ test('the delivery clock expires even when standing still', () => {
   move(run, 0, 0, 168);
   assert.equal(run.mission, 'expired');
   assert.equal(interactInDistrict(run), false);
+});
+
+test('the clinic relay requires both deliveries within a single running deadline', () => {
+  const run = createDistrictRun(1);
+  assert.equal(districtTarget(run), WORKSHOP);
+  move(run, 0, 1, 7);
+  assert.equal(interactInDistrict(run), true);
+  assert.equal(districtTarget(run), CLINIC);
+  move(run, 0, 1, 16);
+  move(run, -1, 0, 27);
+  move(run, 0, -1, 13);
+  const elapsed = run.seconds;
+  assert.ok(elapsed > 0);
+  assert.equal(interactInDistrict(run), true);
+  assert.equal(run.seconds, elapsed);
+  assert.equal(districtTarget(run), DEPOT);
+  assert.equal(interactInDistrict(run), false);
+  move(run, 0, 1, 19);
+  move(run, -1, 0, 61);
+  move(run, 0, 1, 20);
+  assert.equal(interactInDistrict(run), true);
+  assert.equal(run.mission, 'delivered');
 });
 
 test('avenue traffic yields to a pedestrian and resumes when the lane clears', () => {

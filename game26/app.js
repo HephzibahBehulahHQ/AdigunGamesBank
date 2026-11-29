@@ -1,4 +1,4 @@
-import { createDistrictRun, DELIVERY_SECONDS, DEPOT, DISTRICT, interactInDistrict, moveInDistrict, WORKSHOP } from './engine.js';
+import { contractCount, createDistrictRun, DISTRICT, districtTarget, interactInDistrict, moveInDistrict } from './engine.js';
 import { createDistrictScene } from './scene.js';
 
 const byId = id => document.getElementById(id);
@@ -9,21 +9,24 @@ const map = byId('district-map');
 const sprintButton = byId('sprint');
 const pressed = new Set();
 const keys = new Set(['w', 'a', 's', 'd', 'q', 'e', 'shift', 'f', 'm']);
-let run = createDistrictRun();
+const contractKey = 'adigun-city-contract';
+let contract = 0;
+try { contract = localStorage.getItem(contractKey) === '1' ? 1 : 0; } catch {}
+let run = createDistrictRun(contract);
 let yaw = 0, dragging = null, dragX = 0, sprint = false, previousTime;
 let lastTrafficDraw = 0;
 let scene;
 
 function renderHud() {
   const delivering = run.mission === 'deliver';
-  const target = delivering ? WORKSHOP : DEPOT;
+  const target = districtTarget(run);
   const dx = target.x - run.x, dz = target.z - run.z;
   const bearing = yaw - Math.atan2(dx, dz);
   byId('bearing').style.transform = `rotate(${bearing}rad)`;
-  showText('objective', delivering ? 'Workshop' : 'Depot');
+  showText('objective', target.name);
   showText('distance', `${Math.ceil(Math.hypot(dx, dz))} m`);
   byId('clock').hidden = !delivering;
-  showText('clock', `${Math.ceil(DELIVERY_SECONDS - run.seconds)} s`);
+  showText('clock', `${Math.ceil(run.route.time - run.seconds)} s`);
 }
 
 function showText(id, value) {
@@ -47,9 +50,8 @@ function openMap() {
     (view.height - 2 * margin) / (2 * DISTRICT.halfLength));
   const x = value => view.width / 2 + value * scale;
   const y = value => view.height / 2 + value * scale;
-  const delivering = run.mission === 'deliver';
-  const destination = delivering ? WORKSHOP : DEPOT;
-  showText('map-summary', `${delivering ? 'East Workshop' : 'West Depot'} is ${Math.ceil(Math.hypot(run.x - destination.x, run.z - destination.z))} metres away. Cyan marks your position. Gold marks the stop.`);
+  const destination = districtTarget(run);
+  showText('map-summary', `${destination.name} is ${Math.ceil(Math.hypot(run.x - destination.x, run.z - destination.z))} metres away. Cyan marks your position. Gold marks the stop.`);
   if (ctx) {
     ctx.fillStyle = '#17242e';
     ctx.fillRect(0, 0, view.width, view.height);
@@ -70,6 +72,9 @@ function openMap() {
 function conclude(title) {
   pressed.clear();
   byId('result-title').textContent = title;
+  const next = run.mission === 'delivered' && contract + 1 < contractCount;
+  byId('next-contract').hidden = !next;
+  result.returnValue = '';
   result.showModal();
 }
 
@@ -162,7 +167,11 @@ byId('help-open').addEventListener('click', () => {
   help.showModal();
 });
 result.addEventListener('close', () => {
-  run = createDistrictRun();
+  if (result.returnValue === 'next') {
+    contract++;
+    try { localStorage.setItem(contractKey, String(contract)); } catch {}
+  }
+  run = createDistrictRun(contract);
   yaw = 0;
   scene?.draw(run, yaw);
   renderHud();

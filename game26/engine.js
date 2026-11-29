@@ -12,8 +12,9 @@ export const DISTRICT = Object.freeze({
   ].map(Object.freeze))
 });
 
-export const DEPOT = Object.freeze({ x: -66, z: 31 });
-export const WORKSHOP = Object.freeze({ x: 67, z: -32 });
+export const DEPOT = Object.freeze({ name: 'Depot', x: -66, z: 31 });
+export const WORKSHOP = Object.freeze({ name: 'Workshop', x: 67, z: -32 });
+export const CLINIC = Object.freeze({ name: 'Clinic', x: 26, z: -29 });
 const RADIUS = .4;
 const INTERACTION_DISTANCE = 2;
 export const DELIVERY_SECONDS = 42;
@@ -21,9 +22,16 @@ export const CAR = Object.freeze({ halfLength: 2.15, halfWidth: .92 });
 const TRAFFIC_EDGE = 77;
 const LOOKAHEAD = 7;
 
-export function createDistrictRun() {
+const CONTRACTS = [
+  { start: { x: -66, z: 20 }, stops: [DEPOT, WORKSHOP], time: DELIVERY_SECONDS },
+  { start: { x: 67, z: -43 }, stops: [WORKSHOP, CLINIC, DEPOT], time: 58 }
+];
+export const contractCount = CONTRACTS.length;
+
+export function createDistrictRun(contract = 0) {
+  const route = CONTRACTS[contract] ?? CONTRACTS[0];
   return {
-    x: -66, z: 20, seconds: 0, mission: 'collect',
+    ...route.start, route, stop: 0, seconds: 0, mission: 'collect',
     traffic: [
       { x: -58, z: -4.2, direction: 1, speed: 8 },
       { x: 13, z: -4.2, direction: 1, speed: 8 },
@@ -31,6 +39,10 @@ export function createDistrictRun() {
       { x: -13, z: 4.2, direction: -1, speed: 8 }
     ]
   };
+}
+
+export function districtTarget(run) {
+  return run.route.stops[run.stop];
 }
 
 function openAt(x, z, traffic) {
@@ -76,19 +88,19 @@ export function moveInDistrict(run, direction, seconds) {
     stepTraffic(run, frameTime / steps);
   }
   if (run.mission === 'deliver') {
-    run.seconds = Math.min(DELIVERY_SECONDS, run.seconds + frameTime);
-    if (run.seconds >= DELIVERY_SECONDS) run.mission = 'expired';
+    run.seconds = Math.min(run.route.time, run.seconds + frameTime);
+    if (run.seconds >= run.route.time) run.mission = 'expired';
   }
 }
 
 export function interactInDistrict(run) {
-  if (run.mission === 'collect' && Math.hypot(run.x - DEPOT.x, run.z - DEPOT.z) <= INTERACTION_DISTANCE) {
+  if (run.mission !== 'collect' && run.mission !== 'deliver') return false;
+  const target = districtTarget(run);
+  if (Math.hypot(run.x - target.x, run.z - target.z) > INTERACTION_DISTANCE) return false;
+  if (run.stop === run.route.stops.length - 1) run.mission = 'delivered';
+  else {
+    run.stop++;
     run.mission = 'deliver';
-    return true;
   }
-  if (run.mission === 'deliver' && Math.hypot(run.x - WORKSHOP.x, run.z - WORKSHOP.z) <= INTERACTION_DISTANCE) {
-    run.mission = 'delivered';
-    return true;
-  }
-  return false;
+  return true;
 }
