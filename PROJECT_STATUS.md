@@ -1,5 +1,13 @@
 # Adigun Game Bank — current project status
 
+## Adigun City traffic signal checkpoint
+
+Vehicle brake lights now respond to the same braking state used when
+traffic yields to the player or slows behind another car. Eight district
+engine tests passed and Chrome drew both lamp states at 960 × 540 with
+zero WebGL errors. The visual check used a fixed street-level scene fixture.
+The district remains a development build.
+
 ## Synapse Sprint production release
 
 The 3D conversion in [PR #44](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/pull/44)

@@ -181,9 +181,13 @@ function avenueCar(scene, color) {
     [.13, 1.42, 1.49, .57], [.27, 1.37, 1.4, .58]], color, .3);
   box(group, [.037, .12, .55], [2.16, .49, 0], '#252a2b', { roughness: .76 });
   box(group, [.043, .09, .31], [-2.16, .52, 0], '#c6c3b4');
+  const tailLamp = new THREE.MeshStandardMaterial({ color: '#9e2938', emissive: '#ff192e', emissiveIntensity: .05, roughness: .28 });
+  const tailLens = new THREE.BoxGeometry(.045, .095, .29);
   for (const side of [-1, 1]) {
     box(group, [.048, .085, .34], [2.115, .6, side * .5], '#f4e8c6');
-    box(group, [.045, .095, .29], [-2.13, .682, side * .55], '#c7343f');
+    const lamp = new THREE.Mesh(tailLens, tailLamp);
+    lamp.position.set(-2.16, .682, side * .55);
+    group.add(lamp);
     box(group, [.24, .12, .14], [.59, 1.04, side * .8], color);
     box(group, [.042, .39, .023], [-.38, 1.08, side * .769], '#1e262b');
     for (const x of [-1.28, 1.3]) {
@@ -194,7 +198,7 @@ function avenueCar(scene, color) {
     }
   }
   scene.add(group);
-  return group;
+  return { group, tailLamp };
 }
 
 function plantParkTree(scene, bed, variety) {
@@ -316,8 +320,10 @@ export function createDistrictScene(canvas) {
     beacon.position.set(target.x, .025, target.z);
     beacon.visible = run.mission === 'collect' || run.mission === 'deliver';
     run.traffic.forEach((car, index) => {
-      cars[index].position.set(car.x, 0, car.z);
-      cars[index].rotation.y = car.direction === 1 ? 0 : Math.PI;
+      const { group, tailLamp } = cars[index];
+      group.position.set(car.x, 0, car.z);
+      group.rotation.y = car.direction === 1 ? 0 : Math.PI;
+      tailLamp.emissiveIntensity = car.braking ? 1.8 : .05;
     });
     camera.position.set(run.x, 1.66, run.z);
     camera.lookAt(run.x + Math.sin(yaw), 1.58, run.z + Math.cos(yaw));

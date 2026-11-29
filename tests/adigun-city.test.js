@@ -97,9 +97,11 @@ test('avenue traffic yields to a pedestrian and resumes when the lane clears', (
   run.z = car.z;
   move(run, 0, 0, 8);
   assert.equal(car.speed, 0);
+  assert.equal(car.braking, true);
   assert.ok(run.x - car.x > 2.55);
   move(run, 0, 1, 4);
   assert.ok(car.speed > 0);
+  assert.equal(car.braking, false);
 });
 
 test('cars approach marked crossings at a yield when someone waits at the curb', () => {
@@ -110,6 +112,7 @@ test('cars approach marked crossings at a yield when someone waits at the curb',
   Object.assign(run, { x: 26, z: -9 });
   move(run, 0, 0, 4);
   assert.equal(car.speed, 0);
+  assert.equal(car.braking, true);
   assert.ok(car.x + 2.15 < 26);
   move(run, 0, -1, 2);
   assert.ok(car.speed > 0);

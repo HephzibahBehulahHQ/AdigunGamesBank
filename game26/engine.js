@@ -47,7 +47,7 @@ export function createDistrictRun(contract = 0) {
       { x: 13, z: -4.2, direction: 1, speed: 8 },
       { x: 57, z: 4.2, direction: -1, speed: 8 },
       { x: -13, z: 4.2, direction: -1, speed: 8 }
-    ]
+    ].map(car => ({ ...car, braking: false }))
   };
 }
 
@@ -82,7 +82,8 @@ function stepTraffic(run, seconds) {
     const crossingAhead = priorityCrossing === undefined ? Infinity : (priorityCrossing - car.x) * car.direction;
     const yielding = (crossing && ahead > 0 && ahead < LOOKAHEAD) ||
       (crossingAhead > 0 && crossingAhead < 10);
-    const acceleration = yielding || following ? -10 : 2.6;
+    car.braking = yielding || following;
+    const acceleration = car.braking ? -10 : 2.6;
     car.speed = Math.max(0, Math.min(8, car.speed + acceleration * seconds));
     car.x += car.speed * car.direction * seconds;
     if (Math.abs(car.x) > TRAFFIC_EDGE) car.x = -TRAFFIC_EDGE * car.direction;
