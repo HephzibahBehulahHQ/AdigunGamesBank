@@ -16,7 +16,7 @@ export const DEPOT = Object.freeze({ x: -66, z: 31 });
 export const WORKSHOP = Object.freeze({ x: 67, z: -32 });
 const RADIUS = .4;
 const INTERACTION_DISTANCE = 2;
-const DELIVERY_SECONDS = 42;
+export const DELIVERY_SECONDS = 42;
 
 export function createDistrictRun() {
   return { x: -66, z: 20, seconds: 0, mission: 'collect' };

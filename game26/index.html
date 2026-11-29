@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Adigun City | District Development</title>
+  <link rel="stylesheet" href="studio.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+<main id="studio" aria-label="Adigun City">
+  <canvas id="district" tabindex="0" aria-label="First-person city district. Open Help for controls."></canvas>
+  <div class="hud" aria-label="Delivery status">
+    <output id="objective">Depot</output>
+    <output id="distance"></output>
+    <output id="clock"></output>
+  </div>
+  <button id="help-open" aria-label="Help" aria-haspopup="dialog">?</button>
+  <div class="controls">
+    <div class="directions" aria-label="Movement">
+      <button data-move="w" aria-label="Forward">↑</button>
+      <button data-move="a" aria-label="Strafe left">←</button>
+      <button data-move="s" aria-label="Backward">↓</button>
+      <button data-move="d" aria-label="Strafe right">→</button>
+    </div>
+    <button id="sprint" aria-label="Sprint" aria-pressed="false">⇧</button>
+    <button id="interact">Interact</button>
+  </div>
+  <dialog id="help" aria-labelledby="help-title">
+    <h1 id="help-title">Adigun City</h1>
+    <p>Follow the amber depot marker to pick up a delivery. Reach the workshop before the clock runs out. You can take any street that gets you there.</p>
+    <p>Move with WASD or hold the direction buttons. Drag the view or use Q and E to turn. Hold Shift or toggle the sprint button. Press F or choose Interact near a destination.</p>
+    <form method="dialog"><button>Return to district</button></form>
+  </dialog>
+  <dialog id="result" aria-labelledby="result-title">
+    <h2 id="result-title"></h2>
+    <form method="dialog"><button>Restart delivery</button></form>
+  </dialog>
+  <p id="graphics-error" role="status" hidden>This build needs WebGL 2 to render the district.</p>
+</main>
+</body>
+</html>
