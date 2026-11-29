@@ -2,6 +2,12 @@
 
 ## Adigun City Workshop service task
 
+Workshop Service Dispatch now routes the player into the covered bay
+for the panel checks and back to the entrance for handover. The shuttle
+still stops at the entrance. Chrome completed pickup, shuttle travel,
+entry, both panel checks and the return to handover in 20.9 of 38 seconds.
+All 42 district tests and static build passed.
+
 East Workshop now has a walk-in covered service bay with a bench and
 control panel. Its walls and bench share collision dimensions with the
 scene. Free-roam players can enter from the street and service the panel

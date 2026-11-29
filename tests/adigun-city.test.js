@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { acceptDistrictContract, advanceClinicDrive, confirmWorkshopStage, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, createDistrictRun, CROSSINGS, DEPOT, DISTRICT, districtShuttleClearance, districtFollowDistance, districtTarget, districtWalkingHeight, districtWalkingRoute, driveDistrictVehicle, exploreDistrict, interactInDistrict, moveInDistrict, nearbyContracts, PARK, restoreWorkshopPanel, STATION, STATION_PLATFORM, STATION_RAMP, toggleWorkshopCircuit, workshopLoad, WORKSHOP } from '../game26/engine.js';
+import { acceptDistrictContract, advanceClinicDrive, confirmWorkshopStage, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, createDistrictRun, CROSSINGS, DEPOT, DISTRICT, districtDeliveryAction, districtShuttleClearance, districtFollowDistance, districtTarget, districtWalkingHeight, districtWalkingRoute, driveDistrictVehicle, exploreDistrict, interactInDistrict, moveInDistrict, nearbyContracts, PARK, restoreWorkshopPanel, STATION, STATION_PLATFORM, STATION_RAMP, toggleWorkshopCircuit, workshopLoad, WORKSHOP } from '../game26/engine.js';
 
 test('street traffic and pedestrians advance while the shuttle owns player movement', () => {
   const run = createDistrictRun(5);
@@ -67,12 +67,18 @@ test('the service dispatch cannot be delivered until its own workshop checks pas
   Object.assign(run, { x: -44, z: -58 });
   assert.ok(interactInDistrict(run));
   Object.assign(run, WORKSHOP);
+  assert.equal(districtDeliveryAction(run), false);
+  assert.equal(districtTarget(run).name, 'Service bay');
+  Object.assign(run, districtTarget(run));
+  assert.equal(districtDeliveryAction(run), 'Service panel');
   assert.equal(interactInDistrict(run), false);
   run.servicePanel = { mask: 3, step: 0, tripped: false };
   assert.ok(confirmWorkshopStage(run.servicePanel));
   assert.equal(interactInDistrict(run), false);
   run.servicePanel.mask = 5;
   assert.ok(confirmWorkshopStage(run.servicePanel));
+  assert.equal(districtTarget(run), WORKSHOP);
+  Object.assign(run, WORKSHOP);
   assert.ok(interactInDistrict(run));
   assert.equal(run.mission, 'delivered');
 });

@@ -36,16 +36,19 @@ export function avenueWalkingHeight(x, z) {
 export const DEPOT = Object.freeze({ name: 'Depot', x: -66, z: 31 });
 export const WORKSHOP = Object.freeze({ name: 'Workshop', x: 67, z: -32 });
 export const WORKSHOP_BAY = Object.freeze({ x0: 62, x1: 65.6, z0: -39.8, z1: -35.7 });
+export const WORKSHOP_SERVICE_POINT = Object.freeze({ name: 'Service bay', x: 64.35, z: -37.75 });
 export const WORKSHOP_BAY_SOLIDS = Object.freeze([
   { x0: 62, x1: 65.6, z0: -39.8, z1: -39.64 },
   { x0: 62, x1: 65.6, z0: -35.86, z1: -35.7 },
   { x0: 62.1, x1: 63.05, z0: -39.25, z1: -36.25 }
 ].map(Object.freeze));
 
-export function inWorkshopBay(run) {
+function insideWorkshopBay(run) {
   const { x0, x1, z0, z1 } = WORKSHOP_BAY;
-  return run.mission === 'roam' && run.x >= x0 && run.x <= x1 && run.z >= z0 && run.z <= z1;
+  return run.x >= x0 && run.x <= x1 && run.z >= z0 && run.z <= z1;
 }
+
+export const inWorkshopBay = run => run.mission === 'roam' && insideWorkshopBay(run);
 export const WORKSHOP_CIRCUITS = Object.freeze([
   { name: 'Exit lights', load: 2 }, { name: 'Extractor', load: 3 },
   { name: 'Test bench', load: 4 }, { name: 'Display', load: 2 }
@@ -176,7 +179,7 @@ export const CONTRACTS = Object.freeze([
     instructions: 'Collect the porcelain at South Plaza. Take the passage to the arcade, then go around the depot block to deliver. Sprinting permanently wears the packing. Walk to preserve it and finish before the timer runs out.' },
   { title: 'Workshop service dispatch', start: { x: -44, z: -53 }, stops: [WAREHOUSE, WORKSHOP], time: 38,
     shuttleLegs: Object.freeze([1]), workshopService: true,
-    instructions: 'Collect the service kit at West Warehouse. Walk or take the shuttle to East Workshop. Complete both panel checks before handing over the kit. The delivery timer pauses while the panel is open.' }
+    instructions: 'Collect the service kit at West Warehouse. Walk or take the shuttle to East Workshop. Complete both panel checks in the covered service bay, then return to the entrance to hand over the kit. The timer pauses while the panel is open.' }
 ].map(route => Object.freeze({ ...route, start: Object.freeze(route.start), stops: Object.freeze(route.stops) })));
 
 export function createDistrictRun(contract = 0) {
@@ -201,7 +204,10 @@ export function createDistrictRun(contract = 0) {
 }
 
 export function districtTarget(run) {
-  return run.mission === 'roam' ? undefined : run.route.stops[run.stop];
+  if (run.mission === 'roam') return undefined;
+  const stop = run.route.stops[run.stop];
+  if (run.mission === 'deliver' && stop === WORKSHOP && run.route.workshopService && run.servicePanel?.step !== 2) return WORKSHOP_SERVICE_POINT;
+  return stop;
 }
 
 export function exploreDistrict(run) {
@@ -236,7 +242,7 @@ export function districtShuttleRoutes(run) {
   return SHUTTLE_ROUTES
     .filter(route => route[0] === stop || route.at(-1) === stop)
     .map(route => route[0] === stop ? route.slice(1) : route.slice(0, -1).reverse())
-    .filter(route => !carrying || route.at(-1) === districtTarget(run));
+    .filter(route => !carrying || route.at(-1) === run.route.stops[run.stop]);
 }
 
 export function districtShuttleClearance(run, next, distance) {
@@ -616,7 +622,7 @@ export function districtDeliveryAction(run) {
   const target = districtTarget(run);
   if (Math.hypot(run.x - target.x, run.z - target.z) > INTERACTION_DISTANCE) return false;
   if (run.mission === 'collect') return 'Pick up';
-  if (run.route.workshopService && target === WORKSHOP && run.servicePanel?.step !== 2) return 'Service panel';
+  if (target === WORKSHOP_SERVICE_POINT) return insideWorkshopBay(run) && 'Service panel';
   return run.stop === run.route.stops.length - 1 ? 'Deliver' : 'Check in';
 }
 
