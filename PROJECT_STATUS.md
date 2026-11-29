@@ -2,6 +2,10 @@
 
 ## Adigun City free roam
 
+The park paths now use a staggered stone paving texture with individual
+joints and color variation. A 960 × 540 Chrome frame was inspected at
+street level. Park Service finished in 27.7 seconds without page errors.
+
 Park lawns now use a single instanced grass mesh with varied blade
 height and color. Grass stays clear of paths and raised beds. The lawns
 and paths receive shadows. All 18 district tests passed. An inspected

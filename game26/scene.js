@@ -439,12 +439,41 @@ function addParkGrass(scene, block, pathX, pathZ) {
   scene.add(grass);
 }
 
+function parkPavingMap() {
+  const tile = document.createElement('canvas');
+  tile.width = tile.height = 256;
+  const ink = tile.getContext('2d');
+  const surface = ink.createImageData(tile.width, tile.height);
+  let seed = 7231;
+  const shades = [174, 179, 169, 182, 176, 172, 185, 175];
+  for (let y = 0; y < tile.height; y++) for (let x = 0; x < tile.width; x++) {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    const row = y >> 6;
+    const brickX = (x + (row % 2) * 64) % 256;
+    const edge = Math.min(y % 64, brickX % 128);
+    const shade = (edge < 2 ? 129 : edge < 4 ? 155 : shades[row * 2 + (brickX >> 7)]) + (seed >>> 28);
+    surface.data.set([shade + 12, shade + 5, shade - 7, 255], (y * tile.width + x) * 4);
+  }
+  ink.putImageData(surface, 0, 0);
+  const texture = new THREE.CanvasTexture(tile);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  texture.anisotropy = 4;
+  return texture;
+}
+
 function addPark(scene, block) {
   const width = block.x1 - block.x0, length = block.z1 - block.z0;
   const x = (block.x0 + block.x1) / 2, z = (block.z0 + block.z1) / 2;
   box(scene, [width, .12, length], [x, .05, z], '#65744e', { roughness: 1 }).receiveShadow = true;
-  box(scene, [4.7, .03, length], [x, .122, z], '#b7aa8f', { roughness: .94 }).receiveShadow = true;
-  box(scene, [width, .034, 3.6], [x, .125, z - 10], '#b7aa8f', { roughness: .94 }).receiveShadow = true;
+  const paving = parkPavingMap();
+  const crossPaving = paving.clone();
+  paving.repeat.set(4.7 / 1.44, length / .96);
+  paving.offset.x = (x - 2.35 - block.x0) / 1.44;
+  crossPaving.repeat.set(width / 1.44, 3.6 / .96);
+  crossPaving.offset.y = (block.z1 - (z - 10 + 1.8)) / .96;
+  box(scene, [4.7, .03, length], [x, .122, z], '#fffaf1', { map: paving, roughness: .94 }).receiveShadow = true;
+  box(scene, [width, .034, 3.6], [x, .125, z - 10], '#fffaf1', { map: crossPaving, roughness: .94 }).receiveShadow = true;
   addParkGrass(scene, block, x, z - 10);
   for (const [index, bed] of PARK_BEDS.entries()) {
     cylinder(scene, bed.radius, .37, [bed.x, .29, bed.z], '#a69880', { roughness: 1 });
