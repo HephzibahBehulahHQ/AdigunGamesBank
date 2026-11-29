@@ -1,5 +1,14 @@
 # Adigun Game Bank — current project status
 
+## Adigun City avenue entrances
+
+Avenue-facing blocks now have modeled double-door entrance facades
+with glazing, handles, transoms, canopies and thresholds. Ground-floor
+window batches leave room for the doorways. Inspected the west avenue
+entrance at 960 × 540 in Chrome WebGL2 with no page errors. All 43
+district tests and the static build passed. The doors are facade
+details. Interior access and native 16K performance are NOT TESTED.
+
 ## Adigun City Workshop service task
 
 A technician in reflective workwear now staffs the service bay. The

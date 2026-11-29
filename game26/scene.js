@@ -99,6 +99,25 @@ function buildBlock(scene, block, index, masonry, glass, occupiedGlass) {
   frames.castShadow = true;
   frames.receiveShadow = true;
   const dummy = new THREE.Object3D();
+  const entranceSide = block.z1 === -13 ? 1 : block.z0 === 13 ? -1 : 0;
+  const entranceColumn = Math.floor(width / 7);
+  if (entranceSide) {
+    const entranceX = block.x0 + 2 + entranceColumn * 3.5;
+    const entranceZ = entranceSide > 0 ? block.z1 : block.z0;
+    const at = (height, offset) => [entranceX, height, entranceZ + entranceSide * offset];
+    const frame = '#414b4c';
+    box(scene, [2.18, 2.54, .11], at(1.38, .055), frame, { metalness: .35 });
+    for (const side of [-1, 1]) {
+      const [doorX, doorY, doorZ] = at(1.17, .12);
+      box(scene, [.94, 2.05, .05], [doorX + side * .51, doorY, doorZ],
+        '#395461', { roughness: .28, metalness: .32 });
+      box(scene, [.045, .31, .045], [doorX + side * .11, 1.02, doorZ + entranceSide * .045],
+        '#a7aaa0', { metalness: .65 });
+    }
+    box(scene, [1.96, .18, .05], at(2.43, .12), '#7c9298', { roughness: .35, metalness: .38 });
+    box(scene, [2.48, .11, .72], at(2.67, .34), frame, { metalness: .4 });
+    box(scene, [2.24, .045, .42], at(.13, .18), '#827e70', { roughness: .94 });
+  }
   let instance = 0;
   const addWindow = floor => {
     frames.setMatrixAt(instance, dummy.matrix);
@@ -112,6 +131,7 @@ function buildBlock(scene, block, index, masonry, glass, occupiedGlass) {
     for (const side of [-1, 1]) {
       dummy.rotation.y = 0;
       for (let column = 0; column < Math.floor(width / 3.5); column++) {
+        if (floor === 0 && side === entranceSide && column === entranceColumn) continue;
         dummy.position.set(block.x0 + 2 + column * 3.5, y, z + side * (depth / 2 + .02));
         dummy.updateMatrix();
         addWindow(floor);
@@ -124,6 +144,7 @@ function buildBlock(scene, block, index, masonry, glass, occupiedGlass) {
       }
     }
   }
+  frames.count = instance;
   scene.add(windows, occupied, frames);
 }
 
