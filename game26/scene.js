@@ -28,7 +28,29 @@ function masonryTexture() {
   return texture;
 }
 
-function buildBlock(scene, block, index, masonry) {
+function windowTexture() {
+  const image = document.createElement('canvas');
+  image.width = 192;
+  image.height = 120;
+  const ink = image.getContext('2d');
+  const glass = ink.createLinearGradient(0, 0, 12, 120);
+  glass.addColorStop(0, '#c5d6db');
+  glass.addColorStop(.47, '#859da6');
+  glass.addColorStop(1, '#526672');
+  ink.fillStyle = glass;
+  ink.fillRect(0, 0, 192, 120);
+  ink.fillStyle = '#465761';
+  ink.fillRect(0, 86, 192, 5);
+  ink.fillRect(94, 0, 4, 120);
+  ink.fillStyle = '#657882';
+  ink.fillRect(7, 7, 48, 3);
+  ink.fillRect(140, 7, 42, 3);
+  const texture = new THREE.CanvasTexture(image);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
+
+function buildBlock(scene, block, index, masonry, glass, occupiedGlass) {
   const width = block.x1 - block.x0, depth = block.z1 - block.z0;
   const x = (block.x0 + block.x1) / 2, z = (block.z0 + block.z1) / 2;
   const height = 8 + index % 3 * 3;
@@ -45,9 +67,11 @@ function buildBlock(scene, block, index, masonry) {
   box(scene, [width, .28, depth], [x, height + .14, z], '#48505a');
   box(scene, [width + .12, .16, depth + .12], [x, 1.9, z], '#5a5e5d');
 
-  const windows = new THREE.InstancedMesh(new THREE.BoxGeometry(1.7, 1.05, .04),
-    new THREE.MeshStandardMaterial({ color: '#3a6070', metalness: .45, roughness: .32 }),
-    (Math.floor(width / 3.5) + Math.floor(depth / 3.5)) * 2 * Math.floor(height / 2.8));
+  const pane = new THREE.BoxGeometry(1.7, 1.05, .04);
+  const count = (Math.floor(width / 3.5) + Math.floor(depth / 3.5)) * 2 * Math.floor(height / 2.8);
+  const windows = new THREE.InstancedMesh(pane, glass, count);
+  const occupied = new THREE.InstancedMesh(pane, occupiedGlass, count);
+  windows.count = occupied.count = 0;
   const outer = new THREE.Shape().moveTo(-.94, -.62).lineTo(.94, -.62)
     .lineTo(.94, .62).lineTo(-.94, .62).closePath();
   outer.holes.push(new THREE.Path().moveTo(-.79, -.47).lineTo(-.79, .47)
@@ -55,11 +79,18 @@ function buildBlock(scene, block, index, masonry) {
   const frameGeometry = new THREE.ExtrudeGeometry(outer, { depth: .12, bevelEnabled: false });
   frameGeometry.translate(0, 0, -.06);
   const frames = new THREE.InstancedMesh(frameGeometry,
-    new THREE.MeshStandardMaterial({ color: '#999b92', roughness: .72 }), windows.count);
+    new THREE.MeshStandardMaterial({ color: '#999b92', roughness: .72 }), count);
   frames.castShadow = true;
   frames.receiveShadow = true;
   const dummy = new THREE.Object3D();
   let instance = 0;
+  const addWindow = floor => {
+    frames.setMatrixAt(instance, dummy.matrix);
+    const batch = floor > 0 && ((Math.imul(instance + 1, 2654435761) + index * 65537) >>> 27) % 5 === 0
+      ? occupied : windows;
+    batch.setMatrixAt(batch.count++, dummy.matrix);
+    instance++;
+  };
   for (let floor = 0; floor < Math.floor(height / 2.8); floor++) {
     const y = 1.3 + floor * 2.8;
     for (const side of [-1, 1]) {
@@ -67,18 +98,17 @@ function buildBlock(scene, block, index, masonry) {
       for (let column = 0; column < Math.floor(width / 3.5); column++) {
         dummy.position.set(block.x0 + 2 + column * 3.5, y, z + side * (depth / 2 + .02));
         dummy.updateMatrix();
-        windows.setMatrixAt(instance++, dummy.matrix);
+        addWindow(floor);
       }
       dummy.rotation.y = Math.PI / 2;
       for (let column = 0; column < Math.floor(depth / 3.5); column++) {
         dummy.position.set(x + side * (width / 2 + .02), y, block.z0 + 2 + column * 3.5);
         dummy.updateMatrix();
-        windows.setMatrixAt(instance++, dummy.matrix);
+        addWindow(floor);
       }
     }
   }
-  frames.instanceMatrix.copy(windows.instanceMatrix);
-  scene.add(windows, frames);
+  scene.add(windows, occupied, frames);
 }
 
 function crossingSignMap() {
@@ -835,6 +865,12 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   const { sky, uniforms: skyColors } = districtSky(scene, stage.light);
   const asphalt = asphaltMap();
   const masonry = masonryTexture();
+  const windowMap = windowTexture();
+  const glass = material('#416776', { map: windowMap, metalness: .37, roughness: .38 });
+  const occupiedGlass = glass.clone();
+  occupiedGlass.emissive.set('#ffb971');
+  occupiedGlass.emissiveMap = windowMap;
+  occupiedGlass.emissiveIntensity = 0;
   const ground = box(scene, [480, .35, 480], [0, -.185, 0], '#b4b9b7', { map: asphalt, roughness: .98 });
   ground.receiveShadow = true;
   addDistrictHills(scene);
@@ -857,7 +893,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     const pavement = box(scene, [width + 2, .11, length + 2],
       [(block.x0 + block.x1) / 2, .047, (block.z0 + block.z1) / 2], '#aaa69b', { roughness: .95 });
     pavement.receiveShadow = true;
-    buildBlock(scene, block, index, masonry);
+    buildBlock(scene, block, index, masonry, glass, occupiedGlass);
   });
   const { x: arcadeX, z: arcadeZ } = ARCADE;
   box(scene, [31.4, .08, 7], [arcadeX, -.015, arcadeZ], '#8c8679', { roughness: .96 });
@@ -952,6 +988,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   function setLighting(mode) {
     nextShadowUpdate = 0;
     dusk = mode === 'dusk';
+    occupiedGlass.emissiveIntensity = dusk ? 1.2 : 0;
     scene.background.set(dusk ? '#554e6e' : '#91aebd');
     scene.fog.color.copy(scene.background);
     ambient.color.set(dusk ? '#adc5ec' : '#d9eeff');
@@ -1066,6 +1103,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     stage.dispose();
     asphalt.dispose();
     masonry.dispose();
+    windowMap.dispose();
     crossingSigns.dispose();
     speedometer.dispose();
     for (const sign of signs) sign.dispose();

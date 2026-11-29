@@ -289,6 +289,11 @@ buffer size only for this setup. Sustained interactive 16K remains open.
 
 ## Adigun City free roam
 
+Building windows now show pane divisions and reflected sky tones by day.
+Some upper-floor windows glow from within at dusk. The panes are grouped
+in instanced batches and add no point lights. Chrome captures confirmed
+both appearances without WebGL errors. Build and 26 district tests passed.
+
 The shuttle now stops short of cars that cross its path. Clearance uses
 the current car footprint and a short motion forecast. A regression
 verified blocking, a clear parallel lane, and movement after the car
