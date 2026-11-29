@@ -2,8 +2,12 @@
 
 ## Adigun City Northbound Glassware
 
+The HUD speaker button now controls delivery sounds. Chrome touch at
+320 × 568 verified no telemetry overlap, a saved muted state after
+reload, and zero oscillators on a muted check-in. Build and 21 tests passed.
+
 Pickup, check-in and delivery now play distinct original audio cues.
-The Help checkbox saves the player's sound preference. Chrome touch
+The game saves the player's sound preference. Chrome touch
 completed Northbound Glassware in 29.1 seconds and verified the expected
 Web Audio oscillator sequence for all three actions. The static build
 and all 21 district tests passed. Speaker output was not measured.

@@ -9,7 +9,8 @@ const offer = byId('offer');
 const offerContract = byId('offer-contract');
 const lighting = byId('lighting');
 const quality = byId('quality');
-const audioEnabled = byId('delivery-audio');
+const audioButton = byId('delivery-audio');
+let deliverySound = true;
 const map = byId('district-map');
 const sprintButton = byId('sprint');
 const pressed = new Set();
@@ -165,13 +166,13 @@ function showText(id, value) {
 
 let deliveryAudio;
 function playDeliveryCue(action) {
-  if (!audioEnabled.checked || !globalThis.AudioContext) return;
+  if (!deliverySound || !globalThis.AudioContext) return;
   try {
     deliveryAudio ??= new AudioContext();
     const context = deliveryAudio;
     const cues = { 'Pick up': [330], 'Check in': [330, 440], Deliver: [440, 554, 659] };
     const play = () => {
-      if (!audioEnabled.checked) return;
+      if (!deliverySound) return;
       for (const [index, frequency] of cues[action].entries()) {
         const start = context.currentTime + index * .07;
         const oscillator = context.createOscillator();
@@ -466,9 +467,16 @@ function graphicsUnavailable() {
 canvas.addEventListener('stage-lost', graphicsUnavailable);
 let graphics;
 try { graphics = JSON.parse(localStorage.getItem(graphicsKey)); } catch {}
-try { audioEnabled.checked = localStorage.getItem(audioKey) !== 'off'; } catch {}
-audioEnabled.addEventListener('change', () => {
-  try { localStorage.setItem(audioKey, audioEnabled.checked ? 'on' : 'off'); } catch {}
+try { deliverySound = localStorage.getItem(audioKey) !== 'off'; } catch {}
+function renderAudioButton() {
+  audioButton.setAttribute('aria-pressed', String(deliverySound));
+  audioButton.textContent = deliverySound ? '🔊' : '🔇';
+}
+renderAudioButton();
+audioButton.addEventListener('click', () => {
+  deliverySound = !deliverySound;
+  renderAudioButton();
+  try { localStorage.setItem(audioKey, deliverySound ? 'on' : 'off'); } catch {}
 });
 lighting.value = graphics?.lighting === 'dusk' ? 'dusk' : 'day';
 try {
