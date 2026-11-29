@@ -265,7 +265,8 @@ export function createHarvestScene(canvas) {
     if (moved) {
       cancelAnimationFrame(walkFrame);
       walkFrame = 0;
-      destination.set(x + 2.55, .05, z + 1.5);
+      const fieldRow = state.place !== 'home' && state.place !== 'well';
+      destination.set(x + (fieldRow ? 2.84 : 2.55), .05, z + (fieldRow ? .43 : 1.5));
       const start = ruth.root.position.clone();
       const walking = lastState?.stage === state.stage && state.turn === lastState.turn + 1;
       if (walking) ruth.root.rotation.y = Math.atan2(destination.x - start.x, destination.z - start.z);
@@ -295,7 +296,7 @@ export function createHarvestScene(canvas) {
     if (canvas.width !== w || canvas.height !== h) renderer.setSize(w, h, false);
     const gl = renderer.getContext();
     canvas.dataset.resolution = `${gl.drawingBufferWidth}x${gl.drawingBufferHeight}`;
-    fitStudioCamera(camera, canvas, { verticalFov: 51, minimumAspect: .69 });
+    fitStudioCamera(camera, canvas, { verticalFov: 49, minimumAspect: .69 });
     const plan = HARVESTS[state.stage];
     const { bundle } = plan;
     const remaining = bundle && state.turn >= bundle.turn ? Math.min(bundle.grain, state.grain[bundle.place]) : 0;
@@ -304,13 +305,14 @@ export function createHarvestScene(canvas) {
       heads.count = state.turn < plan.ripe[id] ? 80 : looseGrain * 6;
     }
     bundles.forEach((sheaf, index) => { sheaf.visible = index < remaining; });
-    marker.position.set(x, .143, z + 1.48);
+    marker.position.set(destination.x, .05, destination.z);
     ruth.fill.visible = state.basket > 0;
     ruth.fill.position.y = .81 + .095 * state.basket / plan.basket;
     light.intensity = 3.2 - 1.75 * state.turn / plan.turns;
     stage.render();
     return Object.fromEntries(Object.entries(sites).map(([id, [siteX, siteZ]]) => {
-      point.set(siteX, .55, siteZ + 1.85).project(camera);
+      const row = id !== 'home' && id !== 'well';
+      point.set(siteX, .55, siteZ + (row ? 2.82 : 1.85)).project(camera);
       return [id, { x: (point.x + 1) * 50, y: (1 - point.y) * 50 }];
     }));
   }

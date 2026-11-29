@@ -2,6 +2,11 @@
 
 ## Ruth at the Harvest progression
 
+Ruth now stands at the edge of each field row, with the location marker
+at her feet and the row button offset from her pose. The camera moves
+slightly closer. The 320 × 568 frame was inspected, all five location
+buttons stayed inside the viewport, and all four touch harvests passed.
+
 Ruth now bends and reaches when she gathers grain. The gesture waits
 for walking to finish and is skipped in reduced-motion mode. All five
 engine tests passed. Chrome at 320 × 568 verified the bend and return
