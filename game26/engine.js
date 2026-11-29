@@ -84,6 +84,12 @@ export function nearbyLandmark(run) {
   return LANDMARKS.find(({ x, z }) => Math.hypot(run.x - x, run.z - z) <= INTERACTION_DISTANCE);
 }
 
+export function nearbyContract(run, unlocked) {
+  const landmark = nearbyLandmark(run);
+  if (!landmark) return -1;
+  return CONTRACTS.findIndex((route, index) => index <= unlocked && route.stops[0] === landmark);
+}
+
 export function acceptDistrictContract(run, contract) {
   const route = CONTRACTS[contract];
   if (!['roam', 'delivered'].includes(run.mission) || !Number.isInteger(contract) || !route) return false;

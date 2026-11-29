@@ -1,10 +1,21 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { acceptDistrictContract, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, createDistrictRun, CROSSINGS, DEPOT, DISTRICT, districtTarget, exploreDistrict, interactInDistrict, moveInDistrict, PARK, WORKSHOP } from '../game26/engine.js';
+import { acceptDistrictContract, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, createDistrictRun, CROSSINGS, DEPOT, DISTRICT, districtTarget, exploreDistrict, interactInDistrict, moveInDistrict, nearbyContract, PARK, WORKSHOP } from '../game26/engine.js';
 
 function move(run, x, z, frames) {
   for (let frame = 0; frame < frames; frame++) moveInDistrict(run, { x, z, sprint: true }, .25);
 }
+
+test('a street offer appears only at an unlocked pickup during free roam', () => {
+  const run = createDistrictRun(3);
+  Object.assign(run, { x: ARCADE.x, z: ARCADE.z });
+  assert.equal(nearbyContract(run, 3), -1);
+  exploreDistrict(run);
+  assert.equal(nearbyContract(run, 2), -1);
+  assert.equal(nearbyContract(run, 3), 3);
+  run.x += 2.1;
+  assert.equal(nearbyContract(run, 3), -1);
+});
 
 test('arcade pedestrians follow their own lanes and yield to the player', () => {
   const run = createDistrictRun(3);

@@ -1,10 +1,11 @@
-import { acceptDistrictContract, CONTRACTS, createDistrictRun, CROSSINGS, DISTRICT, districtTarget, exploreDistrict, interactInDistrict, LANDMARKS, moveInDistrict, nearbyLandmark, PARK_BEDS } from './engine.js';
+import { acceptDistrictContract, CONTRACTS, createDistrictRun, CROSSINGS, DISTRICT, districtTarget, exploreDistrict, interactInDistrict, LANDMARKS, moveInDistrict, nearbyContract, nearbyLandmark, PARK_BEDS } from './engine.js';
 import { createDistrictScene } from './scene.js';
 
 const byId = id => document.getElementById(id);
 const canvas = byId('district');
 const help = byId('help');
 const result = byId('result');
+const offer = byId('offer');
 const map = byId('district-map');
 const sprintButton = byId('sprint');
 const pressed = new Set();
@@ -39,6 +40,7 @@ let run = createDistrictRun(contract);
 let yaw = 0, dragging = null, dragX = 0, sprint = false, previousTime;
 let lastTrafficDraw = 0;
 let scene;
+const modalOpen = () => help.open || result.open || map.open || offer.open;
 
 function renderHud() {
   const delivering = run.mission === 'deliver';
@@ -46,7 +48,9 @@ function renderHud() {
   const target = delivery ?? run.waypoint;
   byId('bearing').hidden = byId('distance').hidden = !target;
   byId('clock').hidden = !delivering;
-  byId('interact').hidden = !delivery;
+  const localOffer = nearbyContract(run, unlocked) >= 0;
+  byId('interact').hidden = !delivery && !localOffer;
+  showText('interact', localOffer ? 'Contract' : 'Interact');
   if (!target) {
     showText('objective', 'Free roam');
     return;
@@ -65,7 +69,17 @@ function showText(id, value) {
 }
 
 function interact() {
-  if (!scene || help.open || result.open || map.open || !interactInDistrict(run)) return;
+  if (!scene || modalOpen()) return;
+  const local = nearbyContract(run, unlocked);
+  if (local >= 0) {
+    pressed.clear();
+    showText('offer-title', CONTRACTS[local].title);
+    showText('offer-brief', CONTRACTS[local].instructions);
+    offer.returnValue = '';
+    offer.showModal();
+    return;
+  }
+  if (!interactInDistrict(run)) return;
   renderHud();
   if (run.mission === 'delivered') conclude('Delivery complete');
   else scene.draw(run, yaw);
@@ -182,7 +196,7 @@ function frame(time) {
   if (!scene) return;
   const elapsed = previousTime === undefined ? 0 : (time - previousTime) / 1000;
   previousTime = time;
-  if (!document.hidden && !help.open && !result.open && !map.open) {
+  if (!document.hidden && !modalOpen()) {
     const forward = Number(pressed.has('w')) - Number(pressed.has('s'));
     const right = Number(pressed.has('d')) - Number(pressed.has('a'));
     const turn = Number(pressed.has('e')) - Number(pressed.has('q'));
@@ -223,7 +237,7 @@ try {
 
 addEventListener('keydown', event => {
   const key = event.key.toLowerCase();
-  if (!keys.has(key) || help.open || result.open || map.open || event.ctrlKey || event.altKey || event.metaKey) return;
+  if (!keys.has(key) || modalOpen() || event.ctrlKey || event.altKey || event.metaKey) return;
   event.preventDefault();
   if (key === 'f') {
     if (!event.repeat) interact();
@@ -329,6 +343,10 @@ result.addEventListener('close', () => {
   }
   if (result.returnValue === 'next') startContract(contract + 1);
   else restartContract(contract);
+});
+offer.addEventListener('close', () => {
+  const local = nearbyContract(run, unlocked);
+  if (offer.returnValue === 'accept' && local >= 0) startContract(local);
 });
 renderHud();
 scene?.draw(run, yaw);

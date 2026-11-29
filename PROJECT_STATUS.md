@@ -2,6 +2,13 @@
 
 ## Adigun City free roam
 
+Unlocked contracts can now be accepted from their pickup locations
+during Free roam. The street offer pauses play and acceptance keeps
+the player in place. The delivery timer starts at pickup. All 17
+district tests passed. Chrome at 320 × 568 verified that the Depot
+offer could be opened, declined, accepted and picked up without
+page scrolling or an early timer.
+
 Vehicle headlights now illuminate the road ahead at dusk, with
 the beam attached to each car's position and heading. All 16
 district tests passed. Chrome rendered and inspected a 960 × 540
