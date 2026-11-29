@@ -21,8 +21,12 @@ camera threshold and restores the original 7,748-triangle head for
 close views. The scalp follows the selected mesh and the thresholds
 avoid frequent switches. All 48 football tests passed, including
 head geometry switching. The static build and Chrome roster and
-keeper catch renders passed. Native 16K timing remains pending for
-this change.
+keeper catch renders passed. After merging the deployed stadium
+changes into the draft at `13211cc`, a 12-second visible sample on
+Intel Arc 140T with ANGLE D3D11 held 15,360 × 8,640 and 1,006 draw
+calls per frame. GPU median/p95 was 50.7/280.1 ms and callback
+p95 was 450.1 ms, with zero errors or context losses. This sample
+does not establish a speed gain. Sustained 16K remains unverified.
 
 The skinned limbs now use 20 radial segments instead of 32. Across
 22 starting players, the limb meshes drop from 37,752 to 24,024
