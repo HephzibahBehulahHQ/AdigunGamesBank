@@ -2,6 +2,12 @@
 
 ## Adigun City delivery timing
 
+At `cf0c89c`, a loopback native 16K dusk trial used tighter conservative
+bounding spheres around spotlight beams. The first pair reduced GPU
+p95 from 870.8 to 186.4 ms, while the reversed pair raised it from
+339.1 to 473.4 ms. GPU median rose in both pairs. The timed relay still
+expired before Workshop. The existing renderer was retained.
+
 Shuttle travel now catches up after long frames using collision-checked
 steps of at most 50 ms, simulating up to one second per frame. In Chrome,
 a shuttle cruising at 10 m/s advanced 6.50 m across an induced 650 ms
