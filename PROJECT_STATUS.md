@@ -1,5 +1,19 @@
 # Adigun Game Bank — current project status
 
+## World Football advantage release
+
+[PR #61](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/pull/61)
+merged at `8885131074dc4c58950b3a349be57ad328e5de60` after
+[candidate verification](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46273897562).
+The static
+build and full JavaScript suite passed with 282 passes and one skip.
+A 390 × 844 Chrome fixture verified the advantage notice, a touch shot
+that uses it, and a quick turnover that recalls a free kick to the
+original foul spot. No page errors or scrolling occurred.
+[Main verification](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46275369242)
+is running. The draft incorporates the merge without changes to its
+advantage implementation. Publication is pending.
+
 ## World Football ball roll and cameras
 
 [PR #58](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/pull/58)
