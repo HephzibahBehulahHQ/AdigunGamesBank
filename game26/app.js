@@ -115,13 +115,24 @@ function walkingLength(route) {
   return route.slice(1).reduce((total, point, index) => total + distanceBetween(point, route[index]), 0);
 }
 
+function distanceFromSegment(point, from, to) {
+  const dx = to.x - from.x, dz = to.z - from.z;
+  const lengthSquared = dx * dx + dz * dz;
+  if (!lengthSquared) return distanceBetween(point, from);
+  const fraction = Math.max(0, Math.min(1, ((point.x - from.x) * dx + (point.z - from.z) * dz) / lengthSquared));
+  return Math.hypot(point.x - from.x - fraction * dx, point.z - from.z - fraction * dz);
+}
+
 function streetCue(target) {
   if (distanceBetween(run, target) <= 2) return { to: target, remaining: 0 };
   if (navigation?.run !== run || navigation.target !== target ||
-      distanceBetween(run, navigation.from) + distanceBetween(run, navigation.to) >
-        distanceBetween(navigation.from, navigation.to) + 1.25) {
+      distanceFromSegment(run, navigation.from, navigation.to) > 1.25) {
     const origin = { x: run.x, z: run.z };
-    const points = districtWalkingRoute(origin, target).slice(1);
+    const path = districtWalkingRoute(origin, target);
+    const points = path.slice(1).filter((point, index) => {
+      const previous = path[index], next = path[index + 2];
+      return !next || distanceFromSegment(point, previous, next) > .0001;
+    });
     const remaining = walkingLength(points);
     navigation = { run, target, from: origin, to: points.shift() ?? target, points, remaining };
   }

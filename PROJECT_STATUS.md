@@ -35,6 +35,11 @@ dialog, screen-reader play or production deployment.
 
 ## Adigun City West Warehouse
 
+The HUD walking cue consolidates straight grid segments and checks true
+lateral deviation before rerouting. Chrome verified one cue for the
+straight Clinic route, a reroute after stepping sideways, and the map
+distance text. The build and all 27 tests passed.
+
 The walking planner processes integer A* scores in buckets instead of
 scanning every pending node. In alternating Node runs, 420 routes across
 all ordered landmark pairs took 405–408 ms before and 258–279 ms after.
