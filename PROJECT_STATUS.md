@@ -20,6 +20,10 @@ loopback trial with the original slab. The inspected 1280 × 720 preview
 showed intact pitch lines, runoff and shadows. Both runs reported zero
 WebGL errors and no context loss. The perimeter's animation-frame p95
 was 131.9 ms, so sustained 16K performance remains unverified.
+Repeating the 12-second comparison in reverse order without screenshot
+capture yielded 48.2/90.5 ms GPU median/p95 for the slab and 30.9/44.7 ms
+for the perimeter. The perimeter kept the same native buffer and reported
+zero WebGL errors or context loss. Its animation-frame p95 was 172.3 ms.
 
 On 2026-11-29, four eight-second international kickoff samples on Windows
 Chrome and Intel Arc 140T (ANGLE D3D11) compared PCF shadows on, off, off,
