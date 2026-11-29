@@ -187,6 +187,52 @@ function showText(id, value) {
 
 let deliveryAudio;
 let shuttleAudio;
+let footstepBuffer;
+let strideTravel = 0;
+
+function enableFootsteps() {
+  if (!deliverySound || !globalThis.AudioContext) return;
+  try {
+    deliveryAudio ??= new AudioContext();
+    if (deliveryAudio.state !== 'running') deliveryAudio.resume().catch(() => {});
+  } catch {}
+}
+
+function updateFootsteps(travel, seconds) {
+  if (!deliverySound || deliveryAudio?.state !== 'running') {
+    strideTravel = 0;
+    return;
+  }
+  const stride = travel > Math.min(seconds, .25) * 4.5 ? 1.55 : 1.25;
+  strideTravel += travel;
+  if (!travel || strideTravel < stride) return;
+  strideTravel %= stride;
+  const context = deliveryAudio;
+  if (!footstepBuffer) {
+    footstepBuffer = context.createBuffer(1, Math.round(context.sampleRate * .13), context.sampleRate);
+    const samples = footstepBuffer.getChannelData(0);
+    let noise = 0, seed = 3197;
+    for (let index = 0; index < samples.length; index++) {
+      const t = index / context.sampleRate;
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      noise += ((seed / 2147483648 - 1) - noise) * .24;
+      samples[index] = (noise * .65 + Math.sin(t * 2 * Math.PI * 88) * Math.exp(-t * 34) * .35)
+        * Math.min(1, t * 220) * Math.exp(-t * 25);
+    }
+  }
+  const park = DISTRICT.blocks.some(block => block.park &&
+    run.x >= block.x0 && run.x <= block.x1 && run.z >= block.z0 && run.z <= block.z1);
+  const footstep = context.createBufferSource();
+  footstep.buffer = footstepBuffer;
+  const filter = context.createBiquadFilter();
+  filter.type = 'lowpass';
+  filter.frequency.value = park ? 620 : 1450;
+  const gain = context.createGain();
+  gain.gain.value = park ? .085 : .12;
+  footstep.connect(filter).connect(gain).connect(context.destination);
+  footstep.onended = () => { footstep.disconnect(); filter.disconnect(); gain.disconnect(); };
+  footstep.start();
+}
 
 function syncShuttleSound() {
   if (!ride || !deliverySound || document.hidden || !scene || reducedMotion.matches) {
@@ -553,11 +599,13 @@ function frame(time) {
     pitch = clampPitch(pitch + tilt * Math.min(elapsed, .25) * 1.4);
     const previousStop = run.stop;
     const wasInspecting = Boolean(run.inspection);
+    const previousX = run.x, previousZ = run.z;
     moveInDistrict(run, {
       x: forward * Math.sin(yaw) - right * Math.cos(yaw),
       z: forward * Math.cos(yaw) + right * Math.sin(yaw),
       sprint: sprint || pressed.has('shift')
     }, elapsed);
+    updateFootsteps(Math.hypot(run.x - previousX, run.z - previousZ), elapsed);
     if (run.stop > previousStop) {
       playDeliveryCue('Check in');
       showText('delivery-announcement', `Inspection complete. Next stop: ${districtTarget(run).name}.`);
@@ -639,6 +687,7 @@ canvas.addEventListener('webglcontextrestored', initializeScene);
 addEventListener('keydown', event => {
   const key = event.key.toLowerCase();
   if (!keys.has(key) || modalOpen() || ride || event.ctrlKey || event.altKey || event.metaKey) return;
+  if (!event.repeat && 'wasd'.includes(key)) enableFootsteps();
   event.preventDefault();
   if (key === 'f') {
     if (!event.repeat) interact();
@@ -660,6 +709,7 @@ document.addEventListener('visibilitychange', () => {
 for (const button of document.querySelectorAll('[data-move]')) {
   const key = button.dataset.move;
   button.addEventListener('pointerdown', event => {
+    enableFootsteps();
     button.setPointerCapture(event.pointerId);
     pressed.add(key);
   });

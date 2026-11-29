@@ -338,6 +338,12 @@ buffer size only for this setup. Sustained interactive 16K remains open.
 
 ## Adigun City free roam
 
+Footsteps now play from actual distance walked and use a softer filter
+in the park. The original generated sound shares the HUD mute control.
+Chrome verified separate street and park audio events, silence when
+stationary, and no steps after muting. Physical audio was not measured.
+The static build and all 27 district tests passed.
+
 Each traffic car now batches its four tires, rims, hubs and rotating
 spokes by part. Chrome matched viewpoints measured 586 → 541 calls at
 the avenue crossing and 834 → 741 along the avenue. The dusk headlamp
