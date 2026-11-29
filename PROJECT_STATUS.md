@@ -7,7 +7,11 @@ park and carry the glassware on foot to the clinic within 29 seconds.
 Sprint input is capped at walking pace after pickup and the sprint
 button is disabled while the cargo is carried. All 19 district tests
 passed. Chrome at 680 × 420 completed the route with keyboard controls
-in 23.3 seconds using the unlocked contract fixture.
+in 23.3 seconds. In the progression check, the fixture unlocked only
+Arcade Dispatch. Completing Arcade Dispatch in 37.3 seconds unlocked
+Clinic Glassware, the next button selected it, and the unlock persisted
+through reload. Clinic Glassware then finished with no page scroll or
+browser errors.
 
 Free roam now saves position, facing direction and waypoint in browser
 storage. Reload resumes exploration. Starting a contract clears the
