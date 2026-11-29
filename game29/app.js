@@ -73,8 +73,9 @@ function render() {
   byId('bank').textContent = `${state.bank}/${plan.goal}`;
   for (const [id, { button, badge }] of Object.entries(buttons)) {
     const readyIn = plan.ripe[id] - state.turn;
+    const bundleIn = plan.bundle?.place === id ? plan.bundle.turn - state.turn : 0;
     badge.textContent = id in state.grain
-      ? readyIn > 0 ? `Clears in ${readyIn}` : `${state.grain[id]} grain`
+      ? readyIn > 0 ? `Clears in ${readyIn}` : bundleIn > 0 ? `${state.grain[id]} · +${plan.bundle.grain} in ${bundleIn}` : `${state.grain[id]} grain`
       : id === 'well' && waitForWell ? `Queue · ${waitForWell}` : '';
     if (state.place === id) button.setAttribute('aria-current', 'location');
     else button.removeAttribute('aria-current');
@@ -83,6 +84,9 @@ function render() {
   for (const action of actions) byId(action).disabled = !legal.includes(action);
   byId('status').textContent = `${plots[state.place].name}. ${plan.turns - state.turn} turns left. Energy ${state.energy}. Basket ${state.basket} of ${plan.basket}. Delivered ${state.bank} of ${plan.goal}.`;
   if (waitForWell) byId('status').textContent += ` The well is available in ${waitForWell} turns.`;
+  if (plan.bundle && state.turn < plan.bundle.turn) {
+    byId('status').textContent += ` Reapers leave ${plan.bundle.grain} grain at the ${plots[plan.bundle.place].name} in ${plan.bundle.turn - state.turn} turns.`;
+  }
   if (scene) draw();
 }
 

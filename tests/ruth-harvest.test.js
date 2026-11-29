@@ -58,3 +58,16 @@ test('waiting through sunset ends the day and prevents further movement', () => 
   assert.equal(state.phase, 'sunset');
   assert.equal(advanceHarvest(state, 'walk:near'), state);
 });
+
+test('the reapers leave one additional bundle at the ridge on the scheduled turn', () => {
+  const initial = createHarvest(3);
+  const { bundle } = HARVESTS[3];
+  let state = initial;
+  while (state.turn < bundle.turn - 1) state = advanceHarvest(state, 'wait');
+  assert.equal(state.grain.ridge, 1);
+  const arrival = advanceHarvest(state, 'walk:near');
+  assert.equal(arrival.turn, bundle.turn);
+  assert.equal(arrival.grain.ridge, 4);
+  assert.equal(advanceHarvest(arrival, 'wait').grain.ridge, 4);
+  assert.equal(state.grain.ridge, 1);
+});

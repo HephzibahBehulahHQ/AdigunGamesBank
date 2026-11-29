@@ -2,6 +2,14 @@
 
 ## Ruth at the Harvest progression
 
+Grain left by the reapers adds a fourth playable harvest based on
+Ruth 2:15–16. Three measures arrive at the ridge on turn 12 and the
+player needs eight measures at home. Five engine tests passed.
+Windows Chrome WebGL at 320 × 568 completed all four harvests from a
+fresh save by touch in 15, 22, 19 and 21 turns, checked the ridge
+countdown and arrival, and verified the fourth completion after reload
+with no page scrolling. The chapter remains in development.
+
 Midday queue adds a third authored harvest with a five-turn wait at
 the well. Four engine tests passed. Windows Chrome emulated touch at
 320 × 568 verified the queue countdown and disabled Drink, then delivered

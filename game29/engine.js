@@ -14,7 +14,10 @@ export const HARVESTS = Object.freeze([
     ripe: Object.freeze({ near: 2, ridge: 9, far: 6 }), grain: Object.freeze({ near: 2, ridge: 4, far: 5 }) }),
   Object.freeze({ title: 'Midday queue', goal: 7, turns: 25, basket: 4, energy: 7,
     wellQueue: Object.freeze([5, 10]),
-    ripe: Object.freeze({ near: 1, ridge: 4, far: 9 }), grain: Object.freeze({ near: 3, ridge: 4, far: 4 }) })
+    ripe: Object.freeze({ near: 1, ridge: 4, far: 9 }), grain: Object.freeze({ near: 3, ridge: 4, far: 4 }) }),
+  Object.freeze({ title: 'Grain left by the reapers', goal: 8, turns: 26, basket: 4, energy: 8,
+    bundle: Object.freeze({ place: 'ridge', turn: 12, grain: 3 }),
+    ripe: Object.freeze({ near: 1, ridge: 5, far: 8 }), grain: Object.freeze({ near: 3, ridge: 1, far: 2 }) })
 ]);
 
 export function createHarvest(stage = 0) {
@@ -56,6 +59,10 @@ export function advanceHarvest(state, action) {
   } else if (action === 'unload') {
     next.bank += state.basket;
     next.basket = 0;
+  }
+  const { bundle } = plan;
+  if (bundle && next.turn === bundle.turn) {
+    next.grain = { ...next.grain, [bundle.place]: next.grain[bundle.place] + bundle.grain };
   }
   if (next.bank >= plan.goal) next.phase = 'delivered';
   else if (next.turn >= plan.turns) next.phase = 'sunset';

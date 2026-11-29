@@ -10,7 +10,7 @@ gleaning require energy, water restores it, and each action costs daylight.
 
 ## Rendering and levels
 
-The engine contains three authored harvest schedules. Tests verify that all
+The engine contains four authored harvest schedules. Tests verify that all
 can be completed, that uncleared rows cannot be gleaned, and that sunset
 ends an unfinished attempt. Windows Chrome at 320 × 568 completed both
 harvests through emulated touch with no page scroll and verified both
@@ -21,6 +21,9 @@ through the map. Midday queue introduces a five-turn wait at the well.
 Chrome touch verified the countdown and disabled Drink, then delivered
 seven measures in 19 turns and persisted the third completion. The
 browser test seeded only the first two completed harvests.
+The fourth schedule adapts Ruth 2:15–16. Reapers leave additional grain
+at the ridge after the row clears. The player must time the ridge visit
+and bring eight measures home before sunset.
 Physical touch, production character art, render quality,
 and publication remain pending.
 
