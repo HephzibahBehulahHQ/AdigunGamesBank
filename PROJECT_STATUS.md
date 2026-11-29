@@ -2,6 +2,11 @@
 
 ## Adigun City free roam
 
+A continuous low-poly ridge frames the district beyond the walkable
+boundary. The mesh uses vertex color and the same lighting and fog as
+the streets. Both 320 × 568 Chrome frames were inspected. Touch lighting
+switched between daylight and dusk without WebGL errors or page scroll.
+
 Daylight and dusk now use an elevation-based sky gradient with a warm
 glow aligned to the scene light. The rendered ground extends beyond the
 walkable district into the fog. Chrome at 320 × 568 switched lighting

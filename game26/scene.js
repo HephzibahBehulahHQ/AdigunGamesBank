@@ -482,6 +482,42 @@ function addPark(scene, block) {
   }
 }
 
+function addDistrictHills(scene) {
+  const segments = 128;
+  const rings = [
+    { radius: 112, elevation: 0, color: '#687366' },
+    { radius: 126, elevation: 3, color: '#647367' },
+    { radius: 145, elevation: 10, color: '#53695f' },
+    { radius: 168, elevation: 17, color: '#566963' },
+    { radius: 192, elevation: 8, color: '#667771' },
+    { radius: 215, elevation: 0, color: '#778079' }
+  ];
+  const positions = [], colors = [], triangles = [];
+  for (const [row, ring] of rings.entries()) {
+    const color = new THREE.Color(ring.color);
+    for (let column = 0; column < segments; column++) {
+      const angle = column / segments * Math.PI * 2;
+      const sweep = .72 + .29 * Math.sin(angle * 3 + row * .74) + .2 * Math.cos(angle * 7 - row * .37);
+      const detail = Math.sin(angle * 13 + row * .5) * Math.sin(angle * 9 - .8);
+      const radius = ring.radius + 3 * Math.cos(angle * 5 + row * .38);
+      positions.push(radius * Math.cos(angle), ring.elevation * (sweep + detail * .07) - .012, radius * Math.sin(angle));
+      const tint = .95 + detail * .05;
+      colors.push(color.r * tint, color.g * tint, color.b * tint);
+      if (row === 0) continue;
+      const next = (column + 1) % segments;
+      const inner = (row - 1) * segments;
+      const outer = row * segments;
+      triangles.push(inner + column, inner + next, outer + column, outer + column, inner + next, outer + next);
+    }
+  }
+  const terrain = new THREE.BufferGeometry();
+  terrain.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  terrain.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  terrain.setIndex(triangles);
+  terrain.computeVertexNormals();
+  scene.add(new THREE.Mesh(terrain, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 })));
+}
+
 function districtSky(scene, sun) {
   const uniforms = {
     horizon: { value: scene.fog.color },
@@ -528,6 +564,7 @@ export function createDistrictScene(canvas) {
   const masonry = masonryTexture();
   const ground = box(scene, [480, .35, 480], [0, -.185, 0], '#b4b9b7', { map: asphalt, roughness: .98 });
   ground.receiveShadow = true;
+  addDistrictHills(scene);
   DISTRICT.blocks.forEach((block, index) => {
     if (block.park) {
       addPark(scene, block);
