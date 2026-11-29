@@ -1,5 +1,13 @@
 # Adigun Game Bank — current project status
 
+## World Football advantage candidate
+
+The limited advantage rule now has its own release branch. The static
+build and full JavaScript suite passed with 282 passes and one skip.
+A 390 × 844 Chrome fixture verified the advantage notice, a touch shot
+that uses it, and a quick turnover that recalls a free kick to the
+original foul spot. No page errors or scrolling occurred.
+
 ## World Football ball-roll candidate
 
 The match ball rotates around the world-space axis perpendicular to

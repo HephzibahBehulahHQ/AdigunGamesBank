@@ -82,8 +82,12 @@ individual permitted body parts. It detects touching/challenging, but does not
 model every line-of-sight obstruction or other visual interference. Tackle
 classification uses explicit game thresholds: ball reach 1.24 m, reckless actor
 speed above 6.8 m/s or relative speed above 8 m/s, excessive relative speed above
-13.4 m/s. These are simulation choices, not numeric IFAB laws. Referees do not
-model advantage, handball, off-ball misconduct, VAR or every restart infringement.
+13.4 m/s. These are simulation choices. Careless fouls in the attacking
+channel can trigger a two-second advantage window. A shot or five metres
+of forward progress uses it. If the window expires or the opponents take
+the ball, play returns to the original free-kick spot. The game stops for
+penalties and card offences. Reference: [IFAB Law 5](https://www.theifab.com/laws/latest/the-referee/).
+Handball, off-ball misconduct, VAR and some restart infringements remain open.
 Penalty kicks use a shot rather than a passed penalty; throw-in foot placement,
 keeper time limits and substitution time protocols are not simulated. Stoppages
 reposition players immediately; the clock freezes during the 1.1-second setup

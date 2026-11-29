@@ -41,7 +41,7 @@ export function createMatch(level = 1, competition = 'club') {
     elapsed: 0, accumulator: 0, score: [0, 0], winner: null, qualified: false,
     ball: { x: 0, y: 0, z: FIELD.ballRadius, vx: 0, vy: 0, vz: 0, owner: null, lastTouch: 0, ignoreId: null, ignoreTime: 0 },
     rng: config.seed, restartTime: 0, kickoffTeam: 0, pending: {}, eventNumber: 0,
-    offside: null, restartKick: null, restartTouch: null, restartSerial: 0, rosterVersion: 0, endReason: null,
+    offside: null, advantage: null, restartKick: null, restartTouch: null, restartSerial: 0, rosterVersion: 0, endReason: null,
     bench: [0, 1].map(team => Array.from({ length: 7 }, (_, i) => ({
       id: `${team === 0 ? 'h' : 'a'}${i + 12}`, team, number: i + 12, keeper: i === 6, used: false
     }))),
@@ -135,6 +135,7 @@ export function shootBall(s, aim = 0, actorId = s.controlledId) {
   if (p.team === 1) target.y += (random(s) - 0.5) * s.config.shotError;
   release(s, p, target, p.team === 0 ? 28 : 22 + s.config.opponentSkill * 7, 1.1 + Math.min(1.3, Math.abs(target.x - p.x) * 0.025));
   s.stats.shots[p.team]++;
+  if (s.advantage?.team === p.team) s.advantage = null;
   announce(s, `${teamName(s, p.team)} #${p.number} shoots.`);
   return true;
 }
@@ -270,6 +271,13 @@ export function attemptTackle(s, actorId = s.controlledId) {
     return true;
   }
   s.stats.fouls[challenger.team]++;
+  const attack = attackingDirection(holder.team);
+  if (!decision.penalty && !decision.sanction && holder.x * attack > HALF - 27 && Math.abs(holder.y) < 18) {
+    s.advantage ??= { team: holder.team, x: holder.x, y: holder.y, until: s.elapsed + 2 };
+    announce(s, `Advantage to ${teamName(s, holder.team)}.`);
+    return true;
+  }
+  s.advantage = null;
   let card = '';
   if (decision.sanction === 'yellow') {
     challenger.yellowCards++; s.stats.yellows[challenger.team]++; s.rosterVersion++;
@@ -280,6 +288,12 @@ export function attemptTackle(s, actorId = s.controlledId) {
   return true;
 }
 function restart(s, team, x, y, type, reason = '') {
+  if (s.advantage) {
+    ({ team, x, y } = s.advantage);
+    s.advantage = null;
+    type = 'Direct free kick';
+    reason = 'Advantage did not develop.';
+  }
   s.offside = s.restartTouch = null; s.restartSerial++;
   applyQueuedSubstitutions(s);
   const sign = attackingDirection(team), available = teamPlayers(s, team);
@@ -379,6 +393,7 @@ function ballStep(s, dt) {
         }
         s.score[team]++; s.phase = 'goal'; s.restartTime = 2.2; s.kickoffTeam = 1 - team;
         s.offside = s.restartTouch = null; s.restartSerial++; applyQueuedSubstitutions(s);
+        s.advantage = null;
         b.owner = null; b.vx *= 0.15; b.vy *= 0.15;
         announce(s, `GOAL for ${teamName(s, team)}. ${s.score[0]} – ${s.score[1]}.`); return;
       }
@@ -391,6 +406,7 @@ function ballStep(s, dt) {
   if (Math.abs(b.y) > SIDE + FIELD.ballRadius) restart(s, 1 - b.lastTouch, clamp(b.x, -HALF + 3, HALF - 3), Math.sign(b.y) * (SIDE - 1), 'Throw-in');
 }
 function finish(s) {
+  s.advantage = null;
   s.phase = 'fulltime'; s.elapsed = s.config.matchSeconds;
   s.winner = s.score[0] > s.score[1] ? 'home' : s.score[0] < s.score[1] ? 'away' : 'draw';
   s.qualified = s.winner === 'home' && s.score[0] - s.score[1] >= s.config.winMargin && s.score[0] >= s.config.requiredGoals;
@@ -444,6 +460,15 @@ function tick(s, input, dt) {
     if (activePlayer(a) && activePlayer(b) && d > 0 && d < 0.62) { const push = (0.62 - d) * 0.5, nx = (a.x - b.x) / d, ny = (a.y - b.y) / d; a.x += nx * push; a.y += ny * push; b.x -= nx * push; b.y -= ny * push; }
   }
   ballStep(s, dt);
+  if (s.phase === 'live' && s.advantage) {
+    const { team, x, y, until } = s.advantage;
+    const holder = player(s, s.ball.owner);
+    if (holder?.team === team && (holder.x - x) * attackingDirection(team) >= 5) {
+      s.advantage = null;
+    } else if ((holder && holder.team !== team) || s.elapsed + dt >= until) {
+      restart(s, team, x, y, 'Direct free kick');
+    }
+  }
   if (s.phase === 'fulltime') return;
   s.elapsed += dt;
   if (s.elapsed + 1e-7 >= s.config.matchSeconds) finish(s);
