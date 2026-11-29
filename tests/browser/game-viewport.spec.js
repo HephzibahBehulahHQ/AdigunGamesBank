@@ -216,16 +216,25 @@ for (const graphics of ['unavailable', 'lost']) {
   });
 }
 
-test('Billionaire Challenge can bank during feedback and restart without stale answers', async ({ page }) => {
+test('Billionaire Challenge can bank during feedback and restart without stale answers', async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto('/game14/');
+  const stage = page.locator('#prize-stage');
+  await expect(stage).toHaveAttribute('data-resolution', '320x568');
+  await expect(stage).toHaveAttribute('data-rung', '1');
   await page.locator('#answers [data-correct="true"]').click();
   await page.getByRole('button', { name: 'Bank prize' }).click();
   await expect(page.locator('#best')).toHaveText('£100');
+  await expect(stage).toHaveAttribute('data-banked', '1');
+  await expect(stage).toHaveAttribute('data-rung', '0');
+  await page.screenshot({ path: testInfo.outputPath('billionaire-banked.png') });
   await expect(page.getByRole('button', { name: 'New challenge' })).toBeFocused();
   await page.getByRole('button', { name: 'New challenge' }).press('Enter');
   await expect(page.locator('#question')).toBeFocused();
   await expect(page.locator('#qno')).toHaveText('1');
+  await expect(stage).toHaveAttribute('data-rung', '1');
+  await stage.evaluate(canvas => canvas.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext());
+  await expect(stage).toBeHidden();
   await page.getByRole('button', { name: 'Remove two wrong answers' }).click();
   await expect(page.locator('#answers button:disabled')).toHaveCount(2);
   await page.reload();

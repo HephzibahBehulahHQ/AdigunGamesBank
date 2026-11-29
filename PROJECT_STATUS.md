@@ -1,16 +1,17 @@
 # Adigun Game Bank — current project status
 
-## Debate Arena 3D release candidate
+## Debate Arena 3D integration
 
-[Draft PR #48](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/pull/48)
+[PR #48](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/pull/48)
 displays both sides' rubric results on a WebGL score stage with labeled
 logic, evidence, and rhetoric pairs. Windows Chrome inspected the labeled
 390 × 844 frame. Five focused tests on the combined Casefile and Debate
 Arena candidate passed, covering graphics-loss recovery, both game flows
-and 320px keyboard, reflow, and axe checks. Full CI and publication remain
-pending.
+and 320px keyboard, reflow, and axe checks. [Candidate CI](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46229292641)
+passed and the conversion merged at `e825d52ef136178f9dd9504b2f3b2c7f1a3f0eb8`.
+Post-merge verification and publication remain pending.
 
-## Casefile 3D integration
+## Casefile 3D production release
 
 The inspection bench renders exhibits for all three authored cases. The
 Inspect evidence control opens the corresponding evidence in the case notes.
@@ -21,7 +22,11 @@ the accusation flow and the 320px keyboard/reflow/axe audit. Inspected phone
 frames led to centering the exhibit and moving its button below it.
 [Candidate CI](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46227980981)
 passed and Casefile merged at `80ea2074b8d95757fde04bd29bc1f296f30c48c6`.
-Post-merge verification and publication remain pending.
+[Main CI](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46229123875)
+and [publication](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46230026862)
+passed. The live studio markup, CSS, app and WebGL scene hashes matched
+the production manifest. A 320 × 568 Chrome guest trial verified WebGL
+evidence inspection, interview and correct accusation.
 
 ## Market Duel 3D production release
 

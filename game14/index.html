@@ -8,7 +8,9 @@
   <link rel="stylesheet" href="studio.css">
 </head>
 <body>
+<a class="quiz-skip" href="#question">Skip to question</a>
 <main id="studio" class="game-viewport" aria-label="Billionaire Challenge">
+  <canvas id="prize-stage" aria-hidden="true" hidden></canvas>
   <section class="quiz-field" aria-label="Question and answers">
     <h1 id="question" tabindex="-1"></h1>
     <div id="answers" aria-label="Answer choices"></div>
@@ -40,5 +42,6 @@
 </main>
 <script src="../assets/game-levels.js"></script>
 <script src="../assets/game14.js"></script>
+<script type="module" src="scene.js"></script>
 </body>
 </html>
