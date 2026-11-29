@@ -1,4 +1,4 @@
-import { acceptDistrictContract, advanceClinicDrive, confirmWorkshopStage, CLINIC_DRIVE, CONTRACTS, createDistrictRun, CROSSINGS, DISTRICT, districtCanSprint, districtDeliveryAction, districtDrivingTarget, districtShuttleClearance, districtShuttleRoutes, districtShuttleExit, districtSurface, districtTarget, districtWalkingRoute, driveDistrictVehicle, exploreDistrict, inWorkshopBay, interactInDistrict, LANDMARKS, moveInDistrict, nearbyContracts, nearbyLandmark, NORTH_CROSSING, OVERLOOK_PAVING, PARK_BEDS, PLAZA_BORDER_BEDS, PLAZA_FOUNTAIN, PLAZA_PASSAGE, PLAZA_PAVING, PLAZA_PLANTERS, restoreDistrictContract, restoreDistrictRoam, restoreWorkshopPanel, SHUTTLE_ROUTES, SHUTTLE_STOPS, SOUTH_PLAZA, SPRINT_RESERVE, toggleWorkshopCircuit, validParkedShuttle, WORKSHOP, WORKSHOP_BAY, WORKSHOP_SERVICE_POINT, WORKSHOP_CIRCUITS, WORKSHOP_LIMIT, workshopLoad } from './engine.js';
+import { acceptDistrictContract, advanceClinicDrive, confirmWorkshopStage, CLINIC_DRIVE, CONTRACTS, createDistrictRun, CROSSINGS, DISTRICT, districtCanSprint, districtDeliveryAction, districtDrivingTarget, districtLandmarkAt, districtShuttleClearance, districtShuttleRoutes, districtShuttleExit, districtSurface, districtTarget, districtWalkingRoute, driveDistrictVehicle, exploreDistrict, inWorkshopBay, interactInDistrict, LANDMARKS, moveInDistrict, nearbyContracts, nearbyLandmark, NORTH_CROSSING, OVERLOOK_PAVING, PARK_BEDS, PLAZA_BORDER_BEDS, PLAZA_FOUNTAIN, PLAZA_PASSAGE, PLAZA_PAVING, PLAZA_PLANTERS, restoreDistrictContract, restoreDistrictRoam, restoreWorkshopPanel, SHUTTLE_ROUTES, SHUTTLE_STOPS, SOUTH_PLAZA, SPRINT_RESERVE, toggleWorkshopCircuit, validParkedShuttle, WORKSHOP, WORKSHOP_BAY, WORKSHOP_SERVICE_POINT, WORKSHOP_CIRCUITS, WORKSHOP_LIMIT, workshopLoad } from './engine.js';
 import { createDistrictScene } from './scene.js';
 
 const byId = id => document.getElementById(id);
@@ -134,6 +134,13 @@ function saveProgress() {
       localStorage.setItem(runKey, JSON.stringify({ contract, ...view, stop, seconds, stamina, inspection, cargoStress, servicePanel }));
     } else localStorage.removeItem(runKey);
   } catch {}
+}
+
+function recordLandmark() {
+  const landmark = districtLandmarkAt(run);
+  if (!landmark || discoveries.has(landmark.name)) return;
+  discoveries.add(landmark.name);
+  try { localStorage.setItem(discoveriesKey, JSON.stringify([...discoveries])); } catch {}
 }
 
 function saveRoam() {
@@ -667,6 +674,7 @@ function finishShuttle() {
   document.querySelector('.controls').hidden = false;
   labelDrivingControls(false);
   navigation = undefined;
+  if (run.mission !== 'expired') recordLandmark();
   saveProgress();
   renderHud();
 }
@@ -1185,11 +1193,7 @@ function frame(time) {
       showText('delivery-announcement', 'Inspection canceled. Return to the checkpoint to try again.');
       saveProgress();
     }
-    const localLandmark = nearbyLandmark(run);
-    if (localLandmark && !discoveries.has(localLandmark.name)) {
-      discoveries.add(localLandmark.name);
-      try { localStorage.setItem(discoveriesKey, JSON.stringify([...discoveries])); } catch {}
-    }
+    if (!run.riding) recordLandmark();
     renderHud();
     if (forward || right || turn || tilt || time - lastTrafficDraw >= 33) {
       scene.draw(run, yaw, pitch);

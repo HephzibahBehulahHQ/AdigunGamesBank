@@ -229,8 +229,11 @@ export function exploreDistrict(run) {
 }
 
 export function nearbyLandmark(run) {
-  if (run.mission !== 'roam') return undefined;
-  return LANDMARKS.find(({ x, z }) => Math.hypot(run.x - x, run.z - z) <= INTERACTION_DISTANCE);
+  return run.mission === 'roam' ? districtLandmarkAt(run) : undefined;
+}
+
+export function districtLandmarkAt(position) {
+  return LANDMARKS.find(({ x, z }) => Math.hypot(position.x - x, position.z - z) <= INTERACTION_DISTANCE);
 }
 
 const northJunction = { x: 26, z: -54 };

@@ -59,6 +59,14 @@ position jumps. Chrome verified a nonzero listener contribution while
 walking, directional panning and mute. Physical audio output was not
 measured. All 46 district tests and static build passed.
 
+## Adigun City landmark discovery
+
+Landmark discoveries now count during contracts and save as soon as a
+shuttle arrives. Chrome observed the West Warehouse discovery on foot
+and Workshop discovery at shuttle arrival in the same service contract.
+The contract finished in 20.8 seconds. All 46 district tests and the
+static build passed.
+
 ## Adigun City walking navigation
 
 The walking diamond scales down near the camera. Chrome verified
