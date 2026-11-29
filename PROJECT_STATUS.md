@@ -2,6 +2,12 @@
 
 ## Adigun City third-person walking
 
+The player model now turns toward the actual direction of travel while
+the camera retains its heading. Chrome verified a sideways movement
+input, character rotation, cargo attached to the player, and the return
+to camera-relative cargo in first person. The carrying frame was inspected.
+All 40 district tests and static build passed.
+
 Walking now has an optional trailing camera and visible animated player
 using the district's human rig. The camera retracts near static geometry
 and falls back to first person when it cannot fit. Chrome verified

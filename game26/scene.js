@@ -1140,6 +1140,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   player.root.name = 'district-player';
   player.root.visible = false;
   let playerTravel = 0;
+  let playerYaw = 0;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const ambient = scene.children.find(object => object.isHemisphereLight);
   const sun = scene.children.find(object => object.isDirectionalLight);
@@ -1184,10 +1185,17 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     const movement = run === currentRun ? Math.hypot(run.x - cargoX, run.z - cargoZ) : 0;
     const cargoTravel = crate.parent === camera && crate.visible && carrying ? movement : 0;
     const follow = !run.riding && run.thirdPerson ? districtFollowDistance(run.x, run.z, yaw) : 0;
+    if (!player.root.visible || run !== currentRun) playerYaw = yaw;
     player.root.visible = follow > .8;
     if (player.root.visible) {
       playerTravel = (playerTravel + movement) % (2 * Math.PI / 5.4);
-      player.pose({ x: run.x, z: run.z, yaw, distance: playerTravel, walking: movement > .001, carrying }, reducedMotion.matches);
+      if (movement > .001) {
+        const direction = Math.atan2(run.x - cargoX, run.z - cargoZ);
+        const difference = direction - playerYaw;
+        const shortestTurn = Math.atan2(Math.sin(difference), Math.cos(difference));
+        playerYaw += shortestTurn * (reducedMotion.matches ? 1 : 1 - Math.exp(-8 * movement));
+      }
+      player.pose({ x: run.x, z: run.z, yaw: playerYaw, distance: playerTravel, walking: movement > .001, carrying }, reducedMotion.matches);
     }
     currentRun = run;
     currentYaw = yaw;
