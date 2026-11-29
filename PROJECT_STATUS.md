@@ -108,6 +108,11 @@ buffer size only for this setup. Sustained interactive 16K remains open.
 
 ## Adigun City free roam
 
+A pedestrian patrols the west side of North Station's platform and
+yields to the player. The route stays clear of the boarding ramp. Chrome
+showed the pedestrian on the platform and opened the station menu from
+the street approach. The build and all 21 district tests passed.
+
 A ramp now joins North Station's platform to the shuttle street. The
 walking camera and 3D surface use the same slope, with the yellow edge
 marking interrupted at the entrance. Chrome captured the platform in

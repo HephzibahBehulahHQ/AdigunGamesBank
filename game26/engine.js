@@ -80,7 +80,8 @@ export function createDistrictRun(contract = 0) {
     pedestrians: [
       { x: -8.4, z: 28.35, direction: 1, distance: 0, pace: 1.32, axis: 'x', min: -10, max: 19 },
       { x: 15.6, z: 31.75, direction: -1, distance: 0, pace: 1.53, axis: 'x', min: -10, max: 19 },
-      { x: 27.05, z: -12.8, direction: 1, distance: 0, pace: 1.41, axis: 'z', min: -12.8, max: 12.8 }
+      { x: 27.05, z: -12.8, direction: 1, distance: 0, pace: 1.41, axis: 'z', min: -12.8, max: 12.8 },
+      { x: 22, z: -61.5, direction: 1, distance: 0, pace: .94, axis: 'x', min: 20.9, max: 23.8 }
     ],
     traffic: [
       { x: -58, z: -4.2, direction: 1, speed: 8 },

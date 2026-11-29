@@ -275,7 +275,7 @@ test('avenue traffic yields to a pedestrian and resumes when the lane clears', (
 
 test('cars approach marked crossings at a yield when someone waits at the curb', () => {
   const run = createDistrictRun();
-  run.pedestrians.pop();
+  run.pedestrians = run.pedestrians.filter(person => person.axis !== 'z');
   const car = run.traffic[0];
   car.x = 17;
   run.traffic[1].x = -38;
