@@ -1,5 +1,12 @@
 # Adigun Game Bank — current project status
 
+## Rephidim brace motion
+
+Aaron and Hur now move into and out of their selected support poses.
+Reduced motion applies the final pose immediately. Chrome at 320 × 568
+verified intermediate motion, the reduced-motion path and all four
+touch stages, including the mid-stage reload.
+
 ## Rephidim watch resume
 
 Reload replays committed brace choices for an unfinished stage. It

@@ -105,16 +105,20 @@ function makeWatchers(scene, height) {
   }
   const moses = person(0,true,'#8d694e','#b7ac99');
   const helpers = [person(-.94,false,'#796047','#4a3931'), person(.94,false,'#70766a','#514039')];
+  helpers[0].root.name = 'aaron-watch';
+  helpers[1].root.name = 'hur-watch';
   return function bracePose(support, strength) {
     for (const [index, helper] of helpers.entries()) {
       const side = index === 0 ? -1 : 1;
-      const raised = support[index] ? 1.57 : 1.25 + Math.min(.30,strength[index]*.055);
+      const amount = support[index];
+      const relaxed = 1.25 + Math.min(.30,strength[index]*.055);
+      const raised = THREE.MathUtils.lerp(relaxed, 1.57, amount);
       const hand = new THREE.Vector3(side*.56,raised,.16);
       placeArm(moses.arms[index], new THREE.Vector3(side*.43,1.22,.05), hand);
-      helper.root.rotation.z = support[index] ? side*.04 : 0;
+      helper.root.rotation.z = side * .04 * amount;
       const activeArm = helper.arms[1-index], idleArm = helper.arms[index];
       placeArm(activeArm, new THREE.Vector3(-side*.30,1.18,.09),
-        new THREE.Vector3(-side*(support[index] ? .32 : .24), support[index] ? raised-.04 : .95, .16));
+        new THREE.Vector3(-side*(.24 + .08 * amount), THREE.MathUtils.lerp(.95, raised-.04, amount), .16));
       placeArm(idleArm, new THREE.Vector3(side*.26,1.17,.03), new THREE.Vector3(side*.25,.94,.07));
     }
   };
@@ -171,6 +175,8 @@ export function createRephidimScene(canvas) {
   scene.add(new THREE.Mesh(terrain, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .98 })));
   addTalus(scene);
   const bracePose = makeWatchers(scene, height);
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let braceAmounts = [0, 0], braceFrame = 0;
   scene.getObjectsByProperty('isHemisphereLight', true)[0].intensity = 1.64;
 
   function draw() {
@@ -188,7 +194,22 @@ export function createRephidimScene(canvas) {
   resized.observe(canvas);
   return {
     setWatch(ratio, support, strength) {
-      bracePose(support, strength);
+      cancelAnimationFrame(braceFrame);
+      braceFrame = 0;
+      const destination = support.map(Number);
+      if (!reducedMotion.matches && destination.some((value, index) => value !== braceAmounts[index])) {
+        const origin = braceAmounts;
+        const start = performance.now();
+        const animate = time => {
+          const amount = reducedMotion.matches ? 1 : THREE.MathUtils.smoothstep(time - start, 0, 240);
+          braceAmounts = destination.map((value, index) => THREE.MathUtils.lerp(origin[index], value, amount));
+          bracePose(braceAmounts, strength);
+          draw();
+          braceFrame = amount < 1 ? requestAnimationFrame(animate) : 0;
+        };
+        braceFrame = requestAnimationFrame(animate);
+      } else braceAmounts = destination;
+      bracePose(braceAmounts, strength);
       light.position.set(-.6, .42 - ratio * .38, -.9);
       light.intensity = 2.8 - ratio * 1.3;
       light.color.setHSL(.094 - ratio * .054, .5 + ratio * .28, .85 - ratio * .1);
@@ -199,6 +220,7 @@ export function createRephidimScene(canvas) {
       draw();
     },
     dispose() {
+      cancelAnimationFrame(braceFrame);
       resized.disconnect();
       stage.dispose();
     }
