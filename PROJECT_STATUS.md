@@ -1,5 +1,22 @@
 # Adigun Game Bank — current project status
 
+## World Football ball roll and cameras
+
+[PR #58](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/pull/58)
+published at `ebd5ba9b4a8d288066c73937fdbde8d28f72bbdd` after
+[main verification](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46267390086)
+and [Cloudflare publication](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46268478855).
+The live studio and renderer hashes matched the manifest. Chrome guest
+play verified the international fixture and a shot at 390 × 844.
+
+[PR #59](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/pull/59)
+merged at `594d07f32fea3869be873ece1cd00f355c756f22` after
+[candidate verification](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46267474398).
+Chrome measured Player follow rising from its 9-metre kickoff height
+to over 11 metres after a shot on desktop and portrait. The
+[main workflow](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46268595099)
+was running when recorded. Publication is pending.
+
 ## World Football match-ball release
 
 [PR #57](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/pull/57)
