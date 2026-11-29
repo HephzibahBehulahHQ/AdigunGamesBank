@@ -273,8 +273,13 @@ export function districtWalkingRoute(start, destination) {
     for (const [dx, dz] of [[step, 0], [-step, 0], [0, step], [0, -step]]) {
       const x = current.x + dx, z = current.z + dz, id = key(x, z);
       if (visited.has(id) || !walkable(x, z) || !walkable(x - dx / 2, z - dz / 2)) continue;
-      const offCrossing = Math.abs(z) < AVENUE_WALK.roadEdge && CROSSINGS.every(crossing => Math.abs(crossing - x) > AVENUE_WALK.rampHalfWidth);
-      const cost = current.cost + (offCrossing ? step * 4 : step);
+      const outsideAvenueCrossing = Math.abs(z) < AVENUE_WALK.roadEdge &&
+        CROSSINGS.every(crossing => Math.abs(crossing - x) > AVENUE_WALK.rampHalfWidth);
+      const crossesNorthLane = Math.min(current.z, z) <= NORTH_CROSSING.laneZ &&
+        Math.max(current.z, z) >= NORTH_CROSSING.laneZ;
+      const outsideNorthCrossing = crossesNorthLane &&
+        Math.abs(NORTH_CROSSING.x - x) > AVENUE_WALK.rampHalfWidth;
+      const cost = current.cost + (outsideAvenueCrossing || outsideNorthCrossing ? step * 4 : step);
       if (cost < (queue.get(id)?.cost ?? Infinity)) queue.set(id, { x, z, cost, previous: current });
     }
   }

@@ -35,6 +35,12 @@ dialog, screen-reader play or production deployment.
 
 ## Adigun City West Warehouse
 
+The walking planner favors the North Station crosswalk when it is close
+to the route. Unmarked lane crossings remain available where the detour
+would be longer. The regression verified a nearby route uses the marked
+crossing. Chrome rendered the crossing, and the build and all 27 tests
+passed.
+
 The North Station approach now has a marked pedestrian crossing on the
 street and district map. The north-road car yields to waiting players
 at that crossing while keeping its lane rules separate from the avenue.

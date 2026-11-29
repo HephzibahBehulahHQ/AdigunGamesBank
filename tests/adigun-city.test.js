@@ -65,6 +65,13 @@ test('the shuttle stops short of a car crossing its route and continues after it
   assert.equal(districtShuttleClearance(run, { x: 26, z: -29 }, 2), 2);
 });
 
+test('walking directions prefer the nearby North Station crossing', () => {
+  const route = districtWalkingRoute({ x: 28, z: -56 }, { x: 28, z: -46 });
+  const crosswalk = route.findIndex((point, index) => point.z > -51.1 && route[index - 1]?.z < -51.1);
+  assert.ok(crosswalk > 0);
+  assert.equal(route[crosswalk].x, 26);
+});
+
 test('warehouse inspection consumes delivery time and restarts if the player leaves', () => {
   const run = createDistrictRun(7);
   Object.assign(run, { x: STATION.x, z: STATION.z, stop: 1, mission: 'deliver' });
