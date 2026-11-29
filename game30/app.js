@@ -81,12 +81,13 @@ function render() {
   const light = plan.daylight - state.elapsed;
   const fordWait = Math.max(0, plan.fordOpens - state.elapsed);
   const fordRemaining = plan.fordCloses === undefined ? null : Math.max(0, plan.fordCloses - state.elapsed);
-  const routes = state.passenger && state.phase === 'travel' ? journeyRoutes(state) : [];
+  const routes = state.passenger && state.phase === 'travel' && !(plan.stayAtInn && state.place === 'inn')
+    ? journeyRoutes(state) : [];
   const connected = new Set(routes.map(route => route.id));
   const closed = new Set(routes.filter(route => route.closed).map(route => route.id));
   const tired = new Map(routes.filter(route => !route.closed && route.effort > state.stamina)
     .map(route => [route.id, route.effort]));
-  $('light').textContent = `☼ ${light}`;
+  $('light').textContent = state.overnight ? '☼ AM' : `☼ ${light}`;
   $('stamina').textContent = `◆ ${state.stamina}`;
   $('place').textContent = state.place === 'ford' && fordRemaining !== null && fordRemaining > 0
     ? `Ford · ${fordRemaining}☼` : SITES[state.place];
@@ -106,7 +107,9 @@ function render() {
     }
   }
   for (const button of dock) button.hidden = !available.has(button.dataset.action);
-  $('status').textContent = `${plan.title}. ${SITES[state.place]}. ${light} daylight turns. ${state.stamina} stamina.${fordWait ? ` The ford opens in ${fordWait} turns.` : ''}`;
+  $('status').textContent = state.overnight
+    ? `${plan.title}. Morning at the inn. The traveler is resting. Pay the innkeeper to complete the handoff.`
+    : `${plan.title}. ${SITES[state.place]}. ${light} daylight turns. ${state.stamina} stamina.${fordWait ? ` The ford opens in ${fordWait} turns.` : ''}`;
   if (!fordWait && fordRemaining !== null) {
     $('status').textContent += fordRemaining ? ` The ford closes in ${fordRemaining} turns.` : ' The ford has flooded again.';
   }

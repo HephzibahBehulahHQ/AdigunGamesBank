@@ -12,7 +12,8 @@ export const JOURNEYS = Object.freeze([
   Object.freeze({ title: 'After the rain', daylight: 11, stamina: 5, fordOpens: 8, blockedRidge: false }),
   Object.freeze({ title: 'The long descent', daylight: 13, stamina: 5, fordOpens: 7, blockedRidge: true }),
   Object.freeze({ title: 'Between floods', daylight: 13, stamina: 5, fordOpens: 5, fordCloses: 10, blockedRidge: true }),
-  Object.freeze({ title: 'Roadside care', daylight: 12, stamina: 5, fordOpens: 6, fordCloses: 10, bindWounds: true })
+  Object.freeze({ title: 'Roadside care', daylight: 12, stamina: 5, fordOpens: 6, fordCloses: 10, bindWounds: true }),
+  Object.freeze({ title: 'Overnight at the inn', daylight: 8, stamina: 6, fordOpens: 7, bindWounds: true, stayAtInn: true })
 ]);
 
 export const ROADS = Object.freeze([
@@ -61,6 +62,9 @@ export function journeyActions(state) {
     const preparation = plan.bindWounds && !state.bound ? 'bind' : 'assist';
     return [{ id: preparation, turns: 1, effort: 0 }];
   }
+  if (state.place === 'inn' && plan.stayAtInn) {
+    return [{ id: state.overnight ? 'handoff' : 'stay', turns: 0, effort: 0 }];
+  }
   const actions = journeyRoutes(state).filter(route => !route.closed && state.stamina >= route.effort);
   if (state.place === 'shade' && !state.rested && state.stamina < plan.stamina) {
     actions.push({ id: 'rest', turns: 1, effort: 0 });
@@ -79,6 +83,7 @@ export function advanceJourney(state, id) {
   if (fitsDaylight) {
     if (id === 'bind') next.bound = true;
     else if (id === 'assist') next.passenger = true;
+    else if (id === 'stay') next.overnight = true;
     else if (id === 'rest') {
       next.rested = true;
       next.stamina = plan.stamina;

@@ -191,7 +191,7 @@ export function createRoadScene(canvas) {
   function paint() {
     if (closeView) {
       const [innX, innZ] = sites.inn;
-      const target = lastState.phase === 'sheltered'
+      const target = lastState.phase === 'sheltered' || lastState.overnight
         ? { x: innX, y: 0, z: innZ - .55 }
         : mount.root.position;
       camera.position.set(target.x + 3.5, target.y + 2.75, target.z + 4.4);
@@ -254,7 +254,7 @@ export function createRoadScene(canvas) {
     closeView = close;
     const previous = lastState;
     const plan = JOURNEYS[state.stage];
-    const late = state.elapsed / plan.daylight;
+    const late = state.overnight ? .08 : state.elapsed / plan.daylight;
     scene.background.copy(morning).lerp(evening, late);
     scene.fog.color.copy(scene.background);
     ambient.intensity = THREE.MathUtils.lerp(2.3, 1.15, late);

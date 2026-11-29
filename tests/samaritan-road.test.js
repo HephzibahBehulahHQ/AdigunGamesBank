@@ -84,6 +84,21 @@ test('roadside care requires binding wounds and fits the direct ford route', () 
   assert.equal(completed.phase, 'sheltered');
 });
 
+test('the overnight journey saves the morning state and pays only at handoff', () => {
+  const route = ['bind', 'assist', 'ridge', 'inn'];
+  const arrival = route.reduce(advanceJourney, createJourney(5));
+  assert.equal(arrival.elapsed, 7);
+  assert.equal(advanceJourney(arrival, 'handoff'), arrival);
+  const morning = advanceJourney(arrival, 'stay');
+  assert.equal(morning.overnight, true);
+  assert.equal(morning.denarii, 2);
+  assert.deepEqual(resumeJourney(5, [...route, 'stay']), morning);
+  assert.deepEqual(journeyActions(morning).map(action => action.id), ['handoff']);
+  const completed = advanceJourney(morning, 'handoff');
+  assert.equal(completed.phase, 'sheltered');
+  assert.equal(completed.denarii, 0);
+});
+
 test('a partial attempt replays exactly and invalid action histories are rejected', () => {
   const actions = ['assist', 'shade', 'rest', 'wait', 'ford'];
   assert.deepEqual(resumeJourney(3, actions), actions.reduce(advanceJourney, createJourney(3)));

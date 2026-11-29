@@ -15,6 +15,9 @@ Between Floods adds a closing time. Both ford legs must fit in the
 open window. Roadside Care uses the first-aid sequence in Luke 10:34
 and spends one daylight turn binding wounds before the traveler can
 mount. The shaded route leaves time for a rest and both ford legs.
+Overnight at the Inn follows the order of Luke 10:34–35. Reach shelter
+before sunset, stay with the traveler, and pay the innkeeper the next
+morning.
 Daylight, stamina, route geometry and closures are
 original game mechanics. The adapted episode
 is [Luke 10:25–37, World English Bible Classic](https://ebible.org/eng-web/LUK10.htm).

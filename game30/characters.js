@@ -83,10 +83,11 @@ export function makeTravelers(mount, scene, [innX, innZ]) {
       guide.forearms[0].rotation.x = -.33;
       if (state.place === 'road') guide.legs.forEach(leg => { leg.rotation.x = 0; });
       const sheltered = state.phase === 'sheltered';
-      const parent = sheltered ? scene : mount;
+      const resting = sheltered || state.overnight;
+      const parent = resting ? scene : mount;
       if (passenger.root.parent !== parent) parent.add(passenger.root);
       keeper.root.rotation.y = sheltered ? 1.27 : .32;
-      if (state.passenger && !sheltered) {
+      if (state.passenger && !resting) {
         const lift = THREE.MathUtils.smoothstep(mounting, 0, .72);
         const seat = THREE.MathUtils.smoothstep(mounting, .44, 1);
         passenger.root.position.set(
@@ -100,12 +101,12 @@ export function makeTravelers(mount, scene, [innX, innZ]) {
           leg.rotation.x = THREE.MathUtils.lerp(-1.39, -.14, lift);
         });
       } else {
-        if (sheltered) passenger.root.position.set(innX + 1.05, .5, innZ - .46);
+        if (resting) passenger.root.position.set(innX + 1.05, .5, innZ - .46);
         else passenger.root.position.set(-.83, .24, .12);
-        passenger.root.rotation.y = sheltered ? -.76 : .68;
+        passenger.root.rotation.y = resting ? -.76 : .68;
         passenger.legs.forEach((leg, index) => {
           leg.position.x = index ? .13 : -.13;
-          leg.rotation.x = sheltered ? -.99 : -1.39;
+          leg.rotation.x = resting ? -.99 : -1.39;
         });
       }
     },

@@ -2,6 +2,12 @@
 
 ## The Samaritan Road development
 
+Overnight at the Inn is the sixth journey. The player must reach the
+inn before sunset, stay with the traveler, and pay the two denarii the
+next morning. All eight engine tests passed. A 320 × 568 Chrome touch
+playthrough completed all six journeys, reloaded overnight and restored
+the morning scene and handoff action. The morning frame was inspected.
+
 Roadside Care now animates the Samaritan approaching and tending the
 traveler before the bandage appears. Reduced motion applies the final
 pose immediately. Chrome touch at 320 × 568 verified the tending and
