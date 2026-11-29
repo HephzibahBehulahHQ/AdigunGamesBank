@@ -1,6 +1,7 @@
 #overview { background: radial-gradient(ellipse at 83% 14%, #291849 0, transparent 32rem), var(--navy); }
 [data-theme="light"] #overview { background: radial-gradient(ellipse at 83% 14%, #ddd3fe 0, transparent 32rem), var(--navy); }
 .arena-entry, .arena-primary, #arena-back { text-decoration: none; font-weight: 700; border-radius: 999px; }
+.account-menu:empty { display: none; }
 .arena-entry { display: inline-flex; gap: 10px; align-items: center; padding: 8px 15px; border: 1px solid var(--cyan); color: var(--cyan); font-size: 13px; white-space: nowrap; }
 .arena-hero { min-height: min(660px, 80vh); }
 .arena-hero h1 em { color: var(--cyan); }
@@ -31,6 +32,10 @@ html.arena-active body > .gamesbank-bot { display: none; }
   .header .wordmark span { font-size: 8px; }
   .header .theme { padding-inline: 8px; }
   .arena-entry { padding-inline: 9px; gap: 5px; font-size: 11px; }
+}
+@media (max-width: 360px) {
+  .header:has(.account-menu:not(:empty)) .corporate { display: none; }
+  .header:has(.account-menu:not(:empty)) .wordmark { border: 0; padding: 0; }
 }
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
