@@ -19,7 +19,7 @@ test('street traffic and pedestrians advance while the shuttle owns player movem
 test('manual driving stops at a building and backs away', () => {
   const run = createDistrictRun();
   exploreDistrict(run);
-  Object.assign(run, { x: 3, z: 53, riding: true, shuttleSpeed: 0 });
+  Object.assign(run, { x: 2.6, z: 53, riding: true, shuttleSpeed: 0 });
   for (let frame = 0; frame < 16; frame++) driveDistrictVehicle(run, Math.PI, 1, 0, false, .25);
   assert.equal(run.shuttleSpeed, 0);
   assert.ok(run.z >= 49.9 && run.z < 50.3);
@@ -27,6 +27,14 @@ test('manual driving stops at a building and backs away', () => {
   const heading = driveDistrictVehicle(run, Math.PI, -1, 1, false, .25);
   assert.ok(run.shuttleSpeed < 0 && run.z > before);
   assert.ok(heading > Math.PI);
+});
+
+test('the shuttle fits through the plaza passage using its actual width', () => {
+  const run = createDistrictRun();
+  exploreDistrict(run);
+  Object.assign(run, { x: 3.4, z: 53, riding: true, driving: true, shuttleSpeed: 0 });
+  for (let frame = 0; frame < 17; frame++) driveDistrictVehicle(run, Math.PI, 1, 0, false, .25);
+  assert.ok(run.z < 34 && run.x > 3.39 && run.x < 3.41);
 });
 
 test('lane traffic stops with a bumper gap behind the manual shuttle', () => {

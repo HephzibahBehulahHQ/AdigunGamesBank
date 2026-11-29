@@ -258,18 +258,27 @@ export function driveDistrictVehicle(run, heading, throttle, steering, brake, se
   const step = elapsed / steps;
   const targetSpeed = brake ? 0 : throttle * (throttle < 0 ? 3 : 10);
   const acceleration = brake ? 8 : throttle ? 3.4 : 2.2;
-  const radius = CAR.halfLength;
+  const radius = CAR.halfWidth;
+  const axleOffset = CAR.halfLength - radius;
   for (let index = 0; index < steps; index++) {
     moveInDistrict(run, { x: 0, z: 0 }, step);
     run.shuttleSpeed += Math.max(-acceleration * step, Math.min(acceleration * step, targetSpeed - run.shuttleSpeed));
     const distance = run.shuttleSpeed * step;
-    heading -= steering * Math.max(-1, Math.min(1, run.shuttleSpeed / 3)) * 1.45 * step;
-    const x = run.x + Math.sin(heading) * distance;
-    const z = run.z + Math.cos(heading) * distance;
-    const blocked = !walkable(x, z, radius) || run.pedestrians.some(person => Math.hypot(person.x - x, person.z - z) < radius + WALKER_RADIUS) ||
-      run.traffic.some(car => Math.abs(car.x - x) < radius + CAR.halfLength && Math.abs(car.z - z) < radius + CAR.halfWidth);
+    const nextHeading = heading - steering * Math.max(-1, Math.min(1, run.shuttleSpeed / 3)) * 1.45 * step;
+    const alongX = Math.sin(nextHeading), alongZ = Math.cos(nextHeading);
+    const x = run.x + alongX * distance, z = run.z + alongZ * distance;
+    // Overlapping front, centre and rear circles follow the visible body.
+    const blocked = [-axleOffset, 0, axleOffset].some(offset => {
+      const bodyX = x + alongX * offset, bodyZ = z + alongZ * offset;
+      return !walkable(bodyX, bodyZ, radius) ||
+        run.pedestrians.some(person => Math.hypot(person.x - bodyX, person.z - bodyZ) < radius + WALKER_RADIUS) ||
+        run.traffic.some(car => Math.abs(car.x - bodyX) < radius + CAR.halfLength && Math.abs(car.z - bodyZ) < radius + CAR.halfWidth);
+    });
     if (blocked) run.shuttleSpeed = 0;
-    else Object.assign(run, { x, z });
+    else {
+      Object.assign(run, { x, z });
+      heading = nextHeading;
+    }
   }
   run.shuttleSteering = steering;
   return heading;

@@ -2,6 +2,12 @@
 
 ## Adigun City manual driving
 
+The driving collision footprint now follows the shuttle's heading and
+width. A clear passage no longer blocks the body because of its length,
+and a rejected turn preserves the previous heading. Tests verified both
+passing through a narrow opening and stopping at its wall. All 37
+district tests, static build and Chrome touch driving passed.
+
 The speed pill follows both driving cameras and marks reverse gear;
 drivers can pause and see their position on the district map. Chrome
 verified a live speed value, frozen position while the map was open,
