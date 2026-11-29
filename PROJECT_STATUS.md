@@ -1,5 +1,15 @@
 # Adigun Game Bank — current project status
 
+## Adigun City regression on `f5d7ccb`
+
+`node --test tests/*.test.* game15/test.js game16/test.js game17/test.js game18/test.js game19/test.js game20/test.js game21/test.js game22/test.js`
+finished with 305 passed, one skipped and zero failures. The skip was the
+local Supabase email-code check. The Chrome Axe fixture reported zero
+violations in play, Help and map at 320 × 568. The Chrome viewport fixture
+verified Automatic sizing in portrait and landscape plus the 1080p and 4K
+buffers. These are local checks. Sustained native 16K and production release
+remain open.
+
 ## Adigun City North Station road markings
 
 Both pedestrian approaches now use the district's existing two-faced
