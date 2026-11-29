@@ -2,6 +2,25 @@
 
 ## World Football draft integration
 
+Draft `a7d403a9793e833a0434bb1cd7e1fc38a1e489ea` uses continuous
+skinned arms and corrected shorts hems. All 46 football tests passed.
+Chrome rendered the roster and keeper catch without WebGL errors and
+both frames were inspected. The change remains on the draft branch.
+
+A 30-second international kickoff benchmark after eight seconds of
+warmup held a 15,360 × 8,640 drawing buffer on Windows Chrome with
+ANGLE D3D11 and Intel Arc 140T (16 GB, driver 32.0.101.8508).
+`node test-results/football-native16k-30s.mjs` recorded 261 GPU samples
+at 52.1 ms median and 216.7 ms p95, and 266 animation intervals at
+58.5 ms median and 383.2 ms p95. A same-session comparison used the
+same build and benchmark with only `game11/scene.js` served from
+`6ceafaea1a10b888be7688cfaf189f5e2a96a730`. It recorded 326 GPU samples
+at 49.6 ms median and 225.1 ms p95, and 329 animation intervals at
+58.4 ms median and 325.0 ms p95. Both had zero WebGL errors, context
+losses and timer disjoints. A single run per scene and the mixed GPU
+and callback results leave the mesh performance effect inconclusive.
+Neither run meets the sustained 16K target on this adapter.
+
 If the browser rejects the oversized WebGL context, football retries
 at standard resolution and reports 16K unavailable. Chrome simulated
 the rejected allocation and verified international kickoff and a shot
