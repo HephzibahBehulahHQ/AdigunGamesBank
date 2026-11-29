@@ -7,13 +7,19 @@ const FORMATION = [[-48,0],[-33,-25],[-36,-9],[-36,9],[-33,25],[-18,-20],[-22,0]
 const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
 const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const unit = (x, y) => { const length = Math.hypot(x, y); return length ? { x: x / length, y: y / length } : { x: 0, y: 0 }; };
-const teamName = (s, team) => team === 0 ? 'Adigun XI' : s.config.opponent;
+const teamName = (s, team) => team === 0 ? s.config.home : s.config.opponent;
+const clubOpponents = ['Copper Coast XI', 'Cedar Vale XI', 'Ivory Ridge XI', 'Northbridge XI'];
+const internationalOpponents = ['Merova', 'Talmera', 'Veyrana', 'Ostara'];
 
-export function levelConfig(value) {
+export function levelConfig(value, competition = 'club') {
   const level = validLevel(value), skill = (level - 1) / (LEVEL_COUNT - 1);
+  const international = competition === 'international';
+  const opponents = international ? internationalOpponents : clubOpponents;
   return Object.freeze({
     level, tier: tierFor(level), seed: (level * 2654435761) >>> 0,
-    opponent: ['Copper Coast XI', 'Cedar Vale XI', 'Ivory Ridge XI', 'Northbridge XI'][(level - 1) % 4],
+    competition: international ? 'international' : 'club',
+    home: international ? 'Adigun National XI' : 'Adigun XI',
+    opponent: opponents[(level - 1) % opponents.length],
     opponentSpeed: 4.65 + skill * 1.85, opponentSkill: 0.25 + skill * 0.7,
     decisionInterval: 1.0 - skill * 0.71, pressDistance: 13 + skill * 13,
     shotError: 2.4 - skill * 1.95, goalkeeperSpeed: 3.5 + skill * 2.4,
@@ -22,8 +28,8 @@ export function levelConfig(value) {
   });
 }
 
-export function createMatch(level = 1) {
-  const config = levelConfig(level);
+export function createMatch(level = 1, competition = 'club') {
+  const config = levelConfig(level, competition);
   const players = [0, 1].flatMap(team => FORMATION.map(([x, y], i) => ({
     id: `${team === 0 ? 'h' : 'a'}${i + 1}`, team, number: i + 1, slot: i + 1, keeper: i === 0,
     baseX: x, baseY: y, x: team === 0 ? x : -x, y: team === 0 ? y : -y,
@@ -40,7 +46,7 @@ export function createMatch(level = 1) {
       id: `${team === 0 ? 'h' : 'a'}${i + 12}`, team, number: i + 12, keeper: i === 6, used: false
     }))),
     substitutions: { used: [0, 0], windows: [0, 0], lastWindow: [-1, -1], queued: [], departed: [] },
-    event: 'Kick off when ready. Adigun XI attacks the goal on the right.',
+    event: `Kick off when ready. ${config.home} attacks the goal on the right.`,
     stats: { shots: [0, 0], passes: [0, 0], saves: [0, 0], offsides: [0, 0], fouls: [0, 0], yellows: [0, 0], reds: [0, 0], substitutions: [0, 0] }
   };
   prepareKickoff(match, 0);
@@ -62,7 +68,7 @@ function prepareKickoff(s, team) {
   s.ball = { x: 0, y: 0, z: FIELD.ballRadius, vx: 0, vy: 0, vz: 0, owner: taker.id, lastTouch: team, ignoreId: null, ignoreTime: 0 };
   if (team === 0) s.controlledId = taker.id;
 }
-export function startMatch(s) { if (s.phase !== 'ready') return false; s.phase = 'live'; announce(s, 'Kickoff. Adigun XI attacks right; Copper shirts attack left.'); return true; }
+export function startMatch(s) { if (s.phase !== 'ready') return false; s.phase = 'live'; announce(s, `Kickoff. ${s.config.home} attacks right. ${s.config.opponent} attacks left.`); return true; }
 export function pauseMatch(s) {
   if (!['live', 'goal', 'restart'].includes(s.phase)) return false;
   s.pausedFrom = s.phase; s.phase = 'paused'; s.accumulator = 0; s.pending = {}; return true;
@@ -387,7 +393,7 @@ function finish(s) {
   s.winner = s.score[0] > s.score[1] ? 'home' : s.score[0] < s.score[1] ? 'away' : 'draw';
   s.qualified = s.winner === 'home' && s.score[0] - s.score[1] >= s.config.winMargin && s.score[0] >= s.config.requiredGoals;
   s.pending = {};
-  announce(s, `Full time: Adigun XI ${s.score[0]} – ${s.score[1]} ${s.config.opponent}. ${s.qualified ? 'Campaign objective achieved.' : 'Objective not achieved. Retry the match.'}`);
+  announce(s, `Full time: ${s.config.home} ${s.score[0]} – ${s.score[1]} ${s.config.opponent}. ${s.qualified ? 'Campaign objective achieved.' : 'Objective not achieved. Retry the match.'}`);
 }
 function tick(s, input, dt) {
   if (s.phase === 'goal' || s.phase === 'restart') {

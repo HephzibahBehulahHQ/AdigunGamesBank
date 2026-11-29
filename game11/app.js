@@ -4,7 +4,9 @@ import { createMatch, startMatch, stepMatch, pauseMatch, resumeMatch, selectPlay
 import { buildFootballScene } from './scene.js';
 
 const $ = id => document.getElementById(id);
-const canvas = $('pitch'), save = campaign('football'), held = new Set();
+const canvas = $('pitch'), held = new Set();
+const saves = { club: campaign('football'), international: campaign('football-international') };
+let save = saves.club;
 let match = createMatch(save.unlocked), queued = {}, touchSprint = false, lastTime = null, lastUI = -1, lastTactical = -1, lastEvent = -1, lastRoster = -1, recorded = false;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const stage = createStage({canvas,qualitySelect:$('quality'),status:$('render-status'),position:[0,58,65],target:[0,0,0]});
@@ -40,6 +42,8 @@ function brief() {
   $('level-readout').textContent = `${match.config.level.toLocaleString()} / 10,000`;
   $('duration-readout').textContent = `${match.config.matchSeconds} seconds`;
   $('opponent').textContent = match.config.opponent;
+  $('home-team').textContent = match.config.home;
+  $('competition').value = match.config.competition;
   $('objective-heading').textContent = match.config.winMargin === 1 ? 'Win the match.' : `Win by ${match.config.winMargin} goals.`;
   $('objective').textContent = `At full time, score at least ${match.config.requiredGoals} ${match.config.requiredGoals===1?'goal':'goals'} and lead by ${match.config.winMargin} or more. Opponent pressure and decision speed increase through the campaign.`;
   updateRoster();
@@ -84,7 +88,7 @@ function updateUI(force = false) {
   $('controlled').textContent=`#${controlled.number}`;$('player-select').value=controlled.id;
   $('stamina').textContent=`${Math.round(controlled.stamina*100)}%`;
   const owner=match.players.find(p=>p.id===match.ball.owner);
-  $('possession').textContent=owner?(owner.team===0?'Adigun XI':match.config.opponent):'Loose ball';
+  $('possession').textContent=owner?(owner.team===0?match.config.home:match.config.opponent):'Loose ball';
   const zone=controlled.x < -18?'defensive third':controlled.x > 18?'attacking third':'midfield';
   const flank=controlled.y < -12?'far wing':controlled.y > 12?'near wing':'centre';
   $('situation').textContent=match.restartKick ? `${match.restartKick.type}: ${match.restartKick.team===0?'your':'opponent'} #${owner.number} takes the restart. ${match.restartKick.type==='Penalty'?'Use J/K/L to aim and Space to shoot.':match.restartKick.type==='Throw-in'?'Press P to throw.':'Press P to pass or Space to shoot.'} Your team restarts automatically after four idle seconds.` : `You control #${controlled.number} in the ${flank}, ${zone}. ${owner?`${owner.team===0?'Adigun':'Opponent'} #${owner.number} has the ball.`:'The ball is free.'}`;
@@ -95,6 +99,7 @@ function updateUI(force = false) {
   $('football-directions').hidden=!playing;
   $('football-ball-controls').hidden=!playing;
   $('load-level').disabled=playing;$('level').disabled=playing;
+  $('competition').disabled=playing||paused;
   actionButtons.forEach(id=>$(id).disabled=match.phase!=='live');
   if(match.restartKick) {
     ['switch','tackle','sprint','up','down','left','right'].forEach(id=>$(id).disabled=true);
@@ -114,11 +119,11 @@ function updateUI(force = false) {
   if (finished) {
     if(!recorded) { if(match.qualified) save.complete(match.config.level);recorded=true;brief();$('player-select').value=match.controlledId; }
     $('overlay-title').textContent=match.endReason?'Match abandoned':match.qualified?'Objective achieved':match.winner==='draw'?'Full time · Draw':match.winner==='home'?'Win · Target not met':'Full time · Defeat';
-    $('overlay-copy').textContent=match.endReason || `Adigun XI ${match.score[0]} – ${match.score[1]} ${match.config.opponent}. ${match.qualified?saveFeedback():'Restart to try this level again.'}`;
+    $('overlay-copy').textContent=match.endReason || `${match.config.home} ${match.score[0]} – ${match.score[1]} ${match.config.opponent}. ${match.qualified?saveFeedback():'Restart to try this level again.'}`;
   }
   $('next').hidden=!(finished&&match.qualified&&match.config.level<10000&&save.unlocked>match.config.level);
 }
-function reset(level=match.config.level) { clearInput();match=createMatch(level);lastTime=null;lastUI=-1;lastTactical=-1;lastEvent=-1;lastRoster=-1;recorded=false;$('sub-feedback').textContent='';brief();updateUI(true);visual.update(match,0,reducedMotion.matches);paintPitch(); }
+function reset(level=match.config.level, competition=match.config.competition) { clearInput();match=createMatch(level,competition);lastTime=null;lastUI=-1;lastTactical=-1;lastEvent=-1;lastRoster=-1;recorded=false;$('sub-feedback').textContent='';brief();updateUI(true);visual.update(match,0,reducedMotion.matches);paintPitch(); }
 function kickOff() { if(startMatch(match)) { lastTime=null;updateUI(true);focusPitch(); } }
 function togglePause() {
   if(match.phase==='paused') resumeMatch(match);else pauseMatch(match);
@@ -132,6 +137,12 @@ $('help-open').addEventListener('click',()=>{
 $('pause').addEventListener('click',togglePause);
 $('restart').addEventListener('click',()=>{reset();focusPitch();});
 $('next').addEventListener('click',()=>{reset(Math.min(save.unlocked,match.config.level+1));focusPitch();});
+$('competition').addEventListener('change',event=>{
+  if (event.target.disabled) return;
+  const competition = event.target.value === 'international' ? 'international' : 'club';
+  save = saves[competition];
+  reset(save.unlocked, competition);
+});
 $('load-level').addEventListener('click',()=>{
   const level=Number($('level').value);
   if(!Number.isInteger(level)||level<1||level>save.unlocked) { message(`Choose an unlocked level between 1 and ${save.unlocked}.`);return; }
