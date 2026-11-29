@@ -114,10 +114,10 @@ export function districtShuttleRoutes(run) {
     .map(route => route[0] === stop ? route.slice(1) : route.slice(0, -1).reverse());
 }
 
-export function nearbyContract(run, unlocked) {
+export function nearbyContracts(run, unlocked) {
   const landmark = nearbyLandmark(run);
-  if (!landmark) return -1;
-  return CONTRACTS.findLastIndex((route, index) => index <= unlocked && route.stops[0] === landmark);
+  return landmark ? CONTRACTS.flatMap((route, index) =>
+    index <= unlocked && route.stops[0] === landmark ? [index] : []) : [];
 }
 
 export function acceptDistrictContract(run, contract) {

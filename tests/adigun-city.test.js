@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { acceptDistrictContract, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, createDistrictRun, CROSSINGS, DEPOT, DISTRICT, districtTarget, districtWalkingHeight, districtWalkingRoute, exploreDistrict, interactInDistrict, moveInDistrict, nearbyContract, PARK, STATION, STATION_PLATFORM, WORKSHOP } from '../game26/engine.js';
+import { acceptDistrictContract, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, createDistrictRun, CROSSINGS, DEPOT, DISTRICT, districtTarget, districtWalkingHeight, districtWalkingRoute, exploreDistrict, interactInDistrict, moveInDistrict, nearbyContracts, PARK, STATION, STATION_PLATFORM, WORKSHOP } from '../game26/engine.js';
 
 test('street traffic and pedestrians advance while the shuttle owns player movement', () => {
   const run = createDistrictRun(5);
@@ -44,12 +44,12 @@ function move(run, x, z, frames) {
 test('a street offer appears only at an unlocked pickup during free roam', () => {
   const run = createDistrictRun(3);
   Object.assign(run, { x: ARCADE.x, z: ARCADE.z });
-  assert.equal(nearbyContract(run, 3), -1);
+  assert.deepEqual(nearbyContracts(run, 3), []);
   exploreDistrict(run);
-  assert.equal(nearbyContract(run, 2), -1);
-  assert.equal(nearbyContract(run, 3), 3);
+  assert.deepEqual(nearbyContracts(run, 2), []);
+  assert.deepEqual(nearbyContracts(run, 3), [3]);
   run.x += 2.1;
-  assert.equal(nearbyContract(run, 3), -1);
+  assert.deepEqual(nearbyContracts(run, 3), []);
 });
 
 test('arcade pedestrians follow their own lanes and yield to the player', () => {

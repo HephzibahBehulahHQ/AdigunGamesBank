@@ -1,4 +1,4 @@
-import { acceptDistrictContract, CONTRACTS, createDistrictRun, CROSSINGS, DISTRICT, districtCanSprint, districtShuttleRoutes, districtTarget, districtWalkingRoute, exploreDistrict, interactInDistrict, LANDMARKS, moveInDistrict, nearbyContract, nearbyLandmark, PARK_BEDS, restoreDistrictContract, restoreDistrictRoam, SHUTTLE_ROUTES } from './engine.js';
+import { acceptDistrictContract, CONTRACTS, createDistrictRun, CROSSINGS, DISTRICT, districtCanSprint, districtShuttleRoutes, districtTarget, districtWalkingRoute, exploreDistrict, interactInDistrict, LANDMARKS, moveInDistrict, nearbyContracts, nearbyLandmark, PARK_BEDS, restoreDistrictContract, restoreDistrictRoam, SHUTTLE_ROUTES } from './engine.js';
 import { createDistrictScene } from './scene.js';
 
 const byId = id => document.getElementById(id);
@@ -6,6 +6,7 @@ const canvas = byId('district');
 const help = byId('help');
 const result = byId('result');
 const offer = byId('offer');
+const offerContract = byId('offer-contract');
 const map = byId('district-map');
 const sprintButton = byId('sprint');
 const pressed = new Set();
@@ -128,7 +129,7 @@ function renderHud() {
     sprintButton.setAttribute('aria-label', walkingOnly ? 'Sprint unavailable while carrying fragile cargo' : 'Sprint');
     sprintButton.setAttribute('aria-pressed', String(sprint && !walkingOnly));
   }
-  const localOffer = nearbyContract(run, unlocked) >= 0;
+  const localOffer = nearbyContracts(run, unlocked).length > 0;
   const localRide = districtShuttleRoutes(run).length > 0;
   byId('interact').hidden = !delivery && !localOffer && !localRide;
   showText('interact', localRide ? 'Stop' : localOffer ? 'Contract' : 'Interact');
@@ -152,14 +153,17 @@ function showText(id, value) {
 
 function interact() {
   if (!scene || modalOpen() || ride) return;
-  const local = nearbyContract(run, unlocked);
+  const local = nearbyContracts(run, unlocked);
   const routes = districtShuttleRoutes(run);
-  if (local >= 0 || routes.length) {
+  if (local.length || routes.length) {
     pressed.clear();
-    const localContract = CONTRACTS[local];
+    const localContract = CONTRACTS[local.at(-1)];
     showText('offer-title', routes.length ? nearbyLandmark(run).name : localContract.title);
     showText('offer-brief', localContract?.instructions ?? 'Choose a shuttle destination.');
-    byId('offer-accept').hidden = local < 0;
+    offerContract.replaceChildren(...local.map(index => new Option(CONTRACTS[index].title, index)));
+    offerContract.value = String(local.at(-1) ?? '');
+    byId('offer-contract-choice').hidden = local.length < 2;
+    byId('offer-accept').hidden = !local.length;
     byId('offer-rides').replaceChildren(...routes.map(route => {
       const button = document.createElement('button');
       const destination = route.at(-1).name;
@@ -523,9 +527,12 @@ result.addEventListener('close', () => {
   if (result.returnValue === 'next') startContract(contract + 1);
   else restartContract(contract);
 });
+offerContract.addEventListener('change', () => {
+  showText('offer-brief', CONTRACTS[offerContract.value].instructions);
+});
 offer.addEventListener('close', () => {
-  const local = nearbyContract(run, unlocked);
-  if (offer.returnValue === 'accept' && local >= 0) startContract(local);
+  const selected = Number(offerContract.value);
+  if (offer.returnValue === 'accept' && nearbyContracts(run, unlocked).includes(selected)) startContract(selected);
   if (offer.returnValue.startsWith('ride:')) {
     const route = districtShuttleRoutes(run).find(path => path.at(-1).name === offer.returnValue.slice(5));
     if (!route) return;

@@ -2,10 +2,14 @@
 
 ## Adigun City Northbound Glassware
 
+East Workshop now offers both unlocked contracts in its street dialog,
+alongside the shuttle. Chrome touch at 390 × 844 confirmed Northbound
+Glassware stayed hidden before unlock and Clinic Relay could still be
+selected and accepted after unlock. Build and 21 district tests passed.
+
 The seventh authored contract unlocks after Station Dispatch. Pick up at
 East Workshop, clear the inspection at North Station and deliver to the
-clinic on foot in 33 seconds. Street offers select the newest unlocked
-contract at a shared pickup; older contracts remain in the Help selector.
+clinic on foot in 33 seconds.
 The static build and all 21 district tests passed. Chrome keyboard play
 completed the new northern route in 29.5 seconds with sprint locked.
 
