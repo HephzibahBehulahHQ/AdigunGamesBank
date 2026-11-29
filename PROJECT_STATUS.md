@@ -1,5 +1,12 @@
 # Adigun Game Bank — current project status
 
+## Samson gate drop
+
+On a lost carry, the gate visibly tips and settles onto the trail.
+Reduced motion jumps to the settled pose. Chrome at 390 × 844 verified
+the intermediate tilt, reduced-motion bypass and the upright gate
+after retry, with no page errors.
+
 ## Samson trail surface
 
 The uphill track now has a seeded gravel texture, distinct shoulders

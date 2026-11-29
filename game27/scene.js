@@ -133,6 +133,7 @@ export function createTrailScene(canvas) {
   }
 
   const gate = new THREE.Group();
+  gate.name = 'ascent-gate';
   scene.add(gate);
   for (let board = 0; board < 10; board++) {
     box(gate, [.25, 1.72, .09], [(board - 4.5) * .26, 0, 0],
@@ -144,13 +145,14 @@ export function createTrailScene(canvas) {
   gate.traverse(part => { if (part.isMesh) part.castShadow = true; });
   const carrier = makeCarrier(scene);
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  let run;
-  function draw(state) {
-    run = state;
+  let run, fallFrame = 0, fall = 0;
+  function paint(state) {
     const rise = altitude(state.distance);
     const dropped = state.phase === 'dropped';
-    gate.position.set(0, rise + (dropped ? 1.24 : 2.11), state.distance);
-    gate.rotation.z = dropped ? Math.sign(state.lean) * .78 : state.lean;
+    gate.position.set(-Math.sign(state.lean) * .42 * fall,
+      rise + THREE.MathUtils.lerp(2.11, .31, fall), state.distance + .35 * fall);
+    gate.rotation.x = Math.PI / 2 * fall;
+    gate.rotation.z = THREE.MathUtils.lerp(state.lean, Math.sign(state.lean) * Math.PI / 2, fall);
     const footfall = reducedMotion.matches || state.phase !== 'carrying' ? 0 : Math.sin(state.distance * 5.7) * .34;
     carrier.root.position.set(0, altitude(state.distance - .38) + Math.abs(footfall) * .018, state.distance - .38);
     carrier.torso.rotation.z = dropped ? 0 : state.lean * .42;
@@ -162,7 +164,29 @@ export function createTrailScene(canvas) {
     fitStudioCamera(camera, canvas, { verticalFov: 50, minimumAspect: .88 });
     stage.render();
   }
+  function draw(state) {
+    const fell = state.phase === 'dropped' && run === state && fall === 0 && !fallFrame;
+    if (run !== state) {
+      cancelAnimationFrame(fallFrame);
+      fallFrame = 0;
+      fall = state.phase === 'dropped' ? 1 : 0;
+    } else if (fell) {
+      if (reducedMotion.matches) fall = 1;
+      else {
+        const started = performance.now();
+        const settle = time => {
+          const progress = reducedMotion.matches ? 1 : THREE.MathUtils.clamp((time - started) / 500, 0, 1);
+          fall = progress * progress;
+          paint(state);
+          fallFrame = progress < 1 ? requestAnimationFrame(settle) : 0;
+        };
+        fallFrame = requestAnimationFrame(settle);
+      }
+    }
+    run = state;
+    paint(state);
+  }
   const resized = new ResizeObserver(() => { if (run) draw(run); });
   resized.observe(canvas);
-  return { draw, dispose() { resized.disconnect(); stage.dispose(); gravel.dispose(); } };
+  return { draw, dispose() { cancelAnimationFrame(fallFrame); resized.disconnect(); stage.dispose(); gravel.dispose(); } };
 }
