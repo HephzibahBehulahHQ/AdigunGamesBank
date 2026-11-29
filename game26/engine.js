@@ -92,7 +92,7 @@ function stepTraffic(run, seconds) {
     ? CROSSINGS.find(x => Math.abs(x - run.x) <= AVENUE_WALK.rampHalfWidth)
     : undefined;
   for (const car of run.traffic) {
-    const crossing = Math.abs(car.z - run.z) < 2;
+    const crossing = Math.abs(car.z - run.z) < CAR.halfWidth + RADIUS;
     const ahead = (run.x - car.x) * car.direction;
     const following = run.traffic.some(other => {
       if (other === car || other.z !== car.z) return false;
@@ -100,8 +100,9 @@ function stepTraffic(run, seconds) {
       return gap >= 0 && gap < LOOKAHEAD;
     });
     const crossingAhead = priorityCrossing === undefined ? Infinity : (priorityCrossing - car.x) * car.direction;
+    const crossingEntrance = crossingAhead - CAR.halfLength - AVENUE_WALK.rampHalfWidth;
     const yielding = (crossing && ahead > 0 && ahead < LOOKAHEAD) ||
-      (crossingAhead > 0 && crossingAhead < 10);
+      (crossingEntrance > 0 && crossingAhead < 10);
     car.braking = yielding || following;
   }
   for (const car of run.traffic) {

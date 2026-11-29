@@ -11,6 +11,11 @@ The next-contract action after delivery now uses the same in-place
 transition. The district suite verified workshop delivery followed by
 clinic-relay pickup from the same location. The Chrome check covered
 in-place acceptance from Free roam.
+A full 680 × 420 Chrome keyboard run initially exposed a car stopping
+across the marked crossing. The simulation now lets a vehicle already
+entering clear the crossing if the pedestrian is outside its lane.
+Thirteen district tests passed. The rerun completed the workshop,
+started Clinic Relay at the same map coordinates, and picked up its parcel.
 
 Players can explore without a deadline from Help or the delivery result.
 Free roam retains position and traffic, and the map shows the player

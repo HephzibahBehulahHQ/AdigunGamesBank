@@ -177,6 +177,20 @@ test('traffic following decisions are independent of vehicle iteration order', (
   assert.deepEqual(update(true), forward);
 });
 
+test('a car already entering a crossing clears it when the pedestrian waits at the curb', () => {
+  const run = createDistrictRun();
+  const car = run.traffic[0];
+  car.x = 24;
+  run.traffic[1].x = -38;
+  for (const z of [-9, -5.6]) {
+    car.x = 24;
+    Object.assign(run, { x: 26, z });
+    move(run, 0, 0, 2);
+    assert.equal(car.braking, false);
+    assert.ok(car.x > 26);
+  }
+});
+
 test('avenue traffic retains its remaining travel through the loop boundary', () => {
   const run = createDistrictRun();
   const car = run.traffic[0];
