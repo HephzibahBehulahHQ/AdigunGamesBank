@@ -2,6 +2,11 @@
 
 ## Adigun City Workshop service task
 
+A technician in reflective workwear now staffs the service bay. The
+technician occupies a collision position away from the access line.
+Chrome inspected the character in the bay and completed the panel
+service. All 42 district tests and static build passed.
+
 The district map shows the bay footprint and repair status and offers a
 saved waypoint to its service position. Chrome selected the bay, repaired
 it and verified the powered status and retained waypoint after reload.

@@ -27,9 +27,10 @@ export function makePedestrians(scene) {
     { skin: '#bf997a', top: '#826052', trousers: '#303942', height: .95 },
     { skin: '#80543b', top: '#394c67', trousers: '#49403a', height: 1 },
     { skin: '#a77658', top: '#72613d', trousers: '#373b40', height: .99 },
+    { skin: '#956349', top: '#9b7531', trousers: '#333b3f', height: 1.02, reflective: true },
     { skin: '#68432f', top: '#57546b', trousers: '#303943', height: 1.01 },
     { skin: '#85533c', top: '#3b545d', trousers: '#30343a', height: 1.02 }
-  ].map(({ skin, top, trousers, height }, index) => {
+  ].map(({ skin, top, trousers, height, reflective }, index) => {
     const root = new THREE.Group();
     root.name = `district-pedestrian-${index + 1}`;
     root.scale.setScalar(height);
@@ -38,6 +39,11 @@ export function makePedestrians(scene) {
     const fabric = material(top, { roughness: .99 });
     const denim = material(trousers, { roughness: .97 });
     add(root, jacket, fabric, [0, 0, 0]);
+    if (reflective) {
+      const tape = material('#bcbd9d', { roughness: .64, metalness: .12 });
+      add(root, cloth([[.173, 1.04], [.178, 1.11]], .74), tape, [0, 0, 0]);
+      add(root, cloth([[.181, 1.16], [.188, 1.23]], .74), tape, [0, 0, 0]);
+    }
     add(root, head, skinTone, [0, 1.465, 0]);
     add(root, round, shortHair, [0, 1.61, -.027], [.09,.068,.081]);
     const legs = [], arms = [];

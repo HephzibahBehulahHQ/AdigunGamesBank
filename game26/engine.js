@@ -191,6 +191,7 @@ export function createDistrictRun(contract = 0) {
       { x: 15.6, z: 31.75, direction: -1, distance: 0, pace: 1.53, axis: 'x', min: -10, max: 19 },
       { x: 27.05, z: -12.8, direction: 1, distance: 0, pace: 1.41, axis: 'z', min: -12.8, max: 12.8 },
       { x: 22, z: -61.5, direction: 1, distance: 0, pace: .94, axis: 'x', min: 20.9, max: 23.8 },
+      { x: 63.8, z: -38.83, yaw: .95, direction: 1, distance: 0, pace: 0, axis: 'x', min: 63.8, max: 63.8 },
       { x: 27.05, z: -57.3, direction: 1, distance: 0, pace: 1.26, axis: 'z', min: -57.3, max: -45.5 }
     ],
     traffic: [
