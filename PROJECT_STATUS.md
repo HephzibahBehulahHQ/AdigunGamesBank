@@ -1,5 +1,13 @@
 # Adigun Game Bank — current project status
 
+## Thebez round preview
+
+Selecting a passage previews the next resident counts on the map and in
+the accessible status. It uses the same simultaneous movement rules as
+Advance Round. Three engine tests passed. Windows Chrome at 320 × 568
+verified touch selection, unchanged round before advance, a single commit
+and the WebGL map labels. The title remains in development.
+
 ## Universal Game Studio redesign
 
 All 24 studio redesigns are integrated and verified live on **2026-11-29

@@ -12,6 +12,7 @@ const scenarioSelect = byId('scenario-select');
 const allocations = {};
 const progress = campaign('thebez');
 let state = createShelterPlan(Math.min(progress.unlocked, SCENARIOS.length) - 1);
+let plannedGroups = state.groups;
 const town = byId('town');
 let scene;
 try {
@@ -89,7 +90,9 @@ function draw() {
       x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, count ? '#705130' : '#26252c');
   });
   for (const [stop, [x, y]] of Object.entries(points)) {
-    textBox(`${STOPS[stop]} · ${state.groups[stop]}`, x, y, stop === 'shelter' ? '#574638' : '#252831');
+    const current = state.groups[stop], planned = plannedGroups[stop];
+    const count = current === planned ? current : `${current} → ${planned}`;
+    textBox(`${STOPS[stop]} · ${count}`, x, y, current === planned ? (stop === 'shelter' ? '#574638' : '#252831') : '#705130');
   }
 }
 
@@ -127,6 +130,7 @@ function textBox(text, x, y, background) {
 }
 
 function render() {
+  plannedGroups = Object.values(allocations).some(Boolean) ? advanceShelterPlan(state, allocations).groups : state.groups;
   PATHS.forEach((path, index) => {
     const { button, count } = tiles[index];
     const assigned = allocations[path.id] ?? 0;
@@ -141,7 +145,11 @@ function render() {
   const scenario = SCENARIOS[state.stage];
   byId('round').textContent = `${state.round}/${scenario.rounds}`;
   byId('sheltered').textContent = `${state.groups.shelter}/${scenario.market + scenario.terraces}`;
-  byId('status').textContent = `${scenario.title}. Round ${state.round} of ${scenario.rounds}. ${Object.entries(state.groups).map(([stop, count]) => `${STOPS[stop]} ${count}`).join('. ')}.`;
+  const counts = Object.entries(state.groups).map(([stop, count]) => {
+    const planned = plannedGroups[stop];
+    return count === planned ? `${STOPS[stop]} ${count}` : `${STOPS[stop]} ${count}, ${planned} after advance`;
+  });
+  byId('status').textContent = `${scenario.title}. Round ${state.round} of ${scenario.rounds}. ${counts.join('. ')}.`;
   draw();
 }
 
