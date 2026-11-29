@@ -6,6 +6,65 @@ const track = new THREE.CatmullRomCurve3([
 ].map(([x, z]) => new THREE.Vector3(x, 0, z)), true);
 const finish = .09;
 
+function addKerbs(scene) {
+  const placements = [];
+  const sections = 230;
+  for (let index = 0; index < sections; index++) {
+    const fraction = index / sections;
+    const point = track.getPointAt(fraction);
+    const tangent = track.getTangentAt(fraction);
+    const next = track.getTangentAt((fraction + 1 / sections) % 1);
+    const turn = tangent.x * next.z - tangent.z * next.x;
+    if (Math.abs(turn) < .023) continue;
+    const side = Math.sign(turn);
+    placements.push({
+      position: [point.x - tangent.z * side * 5, .058, point.z + tangent.x * side * 5],
+      yaw: -Math.atan2(tangent.z, tangent.x),
+      color: index % 2 ? '#d9dfd8' : '#9a3842'
+    });
+  }
+  const kerbs = new THREE.InstancedMesh(new THREE.BoxGeometry(1.24, .09, .69),
+    material('#ffffff', { roughness: .9 }), placements.length);
+  const transform = new THREE.Object3D();
+  placements.forEach(({ position, yaw, color }, index) => {
+    transform.position.set(...position);
+    transform.rotation.y = yaw;
+    transform.updateMatrix();
+    kerbs.setMatrixAt(index, transform.matrix);
+    kerbs.setColorAt(index, new THREE.Color(color));
+  });
+  kerbs.receiveShadow = true;
+  scene.add(kerbs);
+}
+
+function addGrandstand(scene) {
+  const tiers = 5, seatsPerTier = 35;
+  const seats = new THREE.InstancedMesh(new THREE.BoxGeometry(.54, .35, .42),
+    material('#ffffff', { roughness: .61 }), tiers * seatsPerTier);
+  const transform = new THREE.Object3D();
+  const palette = ['#608ea3', '#2d506a', '#b4c4bd'].map(color => new THREE.Color(color));
+  let count = 0;
+  for (let tier = 0; tier < tiers; tier++) {
+    const y = .28 + tier * .52, z = -38 - tier * .92;
+    box(scene, [32, .56, 1.08], [3, y, z], '#818c90');
+    for (let column = 0; column < seatsPerTier; column++) {
+      if (column % 9 === 8) continue;
+      transform.position.set(-11.65 + column * .86, y + .48, z - .18);
+      transform.updateMatrix();
+      seats.setMatrixAt(count, transform.matrix);
+      seats.setColorAt(count++, palette[Math.floor(column / 9) % palette.length]);
+    }
+  }
+  seats.count = count;
+  seats.receiveShadow = true;
+  scene.add(seats);
+  for (const x of [-12, -4.5, 3, 10.5, 18]) {
+    box(scene, [.18, 5.55, .18], [x, 2.77, -42.72], '#52606b');
+  }
+  const canopy = box(scene, [32.8, .2, 3.1], [3, 5.55, -41.95], '#b9c6cb');
+  canopy.rotation.x = -.075;
+}
+
 function surface(scene, inner, outer, height, color) {
   const vertices = [], triangles = [];
   const sections = 256;
@@ -98,6 +157,7 @@ export function createRaceScene({ canvas, colors, qualitySelect, status }) {
   surface(scene, 4.43, 4.66, .035, '#f7f3df');
   surface(scene, -5.55, -4.82, .012, '#aab5bc');
   surface(scene, 4.82, 5.55, .012, '#aab5bc');
+  addKerbs(scene);
   box(scene, [27, .03, 6.5], [3, 0, -16], '#686d71');
   const paddock = box(scene, [26, 2.7, 6], [2, 1.35, -10], '#7f9bad', { roughness: .64 });
   paddock.castShadow = true;
@@ -106,11 +166,7 @@ export function createRaceScene({ canvas, colors, qualitySelect, status }) {
     box(scene, [2.45, 2.05, .06], [-9.25 + bay * 3.2, 1.05, -13.03], '#202d36');
     box(scene, [2.38, .22, .08], [-9.25 + bay * 3.2, 2.27, -13.06], '#59dcd2');
   }
-  for (let tier = 0; tier < 5; tier++) {
-    const seating = box(scene, [32, .56, 1.08], [3, .28 + tier * .52, -38 - tier * .92],
-      tier % 2 === 0 ? '#426f85' : '#97b7c5');
-    seating.castShadow = true;
-  }
+  addGrandstand(scene);
   const finishPoint = track.getPointAt(finish);
   const finishDirection = track.getTangentAt(finish);
   const finishLine = new THREE.Group();
