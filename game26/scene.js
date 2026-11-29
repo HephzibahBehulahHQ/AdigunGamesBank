@@ -197,26 +197,79 @@ function avenueCar(scene, color) {
   return group;
 }
 
+function plantParkTree(scene, bed, variety) {
+  const bark = new THREE.MeshStandardMaterial({ color: '#61513d', roughness: .95 });
+  const up = new THREE.Vector3(0, 1, 0);
+  function limb(start, end, base, tip) {
+    const direction = new THREE.Vector3().subVectors(end, start);
+    const mesh = new THREE.Mesh(new THREE.CylinderGeometry(tip, base, direction.length(), 7), bark);
+    mesh.position.copy(start).lerp(end, .5);
+    mesh.quaternion.setFromUnitVectors(up, direction.normalize());
+    mesh.castShadow = true;
+    scene.add(mesh);
+  }
+  const point = (x, y, z) => new THREE.Vector3(bed.x + x, y, bed.z + z);
+  const junction = point(.12, 3.24, -.08);
+  limb(point(0, .48, 0), junction, .32, .17);
+  const clusters = [];
+  for (let index = 0; index < 7; index++) {
+    const angle = index * 2.4 + variety * .61;
+    const x = Math.cos(angle), z = Math.sin(angle);
+    const middle = point(x * 1.05, 4.01 + index % 3 * .22, z * 1.05);
+    const branch = point(x * 2.03, 4.76 + index % 4 * .36, z * 2.03);
+    const fork = point(x * 1.47 - z * .91, 5.1 + index % 3 * .28, z * 1.47 + x * .91);
+    limb(junction, middle, .108, .071);
+    limb(middle, branch, .071, .024);
+    limb(middle, fork, .048, .014);
+    clusters.push(branch, fork);
+  }
+  const leaf = new THREE.BufferGeometry();
+  leaf.setAttribute('position', new THREE.Float32BufferAttribute([
+    0, -.12, 0, -.057, -.02, 0, -.046, .072, 0, 0, .14, 0,
+    .046, .072, 0, .057, -.02, 0, 0, .023, .024
+  ], 3));
+  leaf.setIndex([0,1,6,1,2,6,2,3,6,3,4,6,4,5,6,5,0,6]);
+  leaf.computeVertexNormals();
+  const leavesPerCluster = 270;
+  const leaves = new THREE.InstancedMesh(leaf,
+    new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: .86, side: THREE.DoubleSide }),
+    clusters.length * leavesPerCluster);
+  const transform = new THREE.Object3D(), pigment = new THREE.Color();
+  let seed = 21071 + variety * 19;
+  const next = () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+  for (const [cluster, anchor] of clusters.entries()) {
+    for (let index = 0; index < leavesPerCluster; index++) {
+      const azimuth = next() * Math.PI * 2;
+      const vertical = next() * 2 - 1;
+      const radius = .91 * Math.cbrt(next());
+      const horizontal = Math.sqrt(1 - vertical * vertical) * radius;
+      transform.position.set(anchor.x + Math.cos(azimuth) * horizontal,
+        anchor.y + vertical * radius, anchor.z + Math.sin(azimuth) * horizontal);
+      transform.rotation.set(next() * 2.2, azimuth, next() * 3 - 1.5);
+      transform.scale.setScalar(.7 + next() * .9);
+      transform.updateMatrix();
+      const instance = cluster * leavesPerCluster + index;
+      leaves.setMatrixAt(instance, transform.matrix);
+      leaves.setColorAt(instance, pigment.setHSL(.19 + next() * .08, .28 + next() * .23, .18 + next() * .19));
+    }
+  }
+  leaves.castShadow = true;
+  scene.add(leaves);
+}
+
 function addPark(scene, block) {
   const width = block.x1 - block.x0, length = block.z1 - block.z0;
   const x = (block.x0 + block.x1) / 2, z = (block.z0 + block.z1) / 2;
   box(scene, [width, .12, length], [x, .05, z], '#65744e', { roughness: 1 });
   box(scene, [4.7, .03, length], [x, .122, z], '#b7aa8f', { roughness: .94 });
   box(scene, [width, .034, 3.6], [x, .125, z - 10], '#b7aa8f', { roughness: .94 });
-  const canopy = new THREE.IcosahedronGeometry(1, 2);
-  const foliage = ['#344f33', '#536942', '#546e3e'].map(color => new THREE.MeshStandardMaterial({ color, roughness: 1 }));
-  for (const bed of PARK_BEDS) {
+  for (const [index, bed] of PARK_BEDS.entries()) {
     cylinder(scene, bed.radius, .37, [bed.x, .29, bed.z], '#a69880', { roughness: 1 });
     cylinder(scene, bed.radius - .26, .08, [bed.x, .48, bed.z], '#6c553e', { roughness: 1 });
-    cylinder(scene, .32, 3.7, [bed.x, 2.35, bed.z], '#614d37', { roughness: .97 });
-    foliage.forEach((finish, index) => {
-      const crown = new THREE.Mesh(canopy, finish);
-      crown.position.set(bed.x + (index - 1) * 1.1, 4.85 + index % 2 * .85, bed.z + (index % 2 ? .47 : -.26));
-      crown.scale.set(2.08, 1.65, 1.94);
-      crown.rotation.y = index * .27;
-      crown.castShadow = crown.receiveShadow = true;
-      scene.add(crown);
-    });
+    plantParkTree(scene, bed, index);
   }
 }
 
