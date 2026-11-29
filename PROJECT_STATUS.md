@@ -280,6 +280,11 @@ with zero GL errors and no context loss. The current configuration therefore
 fails native 16K on this setup. The five synchronous 4K render/readback
 samples were 31.8, 18.2, 16.5, 15.9 and 16.7 ms. They are diagnostic samples.
 Gameplay frame pacing and native 16K performance remain **NOT TESTED**.
-The next renderer experiment is an isolated single-sample WebGL 2 context;
-accept the result only if the reported drawing buffer exactly matches 16K.
+The follow-up used a separate WebGL 2 context with antialiasing confirmed off.
+It also returned 7,680 × 4,320 from the exact same 16K request, with zero GL
+errors and no context loss. Twelve active match steps included real scene updates
+and a synchronous pixel read at the center of the actual buffer. After the
+269.1 ms first sample, the remaining samples took 16.7–34.9 ms. These are
+diagnostic 8K measurements. A different browser or rendering configuration
+must report the exact drawing buffer before native 16K can be qualified.
 Full-project finish time is **unknown**, ETA **pending**.
