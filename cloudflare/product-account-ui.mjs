@@ -26,8 +26,16 @@ export function mountProductAccount() {
   const accountButton = document.createElement("button");
   accountButton.type = "button";
   accountButton.className = "powerlab-account-launch";
-  accountButton.textContent = "Account";
-  document.body.append(accountButton);
+  accountButton.setAttribute("aria-haspopup", "dialog");
+  const accountMenu = document.querySelector("[data-account-menu]");
+  if (accountMenu) {
+    accountButton.setAttribute("aria-label", "Account");
+    accountButton.title = "Account";
+    accountMenu.append(accountButton);
+  } else {
+    accountButton.textContent = "Account";
+    document.body.append(accountButton);
+  }
 
   const dialog = document.createElement("dialog");
   dialog.className = "product-account";
