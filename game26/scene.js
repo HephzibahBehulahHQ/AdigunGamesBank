@@ -548,10 +548,10 @@ function addPark(scene, block) {
   const crossPaving = paving.clone();
   paving.repeat.set(4.7 / 1.44, length / .96);
   paving.offset.x = (x - 2.35 - block.x0) / 1.44;
-  crossPaving.repeat.set(width / 1.44, 3.6 / .96);
-  crossPaving.offset.y = (block.z1 - (z - 10 + 1.8)) / .96;
+  crossPaving.repeat.set(width / 1.44, PARK_ACCESS.crossHalfWidth * 2 / .96);
+  crossPaving.offset.y = (block.z1 - (PARK_ACCESS.crossZ + PARK_ACCESS.crossHalfWidth)) / .96;
   box(scene, [4.7, .03, length], [x, .122, z], '#fffaf1', { map: paving, roughness: .94 }).receiveShadow = true;
-  box(scene, [width, .034, 3.6], [x, .125, z - 10], '#fffaf1', { map: crossPaving, roughness: .94 }).receiveShadow = true;
+  box(scene, [width, .034, PARK_ACCESS.crossHalfWidth * 2], [x, .125, PARK_ACCESS.crossZ], '#fffaf1', { map: crossPaving, roughness: .94 }).receiveShadow = true;
   const access = PARK_ACCESS;
   const approachGeometry = new THREE.BufferGeometry();
   approachGeometry.setAttribute('position', new THREE.Float32BufferAttribute([
@@ -563,7 +563,7 @@ function addPark(scene, block) {
   const approach = new THREE.Mesh(approachGeometry, material('#d3cab8', { roughness: .94 }));
   approach.receiveShadow = true;
   scene.add(approach);
-  addParkGrass(scene, block, x, z - 10);
+  addParkGrass(scene, block, x, PARK_ACCESS.crossZ);
   for (const [index, bed] of PARK_BEDS.entries()) {
     cylinder(scene, bed.radius, .37, [bed.x, .29, bed.z], '#a69880', { roughness: 1 });
     cylinder(scene, bed.radius - .26, .08, [bed.x, .48, bed.z], '#6c553e', { roughness: 1 });

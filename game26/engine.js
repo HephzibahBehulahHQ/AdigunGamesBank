@@ -38,7 +38,8 @@ export const PARK = Object.freeze({ name: 'Park', x: 47.5, z: 30.5 });
 const parkBlock = DISTRICT.blocks.find(block => block.park);
 export const PARK_ACCESS = Object.freeze({
   x0: PARK.x - 2.35, x1: PARK.x + 2.35,
-  z0: AVENUE_WALK.outerEdge, z1: parkBlock.z0, height: .137
+  z0: AVENUE_WALK.outerEdge, z1: parkBlock.z0, height: .137,
+  crossZ: PARK.z - 10, crossHalfWidth: 1.8
 });
 export const ARCADE = Object.freeze({ name: 'Arcade', x: 4.5, z: 30 });
 export const STATION = Object.freeze({ name: 'North Station', x: 26, z: -60 });
@@ -52,13 +53,20 @@ export const WAREHOUSE_PALLETS = Object.freeze([
 const districtSolids = [...DISTRICT.blocks.filter(block => !block.park), ...WAREHOUSE_PALLETS];
 export const LANDMARKS = Object.freeze([DEPOT, CLINIC, WORKSHOP, PARK, ARCADE, STATION, WAREHOUSE]);
 
+export function districtSurface(x, z) {
+  const mainPath = x >= PARK_ACCESS.x0 && x <= PARK_ACCESS.x1;
+  if (mainPath && z >= PARK_ACCESS.z0 && z <= PARK_ACCESS.z1) return 'paving';
+  if (x < parkBlock.x0 || x > parkBlock.x1 || z < parkBlock.z0 || z > parkBlock.z1) return 'street';
+  return mainPath || Math.abs(z - PARK_ACCESS.crossZ) <= PARK_ACCESS.crossHalfWidth ? 'paving' : 'grass';
+}
+
 export function districtWalkingHeight(x, z) {
   if (x >= PARK_ACCESS.x0 && x <= PARK_ACCESS.x1 && z >= PARK_ACCESS.z0 && z <= PARK_ACCESS.z1) {
     const progress = (z - PARK_ACCESS.z0) / (PARK_ACCESS.z1 - PARK_ACCESS.z0);
     return AVENUE_WALK.height + progress * (PARK_ACCESS.height - AVENUE_WALK.height);
   }
   if (x >= parkBlock.x0 && x <= parkBlock.x1 && z >= parkBlock.z0 && z <= parkBlock.z1) {
-    if (Math.abs(z - (PARK.z - 10)) <= 1.8) return .142;
+    if (Math.abs(z - PARK_ACCESS.crossZ) <= PARK_ACCESS.crossHalfWidth) return .142;
     return x >= PARK_ACCESS.x0 && x <= PARK_ACCESS.x1 ? PARK_ACCESS.height : .11;
   }
   const platform = STATION_PLATFORM;

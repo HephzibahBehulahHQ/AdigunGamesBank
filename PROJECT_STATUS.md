@@ -338,6 +338,11 @@ buffer size only for this setup. Sustained interactive 16K remains open.
 
 ## Adigun City free roam
 
+Footsteps distinguish park grass from stone paths and street surfaces.
+The park cross-path dimensions are shared by terrain, rendering and
+audio. Chrome verified the 620, 1850 and 1450 Hz filters for those three
+surfaces, with silence on mute. Build and 27 district tests passed.
+
 Footsteps now play from actual distance walked and use a softer filter
 in the park. The original generated sound shares the HUD mute control.
 Chrome verified separate street and park audio events, silence when

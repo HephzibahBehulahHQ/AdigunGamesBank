@@ -1,4 +1,4 @@
-import { acceptDistrictContract, CONTRACTS, createDistrictRun, CROSSINGS, DISTRICT, districtCanSprint, districtDeliveryAction, districtShuttleClearance, districtShuttleRoutes, districtTarget, districtWalkingRoute, exploreDistrict, interactInDistrict, LANDMARKS, moveInDistrict, nearbyContracts, nearbyLandmark, NORTH_CROSSING, PARK_BEDS, restoreDistrictContract, restoreDistrictRoam, SHUTTLE_ROUTES, SHUTTLE_STOPS, SPRINT_RESERVE } from './engine.js';
+import { acceptDistrictContract, CONTRACTS, createDistrictRun, CROSSINGS, DISTRICT, districtCanSprint, districtDeliveryAction, districtShuttleClearance, districtShuttleRoutes, districtSurface, districtTarget, districtWalkingRoute, exploreDistrict, interactInDistrict, LANDMARKS, moveInDistrict, nearbyContracts, nearbyLandmark, NORTH_CROSSING, PARK_BEDS, restoreDistrictContract, restoreDistrictRoam, SHUTTLE_ROUTES, SHUTTLE_STOPS, SPRINT_RESERVE } from './engine.js';
 import { createDistrictScene } from './scene.js';
 
 const byId = id => document.getElementById(id);
@@ -220,15 +220,14 @@ function updateFootsteps(travel, seconds) {
         * Math.min(1, t * 220) * Math.exp(-t * 25);
     }
   }
-  const park = DISTRICT.blocks.some(block => block.park &&
-    run.x >= block.x0 && run.x <= block.x1 && run.z >= block.z0 && run.z <= block.z1);
+  const surface = districtSurface(run.x, run.z);
   const footstep = context.createBufferSource();
   footstep.buffer = footstepBuffer;
   const filter = context.createBiquadFilter();
   filter.type = 'lowpass';
-  filter.frequency.value = park ? 620 : 1450;
+  filter.frequency.value = { grass: 620, street: 1450, paving: 1850 }[surface];
   const gain = context.createGain();
-  gain.gain.value = park ? .085 : .12;
+  gain.gain.value = surface === 'grass' ? .085 : .12;
   footstep.connect(filter).connect(gain).connect(context.destination);
   footstep.onended = () => { footstep.disconnect(); filter.disconnect(); gain.disconnect(); };
   footstep.start();
