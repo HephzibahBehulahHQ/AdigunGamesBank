@@ -730,8 +730,8 @@ function makeCarriedCargo(camera) {
   return { crate, straps };
 }
 
-export function createDistrictScene(canvas, { start16K = false } = {}) {
-  const stage = createStage({ canvas, position: [0, 1.66, 0], target: [0, 1.4, 1], start16K });
+export function createDistrictScene(canvas, { start16K = false, qualitySelect, status } = {}) {
+  const stage = createStage({ canvas, position: [0, 1.66, 0], target: [0, 1.4, 1], start16K, qualitySelect, status });
   const { camera, scene } = stage;
   scene.add(camera);
   const cab = makeShuttleCab(camera);

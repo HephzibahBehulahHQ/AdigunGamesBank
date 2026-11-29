@@ -407,7 +407,11 @@ function graphicsUnavailable() {
 
 canvas.addEventListener('stage-lost', graphicsUnavailable);
 try {
-  scene = createDistrictScene(canvas, { start16K: new URLSearchParams(location.search).get('render') === '16k' });
+  scene = createDistrictScene(canvas, {
+    start16K: new URLSearchParams(location.search).get('render') === '16k',
+    qualitySelect: byId('quality'),
+    status: byId('render-status')
+  });
 } catch {
   graphicsUnavailable();
 }

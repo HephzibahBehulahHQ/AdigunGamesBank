@@ -40,6 +40,9 @@
       <button value="close">Return to district</button>
       <label for="lighting">Lighting</label>
       <select id="lighting"><option value="day">Daylight</option><option value="dusk">Dusk</option></select>
+      <label for="quality">Render resolution</label>
+      <select id="quality" aria-describedby="render-status"><option value="auto">Automatic</option><option value="1080">1080p</option><option value="4k">4K UHD</option></select>
+      <output id="render-status" for="quality"></output>
     </form>
   </dialog>
   <dialog id="district-map" aria-labelledby="map-title">

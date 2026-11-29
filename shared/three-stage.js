@@ -57,6 +57,7 @@ export function createStage({ canvas, qualitySelect, status, position = [12, 15,
   let quality = 'auto', lost = false;
   const gl = renderer.getContext();
   const native16K = start16K && gl.drawingBufferWidth === width16K && gl.drawingBufferHeight === height16K;
+  if (native16K && qualitySelect) qualitySelect.disabled = true;
   const maxBuffer = Math.min(gl.getParameter(gl.MAX_RENDERBUFFER_SIZE), renderer.capabilities.maxTextureSize);
 
   function resize() {
@@ -74,7 +75,8 @@ export function createStage({ canvas, qualitySelect, status, position = [12, 15,
     camera.updateProjectionMatrix();
     canvas.dataset.renderer = 'WebGL2';
     canvas.dataset.resolution = `${gl.drawingBufferWidth}x${gl.drawingBufferHeight}`;
-    if (status) status.textContent = `${gl.drawingBufferWidth.toLocaleString()} × ${gl.drawingBufferHeight.toLocaleString()} · WebGL 2 · ${quality === '4k' ? '4K UHD' : '3D'}`;
+    const mode = native16K ? '16K UHD' : start16K ? '16K unavailable' : quality === '4k' ? '4K UHD' : '3D';
+    if (status) status.textContent = `${gl.drawingBufferWidth.toLocaleString()} × ${gl.drawingBufferHeight.toLocaleString()} · WebGL 2 · ${mode}`;
   }
   const setQuality = (value) => { quality = ['auto', '1080', '4k'].includes(value) ? value : 'auto'; resize(); };
   const onQuality = () => setQuality(qualitySelect.value);

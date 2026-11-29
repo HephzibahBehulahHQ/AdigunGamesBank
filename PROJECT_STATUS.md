@@ -41,6 +41,13 @@ and all 21 district tests passed.
 
 ## Adigun City native 16K measurement
 
+Help now exposes Automatic, 1080p and 4K UHD with the measured WebGL
+buffer. Chrome touch on Intel Arc 140T confirmed 3840 × 2160 and
+1920 × 1080, restored Automatic and inspected the 4K portrait view at
+390 × 844 without page scroll. The opt-in native URL confirmed
+15,360 × 8,640 and locked the resolution selector. Build and all 21
+district tests passed. These checks do not qualify sustained 16K.
+
 Rebuilt exact-culling revision `6e0701a` and compared two dusk rides to
 the workshop in the same Chrome context, with a return to North Station
 between them. Both completed and saved arrival at native 15,360 × 8,640
