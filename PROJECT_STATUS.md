@@ -109,6 +109,13 @@ and all 21 district tests passed.
 
 ## Adigun City native 16K measurement
 
+Direct WebGL readback of an unscaled 1024 × 1024 crop from the native
+15,360 × 8,640 buffer exposed blurred warehouse lettering. Storefront
+sign textures increased from 512 × 76 to 2048 × 304. The matched crop
+showed sharper letter edges in visible Chrome on Intel Arc 140T D3D11.
+Build and 22 district tests passed. This verifies static render detail;
+interactive 16K performance is still unqualified.
+
 At `0254c79`, the current accelerating shuttle completed four North
 Station → Workshop rides at 15,360 × 8,640 in visible Chrome on Intel Arc
 140T. `node test-results/adigun-city-native16k-vulkan.mjs` measured GPU

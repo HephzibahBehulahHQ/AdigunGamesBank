@@ -179,13 +179,13 @@ function storefront(scene, { name, x, z, direction, color, rotation = direction 
   const canopy = box(front, [7.05, .17, .7], [0, 2.73, .35], color);
   canopy.castShadow = true;
   const label = document.createElement('canvas');
-  label.width = 512;
-  label.height = 76;
+  label.width = 2048;
+  label.height = 304;
   const ctx = label.getContext('2d');
   ctx.fillStyle = color;
   ctx.fillRect(0, 0, label.width, label.height);
   ctx.fillStyle = '#101d24';
-  ctx.font = 'bold 40px system-ui';
+  ctx.font = 'bold 160px system-ui';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(name, label.width / 2, label.height / 2);
