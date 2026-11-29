@@ -19,6 +19,14 @@ function lowestBootVertex(root) {
   return lowest;
 }
 
+test('different player builds and head proportions keep standing boots on the same pitch', () => {
+  const visual = buildFootballScene({ scene: new THREE.Scene() });
+  visual.update(createMatch(1, 'international'), 0);
+  assert.ok(new Set(visual.playerRoots.map(root => root.scale.y)).size >= 4);
+  assert.ok(new Set(visual.playerRoots.map(root => root.getObjectByName('anatomical-head').scale.x)).size >= 4);
+  for (const root of visual.playerRoots) assert.ok(Math.abs(lowestBootVertex(root)) < .003);
+});
+
 test('the lower boot stays at pitch height through the standing and sprint poses', () => {
   const visual = buildFootballScene({ scene: new THREE.Scene() });
   const match = createMatch(1, 'international');

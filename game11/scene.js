@@ -3,6 +3,10 @@ import { FIELD, KICK_POSE_SECONDS } from './engine.js';
 import headMesh from './player-head.json' with { type: 'json' };
 
 const LEG = Object.freeze({ hipHeight: .84, thigh: .37, shin: .37, toeOffset: .055, bootHeight: .048, bootLength: .145 });
+const BUILDS = [
+  [1.04, 1.06, 1.01], [.95, .97, .98], [1.07, 1.02, 1.04],
+  [1, 1.04, 1.02], [.98, 1, .96], [1.03, .98, 1.05]
+];
 
 function soleHeight(hip, knee) {
   const angle = hip + knee;
@@ -296,7 +300,7 @@ export function buildFootballScene(stage) {
         const rightKnee = Math.max(0, stride) * .85 * moving * (1 - kick) + .19 * pose;
         // Anchor the lower rendered sole at pitch height as the legs bend.
         const lowerSole = Math.min(soleHeight(leftHip, leftKnee), soleHeight(rightHip, rightKnee));
-        m.root.position.set(p.x, -lowerSole, p.y);
+        m.root.position.set(p.x, -lowerSole * m.root.scale.y, p.y);
         m.root.rotation.y = kick > .35 ? p.kickHeading : Math.atan2(p.facingX, p.facingY);
         m.torso.rotation.x = moving * .2 * (1 - kick) + .1 * pose;
         m.torso.rotation.y = -stride * moving * .14 * (1 - kick);
@@ -418,6 +422,7 @@ function buildStands(scene) {
 }
 function makePlayer(face, kitGeometry, team, number, keeper = number === 1) {
   const root = new THREE.Group();
+  root.scale.fromArray(BUILDS[(number + team * 3) % BUILDS.length]);
   const kit = material(keeper ? (team===0?'#D4AF37':'#22D3EE') : (team===0?'#2563EB':'#ef7022'), {roughness:0.92,metalness:0});
   const shorts = material(team===0?'#13223c':'#172334',{roughness:1,metalness:0});
   const sock = material(team===0?'#eaf0ef':'#ef7022',{roughness:1,metalness:0});
@@ -438,6 +443,7 @@ function makePlayer(face, kitGeometry, team, number, keeper = number === 1) {
   mesh(upperBody,new THREE.CylinderGeometry(0.073,0.085,0.16,10),skin,[0,1.54,0]);
   const head = mesh(upperBody,face.head,skin,[0,1.562,0]);
   head.name = 'anatomical-head';
+  head.scale.set(.97 + (number % 4) * .02, .98 + ((number + team) % 3) * .02, 1);
   if ((number + team * 2) % 5) {
     mesh(head,face.scalp,face.hair[(number + team) % face.hair.length],[0,0,0]);
   }

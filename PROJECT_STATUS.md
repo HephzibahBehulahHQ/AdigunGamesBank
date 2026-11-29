@@ -51,6 +51,12 @@ control and the away AI.
 
 ## World Football running form
 
+The draft varies body build and head proportions across the roster.
+Twenty-seven pose and rules tests passed, including grounded boots
+across all starting players. The static build and Chrome broadcast
+check passed. A 960 × 540 roster fixture showed the proportions clearly
+and still shows rigid silhouettes that need further character work.
+
 The shirt, shoulders and head now share a torso pivot that leans forward
 and counter-rotates with the stride. The existing leg rig still handles
 foot placement. All 22 football rules and rendering tests passed,
