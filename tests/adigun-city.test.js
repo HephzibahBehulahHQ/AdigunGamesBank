@@ -415,8 +415,11 @@ test('a following car leaves a physical gap behind a stationary crossing queue',
   move(run, 0, 0, 4);
   assert.ok(leader.x - follower.x >= 2 * CAR.halfLength + .54);
   assert.equal(follower.speed, 0);
-  assert.equal(follower.braking, true);
+  assert.ok(follower.braking);
   run.z = -12;
+  move(run, 0, 0, 3);
+  assert.ok(follower.speed > 0);
+  assert.ok(leader.x - follower.x < 7);
   move(run, 0, 0, 12);
   assert.ok(follower.speed > 0);
 });

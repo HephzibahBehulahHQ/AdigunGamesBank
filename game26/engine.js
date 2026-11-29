@@ -342,13 +342,17 @@ function stepTraffic(run, seconds) {
   const northWaiting = people.some(person =>
     Math.abs(person.x - north.x) <= AVENUE_WALK.rampHalfWidth &&
     person.z >= north.z0 - .6 && person.z <= north.z1 + .6);
-  const followingGaps = run.traffic.map(car => {
+  const trafficTargets = run.traffic.map(car => {
     const laneCrossings = car.z === north.laneZ ? (northWaiting ? [north.x] : []) : priorityCrossings;
     let nearest = Infinity;
+    let leaderSpeed = 8;
     for (const other of run.traffic) {
       if (other === car || other.z !== car.z) continue;
       const gap = ((other.x - car.x) * car.direction + 2 * TRAFFIC_EDGE) % (2 * TRAFFIC_EDGE);
-      nearest = Math.min(nearest, gap);
+      if (gap < nearest) {
+        nearest = gap;
+        leaderSpeed = other.speed;
+      }
     }
     const yielding = people.some(person => {
       const ahead = (person.x - car.x) * car.direction;
@@ -357,13 +361,16 @@ function stepTraffic(run, seconds) {
       const ahead = (x - car.x) * car.direction;
       return ahead > CAR.halfLength + AVENUE_WALK.rampHalfWidth && ahead < 10;
     });
-    car.braking = yielding || nearest < LOOKAHEAD;
-    return nearest;
+    const clearance = Math.max(0, nearest - QUEUE_SPACING);
+    const speed = yielding ? 0 : nearest < LOOKAHEAD
+      ? leaderSpeed * clearance / (LOOKAHEAD - QUEUE_SPACING) : 8;
+    car.braking = yielding || speed < car.speed || (speed === 0 && nearest < LOOKAHEAD);
+    return { speed, clearance };
   });
   for (const [index, car] of run.traffic.entries()) {
-    const acceleration = car.braking ? -10 : 2.6;
-    car.speed = Math.max(0, Math.min(8, car.speed + acceleration * seconds));
-    const travel = Math.min(car.speed * seconds, Math.max(0, followingGaps[index] - QUEUE_SPACING));
+    const { speed, clearance } = trafficTargets[index];
+    car.speed += Math.max(-10 * seconds, Math.min(2.6 * seconds, speed - car.speed));
+    const travel = Math.min(car.speed * seconds, clearance);
     car.speed = travel / seconds;
     car.x += travel * car.direction;
     car.wheelAngle = (car.wheelAngle - travel / CAR.wheelRadius) % (2 * Math.PI);

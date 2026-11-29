@@ -2,6 +2,12 @@
 
 ## Adigun City crossing queues
 
+Cars now ease forward as their leader pulls away, with speed limited by
+the leader's pace and available bumper gap. The queue test verifies that
+the follower starts moving before the gap reaches seven metres and displays
+brake lights while stopped. All 29 district tests, static build and the
+Chrome shuttle yield fixture passed.
+
 Following cars cap their movement to preserve a bumper gap of 0.55 metres
 behind a stopped vehicle. Gap calculations use the positions at the start
 of each simulation step. All 29 district tests passed, including stopping
