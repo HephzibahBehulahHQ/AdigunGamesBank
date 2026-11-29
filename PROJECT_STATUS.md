@@ -1,5 +1,26 @@
 # Adigun Game Bank — current project status
 
+## APEX Strategy 3D integration
+
+[PR #42](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/pull/42)
+passed [candidate CI](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46233553272)
+and merged at `7c12585ee350727f123328eb298209894b347794`.
+[Main CI](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46234580269)
+and production verification are pending. The candidate rendered an actual
+3840 × 2160 drawing buffer in Windows Chrome. Sustained performance remains
+unverified.
+
+## Last Signal 3D production release
+
+[PR #50](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/pull/50)
+published the WebGL terrain at revision
+`18cbf0de711e3c884ac5641f395d9872959a77ac`.
+[Main CI](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46233288670)
+and [publication](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46234207419)
+passed. On 2026-11-29 the production manifest and source matched the studio
+markup, CSS, game script and scene. A Windows Chrome guest trial verified
+the native 390 × 844 WebGL 2 buffer, touch input and zero page scrolling.
+
 ## Billionaire Challenge 3D production release
 
 [PR #49](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/pull/49)
@@ -18,12 +39,15 @@ displays both sides' rubric results on a WebGL score stage with labeled
 logic, evidence, and rhetoric pairs. Windows Chrome inspected the labeled
 390 × 844 frame. Five focused tests on the combined Casefile and Debate
 Arena candidate passed, covering graphics-loss recovery, both game flows
-and 320px keyboard, reflow, and axe checks. [Candidate CI](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46229292641)
-passed and the conversion merged at `e825d52ef136178f9dd9504b2f3b2c7f1a3f0eb8`.
-[Main CI](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46230287323)
-and [publication](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46231169062)
-passed. The live files matched the manifest and the 390 × 844 Chrome
-guest trial completed all three rounds with WebGL scores.
+and 320px keyboard, reflow, and axe checks.
+[Candidate CI](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46229292641)
+passed. Release
+`e825d52ef136178f9dd9504b2f3b2c7f1a3f0eb8` passed
+[main CI](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46230287323)
+and [publication](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46231169062).
+The live studio markup, stylesheet, app script and WebGL scene matched
+the production manifest. Chrome guest play completed three rounds with
+the WebGL score stage at 390 × 844.
 
 ## Casefile 3D production release
 

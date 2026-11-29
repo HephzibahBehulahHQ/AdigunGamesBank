@@ -15,7 +15,7 @@ export function fitStudioCamera(camera, canvas, { verticalFov = 42, minimumAspec
 }
 
 /** A real WebGL render surface. Resolution labels always describe its drawing buffer. */
-export function createStage({ canvas, qualitySelect, status, position = [12, 15, 18], target = [0, 0, 0], shadows = true }) {
+export function createStage({ canvas, qualitySelect, status, position = [12, 15, 18], target = [0, 0, 0], shadows = true, matchViewport = false }) {
   let renderer;
   try {
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
@@ -58,7 +58,9 @@ export function createStage({ canvas, qualitySelect, status, position = [12, 15,
       if (qualitySelect) qualitySelect.value = 'auto';
       width = Math.min(maxBuffer, Math.max(320, Math.round(rect.width)));
     }
-    const height = Math.round(width * 9 / 16);
+    const height = matchViewport && quality === 'auto' && rect.height
+      ? Math.min(maxBuffer, Math.max(1, Math.round(rect.height * density)))
+      : Math.round(width * 9 / 16);
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
