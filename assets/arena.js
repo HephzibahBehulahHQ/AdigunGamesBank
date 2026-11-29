@@ -4,12 +4,15 @@ const frame = document.querySelector('#arena-game');
 const back = document.querySelector('#arena-back');
 const canvas = document.querySelector('#flight-preview');
 const timeReadout = document.querySelector('#flight-time');
+const pause = document.querySelector('#flight-pause');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const context = canvas.getContext('2d');
 let selectedGame = null;
 let overviewScroll = 0;
 let returnFocus;
 let previewFrame = 0;
+let paused = false;
+let elapsed = .5;
 
 function updateRoute() {
   const match = location.hash.match(/^#studio(?:\?game=(game(?:[1-9]|1\d|2[0-4])))?$/);
@@ -77,7 +80,7 @@ function paint(milliseconds) {
   context.strokeStyle = '#9cf5ffad';
   context.lineWidth = 2;
   context.stroke();
-  const elapsed = reducedMotion.matches ? .5 : (milliseconds / 2400) % 1;
+  if (!reducedMotion.matches && !paused) elapsed = (milliseconds / 2400) % 1;
   context.beginPath();
   context.arc(xAt(elapsed), yAt(elapsed), 5, 0, 2 * Math.PI);
   context.fillStyle = '#bcfbff';
@@ -91,7 +94,7 @@ function paint(milliseconds) {
 function tick(time) {
   previewFrame = 0;
   paint(time);
-  if (!reducedMotion.matches) restartPreview();
+  if (!reducedMotion.matches && !paused) restartPreview();
 }
 
 function restartPreview() {
@@ -101,5 +104,10 @@ addEventListener('hashchange', restartPreview);
 addEventListener('popstate', restartPreview);
 back.addEventListener('click', restartPreview);
 reducedMotion.addEventListener('change', restartPreview);
-addEventListener('resize', () => { if (reducedMotion.matches) paint(performance.now()); });
+pause.addEventListener('click', () => {
+  paused = !paused;
+  pause.setAttribute('aria-pressed', String(paused));
+  restartPreview();
+});
+addEventListener('resize', () => { if (reducedMotion.matches || paused) paint(performance.now()); });
 restartPreview();
