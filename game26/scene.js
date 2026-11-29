@@ -723,6 +723,39 @@ function addDistrictHills(scene) {
   scene.add(new THREE.Mesh(terrain, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 })));
 }
 
+function addDistrictOutskirts(scene) {
+  const { halfWidth: xLimit, halfLength: zLimit } = DISTRICT;
+  const edge = 128;
+  const patches = [
+    [-edge, edge, -edge, -zLimit], [-edge, edge, zLimit, edge],
+    [-edge, -xLimit, -zLimit, zLimit], [xLimit, edge, -zLimit, zLimit]
+  ];
+  const green = new THREE.Color('#5a694e');
+  const straw = new THREE.Color('#8c8666');
+  const tint = new THREE.Color();
+  const surface = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 });
+  for (const [x0, x1, z0, z1] of patches) {
+    const width = x1 - x0, depth = z1 - z0;
+    const geometry = new THREE.PlaneGeometry(width, depth, width / 4, depth / 4);
+    geometry.rotateX(-Math.PI / 2);
+    geometry.translate((x0 + x1) / 2, -.004, (z0 + z1) / 2);
+    const vertices = geometry.attributes.position;
+    const colors = [];
+    for (let index = 0; index < vertices.count; index++) {
+      const x = vertices.getX(index), z = vertices.getZ(index);
+      const patch = .5 + .23 * Math.sin(x * .09 + z * .12) * Math.cos(z * .14 - x * .035)
+        + .12 * Math.sin(x * .39 - z * .31);
+      tint.copy(green).lerp(straw, patch);
+      colors.push(tint.r, tint.g, tint.b);
+    }
+    geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+    const mesh = new THREE.Mesh(geometry, surface);
+    mesh.receiveShadow = true;
+    mesh.renderOrder = .4;
+    scene.add(mesh);
+  }
+}
+
 function addWestCorridor(scene) {
   const walk = WEST_CORRIDOR_WALK;
   const width = walk.x1 - walk.x0, length = walk.z1 - walk.z0;
@@ -1329,6 +1362,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   // Opaque street geometry can reject hidden asphalt fragments before lighting.
   ground.renderOrder = .5;
   addDistrictHills(scene);
+  addDistrictOutskirts(scene);
   addWestCorridor(scene);
   addOverlookMeadow(scene);
   const updateFountain = addSouthPlaza(scene);

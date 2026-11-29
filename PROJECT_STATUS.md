@@ -190,6 +190,14 @@ context loss occurred. All 43 district tests and the static build
 passed. The 960 × 540 Chrome entrance frame was inspected again.
 Sustained native 16K remains open.
 
+## Adigun City outskirts
+
+The terrain outside the district now uses continuous field colors
+between the road edge and hills. Inspected the east-facing boundary
+and West Depot views in Chrome WebGL2. The playable boundary remains
+at 72 m on each axis. All 47 district tests and the static build
+passed. Native 16K frame timing for the terrain is NOT TESTED.
+
 ## Adigun City western shuttle corridor
 
 The depot corridor now has a raised sidewalk and grass verge beside
