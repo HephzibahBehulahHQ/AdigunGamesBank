@@ -252,17 +252,38 @@ test('rendered roster hides departed and dismissed players and creates the real 
   view.update(s, 0); assert.equal(model('h2').visible, false); assert.equal(view.playerRoots.filter(root => root.visible).length, 21);
 });
 
-test('goal-kick/corner placement and opponent separation stay legal at the field boundaries', () => {
+test('goal-kick placement and opponent separation stay legal at the field boundary', () => {
   const s = isolatedMatch();
   s.players.filter(p => p.team === 0).forEach(p => Object.assign(p, { x: 50, y: 20 }));
   looseAt(s, 52.3, 12, 30); s.ball.lastTouch = 0; stepMatch(s, {}, 1 / 60);
   assert.equal(s.restartKick.type, 'Goal kick'); assert.ok(s.ball.x >= 47 && s.ball.x <= 52.5);
   for (const p of s.players.filter(p => p.team === 0)) assert.equal(inPenaltyArea(p, 1), false);
-  s.phase = 'live'; s.restartKick = null;
-  s.players.filter(p => p.team === 1).forEach(p => Object.assign(p, { x: 51.8, y: 33 }));
-  looseAt(s, 52.3, 32, 30); s.ball.lastTouch = 1; stepMatch(s, {}, 1 / 60);
-  assert.equal(s.restartKick.type, 'Corner'); assert.ok(Math.hypot(52.5 - s.ball.x, 34 - s.ball.y) <= 1);
-  for (const p of s.players.filter(p => p.team === 1)) assert.ok(Math.hypot(p.x - s.ball.x, p.y - s.ball.y) >= 9.15);
+});
+
+test('all four corner restarts keep defenders clear of the arc and return the ball to play', () => {
+  for (const team of [0, 1]) for (const side of [-1, 1]) {
+    const s = isolatedMatch();
+    const sign = team === 0 ? 1 : -1;
+    const prefix = team === 0 ? 'h' : 'a';
+    const defenders = s.players.filter(p => p.team !== team);
+    defenders.forEach(p => Object.assign(p, { x: sign * 51.8, y: side * 33 }));
+    Object.assign(defenders[1], { x: sign * 42.8, y: side * 33.9 });
+    Object.assign(get(s, prefix + '9'), { x: sign * 37, y: side * 21 });
+    Object.assign(get(s, prefix + '10'), { x: sign * 50, y: side * 31 });
+    looseAt(s, sign * 52.3, side * 32, sign * 30);
+    s.ball.lastTouch = 1 - team;
+    stepMatch(s, {}, 1 / 60);
+    assert.equal(s.restartKick.type, 'Corner');
+    assert.equal(s.restartKick.team, team);
+    assert.ok(Math.hypot(sign * 52.5 - s.ball.x, side * 34 - s.ball.y) + FIELD.ballRadius <= FIELD.cornerRadius);
+    for (const p of defenders) assert.ok(Math.hypot(p.x - sign * 52.5, p.y - side * 34) - FIELD.cornerRadius >= 9.15);
+    advance(s, 1.2);
+    if (team === 0) stepMatch(s, { pass: true, passTarget: prefix + '9' }, 1 / 60);
+    else advance(s, .7);
+    assert.equal(s.phase, 'live');
+    assert.equal(s.restartKick, null);
+    assert.equal(s.stats.passes[team], 1);
+  }
 });
 
 test('a keeper contact before the goal line stops a fast ball before it can score in the same time step', () => {

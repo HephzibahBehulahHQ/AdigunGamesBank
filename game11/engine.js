@@ -290,6 +290,8 @@ function restart(s, team, x, y, type, reason = '') {
   if (type === 'Goal kick') { x = -sign * (HALF - 4.5); y = clamp(y, -8.5, 8.5); }
   if (type === 'Corner') { x = Math.sign(x) * (HALF - 0.4); y = Math.sign(y) * (SIDE - 0.4); }
   if (type === 'Indirect free kick' && x * sign > HALF - 5.5 && Math.abs(y) < 9.16) x = sign * (HALF - 5.5);
+  const separationOrigin = type === 'Corner' ? { x: Math.sign(x) * HALF, y: Math.sign(y) * SIDE } : { x, y };
+  const minimum = type === 'Throw-in' ? 2 : 9.15 + (type === 'Corner' ? FIELD.cornerRadius : 0);
   for (const p of s.players.filter(activePlayer)) {
     p.vx = p.vy = 0; p.cooldown = 0;
     if (p.id === taker.id) continue;
@@ -297,12 +299,11 @@ function restart(s, team, x, y, type, reason = '') {
       if (p.team !== team && p.keeper) { p.x = sign * HALF; p.y = 0; }
       else { p.x = sign * (HALF - 23 - (p.team === team ? 0 : 3)); p.y = (p.slot - 6) * 3.5; }
     } else if (p.team !== team) {
-      const minimum = type === 'Throw-in' ? 2 : 9.15;
-      if (distance(p, { x, y }) < minimum) {
+      if (distance(p, separationOrigin) < minimum) {
         const positions = Array.from({ length: 16 }, (_, i) => ({
-          x: clamp(x + Math.cos(i * Math.PI / 8) * (minimum + 0.3), -HALF + 0.65, HALF - 0.65),
-          y: clamp(y + Math.sin(i * Math.PI / 8) * (minimum + 0.3), -SIDE + 0.65, SIDE - 0.65)
-        })).filter(q => distance(q, { x, y }) >= minimum).sort((a, b) => distance(p, a) - distance(p, b));
+          x: clamp(separationOrigin.x + Math.cos(i * Math.PI / 8) * (minimum + 0.3), -HALF + 0.65, HALF - 0.65),
+          y: clamp(separationOrigin.y + Math.sin(i * Math.PI / 8) * (minimum + 0.3), -SIDE + 0.65, SIDE - 0.65)
+        })).filter(q => distance(q, separationOrigin) >= minimum).sort((a, b) => distance(p, a) - distance(p, b));
         p.x = positions[0].x; p.y = positions[0].y;
       }
       if (type === 'Goal kick' && p.x * sign < -HALF + 16.5 && Math.abs(p.y) < 20.16) p.x = sign * (-HALF + 17);
@@ -316,6 +317,7 @@ function restart(s, team, x, y, type, reason = '') {
   s.phase = 'restart'; s.restartTime = 1.1;
   announce(s, `${type} for ${teamName(s, team)}. ${reason} ${type === 'Penalty' ? 'Aim and shoot.' : type === 'Throw-in' ? 'Pass to throw the ball in.' : 'Pass or shoot to restart.'}`.trim());
 }
+
 function segmentDistance(x, y, a, b) {
   const dx = b.x - a.x, dy = b.y - a.y, square = dx * dx + dy * dy;
   const t = square ? clamp(((x - a.x) * dx + (y - a.y) * dy) / square, 0, 1) : 0;
