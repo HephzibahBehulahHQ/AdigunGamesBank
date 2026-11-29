@@ -1,13 +1,17 @@
 import { advanceShelterPlan, createShelterPlan, PATHS, SCENARIOS, STOPS } from './engine.js';
 import { createThebezScene } from './scene.js';
+import { campaign } from '../shared/progression.js';
 
 const byId = id => document.getElementById(id);
 const canvas = byId('district');
 const ctx = canvas.getContext('2d');
 const result = byId('result');
 const advance = byId('advance');
+const help = byId('help');
+const scenarioSelect = byId('scenario-select');
 const allocations = {};
-let state = createShelterPlan();
+const progress = campaign('thebez');
+let state = createShelterPlan(Math.min(progress.unlocked, SCENARIOS.length) - 1);
 const town = byId('town');
 let scene;
 try {
@@ -140,9 +144,10 @@ function render() {
 
 advance.addEventListener('click', () => {
   state = advanceShelterPlan(state, allocations);
-  for (const { id } of PATHS) delete allocations[id];
+  clearAssignments();
   render();
   if (state.phase !== 'planning') {
+    if (state.phase === 'sheltered') progress.complete(state.stage + 1);
     byId('result-title').textContent = state.phase === 'sheltered' ? 'Everyone reached shelter' : 'The route plan ran out of rounds';
     const scenario = SCENARIOS[state.stage];
     byId('result-count').textContent = `${state.groups.shelter} of ${scenario.market + scenario.terraces} residents reached the tower.`;
@@ -151,11 +156,32 @@ advance.addEventListener('click', () => {
     result.showModal();
   }
 });
+function clearAssignments() {
+  for (const { id } of PATHS) delete allocations[id];
+}
+
 result.addEventListener('close', () => {
   state = createShelterPlan(result.returnValue === 'next' ? state.stage + 1 : state.stage);
   render();
   tiles[0].button.focus();
 });
-byId('help-open').addEventListener('click', () => byId('help').showModal());
+byId('help-open').addEventListener('click', () => {
+  scenarioSelect.replaceChildren(...SCENARIOS.map(({ title }, index) => {
+    const option = new Option(title, index, false, index === state.stage);
+    option.disabled = index >= progress.unlocked;
+    return option;
+  }));
+  help.returnValue = '';
+  help.showModal();
+});
+help.addEventListener('close', () => {
+  if (help.returnValue !== 'scenario') return;
+  const stage = Number(scenarioSelect.value);
+  if (!Number.isInteger(stage) || stage < 0 || stage >= Math.min(progress.unlocked, SCENARIOS.length)) return;
+  state = createShelterPlan(stage);
+  clearAssignments();
+  render();
+  tiles[0].button.focus();
+});
 addEventListener('resize', draw);
 render();
