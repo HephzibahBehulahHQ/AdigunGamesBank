@@ -63,6 +63,14 @@ on Intel Arc 140T with ANGLE D3D11.
 
 ## World Football draft integration
 
+Integrated main through `594d07f`. Missing camera settings now default
+to Full pitch. The draft retains native 16K, its goalkeeper catch and
+the still-frame rendering behavior. All 62 football and resilience
+tests passed, plus the static build and desktop and portrait Chrome
+camera checks. A visible 12-second Chrome sample on the Intel Arc
+140T held 15,360 × 8,640 with no WebGL errors or context losses.
+GPU median/p95 was 50.2/196.5 ms. Sustained native 16K remains open.
+
 Player follow adds a closer match camera that tracks the controlled
 player and widens with distance to the ball. Reduced motion returns
 to the fixed full-pitch view. The static build passed. Chrome at

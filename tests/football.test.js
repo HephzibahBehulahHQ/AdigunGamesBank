@@ -1,6 +1,23 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { FIELD, levelConfig, createMatch, startMatch, stepMatch, pauseMatch, resumeMatch, selectPlayer, switchPlayer, passBall, shootBall } from '../game11/engine.js';
+import { buildFootballScene } from '../game11/scene.js';
+import { THREE } from '../shared/three-stage.js';
+
+test('the ball rolls around the world-space tangent as its direction changes', () => {
+  const scene = new THREE.Scene();
+  const visual = buildFootballScene({ scene });
+  const match = createMatch(1);
+  const ball = scene.getObjectByName('match-ball');
+  const step = .1;
+  const speed = FIELD.ballRadius * Math.PI / (2 * step);
+  Object.assign(match.ball, { owner: null, vx: speed, vy: 0 });
+  visual.update(match, step);
+  Object.assign(match.ball, { vx: 0, vy: speed });
+  visual.update(match, step);
+  const originalTop = new THREE.Vector3(0, 1, 0).applyQuaternion(ball.quaternion);
+  assert.ok(originalTop.distanceTo(new THREE.Vector3(1, 0, 0)) < 1e-9);
+});
 
 function clearFlight() {
   const s = createMatch(1); startMatch(s);

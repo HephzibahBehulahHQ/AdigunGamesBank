@@ -22,14 +22,17 @@ renderMode.textContent = requested16K ? 'Return to standard rendering' : 'Try na
 const visual = buildFootballScene(stage), raycaster = new THREE.Raycaster();
 const cameraView = $('match-camera');
 let activeCamera = 'wide', cameraX = 0, cameraZ = 0, playerCameraScale = 1;
+canvas.dataset.camera = activeCamera;
 const activePhases = ['live','goal','restart'];
 const actionButtons = ['pass','shoot','switch','tackle','sprint','up','down','left','right'];
 
 function clearInput() { held.clear(); queued = {}; touchSprint = false; $('sprint').setAttribute('aria-pressed','false'); }
 function focusPitch() { if (!$('studio-help').open) canvas.focus({preventScroll:true}); }
-function paintPitch(seconds = 0) {
+function paintPitch(seconds) {
   const camera = stage.camera;
-  const view = reducedMotion.matches ? 'wide' : cameraView.value;
+  const selectedView = cameraView.value;
+  const view = !reducedMotion.matches && (selectedView === 'broadcast' || selectedView === 'player')
+    ? selectedView : 'wide';
   if (view !== 'wide') {
     const player = match.players.find(candidate => candidate.id === match.controlledId) ?? match.ball;
     const playerView = view === 'player';
@@ -37,7 +40,7 @@ function paintPitch(seconds = 0) {
     const limitX = playerView ? 49 : 39, limitZ = playerView ? 30 : 23;
     const x = THREE.MathUtils.clamp(THREE.MathUtils.lerp(player.x, match.ball.x, ballWeight), -limitX, limitX);
     const z = THREE.MathUtils.clamp(THREE.MathUtils.lerp(player.y, match.ball.y, ballWeight), -limitZ, limitZ);
-    const blend = activeCamera === view ? 1 - Math.exp(-5 * seconds) : 1;
+    const blend = activeCamera === view && seconds !== undefined ? 1 - Math.exp(-5 * seconds) : 1;
     cameraX += (x - cameraX) * blend;
     cameraZ += (z - cameraZ) * blend;
     if (playerView) {
@@ -271,7 +274,7 @@ function frame(time) {
   ].join(':');
   if (playing || stillFrame !== lastStillFrame) {
     visual.update(match, playing ? seconds : 0, reducedMotion.matches);
-    paintPitch(playing ? seconds : 0);
+    paintPitch(playing ? seconds : undefined);
     lastStillFrame = stillFrame;
   }
   updateUI(before!==match.phase);
