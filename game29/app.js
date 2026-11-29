@@ -1,4 +1,4 @@
-import { advanceHarvest, createHarvest, HARVESTS, harvestActions, LOCATIONS } from './engine.js';
+import { advanceHarvest, createHarvest, HARVESTS, harvestActions, LOCATIONS, wellWait } from './engine.js';
 import { campaign } from '../shared/progression.js';
 
 const plots = {
@@ -66,6 +66,7 @@ function draw() {
 function render() {
   const plan = HARVESTS[state.stage];
   const legal = harvestActions(state);
+  const waitForWell = wellWait(state);
   byId('daylight').textContent = plan.turns - state.turn;
   byId('energy').textContent = state.energy;
   byId('basket').textContent = `${state.basket}/${plan.basket}`;
@@ -74,13 +75,14 @@ function render() {
     const readyIn = plan.ripe[id] - state.turn;
     badge.textContent = id in state.grain
       ? readyIn > 0 ? `Clears in ${readyIn}` : `${state.grain[id]} grain`
-      : '';
+      : id === 'well' && waitForWell ? `Queue · ${waitForWell}` : '';
     if (state.place === id) button.setAttribute('aria-current', 'location');
     else button.removeAttribute('aria-current');
     button.disabled = !legal.includes(`walk:${id}`);
   }
   for (const action of actions) byId(action).disabled = !legal.includes(action);
   byId('status').textContent = `${plots[state.place].name}. ${plan.turns - state.turn} turns left. Energy ${state.energy}. Basket ${state.basket} of ${plan.basket}. Delivered ${state.bank} of ${plan.goal}.`;
+  if (waitForWell) byId('status').textContent += ` The well is available in ${waitForWell} turns.`;
   if (scene) draw();
 }
 

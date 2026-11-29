@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { advanceHarvest, createHarvest, HARVESTS, harvestActions } from '../game29/engine.js';
+import { advanceHarvest, createHarvest, HARVESTS, harvestActions, wellWait } from '../game29/engine.js';
 
 test('grain can only be gleaned after the row clears and must be unloaded at home', () => {
   const initial = createHarvest();
@@ -17,7 +17,7 @@ test('grain can only be gleaned after the row clears and must be unloaded at hom
   assert.equal(initial.grain.near, 3);
 });
 
-test('both authored harvests can reach the required yield before sunset', () => {
+test('all authored harvests can reach the required yield before sunset', () => {
   for (const [stage, plan] of HARVESTS.entries()) {
     let frontier = [createHarvest(stage)];
     let delivered;
@@ -39,6 +39,17 @@ test('both authored harvests can reach the required yield before sunset', () => 
     assert.ok(delivered, plan.title);
     assert.ok(delivered.turn <= plan.turns);
   }
+});
+
+test('the midday queue blocks drinking for five turns while the other harvests keep access', () => {
+  const arrive = stage => ['wait', 'wait', 'wait', 'wait', 'walk:well'].reduce(advanceHarvest, createHarvest(stage));
+  let state = arrive(2);
+  assert.equal(wellWait(state), 5);
+  assert.equal(advanceHarvest(state, 'drink'), state);
+  assert.ok(harvestActions(arrive(1)).includes('drink'));
+  for (let turn = 0; turn < 5; turn++) state = advanceHarvest(state, 'wait');
+  assert.equal(wellWait(state), 0);
+  assert.equal(advanceHarvest(state, 'drink').energy, HARVESTS[2].energy);
 });
 
 test('waiting through sunset ends the day and prevents further movement', () => {

@@ -10,14 +10,18 @@ gleaning require energy, water restores it, and each action costs daylight.
 
 ## Rendering and levels
 
-The engine contains two authored harvest schedules. Tests verify that both
+The engine contains three authored harvest schedules. Tests verify that all
 can be completed, that uncleared rows cannot be gleaned, and that sunset
 ends an unfinished attempt. Windows Chrome at 320 × 568 completed both
 harvests through emulated touch with no page scroll and verified both
 completions after reload. At `645059d`, the same browser completed both
 harvests on the 320 × 568 WebGL 2 field with zero page or WebGL errors.
 Deliberate context loss also preserved a basket and allowed delivery
-through the map. Physical touch, production character art, render quality,
+through the map. Midday queue introduces a five-turn wait at the well.
+Chrome touch verified the countdown and disabled Drink, then delivered
+seven measures in 19 turns and persisted the third completion. The
+browser test seeded only the first two completed harvests.
+Physical touch, production character art, render quality,
 and publication remain pending.
 
 ## Scripture and asset rights

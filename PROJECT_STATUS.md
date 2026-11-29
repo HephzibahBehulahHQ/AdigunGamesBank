@@ -1,5 +1,13 @@
 # Adigun Game Bank — current project status
 
+## Ruth at the Harvest progression
+
+Midday queue adds a third authored harvest with a five-turn wait at
+the well. Four engine tests passed. Windows Chrome emulated touch at
+320 × 568 verified the queue countdown and disabled Drink, then delivered
+seven measures in 19 turns and saved the third completion. The browser
+test seeded the first two completions to unlock this scenario.
+
 ## Debate Arena 3D release candidate
 
 [Draft PR #48](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/pull/48)

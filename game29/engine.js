@@ -11,7 +11,10 @@ export const HARVESTS = Object.freeze([
   Object.freeze({ title: 'First gleaning', goal: 5, turns: 18, basket: 3, energy: 6,
     ripe: Object.freeze({ near: 2, ridge: 5, far: 8 }), grain: Object.freeze({ near: 3, ridge: 4, far: 2 }) }),
   Object.freeze({ title: 'Late-cut rows', goal: 7, turns: 23, basket: 4, energy: 7,
-    ripe: Object.freeze({ near: 2, ridge: 9, far: 6 }), grain: Object.freeze({ near: 2, ridge: 4, far: 5 }) })
+    ripe: Object.freeze({ near: 2, ridge: 9, far: 6 }), grain: Object.freeze({ near: 2, ridge: 4, far: 5 }) }),
+  Object.freeze({ title: 'Midday queue', goal: 7, turns: 25, basket: 4, energy: 7,
+    wellQueue: Object.freeze([5, 10]),
+    ripe: Object.freeze({ near: 1, ridge: 4, far: 9 }), grain: Object.freeze({ near: 3, ridge: 4, far: 4 }) })
 ]);
 
 export function createHarvest(stage = 0) {
@@ -24,12 +27,17 @@ export function harvestActions(state) {
   if (state.phase !== 'gleaning') return [];
   const plan = HARVESTS[state.stage];
   const options = state.energy ? LOCATIONS[state.place].map(place => `walk:${place}`) : [];
-  if (state.place === 'well' && state.energy < plan.energy) options.push('drink');
+  if (state.place === 'well' && state.energy < plan.energy && !wellWait(state)) options.push('drink');
   if (state.place === 'home' && state.basket) options.push('unload');
   if (state.energy && state.basket < plan.basket && state.grain[state.place] > 0 &&
       state.turn >= plan.ripe[state.place]) options.push('glean');
   options.push('wait');
   return options;
+}
+
+export function wellWait(state) {
+  const queue = HARVESTS[state.stage].wellQueue;
+  return queue && state.turn >= queue[0] && state.turn < queue[1] ? queue[1] - state.turn : 0;
 }
 
 export function advanceHarvest(state, action) {
