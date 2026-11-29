@@ -67,6 +67,14 @@ the new camera remain untested.
 
 ## Adigun City manual driving
 
+On `bcec731`, visible Chrome / ANGLE D3D11 completed the clinic trial
+with keyboard steering corrections at native 15,360 × 8,640. The day
+run finished in 12.4 seconds. At dusk, observing the simulation pose
+rather than waiting for GPU frame submission let the fixture correct the
+first turn and finish in 26.9 seconds. Both verified the retry flow. A
+fixed-input run and a render-sampled dusk run failed to make the turn.
+Physical input latency and sustained presentation remain unqualified.
+
 The shuttle now loses traction and forward speed on park grass. Tests
 compare acceleration, steering and braking across paved and grass
 surfaces. All 39 district tests and static build passed. Chrome completed
