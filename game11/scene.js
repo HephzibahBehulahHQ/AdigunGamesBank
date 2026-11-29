@@ -90,6 +90,23 @@ function buildTurf(scene) {
   scene.add(turf);
 }
 
+function buildRunoff(scene) {
+  const halfLength = 67, halfWidth = 48;
+  const pitchX = FIELD.length / 2, pitchZ = FIELD.width / 2;
+  const vertices = [
+    [-halfLength, -halfWidth], [-halfLength, halfWidth],
+    [halfLength, halfWidth], [halfLength, -halfWidth],
+    [-pitchX, -pitchZ], [-pitchX, pitchZ], [pitchX, pitchZ], [pitchX, -pitchZ]
+  ];
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices.flatMap(([x, z], index) => [x, index < 4 ? -.04 : 0, z]), 3));
+  geometry.setIndex([0, 1, 5, 0, 5, 4, 1, 2, 6, 1, 6, 5, 2, 3, 7, 2, 7, 6, 3, 0, 4, 3, 4, 7]);
+  geometry.computeVertexNormals();
+  const runoff = new THREE.Mesh(geometry, material('#31573a'));
+  runoff.receiveShadow = true;
+  scene.add(runoff);
+}
+
 function paintLine(scene, points, height, paint) {
   const halfWidth = .06;
   const closed = points[0][0] === points.at(-1)[0] && points[0][1] === points.at(-1)[1];
@@ -152,7 +169,7 @@ export function buildFootballScene(stage) {
   const jerseyMaps = new Map();
   scene.background = new THREE.Color('#8fa6b3');
   scene.fog = new THREE.Fog('#8fa6b3', 150, 290);
-  box(scene, [134, 0.4, 96], [0, -0.24, 0], '#31573a').castShadow = false;
+  buildRunoff(scene);
   buildTurf(scene);
   const white = '#e7eedb', lineY = 0.035;
   const pitchPaint = material(white, { roughness: 1, metalness: 0 });

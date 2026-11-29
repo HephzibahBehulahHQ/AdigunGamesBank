@@ -11,6 +11,16 @@ passed. This change has no measured effect on live 16K frame rates.
 
 ## World Football native 16K performance checkpoint
 
+The stadium runoff now uses a perimeter mesh joined to the pitch edge,
+removing the opaque surface previously drawn beneath the grass. Two
+Windows Chrome fixture and redraw checks passed. At native 15,360 × 8,640,
+an instrumented 12-second kickoff on Intel Arc 140T recorded 31.2 ms GPU
+median and 45.0 ms p95 with the perimeter, against 59.1 and 126.8 ms in a
+loopback trial with the original slab. The inspected 1280 × 720 preview
+showed intact pitch lines, runoff and shadows. Both runs reported zero
+WebGL errors and no context loss. The perimeter's animation-frame p95
+was 131.9 ms, so sustained 16K performance remains unverified.
+
 On 2026-11-29, four eight-second international kickoff samples on Windows
 Chrome and Intel Arc 140T (ANGLE D3D11) compared PCF shadows on, off, off,
 and on at the actual 15,360 × 8,640 buffer. Median frame intervals were
