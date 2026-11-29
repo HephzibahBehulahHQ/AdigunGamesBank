@@ -35,6 +35,11 @@ dialog, screen-reader play or production deployment.
 
 ## Adigun City West Warehouse
 
+The walking planner processes integer A* scores in buckets instead of
+scanning every pending node. In alternating Node runs, 420 routes across
+all ordered landmark pairs took 405–408 ms before and 258–279 ms after.
+The build, 27 district tests and Chrome timed-shuttle map flow passed.
+
 The walking planner favors the North Station crosswalk when it is close
 to the route. Unmarked lane crossings remain available where the detour
 would be longer. The regression verified a nearby route uses the marked

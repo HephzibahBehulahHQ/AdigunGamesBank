@@ -253,35 +253,43 @@ export function districtWalkingRoute(start, destination) {
   const origin = gridPoint(start), goal = gridPoint(destination);
   if (!origin || !goal) return [];
   const estimate = (x, z) => Math.abs(goal.x - x) + Math.abs(goal.z - z);
-  const queue = new Map([[key(origin.x, origin.z), { ...origin, cost: 0 }]]);
+  const frontier = [];
+  const originScore = estimate(origin.x, origin.z);
+  frontier[originScore] = [{ ...origin, cost: 0 }];
+  const costs = new Map([[key(origin.x, origin.z), 0]]);
   const visited = new Set();
   const goalKey = key(goal.x, goal.z);
-  while (queue.size) {
-    let selected, best = Infinity;
-    for (const [id, node] of queue) {
-      const score = node.cost + estimate(node.x, node.z);
-      if (score < best) { best = score; selected = id; }
+  // Grid costs are integers and the consistent heuristic never decreases
+  // along an edge, so each score bucket can be processed in order.
+  for (let score = originScore; score < frontier.length; score += step) {
+    const bucket = frontier[score];
+    if (!bucket) continue;
+    for (const current of bucket) {
+      const selected = key(current.x, current.z);
+      if (visited.has(selected) || costs.get(selected) !== current.cost) continue;
+      if (selected === goalKey) {
+        const route = [destination];
+        for (let node = current; node; node = node.previous) route.push({ x: node.x, z: node.z });
+        return [...route, start].reverse();
+      }
+      visited.add(selected);
+      for (const [dx, dz] of [[step, 0], [-step, 0], [0, step], [0, -step]]) {
+        const x = current.x + dx, z = current.z + dz, id = key(x, z);
+        if (visited.has(id) || !walkable(x, z) || !walkable(x - dx / 2, z - dz / 2)) continue;
+        const outsideAvenueCrossing = Math.abs(z) < AVENUE_WALK.roadEdge &&
+          CROSSINGS.every(crossing => Math.abs(crossing - x) > AVENUE_WALK.rampHalfWidth);
+        const crossesNorthLane = Math.min(current.z, z) <= NORTH_CROSSING.laneZ &&
+          Math.max(current.z, z) >= NORTH_CROSSING.laneZ;
+        const outsideNorthCrossing = crossesNorthLane &&
+          Math.abs(NORTH_CROSSING.x - x) > AVENUE_WALK.rampHalfWidth;
+        const cost = current.cost + (outsideAvenueCrossing || outsideNorthCrossing ? step * 4 : step);
+        if (cost >= (costs.get(id) ?? Infinity)) continue;
+        costs.set(id, cost);
+        const nextScore = cost + estimate(x, z);
+        (frontier[nextScore] ??= []).push({ x, z, cost, previous: current });
+      }
     }
-    const current = queue.get(selected);
-    queue.delete(selected);
-    if (selected === goalKey) {
-      const route = [destination];
-      for (let node = current; node; node = node.previous) route.push({ x: node.x, z: node.z });
-      return [...route, start].reverse();
-    }
-    visited.add(selected);
-    for (const [dx, dz] of [[step, 0], [-step, 0], [0, step], [0, -step]]) {
-      const x = current.x + dx, z = current.z + dz, id = key(x, z);
-      if (visited.has(id) || !walkable(x, z) || !walkable(x - dx / 2, z - dz / 2)) continue;
-      const outsideAvenueCrossing = Math.abs(z) < AVENUE_WALK.roadEdge &&
-        CROSSINGS.every(crossing => Math.abs(crossing - x) > AVENUE_WALK.rampHalfWidth);
-      const crossesNorthLane = Math.min(current.z, z) <= NORTH_CROSSING.laneZ &&
-        Math.max(current.z, z) >= NORTH_CROSSING.laneZ;
-      const outsideNorthCrossing = crossesNorthLane &&
-        Math.abs(NORTH_CROSSING.x - x) > AVENUE_WALK.rampHalfWidth;
-      const cost = current.cost + (outsideAvenueCrossing || outsideNorthCrossing ? step * 4 : step);
-      if (cost < (queue.get(id)?.cost ?? Infinity)) queue.set(id, { x, z, cost, previous: current });
-    }
+    frontier[score] = undefined;
   }
   return [];
 }
