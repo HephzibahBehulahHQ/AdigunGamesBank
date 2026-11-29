@@ -33,3 +33,12 @@ The source is [Ruth 2:2–9, 15–18, World English Bible Classic](https://ebibl
 a public-domain translation. The plot layout, energy, turns, numeric yield
 and basket limits are original game mechanics. The chapter uses no
 Scripture quotations or invented dialogue at this checkpoint.
+
+Ruth's head uses the same CC0 derivative of the MakeHuman community
+base mesh as the World Football draft. The upstream asset is pinned
+to revision `a8bc2d54ff0ac92e78ff71431b1023eda42bf482`. The derivative
+includes 3,926 extracted head vertices with no upstream textures,
+clothing or rig. The costume, basket and cloth geometry are original
+for this chapter.
+[Source mesh](https://github.com/makehumancommunity/makehuman/blob/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/3dobjs/base.obj)
+[Bundled asset license](https://github.com/makehumancommunity/makehuman/blob/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/LICENSE.md#c-the-license-for-the-bundled-assets)

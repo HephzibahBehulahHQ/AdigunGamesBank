@@ -1,5 +1,6 @@
 import { THREE, box, createStage, cylinder, fitStudioCamera, material } from '../shared/three-stage.js';
 import { HARVESTS, LOCATIONS } from './engine.js';
+import headMesh from './character-head.json' with { type: 'json' };
 
 const sites = {
   home: [-5.4, 6.9], well: [4.8, 3.5], near: [-5.7, -.1],
@@ -124,6 +125,53 @@ function buildWell(scene) {
   cylinder(scene, .73, .05, [x, .25, z], '#274e5a', { roughness: .28, metalness: .14 });
 }
 
+function makeRuth(scene) {
+  const root = new THREE.Group();
+  scene.add(root);
+  const linen = material('#6d3c32', { roughness: .98 });
+  const wool = material('#bca57e', { roughness: 1 });
+  const skin = material('#94674d', { roughness: .86 });
+  const leather = material('#4b3224', { roughness: .96 });
+  const add = (geometry, finish, x, y, z) => {
+    const part = new THREE.Mesh(geometry, finish);
+    part.position.set(x, y, z);
+    root.add(part);
+    return part;
+  };
+  const robe = new THREE.LatheGeometry([
+    [.23,.09],[.215,.25],[.183,.46],[.157,.74],[.15,.94],[.168,1.13],
+    [.184,1.28],[.16,1.35],[.078,1.39]
+  ].map(([radius, y]) => new THREE.Vector2(radius, y)), 24).scale(1, 1, .7);
+  add(robe, linen, 0, 0, 0);
+  add(new THREE.TorusGeometry(.153, .021, 7, 24).rotateX(Math.PI / 2).scale(1, 1, .72), leather, 0, .95, 0);
+  for (const side of [-1, 1]) {
+    add(new THREE.SphereGeometry(1, 12, 8).scale(.071, .037, .128), leather, side * .09, .044, .057);
+    const sleeve = add(new THREE.CapsuleGeometry(.055, .27, 5, 12), linen, side * .19, 1.17, .014);
+    sleeve.rotation.z = side * .22;
+    const arm = add(new THREE.CapsuleGeometry(.041, .19, 5, 10), skin, side * .22, .99, .09);
+    arm.rotation.x = -.66;
+  }
+  const head = new THREE.BufferGeometry();
+  head.setAttribute('position', new THREE.Float32BufferAttribute(headMesh.positions, 3));
+  head.setIndex(headMesh.indices);
+  head.computeVertexNormals();
+  add(head, skin, 0, 1.385, 0);
+  add(new THREE.SphereGeometry(1, 16, 12).scale(.099, .114, .082), wool, 0, 1.514, -.032);
+  const shawl = new THREE.LatheGeometry([[.198,1.2],[.172,1.33],[.091,1.43]]
+    .map(([radius, y]) => new THREE.Vector2(radius, y)), 18, Math.PI / 2, Math.PI).scale(1, 1, .78);
+  add(shawl, wool, 0, 0, 0);
+  const wicker = material('#b8864e', { roughness: 1 });
+  const basket = new THREE.LatheGeometry([[0,0],[.112,0],[.155,.146],[.143,.146],[.105,.024],[0,.024]]
+    .map(([radius, y]) => new THREE.Vector2(radius, y)), 20);
+  add(basket, wicker, .255, .79, .22);
+  for (let row = 0; row < 3; row++) {
+    add(new THREE.TorusGeometry(.121 + row * .013, .009, 5, 20).rotateX(Math.PI / 2),
+      leather, .255, .82 + row * .043, .22);
+  }
+  const fill = add(new THREE.SphereGeometry(1, 12, 8).scale(.132, .05, .132), material('#dbb370'), .255, .88, .22);
+  return { root, fill };
+}
+
 export function createHarvestScene(canvas) {
   const stage = createStage({ canvas, position: [0, 21, 24], target: [0, 0, 0], shadows: false });
   const { camera, scene, renderer, light } = stage;
@@ -164,11 +212,16 @@ export function createHarvestScene(canvas) {
     new THREE.MeshBasicMaterial({ color: '#ffe4a1', side: THREE.DoubleSide }));
   marker.rotation.x = -Math.PI / 2;
   scene.add(marker);
+  const ruth = makeRuth(scene);
   const bundles = makeReaperBundles(scene);
   const point = new THREE.Vector3();
   let lastState;
   function draw(state) {
     if (!state) return;
+    if (lastState && state.place !== lastState.place) {
+      const [fromX, fromZ] = sites[lastState.place], [toX, toZ] = sites[state.place];
+      ruth.root.rotation.y = Math.atan2(toX - fromX, toZ - fromZ);
+    }
     lastState = state;
     const width = canvas.clientWidth, height = canvas.clientHeight;
     if (!width || !height) return;
@@ -188,6 +241,9 @@ export function createHarvestScene(canvas) {
     bundles.forEach((sheaf, index) => { sheaf.visible = index < remaining; });
     const [x, z] = sites[state.place];
     marker.position.set(x, .143, z + 1.48);
+    ruth.root.position.set(x + 2.55, .05, z + 1.5);
+    ruth.fill.visible = state.basket > 0;
+    ruth.fill.position.y = .81 + .095 * state.basket / plan.basket;
     light.intensity = 3.2 - 1.75 * state.turn / plan.turns;
     stage.render();
     return Object.fromEntries(Object.entries(sites).map(([id, [siteX, siteZ]]) => {

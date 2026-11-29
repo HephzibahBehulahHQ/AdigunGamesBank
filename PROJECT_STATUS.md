@@ -2,6 +2,13 @@
 
 ## Ruth at the Harvest progression
 
+Ruth now appears beside her current field location in WebGL, turns
+toward the next stop and carries a basket whose contents follow the
+harvest state. The head uses a documented CC0 derivative. Chrome touch
+completed all four harvests at 320 × 568 and 960 × 540. The wide well
+frame confirmed the character sits clear of the location button.
+Character animation and production art remain in development.
+
 Naomi's home now has an open doorway, timber supports and a raised
 roof edge. The well has staggered stone courses around recessed water.
 A lower camera angle exposes more of the structures and the ground
