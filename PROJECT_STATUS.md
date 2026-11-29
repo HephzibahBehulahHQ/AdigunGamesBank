@@ -1,5 +1,14 @@
 # Adigun Game Bank — current project status
 
+## Adigun City West Warehouse
+
+The northwest warehouse adds a landmark, exterior loading bays and an
+eighth authored contract. Warehouse Inventory unlocks after Northbound
+Glassware. Collect at West Warehouse, check in at North Station and
+deliver to East Workshop in 29 seconds. Chrome keyboard play completed
+the route in 24.2 seconds. The warehouse exterior rendered in daylight
+and dusk without GL errors. Build and all 21 district tests passed.
+
 ## Adigun City Northbound Glassware
 
 The HUD speaker button now controls delivery sounds. Chrome touch at

@@ -1,5 +1,5 @@
 import { THREE, box, cylinder, createStage, fitStudioCamera, material } from '../shared/three-stage.js';
-import { activeCrossing, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, CROSSINGS, DEPOT, DISTRICT, districtTarget, districtWalkingHeight, LANDMARKS, PARK, PARK_ACCESS, PARK_BEDS, SHUTTLE_ROUTES, STATION, STATION_PLATFORM, STATION_RAMP, WORKSHOP } from './engine.js';
+import { activeCrossing, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, CROSSINGS, DEPOT, DISTRICT, districtTarget, districtWalkingHeight, LANDMARKS, PARK, PARK_ACCESS, PARK_BEDS, SHUTTLE_ROUTES, STATION, STATION_PLATFORM, STATION_RAMP, WAREHOUSE, WORKSHOP } from './engine.js';
 import { makePedestrians } from './pedestrian.js';
 
 function masonryTexture() {
@@ -202,7 +202,8 @@ function addLandmarkSign(scene, landmark, eastArcade = false) {
   const side = Math.sign(landmark.z);
   const arcade = landmark === ARCADE;
   const x = arcade ? (eastArcade ? 21.7 : -12.7) : landmark.x - side * 2.3;
-  const z = landmark === STATION ? -47 : arcade ? ARCADE.z + (eastArcade ? 2.6 : -2.6) : side * 11;
+  const z = landmark === STATION ? -47 : landmark === WAREHOUSE ? -52
+    : arcade ? ARCADE.z + (eastArcade ? 2.6 : -2.6) : side * 11;
   const ground = avenueWalkingHeight(x, z);
   const post = new THREE.Group();
   post.position.set(x, ground, z);
@@ -692,6 +693,24 @@ function buildNorthStation(scene, block, masonry, streetlights) {
   return storefront(scene, { name: 'NORTH STATION', x, z: block.z1 + .022, rotation: 0, color: '#9bc5c8', scale: 1.05 });
 }
 
+function buildWestWarehouse(scene, block, masonry) {
+  const front = block.z1;
+  const x = WAREHOUSE.x;
+  box(scene, [20, 5.6, 7], [x, 2.8, front - 3.5], '#978b7c', { map: masonry, roughness: .95 });
+  box(scene, [20.5, .26, 7.5], [x, 5.57, front - 3.5], '#445259', { roughness: .76 });
+  box(scene, [19.4, .08, 5], [x, .029, front + 2.5], '#a6a398', { roughness: .94 });
+  box(scene, [17.4, .16, 2.3], [x, 4.42, front + 1.04], '#454e50', { metalness: .31 });
+  for (const side of [-1, 1]) {
+    const bay = x + side * 6.1;
+    box(scene, [3.35, 3.3, .06], [bay, 1.7, front + .038], '#424c51');
+    for (let slat = 0; slat < 11; slat++) {
+      box(scene, [3.26, .032, .047], [bay, .19 + slat * .30, front + .077], '#788487', { metalness: .36 });
+    }
+    box(scene, [.13, 4.4, .13], [bay + side * 1.8, 2.2, front + 1.93], '#555c58', { metalness: .32 });
+  }
+  return storefront(scene, { name: 'WEST WAREHOUSE', x, z: front + .025, rotation: 0, color: '#baa783' });
+}
+
 function makeShuttleCab(camera) {
   const cab = new THREE.Group();
   cab.visible = false;
@@ -792,10 +811,14 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   ground.receiveShadow = true;
   addDistrictHills(scene);
   const stationLights = [];
-  let stationSign;
+  let stationSign, warehouseSign;
   DISTRICT.blocks.forEach((block, index) => {
     if (block.station) {
       stationSign = buildNorthStation(scene, block, masonry, stationLights);
+      return;
+    }
+    if (block.warehouse) {
+      warehouseSign = buildWestWarehouse(scene, block, masonry);
       return;
     }
     if (block.park) {
@@ -876,7 +899,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   ];
   for (const landmark of LANDMARKS) signs.push(addLandmarkSign(scene, landmark));
   signs.push(addLandmarkSign(scene, ARCADE, true));
-  signs.push(stationSign);
+  signs.push(stationSign, warehouseSign);
   signs.push(addShuttleSigns(scene));
   const beacon = makeBeacon(scene, DEPOT, '#ffe7a0');
   const waypointPin = new THREE.Mesh(new THREE.OctahedronGeometry(.42),

@@ -10,7 +10,8 @@ export const DISTRICT = Object.freeze({
     { x0: 33, x1: 62, z0: -48, z1: -13 },
     { x0: 33, x1: 62, z0: 13, z1: 48, park: true },
     { x0: -11, x1: 20, z0: 33.5, z1: 48 },
-    { x0: 20, x1: 33, z0: -68, z1: -63, station: true }
+    { x0: 20, x1: 33, z0: -68, z1: -63, station: true },
+    { x0: -54, x1: -34, z0: -69, z1: -62, warehouse: true }
   ].map(Object.freeze))
 });
 
@@ -42,7 +43,8 @@ export const ARCADE = Object.freeze({ name: 'Arcade', x: 4.5, z: 30 });
 export const STATION = Object.freeze({ name: 'North Station', x: 26, z: -60 });
 export const STATION_PLATFORM = Object.freeze({ x0: 20, x1: 33, z0: -63, z1: -59.6, height: .117 });
 export const STATION_RAMP = Object.freeze({ x0: STATION.x - 1.35, x1: STATION.x + 1.35, endZ: -58.2 });
-export const LANDMARKS = Object.freeze([DEPOT, CLINIC, WORKSHOP, PARK, ARCADE, STATION]);
+export const WAREHOUSE = Object.freeze({ name: 'West Warehouse', x: -44, z: -58 });
+export const LANDMARKS = Object.freeze([DEPOT, CLINIC, WORKSHOP, PARK, ARCADE, STATION, WAREHOUSE]);
 
 export function districtWalkingHeight(x, z) {
   if (x >= PARK_ACCESS.x0 && x <= PARK_ACCESS.x1 && z >= PARK_ACCESS.z0 && z <= PARK_ACCESS.z1) {
@@ -83,7 +85,9 @@ export const CONTRACTS = Object.freeze([
   { title: 'Station dispatch', start: { x: 26, z: -53 }, stops: [STATION, CLINIC, PARK], time: 25,
     instructions: 'Collect the dispatch at North Station, check in at the clinic, then take the central crossing to the park before the deadline.' },
   { title: 'Northbound glassware', start: { x: 67, z: -39 }, stops: [WORKSHOP, STATION, CLINIC], time: 33, fragile: true,
-    instructions: 'Collect the replacement glass at East Workshop. Take the northern street to North Station for inspection, then carry it to the clinic. The glass must travel at walking pace.' }
+    instructions: 'Collect the replacement glass at East Workshop. Take the northern street to North Station for inspection, then carry it to the clinic. The glass must travel at walking pace.' },
+  { title: 'Warehouse inventory', start: { x: -44, z: -53 }, stops: [WAREHOUSE, STATION, WORKSHOP], time: 29,
+    instructions: 'Pick up the inventory at West Warehouse, check it against the register at North Station, and deliver it to East Workshop via the northern streets.' }
 ].map(route => Object.freeze({ ...route, start: Object.freeze(route.start), stops: Object.freeze(route.stops) })));
 
 export function createDistrictRun(contract = 0) {
