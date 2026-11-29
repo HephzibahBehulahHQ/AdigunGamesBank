@@ -2,6 +2,12 @@
 
 ## The Samaritan Road development
 
+An original terrain mesh now rises west of the road and cuts a
+stream channel at the ford. Water rises over the ford crossing
+while it is closed and falls as the route opens. Chrome touch
+completed all three journeys at 320 × 568 and 960 × 540. The closed
+and open ford frames were inspected and all three engine tests passed.
+
 Game30 adds three playable New Testament journeys adapting Luke
 10:25–37. The WebGL 2 route scene supports assistance, daylight and
 stamina planning, a ford closure, rest and an explicit inn handoff.
