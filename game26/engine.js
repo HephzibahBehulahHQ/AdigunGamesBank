@@ -60,6 +60,14 @@ export function confirmWorkshopStage(panel) {
   panel.step++;
   return true;
 }
+
+export function restoreWorkshopPanel(saved) {
+  if (!saved || !Number.isInteger(saved.mask) || saved.mask < 0 || saved.mask >= (1 << WORKSHOP_CIRCUITS.length) ||
+      ![0, 1, 2].includes(saved.step) || typeof saved.tripped !== 'boolean' ||
+      workshopLoad(saved) > WORKSHOP_LIMIT || (saved.tripped && saved.mask !== 0) ||
+      (saved.step === 2 && (saved.tripped || saved.mask !== 0b0101))) return { mask: 0, step: 0, tripped: false };
+  return { mask: saved.mask, step: saved.step, tripped: saved.tripped };
+}
 export const CLINIC = Object.freeze({ name: 'Clinic', x: 26, z: -29 });
 export const CLINIC_DRIVE = Object.freeze({ time: 45, stops: Object.freeze([
   Object.freeze({ name: 'South avenue', x: 26, z: 35, radius: 5 }),

@@ -2,6 +2,12 @@
 
 ## Adigun City Workshop service task
 
+The workshop now saves the active circuit selection, service stage,
+trip state and restored power together. Existing restored-power saves
+still load. Chrome at 320 × 568 reopened the panel after reload both
+while tripped and partway through service, then completed the repair.
+All 41 district tests and static build passed.
+
 The repaired entrance fixture now lights the sidewalk at dusk. Chrome
 at 960 × 540 captured the dark entrance before the task and the lit
 entrance after it, and confirmed the beam returned after reload. The
