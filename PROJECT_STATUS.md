@@ -10,6 +10,11 @@ verified that prior free-roam service does not bypass the contract and
 that a reload restores the contract's stage and selection. All 42
 district tests and static build passed.
 
+On `7ad2d94`, Chrome at 680 × 420 finished Porcelain Courier from its
+final stop, unlocked and started Workshop Service Dispatch from the
+results, then completed pickup, the on-foot route, panel service and
+handover in 23.0 of 38 seconds. No shuttle was used.
+
 The overload dialog now fits in landscape without scrolling. Its
 controls show the relevant reset or confirm action and maintain keyboard
 focus through the trip. Chrome verified a keyboard-only service and
