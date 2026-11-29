@@ -2,6 +2,14 @@
 
 ## Adigun City native 16K color clear
 
+On `307521d`, `node test-results/adigun-city-native16k-ride.mjs` completed
+the North Station to Workshop ride in both day and dusk on Windows Chrome
+with Intel Arc 140T / ANGLE D3D11. Both retained 15,360 × 8,640 with no
+WebGL errors or context loss. Median/p95 GPU time was 46.3/62.6 ms by day
+and 52.0/264.7 ms at dusk. Browser animation-frame p95 was 174.9 ms by day
+and 916.7 ms at dusk. The native buffer works, while movement performance
+and especially dusk stalls remain below the release bar.
+
 Native 16K now lets the camera-centered sky fill the background while
 clearing depth each frame. Four alternating 12-second stationary avenue
 runs in Windows Chrome on Intel Arc 140T / ANGLE D3D11 measured median GPU
