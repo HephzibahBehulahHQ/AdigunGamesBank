@@ -2,6 +2,12 @@
 
 ## Adigun City free roam
 
+Vehicle headlights now illuminate the road ahead at dusk, with
+the beam attached to each car's position and heading. All 16
+district tests passed. Chrome rendered and inspected a 960 × 540
+street-level headlight frame without WebGL errors, and the 320 × 568
+touch lighting toggle passed in both directions.
+
 A third pedestrian now walks the central marked crossing. The
 crossing beacons and vehicle yielding respond to this pedestrian,
 who waits for a vehicle already in the lane. The walker keeps to

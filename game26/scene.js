@@ -296,6 +296,12 @@ function avenueCar(scene, color) {
   const tailLamp = new THREE.MeshStandardMaterial({ color: '#9e2938', emissive: '#ff192e', emissiveIntensity: .05, roughness: .28 });
   const headlamp = new THREE.MeshStandardMaterial({ color: '#f4e8c6', emissive: '#fff2ce', emissiveIntensity: 0, roughness: .36 });
   const headlampLens = new THREE.BoxGeometry(.048, .085, .34);
+  // The paired low beams share a cone so the light follows the vehicle in both lanes.
+  const headlight = new THREE.SpotLight('#fff1d2', 105, 21, .25, .62, 2);
+  headlight.position.set(2.17, .58, 0);
+  headlight.target.position.set(11.5, -.15, 0);
+  headlight.visible = false;
+  group.add(headlight, headlight.target);
   const tailLens = new THREE.BoxGeometry(.045, .095, .29);
   const wheels = [];
   const spokeGeometry = new THREE.BoxGeometry(.12, .031, .014);
@@ -332,7 +338,7 @@ function avenueCar(scene, color) {
     }
   }
   scene.add(group);
-  return { group, headlamp, tailLamp, wheels };
+  return { group, headlamp, headlight, tailLamp, wheels };
 }
 
 function plantParkTree(scene, bed, variety) {
@@ -518,7 +524,10 @@ export function createDistrictScene(canvas) {
     sun.color.set(dusk ? '#ffc09b' : '#fff4df');
     sun.intensity = dusk ? 1.15 : 3.2;
     sun.position.set(...(dusk ? [-27, 13, 20] : [-14, 32, 16]));
-    for (const { headlamp } of cars) headlamp.emissiveIntensity = dusk ? 2.2 : 0;
+    for (const { headlamp, headlight } of cars) {
+      headlamp.emissiveIntensity = dusk ? 2.2 : 0;
+      headlight.visible = dusk;
+    }
     for (const { light, lens } of streetlights) {
       light.visible = dusk;
       lens.emissiveIntensity = dusk ? 1.7 : 0;
