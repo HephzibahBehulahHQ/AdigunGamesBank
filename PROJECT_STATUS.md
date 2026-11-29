@@ -2,6 +2,12 @@
 
 ## The Samaritan Road development
 
+An original seeded gravel texture now covers the hillsides and
+tracks. The trail sits closer to the ground in the close camera.
+The 320 × 568 roadside frame was inspected. Chrome touch completed
+all four journeys, and the graphics-loss and denied-context checks
+passed with the texture loaded only in WebGL mode.
+
 The browser now saves an in-progress journey as an action history
 and replays it through the current rules on reload. Help offers an
 explicit restart. Chrome touch verified the ridge position, stamina

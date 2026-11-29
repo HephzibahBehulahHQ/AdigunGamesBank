@@ -27,7 +27,37 @@ function hillsideHeight(x, z) {
   return -.04 + (ridge + backSlope + folds) * THREE.MathUtils.smoothstep(clearance, 1.3, 5.5) - bank * .22;
 }
 
-function buildHillside(scene) {
+function gritTexture() {
+  const tile = document.createElement('canvas');
+  tile.width = tile.height = 256;
+  const ink = tile.getContext('2d');
+  let seed = 7161;
+  const random = () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+  ink.fillStyle = '#d5c8b8';
+  ink.fillRect(0, 0, 256, 256);
+  const shades = ['#b4a694', '#e1d5c8', '#c1b5a4', '#a89b8d', '#ebe0d2'];
+  for (let index = 0; index < 5600; index++) {
+    const x = random() * 256, y = random() * 256;
+    const radius = .35 + random() ** 3 * 2.2;
+    ink.fillStyle = shades[Math.floor(random() * shades.length)];
+    ink.fillRect(x, y, radius * 1.5, radius);
+  }
+  const texture = new THREE.CanvasTexture(tile);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  texture.anisotropy = 4;
+  return texture;
+}
+
+function setTextureScale(geometry, horizontal, vertical) {
+  const uv = geometry.getAttribute('uv');
+  for (let index = 0; index < uv.count; index++) uv.setXY(index, uv.getX(index) * horizontal, uv.getY(index) * vertical);
+}
+
+function buildHillside(scene, grit) {
   const ground = new THREE.PlaneGeometry(130, 130, 156, 156).rotateX(-Math.PI / 2);
   const positions = ground.getAttribute('position');
   const colors = new Float32Array(positions.count * 3);
@@ -42,7 +72,8 @@ function buildHillside(scene) {
   }
   ground.setAttribute('color', new THREE.BufferAttribute(colors, 3));
   ground.computeVertexNormals();
-  const hillside = new THREE.Mesh(ground, material('#ffffff', { vertexColors: true, roughness: 1 }));
+  setTextureScale(ground, 52, 52);
+  const hillside = new THREE.Mesh(ground, material('#ffffff', { map: grit, vertexColors: true, roughness: 1 }));
   hillside.receiveShadow = true;
   scene.add(hillside);
 }
@@ -120,10 +151,13 @@ export function createRoadScene(canvas) {
   shadowCamera.right = shadowCamera.top = 25;
   shadowCamera.updateProjectionMatrix();
   light.shadow.normalBias = .022;
-  buildHillside(scene);
+  const grit = gritTexture();
+  buildHillside(scene, grit);
   const roads = ROADS.map(([from, to, turns]) => {
     const [x, z] = sites[from], [u, v] = sites[to];
-    const track = box(scene, [Math.hypot(u - x, v - z), .045, .64], [(x + u) / 2, .045, (z + v) / 2], '#e1bd8a');
+    const distance = Math.hypot(u - x, v - z);
+    const track = box(scene, [distance, .026, .64], [(x + u) / 2, -.018, (z + v) / 2], '#e1bd8a', { map: grit, roughness: 1 });
+    setTextureScale(track.geometry, distance / 2.5, .64 / 2.5);
     track.rotation.y = -Math.atan2(v - z, u - x);
     return { from, to, turns, track };
   });
@@ -264,5 +298,6 @@ export function createRoadScene(canvas) {
     cancelAnimationFrame(walkFrame);
     cancelAnimationFrame(assistFrame);
     stage.dispose();
+    grit.dispose();
   } };
 }
