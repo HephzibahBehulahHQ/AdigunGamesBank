@@ -21,6 +21,9 @@ updated the direction, and waypoint selection and movement still worked.
 A separate 320 × 568 Chrome emulated-touch run set and cleared a waypoint,
 held the Forward control, verified movement on the map, and returned to
 the workshop contract without page scrolling.
+A 320 × 568 Chrome keyboard run picked up the workshop delivery,
+waited for the live timer to expire, and entered Free roam through
+Keep Exploring. The timer and delivery marker cleared.
 
 ## Adigun City traffic signal checkpoint
 
