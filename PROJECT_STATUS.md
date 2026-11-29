@@ -2,6 +2,12 @@
 
 ## Adigun City South Plaza
 
+The fountain now plays a synthesized water loop within 19 metres. It
+pans with the player's view, fades with distance and stops on mute.
+Instrumented Chrome verified pan and shutdown for both fountain and
+traffic audio. Physical listening was not verified. All 32 district
+tests and the static build passed.
+
 The plaza fountain now renders eight moving arcs of water in one
 instanced mesh. Spray updates only within 35 metres and is disabled by
 reduced motion. Chrome at 960 × 540 verified moving instances and

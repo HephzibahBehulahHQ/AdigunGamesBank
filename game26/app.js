@@ -1,4 +1,4 @@
-import { acceptDistrictContract, CONTRACTS, createDistrictRun, CROSSINGS, DISTRICT, districtCanSprint, districtDeliveryAction, districtShuttleClearance, districtShuttleRoutes, districtSurface, districtTarget, districtWalkingRoute, exploreDistrict, interactInDistrict, LANDMARKS, moveInDistrict, nearbyContracts, nearbyLandmark, NORTH_CROSSING, PARK_BEDS, restoreDistrictContract, restoreDistrictRoam, SHUTTLE_ROUTES, SHUTTLE_STOPS, SPRINT_RESERVE } from './engine.js';
+import { acceptDistrictContract, CONTRACTS, createDistrictRun, CROSSINGS, DISTRICT, districtCanSprint, districtDeliveryAction, districtShuttleClearance, districtShuttleRoutes, districtSurface, districtTarget, districtWalkingRoute, exploreDistrict, interactInDistrict, LANDMARKS, moveInDistrict, nearbyContracts, nearbyLandmark, NORTH_CROSSING, PARK_BEDS, PLAZA_FOUNTAIN, restoreDistrictContract, restoreDistrictRoam, SHUTTLE_ROUTES, SHUTTLE_STOPS, SPRINT_RESERVE } from './engine.js';
 import { createDistrictScene } from './scene.js';
 
 const byId = id => document.getElementById(id);
@@ -187,12 +187,13 @@ function showText(id, value) {
 
 let deliveryAudio;
 let shuttleAudio;
+let fountainAudio, fountainBuffer;
 const trafficAudio = new Map();
-let nextTrafficAudio = 0;
+let nextStreetAudio = 0;
 let footstepBuffer;
 let strideTravel = 0;
 
-function enableFootsteps() {
+function enableStreetAudio() {
   if (!deliverySound || !globalThis.AudioContext) return;
   try {
     deliveryAudio ??= new AudioContext();
@@ -267,12 +268,55 @@ function syncShuttleSound() {
   } catch {}
 }
 
-function syncTrafficSound(time = performance.now()) {
+function syncFountainSound(context, audible) {
+  const dx = PLAZA_FOUNTAIN.x - run.x, dz = PLAZA_FOUNTAIN.z - run.z;
+  const distance = Math.hypot(dx, dz);
+  if (!audible || distance >= 19) {
+    if (fountainAudio) {
+      fountainAudio.gain.gain.setTargetAtTime(0, context.currentTime, .04);
+      fountainAudio.source.stop(context.currentTime + .2);
+      fountainAudio = undefined;
+    }
+    return;
+  }
+  if (!fountainAudio) {
+    if (!fountainBuffer) {
+      fountainBuffer = context.createBuffer(1, context.sampleRate * 3, context.sampleRate);
+      const samples = fountainBuffer.getChannelData(0);
+      let seed = 83791;
+      for (let index = 0; index < samples.length; index++) {
+        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+        const modulation = .72 + .16 * Math.sin(2 * Math.PI * 7 * index / samples.length);
+        samples[index] = (seed / 2147483648 - 1) * modulation;
+      }
+    }
+    const source = context.createBufferSource();
+    const filter = context.createBiquadFilter();
+    const gain = context.createGain();
+    const pan = context.createStereoPanner();
+    source.buffer = fountainBuffer;
+    source.loop = true;
+    filter.type = 'bandpass';
+    filter.frequency.value = 1120;
+    filter.Q.value = .48;
+    gain.gain.value = 0;
+    source.connect(filter).connect(gain).connect(pan).connect(context.destination);
+    source.onended = () => { source.disconnect(); filter.disconnect(); gain.disconnect(); pan.disconnect(); };
+    source.start();
+    fountainAudio = { source, gain, pan };
+  }
+  const side = (-dx * Math.cos(yaw) + dz * Math.sin(yaw)) / Math.max(3, distance);
+  fountainAudio.pan.pan.setTargetAtTime(side * .75, context.currentTime, .1);
+  fountainAudio.gain.gain.setTargetAtTime(.17 * (1 - distance / 19) ** 2, context.currentTime, .1);
+}
+
+function syncStreetSound(time = performance.now()) {
   const context = deliveryAudio;
   const audible = deliverySound && context?.state === 'running' && scene && !document.hidden && !modalOpen();
-  if (!audible && !trafficAudio.size) return;
-  if (audible && time < nextTrafficAudio) return;
-  nextTrafficAudio = time + 65;
+  if (!audible && !trafficAudio.size && !fountainAudio) return;
+  if (audible && time < nextStreetAudio) return;
+  nextStreetAudio = time + 65;
+  syncFountainSound(context, audible);
   for (const [index, car] of run.traffic.entries()) {
     const dx = car.x - run.x, dz = car.z - run.z;
     const distance = Math.hypot(dx, dz);
@@ -618,7 +662,7 @@ function conclude(title) {
 
 function frame(time) {
   if (!scene) return;
-  syncTrafficSound(time);
+  syncStreetSound(time);
   const elapsed = previousTime === undefined ? 0 : (time - previousTime) / 1000;
   previousTime = time;
   if (!document.hidden && !modalOpen()) {
@@ -691,7 +735,7 @@ function graphicsUnavailable() {
   scene?.dispose();
   scene = null;
   syncShuttleSound();
-  syncTrafficSound();
+  syncStreetSound();
   document.querySelector('.controls').hidden = true;
   byId('graphics-error').hidden = false;
 }
@@ -708,9 +752,9 @@ renderAudioButton();
 audioButton.addEventListener('click', () => {
   deliverySound = !deliverySound;
   renderAudioButton();
-  if (deliverySound) enableFootsteps();
+  if (deliverySound) enableStreetAudio();
   syncShuttleSound();
-  syncTrafficSound();
+  syncStreetSound();
   try { localStorage.setItem(audioKey, deliverySound ? 'on' : 'off'); } catch {}
 });
 lighting.value = graphics?.lighting === 'dusk' ? 'dusk' : 'day';
@@ -741,7 +785,7 @@ canvas.addEventListener('webglcontextrestored', initializeScene);
 addEventListener('keydown', event => {
   const key = event.key.toLowerCase();
   if (!keys.has(key) || modalOpen() || ride || event.ctrlKey || event.altKey || event.metaKey) return;
-  if (!event.repeat && 'wasd'.includes(key)) enableFootsteps();
+  if (!event.repeat && 'wasd'.includes(key)) enableStreetAudio();
   event.preventDefault();
   if (key === 'f') {
     if (!event.repeat) interact();
@@ -757,14 +801,14 @@ addEventListener('pagehide', saveProgress);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) saveProgress();
   syncShuttleSound();
-  syncTrafficSound();
+  syncStreetSound();
   previousTime = undefined;
   pressed.clear();
 });
 for (const button of document.querySelectorAll('[data-move]')) {
   const key = button.dataset.move;
   button.addEventListener('pointerdown', event => {
-    enableFootsteps();
+    enableStreetAudio();
     button.setPointerCapture(event.pointerId);
     pressed.add(key);
   });
