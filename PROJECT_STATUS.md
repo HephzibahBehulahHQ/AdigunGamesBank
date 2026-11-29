@@ -6,7 +6,19 @@ The player model now bends a continuous skin mesh through the knee
 and places the sock below the joint. Forty-seven football tests
 passed, including the weighted knee pose and grounded boot. The
 static build and Chrome roster and keeper catch renders passed.
-Sustained 16K was not remeasured for this revision.
+
+Four native 16K samples compared `b6476b3` against the `994a912`
+scene in current, reference, reference, current order. The same
+Windows Chrome instance on Arc 140T with ANGLE D3D11 and driver
+32.0.101.8508 warmed up for five seconds and sampled for twelve
+seconds per run. All runs held 15,360 × 8,640 and 1,006 reported
+draw calls per frame with zero timer disjoints, WebGL errors or
+context loss. The two skinned-leg runs measured GPU median/p95 of
+59.0/227.6 and 53.6/244.2 ms, and callback p95 of 500.1 and 333.4 ms.
+The two reference runs measured 52.1/217.8 and 50.8/236.2 ms GPU
+median/p95, and 400.0 and 391.4 ms callback p95. The current geometry
+had higher GPU medians in both samples. The callback tails varied
+in both directions. Sustained 16K remains unverified on this adapter.
 
 Draft `a7d403a9793e833a0434bb1cd7e1fc38a1e489ea` uses continuous
 skinned arms and corrected shorts hems. All 46 football tests passed.
