@@ -60,6 +60,11 @@ completed the new northern route in 29.5 seconds with sprint locked.
 
 ## Adigun City contract resume
 
+Completing a delivery places the same cargo crate at the destination
+before showing the result. Chrome touch verified carried, placed and
+cleared crate states, and that the active checkpoint cleared on delivery.
+The static build and all 21 district tests passed.
+
 The delivery crate is now visible on the ground at each pickup. The
 same model moves into the first-person view on collection. Chrome
 captured the crate on approach to the depot and after a carried-cargo

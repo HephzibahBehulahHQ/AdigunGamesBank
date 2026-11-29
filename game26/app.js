@@ -225,11 +225,9 @@ function interact() {
   if (!action || !interactInDistrict(run)) return;
   playDeliveryCue(action);
   renderHud();
+  scene.draw(run, yaw, pitch);
   if (run.mission === 'delivered') conclude('Delivery complete');
-  else {
-    saveProgress();
-    scene.draw(run, yaw, pitch);
-  }
+  else saveProgress();
 }
 
 function stepShuttle(seconds) {

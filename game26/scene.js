@@ -960,12 +960,12 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
       updateSpeed(run.shuttleSpeed);
       wheelPivot.rotation.z = run.shuttleSteering ?? 0;
     }
-    const atPickup = run.mission === 'collect';
-    crate.visible = carrying || atPickup;
-    const cargoParent = atPickup ? scene : camera;
+    const placed = run.mission === 'collect' || run.mission === 'delivered';
+    crate.visible = carrying || placed;
+    const cargoParent = placed ? scene : camera;
     if (crate.parent !== cargoParent) {
       cargoParent.add(crate);
-      crate.traverse(object => { object.castShadow = atPickup; });
+      crate.traverse(object => { object.castShadow = placed; });
     }
     cargoX = run.x;
     cargoZ = run.z;
@@ -985,9 +985,9 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
       crate.rotation.z = Math.sin(cargoStride) * .022 * sway;
     } else {
       cargoStride = cargoSway = 0;
-      if (atPickup) {
-        const pickup = run.route.stops[0];
-        crate.position.set(pickup.x, districtWalkingHeight(pickup.x, pickup.z) + .126, pickup.z);
+      if (placed) {
+        const stop = districtTarget(run);
+        crate.position.set(stop.x, districtWalkingHeight(stop.x, stop.z) + .126, stop.z);
         crate.rotation.z = 0;
       }
     }
