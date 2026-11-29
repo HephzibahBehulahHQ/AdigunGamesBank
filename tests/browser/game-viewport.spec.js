@@ -188,7 +188,13 @@ test('APEX Strategy renders a 3D circuit, preserves its lap chart and completes 
   await page.getByRole('button', { name: 'Race data' }).click();
   await expect(page.locator('#standings tr').filter({ hasText: /HARD/ }).first()).toBeVisible();
   await page.keyboard.press('Escape');
-  for (let lap = 2; lap <= 10; lap++) {
+  await page.getByRole('button', { name: 'Help', exact: true }).click();
+  await page.getByRole('button', { name: 'Replay last lap' }).click();
+  await expect(circuit).toHaveAttribute('data-replaying', 'true');
+  await expect(page.locator('#lap-label')).toHaveText('1/10');
+  await page.getByRole('button', { name: 'Run lap 2', exact: true }).click();
+  await expect(circuit).not.toHaveAttribute('data-replaying', 'true');
+  for (let lap = 3; lap <= 10; lap++) {
     await page.getByRole('button', { name: 'Run lap ' + lap, exact: true }).click();
   }
   await expect(page.locator('#overlay')).toBeVisible();

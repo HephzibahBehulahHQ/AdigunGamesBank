@@ -72,7 +72,7 @@ export function createRaceScene(canvas, colors) {
   scene.add(finishLine);
   const cars = new Map(Object.entries(colors).map(([id, color]) => [id, makeCar(scene, color)]));
   const point = new THREE.Vector3(), tangent = new THREE.Vector3();
-  let latest;
+  let latest, frame = 0;
 
   function paint() {
     if (!latest) return;
@@ -80,7 +80,21 @@ export function createRaceScene(canvas, colors) {
     stage.render();
   }
 
+  function place(car, fraction, lane) {
+    const normalized = (fraction + 1) % 1;
+    track.getPointAt(normalized, point);
+    track.getTangentAt(normalized, tangent);
+    car.position.set(point.x - tangent.z * lane, .055, point.z + tangent.x * lane);
+    car.rotation.y = -Math.atan2(tangent.z, tangent.x);
+  }
+
+  function stopReplay() {
+    cancelAnimationFrame(frame);
+    delete canvas.dataset.replaying;
+  }
+
   function update(race, order) {
+    stopReplay();
     latest = race;
     asphalt.material.roughness = race.events.at(-1)?.weather === 'Wet' ? .26 : .9;
     const active = order.filter(driver => !driver.status.startsWith('DNF'));
@@ -93,17 +107,37 @@ export function createRaceScene(canvas, colors) {
       // Keep close cars separated and cap the view to one circuit.
       const gap = (driver.time - leader.time) / (leader.lapTime || 94);
       spacing = Math.min(.92, Math.max(gap, spacing + .022));
-      const fraction = (finish - spacing + 1) % 1;
-      track.getPointAt(fraction, point);
-      track.getTangentAt(fraction, tangent);
-      const lane = index % 2 ? -1.5 : 1.5;
-      car.position.set(point.x - tangent.z * lane, .055, point.z + tangent.x * lane);
-      car.rotation.y = -Math.atan2(tangent.z, tangent.x);
+      place(car, finish - spacing, index % 2 ? -1.5 : 1.5);
     });
     paint();
   }
 
+  function replay(race, order) {
+    update(race, order);
+    const finishers = order.filter(driver => Number.isFinite(driver.lapTime));
+    if (!finishers.length) return;
+    const duration = 2800;
+    const lastTime = Math.max(...finishers.map(driver => driver.lapTime));
+    const start = performance.now();
+    canvas.dataset.replaying = 'true';
+    function animate(time) {
+      const elapsed = Math.min(1, (time - start) / duration);
+      if (elapsed === 1) {
+        update(race, order);
+        return;
+      }
+      finishers.forEach((driver, index) => {
+        const progress = Math.min(1, elapsed * lastTime / driver.lapTime);
+        place(cars.get(driver.id), finish + progress - .028 * index * (1 - progress),
+          (index - (finishers.length - 1) / 2) * 1.4);
+      });
+      paint();
+      frame = requestAnimationFrame(animate);
+    }
+    frame = requestAnimationFrame(animate);
+  }
+
   const resize = new ResizeObserver(paint);
   resize.observe(canvas);
-  return { update, dispose() { resize.disconnect(); stage.dispose(); } };
+  return { update, replay, stopReplay, dispose() { stopReplay(); resize.disconnect(); stage.dispose(); } };
 }
