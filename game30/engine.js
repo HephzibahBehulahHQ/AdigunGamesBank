@@ -34,17 +34,23 @@ export function roadClosed(state, from, to) {
     || (state.elapsed < plan.fordOpens && (from === 'ford' || to === 'ford'));
 }
 
+export function journeyRoutes(state) {
+  const routes = [];
+  for (const [from, to, turns, effort] of ROADS) {
+    if (state.place !== from && state.place !== to) continue;
+    routes.push({
+      id: state.place === from ? to : from,
+      turns, effort, closed: roadClosed(state, from, to)
+    });
+  }
+  return routes;
+}
+
 export function journeyActions(state) {
   if (state.phase !== 'travel') return [];
   if (!state.passenger) return [{ id: 'assist', turns: 1, effort: 0 }];
   const plan = JOURNEYS[state.stage];
-  const actions = [];
-  for (const [from, to, turns, effort] of ROADS) {
-    if (state.place !== from && state.place !== to) continue;
-    if (roadClosed(state, from, to)) continue;
-    const destination = state.place === from ? to : from;
-    if (state.stamina >= effort) actions.push({ id: destination, turns, effort });
-  }
+  const actions = journeyRoutes(state).filter(route => !route.closed && state.stamina >= route.effort);
   if (state.place === 'shade' && !state.rested && state.stamina < plan.stamina) {
     actions.push({ id: 'rest', turns: 1, effort: 0 });
   }

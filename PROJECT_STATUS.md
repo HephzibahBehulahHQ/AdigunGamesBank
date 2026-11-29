@@ -2,6 +2,12 @@
 
 ## The Samaritan Road development
 
+Connected routes now show the stamina required when the mount
+cannot take them. The live status announces the same requirement.
+Chrome touch at 320 × 568 verified the disabled Inn route after a
+direct ridge attempt in After the Rain, reached Nightfall, retried
+and completed all three journeys. All four engine tests passed.
+
 After the Rain now needs a shaded rest followed by the ridge track.
 Waiting for the ford leaves too little daylight for handoff. The
 Long Descent still closes the ridge and requires the ford. All four

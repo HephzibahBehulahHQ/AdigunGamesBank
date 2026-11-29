@@ -1,4 +1,4 @@
-import { advanceJourney, createJourney, JOURNEYS, journeyActions, roadClosed, ROADS, SITES } from './engine.js';
+import { advanceJourney, createJourney, JOURNEYS, journeyActions, journeyRoutes, roadClosed, ROADS, SITES } from './engine.js';
 import { campaign } from '../shared/progression.js';
 
 const $ = id => document.getElementById(id);
@@ -66,6 +66,10 @@ function render() {
   const available = new Map(journeyActions(state).map(action => [action.id, action]));
   const light = plan.daylight - state.elapsed;
   const fordWait = Math.max(0, plan.fordOpens - state.elapsed);
+  const tired = state.passenger && state.phase === 'travel'
+    ? new Map(journeyRoutes(state).filter(route => !route.closed && route.effort > state.stamina)
+      .map(route => [route.id, route.effort]))
+    : new Map();
   $('light').textContent = `☼ ${light}`;
   $('stamina').textContent = `◆ ${state.stamina}`;
   $('place').textContent = SITES[state.place];
@@ -76,10 +80,12 @@ function render() {
     else button.removeAttribute('aria-current');
     cost.textContent = action ? `${action.turns}☼ · ${action.effort}◆`
       : id === 'ford' && fordWait ? `Opens in ${fordWait}`
-        : id === 'ridge' && plan.blockedRidge ? 'Closed' : '';
+        : id === 'ridge' && plan.blockedRidge ? 'Closed'
+          : tired.has(id) ? `Needs ${tired.get(id)}◆` : '';
   }
   for (const button of dock) button.hidden = !available.has(button.dataset.action);
   $('status').textContent = `${plan.title}. ${SITES[state.place]}. ${light} daylight turns. ${state.stamina} stamina.${fordWait ? ` The ford opens in ${fordWait} turns.` : ''}`;
+  for (const [id, effort] of tired) $('status').textContent += ` ${SITES[id]} needs ${effort} stamina.`;
   draw();
 }
 
