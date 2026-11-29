@@ -9,6 +9,11 @@ close the map, and interact with the shuttle. Physical hardware remains
 untested. Chrome Axe reported zero findings in play, Help and map.
 All 32 district tests and the static build passed.
 
+On `2a62319`, `node test-results/adigun-city-gamepad-shuttle.mjs` used
+simulated standard Gamepad states for the entire South Plaza departure.
+The D-pad focused the clinic route, A boarded, and the ride saved the
+clinic arrival without mouse or keyboard input or browser errors.
+
 ## Adigun City South Plaza
 
 South Plaza and the clinic now have a bidirectional shuttle across the
