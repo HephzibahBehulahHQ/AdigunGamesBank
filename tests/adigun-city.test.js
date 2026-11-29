@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { acceptDistrictContract, advanceClinicDrive, confirmWorkshopStage, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, createDistrictRun, CROSSINGS, DEPOT, DISTRICT, districtDeliveryAction, districtShuttleClearance, districtFollowDistance, districtTarget, districtWalkingHeight, districtWalkingRoute, driveDistrictVehicle, exploreDistrict, interactInDistrict, moveInDistrict, nearbyContracts, PARK, restoreWorkshopPanel, STATION, STATION_PLATFORM, STATION_RAMP, toggleWorkshopCircuit, workshopLoad, WORKSHOP } from '../game26/engine.js';
+import { acceptDistrictContract, advanceClinicDrive, confirmWorkshopStage, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, createDistrictRun, CROSSINGS, DEPOT, DISTRICT, districtDeliveryAction, districtShuttleClearance, districtFollowDistance, districtTarget, districtWalkingHeight, districtWalkingRoute, driveDistrictVehicle, exploreDistrict, interactInDistrict, moveInDistrict, nearbyContracts, PARK, restoreDistrictContract, restoreWorkshopPanel, SOUTH_OVERLOOK, SOUTH_PLAZA, STATION, STATION_PLATFORM, STATION_RAMP, toggleWorkshopCircuit, workshopLoad, WORKSHOP } from '../game26/engine.js';
 
 test('street traffic and pedestrians advance while the shuttle owns player movement', () => {
   const run = createDistrictRun(5);
@@ -212,6 +212,23 @@ test('warehouse inspection consumes delivery time and restarts if the player lea
   for (let frame = 0; frame < 5; frame++) moveInDistrict(run, { x: 0, z: 0 }, .25);
   assert.equal(run.stop, 2);
   assert.equal(run.seconds, 2);
+});
+
+test('an interrupted overlook inspection resumes only within the plaza checkpoint', () => {
+  const run = createDistrictRun(13);
+  const checkpoint = { x: SOUTH_PLAZA.x, z: SOUTH_PLAZA.z, yaw: 0, stop: 1, seconds: 9, inspection: .5 };
+  assert.ok(restoreDistrictContract(run, checkpoint));
+  assert.equal(run.inspection, .5);
+  moveInDistrict(run, { x: 0, z: 0 }, .25);
+  assert.equal(run.inspection, .25);
+  assert.equal(districtTarget(run), SOUTH_PLAZA);
+  moveInDistrict(run, { x: 0, z: 0 }, .25);
+  assert.equal(districtTarget(run), SOUTH_OVERLOOK);
+  assert.equal(run.seconds, 9.5);
+
+  assert.ok(restoreDistrictContract(run, { ...checkpoint, z: SOUTH_PLAZA.z - 3 }));
+  assert.equal(run.inspection, 0);
+  assert.equal(districtTarget(run), SOUTH_PLAZA);
 });
 
 test('North Station boarding is on a raised platform beside the level street', () => {

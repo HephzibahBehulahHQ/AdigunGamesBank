@@ -2,6 +2,11 @@
 
 ## Adigun City Overlook Survey Equipment
 
+Chrome at 680 × 420 reloaded during a survey inspection and resumed
+with 0.64 seconds saved before advancing to South Overlook. A district
+regression test covers resuming inside the checkpoint and clearing an
+out-of-range saved inspection. All 46 district tests passed.
+
 Painted corners mark the survey standing area beside the field bench
 when its mission beacon is off. Inspected the 960 × 540 free-roam
 frame in Chrome WebGL2. All 45 district tests and static build passed.
