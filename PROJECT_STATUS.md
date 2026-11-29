@@ -51,6 +51,15 @@ show sustained GPU throughput. Visibility strongly affects cadence
 and query completion in this test, which cannot quantify compositor
 cost independently of GPU work submission.
 
+The football draft now batches the floodlight masts and roof braces.
+The 12-second visible-canvas check on the same Arc 140T reported
+1,160 renderer draw calls per sampled frame, down from 1,174.
+The 15,360 × 8,640 buffer produced 89 GPU samples at 48.1/235.5 ms
+median/p95 and 90 callback intervals at 58.4/375.0 ms, with zero
+WebGL errors or context losses. Run-to-run variability leaves the
+frame-time effect inconclusive. The static build, 46 football tests
+and Chrome keeper catch render passed.
+
 If the browser rejects the oversized WebGL context, football retries
 at standard resolution and reports 16K unavailable. Chrome simulated
 the rejected allocation and verified international kickoff and a shot

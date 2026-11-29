@@ -410,10 +410,10 @@ function buildGoal(scene, sign) {
 }
 function buildStands(scene) {
   const seatSections = [], groups = new Map();
-  const addBox = (size,position,color,options={}) => {
+  const addBox = (size,position,color,options={}, rotationX = 0) => {
     const key=JSON.stringify(options);
     if(!groups.has(key))groups.set(key,{options,items:[]});
-    groups.get(key).items.push({size,position,color});
+    groups.get(key).items.push({size,position,color,rotationX});
   };
   for (const sign of [-1,1]) {
     const sidelineSeats = [], endSeats = [];
@@ -444,8 +444,7 @@ function buildStands(scene) {
     for (const x of [-55,-28,0,28,55]) {
       addBox([.32,12,.32],[x,6,sign*53],'#6a7a81',{metalness:.7,roughness:.4});
       addBox([.19,.32,14.7],[x,11.68,sign*50],'#84939c',{metalness:.7,roughness:.4});
-      const brace = box(scene, [.15, .15, 8.35], [x, 10.14, sign*49.25], '#677985', { metalness:.7 });
-      brace.rotation.x = -sign * .37;
+      addBox([.15, .15, 8.35], [x, 10.14, sign*49.25], '#677985', { metalness:.7 }, -sign * .37);
     }
   }
   const seatMaterial = material('#ffffff', { roughness: .74 });
@@ -470,11 +469,18 @@ function buildStands(scene) {
     seats.receiveShadow = backs.receiveShadow = true;
     scene.add(seats, backs);
   }
+  const masts = new THREE.InstancedMesh(
+    new THREE.CylinderGeometry(.12, .12, 18, 20),
+    material('#526778', { metalness: .7 }), 4
+  );
+  let mastIndex = 0;
   for (const x of [-57,57]) for (const z of [-39,39]) {
-    cylinder(scene,0.12,18,[x,9,z],'#526778',{metalness:0.7});
+    masts.setMatrixAt(mastIndex++, new THREE.Matrix4().makeTranslation(x, 9, z));
     addBox([3.3,1.7,0.35],[x,18,z],'#27384a');
     for(let i=0;i<5;i++) for(let j=0;j<2;j++) addBox([0.46,0.46,0.06],[x-1.3+i*0.65,17.6+j*0.7,z-Math.sign(z)*0.22],'#e8f2fa',{emissive:'#d7e9ff',emissiveIntensity:0.35,roughness:0.2});
   }
+  masts.castShadow = masts.receiveShadow = true;
+  scene.add(masts);
   for(const {items,options} of groups.values()) instancedBoxes(scene,items,options);
 }
 function makePlayer(face, kitGeometry, team, number, keeper = number === 1) {
@@ -554,7 +560,9 @@ function instancedBoxes(parent, items, options={}) {
   const mesh=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),material('#ffffff',options),items.length);
   const transform=new THREE.Object3D();
   items.forEach((item,index)=>{
-    transform.position.set(...item.position);transform.scale.set(...item.size);transform.updateMatrix();
+    transform.position.set(...item.position);transform.scale.set(...item.size);
+    transform.rotation.x = item.rotationX ?? 0;
+    transform.updateMatrix();
     mesh.setMatrixAt(index,transform.matrix);mesh.setColorAt(index,new THREE.Color(item.color));
   });
   mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;
