@@ -52,6 +52,7 @@ let lastTrafficDraw = 0;
 let scene;
 let navigation;
 let ride;
+let rideSpeed = 0;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let savedRoam;
 let nextSave = 0;
@@ -231,7 +232,20 @@ function interact() {
 
 function stepShuttle(seconds) {
   const instant = reducedMotion.matches;
-  let distance = instant ? Infinity : Math.min(seconds, .25) * 10;
+  const elapsed = Math.min(seconds, .25);
+  let distance = Infinity;
+  if (!instant) {
+    const next = ride[0];
+    const following = ride[1];
+    const segmentLength = distanceBetween(run, next);
+    const straight = following && Math.abs((next.x - run.x) * (following.z - next.z)
+      - (next.z - run.z) * (following.x - next.x)) < .01;
+    const exitSpeed = following ? (straight ? 10 : 4) : 0;
+    const desiredSpeed = Math.min(10, Math.sqrt(exitSpeed ** 2 + 9 * segmentLength));
+    const newSpeed = Math.min(rideSpeed + 3.2 * elapsed, Math.max(rideSpeed - 4.5 * elapsed, desiredSpeed));
+    distance = (rideSpeed + newSpeed) * .5 * elapsed;
+    rideSpeed = newSpeed;
+  }
   let heading = yaw;
   while (ride.length) {
     const next = ride[0], length = distanceBetween(run, next);
@@ -634,6 +648,7 @@ offer.addEventListener('close', () => {
     if (!route) return;
     saveRoam();
     ride = route;
+    rideSpeed = 0;
     run.riding = true;
     pressed.clear();
     byId('map-open').disabled = byId('help-open').disabled = true;

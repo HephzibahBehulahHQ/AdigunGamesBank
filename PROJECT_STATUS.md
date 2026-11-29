@@ -165,6 +165,11 @@ buffer size only for this setup. Sustained interactive 16K remains open.
 
 ## Adigun City free roam
 
+The shuttle now accelerates out of each stop, brakes for turns, and
+slows before arrival. Reduced motion still uses immediate arrival.
+Chrome completed the three-stop circuit in both modes and verified saved
+arrivals. The static build and all 21 district tests passed.
+
 Free roam and delivery saves now retain vertical camera orientation.
 Older saves default to level. Chrome loaded an older roaming save,
 looked up, reloaded with the same rendered view, and reset it with Home.
