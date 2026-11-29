@@ -164,6 +164,13 @@ and all 21 district tests passed.
 
 ## Adigun City native 16K measurement
 
+At `2976729`, compared both geometry batching changes with `67c54b2`
+in four 12-second daylight avenue views in Chrome on Intel Arc 140T
+(ANGLE D3D11), at 15,360 × 8,640. Baseline/candidate/candidate/baseline
+GPU median was 52.6/45.0/46.5/53.8 ms. GPU p95 was 67.8/54.8/61.4/67.5
+ms. All four had zero GL errors or context loss. This verifies a gain
+in that fixed view. It does not qualify sustained interactive 16K or dusk.
+
 At `08dc1d5`, a loopback trial precompiled 84 point/spot count pairs
 before the same North Station → Workshop ride on Intel Arc 140T D3D11.
 Warmup took 17.6 seconds and the first measured frame had 1024 programs.
