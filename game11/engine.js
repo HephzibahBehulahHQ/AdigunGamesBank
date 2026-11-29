@@ -202,7 +202,11 @@ function claim(s, p, keeperSave = false) {
   // A deliberate save preserves the attacking offside snapshot. A subsequent
   // controlled pass creates a fresh snapshot; ordinary opponent control resets it.
   if (!keeperSave) s.offside = s.offside?.team === p.team ? offsideSnapshot(s.players, s.ball, p) : null;
-  if (!p.keeper && Math.hypot(s.ball.vx, s.ball.vy) > 3) p.receiveTime = .24;
+  if (!p.keeper && Math.hypot(s.ball.vx, s.ball.vy) > 3) {
+    const dx = s.ball.x - p.x, dy = s.ball.y - p.y;
+    p.receiveHeading = Math.hypot(dx, dy) > .1 ? Math.atan2(dx, dy) : Math.atan2(-s.ball.vx, -s.ball.vy);
+    p.receiveTime = .24;
+  }
   s.ball.owner = p.id; s.ball.lastTouch = p.team; s.ball.vx = s.ball.vy = s.ball.vz = 0;
   p.cooldown = keeperSave ? 0.45 : 0.13;
   if (p.team === 0) s.controlledId = p.id;

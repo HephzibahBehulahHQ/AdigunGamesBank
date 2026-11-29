@@ -66,6 +66,12 @@ on Intel Arc 140T with ANGLE D3D11.
 
 ## World Football draft integration
 
+Fast receptions now angle the trapping pose toward the swept contact
+point and blend back to the player's heading. Reduced motion keeps the
+player's heading. All 52 football tests and the static build passed.
+The inspected 960 × 540 Chrome frame showed the trapping foot beside
+the ball, with no WebGL errors.
+
 Outfield players now briefly lift the trapping foot and lean back
 when receiving a fast ball. Reduced motion softens the pose. All 52
 football tests and the static build passed. The 960 × 540 Chrome

@@ -271,9 +271,11 @@ test('a fast outfield reception briefly lifts the trapping foot', () => {
   visual.update(match, 0);
   const lean = torso.rotation.x;
   assert.ok(lean < -.08);
+  assert.ok(Math.abs(model.rotation.y - receiver.receiveHeading) < .001);
   assert.ok(Math.abs(lowestBootVertex(model)) < .003);
   visual.update(match, 0, true);
   assert.ok(torso.rotation.x > lean);
+  assert.equal(model.rotation.y, Math.atan2(receiver.facingX, receiver.facingY));
   receiver.receiveTime = 0;
   visual.update(match, 0);
   assert.ok(Math.abs(torso.rotation.x) < .001);
