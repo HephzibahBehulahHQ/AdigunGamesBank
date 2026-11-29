@@ -2,6 +2,14 @@
 
 ## Adigun City native 16K measurement
 
+Trialed padding the visible point and spot light counts to powers of two
+with zero-intensity lights. The same instrumented native 16K dusk ride
+finished with 65 programs versus the prior 92. GPU p95 fell from 326.7
+to 220.2 ms, but GPU median rose from 55.0 to 72.6 ms and callback p95
+rose from 599.9 to 641.6 ms. Build and 20 tests passed for the trial.
+Kept exact light culling after the mixed result. The next performance
+experiment can isolate shader warmup without adding per-pixel lights.
+
 At `f34c478`, the real North Station → Workshop ride completed with
 saved arrival in visible Chrome on Intel Arc 140T (ANGLE D3D11), holding
 15,360 × 8,640 in daylight and dusk without GL errors or context loss.
