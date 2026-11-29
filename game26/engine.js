@@ -63,7 +63,9 @@ export const CONTRACTS = Object.freeze([
   { title: 'Clinic glassware', start: { x: 47.5, z: 39 }, stops: [PARK, CLINIC], time: 29, fragile: true,
     instructions: 'Pick up the donated glassware at the park and deliver it to the clinic. Carry it at walking pace and use the central crossing.' },
   { title: 'Station dispatch', start: { x: 26, z: -53 }, stops: [STATION, CLINIC, PARK], time: 25,
-    instructions: 'Collect the dispatch at North Station, check in at the clinic, then take the central crossing to the park before the deadline.' }
+    instructions: 'Collect the dispatch at North Station, check in at the clinic, then take the central crossing to the park before the deadline.' },
+  { title: 'Northbound glassware', start: { x: 67, z: -39 }, stops: [WORKSHOP, STATION, CLINIC], time: 33, fragile: true,
+    instructions: 'Collect the replacement glass at East Workshop. Take the northern street to North Station for inspection, then carry it to the clinic. The glass must travel at walking pace.' }
 ].map(route => Object.freeze({ ...route, start: Object.freeze(route.start), stops: Object.freeze(route.stops) })));
 
 export function createDistrictRun(contract = 0) {
@@ -115,7 +117,7 @@ export function districtShuttleRoutes(run) {
 export function nearbyContract(run, unlocked) {
   const landmark = nearbyLandmark(run);
   if (!landmark) return -1;
-  return CONTRACTS.findIndex((route, index) => index <= unlocked && route.stops[0] === landmark);
+  return CONTRACTS.findLastIndex((route, index) => index <= unlocked && route.stops[0] === landmark);
 }
 
 export function acceptDistrictContract(run, contract) {

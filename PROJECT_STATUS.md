@@ -1,5 +1,14 @@
 # Adigun Game Bank — current project status
 
+## Adigun City Northbound Glassware
+
+The seventh authored contract unlocks after Station Dispatch. Pick up at
+East Workshop, clear the inspection at North Station and deliver to the
+clinic on foot in 33 seconds. Street offers select the newest unlocked
+contract at a shared pickup; older contracts remain in the Help selector.
+The static build and all 21 district tests passed. Chrome keyboard play
+completed the new northern route in 29.5 seconds with sprint locked.
+
 ## Adigun City contract resume
 
 Carried cargo now sways with actual walking distance, settles when the
