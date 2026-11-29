@@ -67,8 +67,11 @@ the arcade and finishes at West Depot. Sprinting wears the packing and
 can end the delivery. The four-pill HUD shows packing integrity and the
 active checkpoint saves it. Chrome completed the walking route in 39.9
 of 44 seconds. All 34 district tests and static build passed, including
-engine coverage of packing wear and failure. Browser reload, failure
-and the Gold target remain unverified.
+engine coverage of packing wear and failure. On `961325a`, Chrome
+at 680 × 420 resumed with 49% packing integrity after reload, ran the
+packing to failure, verified checkpoint clearing, and reset wear through
+Restart delivery. A separate full run earned Gold in 33.9 seconds by
+taking the southern edge of the depot block and sprinting on the straight.
 
 A six-metre pedestrian passage now connects the arcade directly to the
 plaza. The two building footprints, walking collision and map agree on
