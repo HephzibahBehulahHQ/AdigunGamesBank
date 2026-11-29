@@ -80,3 +80,8 @@ Both retained their exact buffers with zero GL errors or context loss.
 Callbacks measure browser frame pacing, with no synchronous pixel readback
 in the measured loop. The 16K run is too uneven for production play on
 this setup. Longer performance and visual qualification remain open.
+
+A local 15-second comparison kept the 16K buffer and tried updating
+shadows every 100 ms. Default shadows recorded 211 callbacks with a
+59.1 ms median. The variant recorded 184 callbacks with a 59.7 ms median.
+The variant was left out of the game.
