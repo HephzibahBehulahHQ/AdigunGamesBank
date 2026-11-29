@@ -445,6 +445,21 @@ function openAt(x, z, { traffic, pedestrians, parkedShuttle }) {
     && !pedestrians.some(person => Math.hypot(person.x - x, person.z - z) < RADIUS + WALKER_RADIUS);
 }
 
+// Walking routes sample fixed obstacles on integer and half-metre points.
+// Keep dynamic traffic checks in movement, where the positions are current.
+const routeGridWidth = DISTRICT.halfWidth * 4 + 1;
+const routeGrid = new Uint8Array(routeGridWidth * (DISTRICT.halfLength * 4 + 1));
+
+function routeGridIndex(x, z) {
+  return (z + DISTRICT.halfLength) * 2 * routeGridWidth + (x + DISTRICT.halfWidth) * 2;
+}
+
+function routeGridWalkable(x, z) {
+  const index = routeGridIndex(x, z);
+  if (!routeGrid[index]) routeGrid[index] = walkable(x, z) ? 1 : 2;
+  return routeGrid[index] === 1;
+}
+
 export function districtWalkingRoute(start, destination) {
   // The offset between the fountain and the planted border needs a
   // finer grid to represent the walkable turn into the terrace.
@@ -452,7 +467,6 @@ export function districtWalkingRoute(start, destination) {
     x >= OVERLOOK_PAVING.x0 && x <= OVERLOOK_PAVING.x1 &&
     z >= OVERLOOK_PAVING.z0 && z <= OVERLOOK_PAVING.z1);
   const step = terraceRoute ? 1 : 2;
-  const key = (x, z) => `${x},${z}`;
   const gridPoint = ({ x, z }) => {
     const baseX = Math.round(x / step) * step, baseZ = Math.round(z / step) * step;
     const candidates = [];
@@ -468,16 +482,16 @@ export function districtWalkingRoute(start, destination) {
   const frontier = [];
   const originScore = estimate(origin.x, origin.z);
   frontier[originScore] = [{ ...origin, cost: 0 }];
-  const costs = new Map([[key(origin.x, origin.z), 0]]);
+  const costs = new Map([[routeGridIndex(origin.x, origin.z), 0]]);
   const visited = new Set();
-  const goalKey = key(goal.x, goal.z);
+  const goalKey = routeGridIndex(goal.x, goal.z);
   // Grid costs are integers and the consistent heuristic never decreases
   // along an edge, so each score bucket can be processed in order.
   for (let score = originScore; score < frontier.length; score += step) {
     const bucket = frontier[score];
     if (!bucket) continue;
     for (const current of bucket) {
-      const selected = key(current.x, current.z);
+      const selected = routeGridIndex(current.x, current.z);
       if (visited.has(selected) || costs.get(selected) !== current.cost) continue;
       if (selected === goalKey) {
         const route = [destination];
@@ -486,8 +500,8 @@ export function districtWalkingRoute(start, destination) {
       }
       visited.add(selected);
       for (const [dx, dz] of [[step, 0], [-step, 0], [0, step], [0, -step]]) {
-        const x = current.x + dx, z = current.z + dz, id = key(x, z);
-        if (visited.has(id) || !walkable(x, z) || !walkable(x - dx / 2, z - dz / 2)) continue;
+        const x = current.x + dx, z = current.z + dz, id = routeGridIndex(x, z);
+        if (visited.has(id) || !routeGridWalkable(x, z) || !routeGridWalkable(x - dx / 2, z - dz / 2)) continue;
         const outsideAvenueCrossing = Math.abs(z) < AVENUE_WALK.roadEdge &&
           CROSSINGS.every(crossing => Math.abs(crossing - x) > AVENUE_WALK.rampHalfWidth);
         const crossesNorthLane = Math.min(current.z, z) <= NORTH_CROSSING.laneZ &&

@@ -1,5 +1,15 @@
 # Adigun Game Bank — current project status
 
+## Adigun City walking navigation
+
+A bounded half-metre grid caches static collision checks for walking
+route searches. Compared all 72 directed landmark pairs against
+adf9431 with identical paths. In Node, two warm passes of 720 searches
+took 1232–1255 ms before and 172–199 ms after. All 46 district tests
+and the static build passed. Chrome verified inspection retry, the
+18 m South Overlook cue and opening its route map. This measures
+route-search CPU time. Sustained native 16K remains open.
+
 ## Adigun City Overlook Survey Equipment
 
 Chrome at 680 × 420 reloaded during a survey inspection and resumed
