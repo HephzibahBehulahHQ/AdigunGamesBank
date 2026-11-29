@@ -1,12 +1,28 @@
 import { THREE, material, box, cylinder, line3 } from '../shared/three-stage.js';
 import { FIELD } from './engine.js';
 
+function buildRunoff(scene) {
+  const pitchX = FIELD.length / 2, pitchZ = FIELD.width / 2;
+  const vertices = [
+    [-67, -.04, -48], [-67, -.04, 48], [67, -.04, 48], [67, -.04, -48],
+    [-pitchX, .0125, -pitchZ], [-pitchX, .0125, pitchZ],
+    [pitchX, .0125, pitchZ], [pitchX, .0125, -pitchZ]
+  ];
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices.flat(), 3));
+  geometry.setIndex([0, 1, 5, 0, 5, 4, 1, 2, 6, 1, 6, 5, 2, 3, 7, 2, 7, 6, 3, 0, 4, 3, 4, 7]);
+  geometry.computeVertexNormals();
+  const runoff = new THREE.Mesh(geometry, material('#31573a'));
+  runoff.receiveShadow = true;
+  scene.add(runoff);
+}
+
 /** All geometry and kit designs are original procedural artwork for this game. */
 export function buildFootballScene(stage) {
   const { scene } = stage;
   scene.background = new THREE.Color('#8fa6b3');
   scene.fog = new THREE.Fog('#8fa6b3', 150, 290);
-  box(scene, [134, 0.4, 96], [0, -0.24, 0], '#31573a');
+  buildRunoff(scene);
   instancedBoxes(scene, Array.from({length:21},(_,i)=>({size:[5,0.035,68],position:[-50+i*5,-0.005,0],color:i%2?'#326b42':'#39794a'})), {roughness:1,metalness:0});
   const white = '#e7eedb', lineY = 0.035;
   const arcMaterial = material(white);
