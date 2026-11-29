@@ -56,7 +56,7 @@ function openMap() {
   const x = value => view.width / 2 + value * scale;
   const y = value => view.height / 2 + value * scale;
   const destination = districtTarget(run);
-  showText('map-summary', `${destination.name} is ${Math.ceil(Math.hypot(run.x - destination.x, run.z - destination.z))} metres away. Cyan marks your position. Gold marks the stop.`);
+  showText('map-summary', `${destination.name} is ${Math.ceil(Math.hypot(run.x - destination.x, run.z - destination.z))} metres away. The cyan dot marks your position. The gold ring marks the stop.`);
   if (ctx) {
     ctx.fillStyle = '#17242e';
     ctx.fillRect(0, 0, view.width, view.height);
@@ -78,12 +78,15 @@ function openMap() {
       ctx.lineTo(x(crossing), y(8));
     }
     ctx.stroke();
-    for (const [point, color] of [[run, '#92f3f0'], [destination, '#ffe7a0']]) {
-      ctx.fillStyle = color;
-      ctx.beginPath();
-      ctx.arc(x(point.x), y(point.z), 5.5, 0, Math.PI * 2);
-      ctx.fill();
-    }
+    ctx.strokeStyle = '#ffe7a0';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(x(destination.x), y(destination.z), 6.5, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = '#92f3f0';
+    ctx.beginPath();
+    ctx.arc(x(run.x), y(run.z), 4, 0, Math.PI * 2);
+    ctx.fill();
   }
   map.showModal();
 }

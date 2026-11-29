@@ -28,6 +28,13 @@ side mirrors, lamps, and separate tyre and wheel surfaces. Windows Chrome
 rendered and inspected a 960 × 540 street-level frame of the new models.
 The five district simulation tests passed after the visual change.
 
+Park Service adds a clinic pickup, a stop between the southeast park
+planters, and a return to the workshop within 33 seconds. Eight engine tests
+passed at `7efb7a2`, including a complete Park Service route. Windows Chrome
+completed the same route through keyboard controls at 680 × 420, using the
+rendered map for navigation. The gold destination is a ring so it no longer
+obscures the cyan player dot at a stop.
+
 ## Universal Game Studio redesign
 
 All 24 studio redesigns are integrated and verified live on **2026-11-29
