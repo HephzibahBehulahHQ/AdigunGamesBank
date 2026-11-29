@@ -1,4 +1,4 @@
-import { CONTRACTS, createDistrictRun, CROSSINGS, DISTRICT, districtTarget, exploreDistrict, interactInDistrict, moveInDistrict, PARK_BEDS } from './engine.js';
+import { CLINIC, CONTRACTS, createDistrictRun, CROSSINGS, DEPOT, DISTRICT, districtTarget, exploreDistrict, interactInDistrict, moveInDistrict, PARK, PARK_BEDS, WORKSHOP } from './engine.js';
 import { createDistrictScene } from './scene.js';
 
 const byId = id => document.getElementById(id);
@@ -11,6 +11,10 @@ const pressed = new Set();
 const keys = new Set(['w', 'a', 's', 'd', 'q', 'e', 'shift', 'f', 'm']);
 const contractKey = 'adigun-city-contract';
 const routeSelect = byId('contract-select');
+const landmarks = [DEPOT, CLINIC, WORKSHOP, PARK];
+const waypointSelect = byId('waypoint-select');
+waypointSelect.append(...landmarks.map(({ name }, index) => new Option(name, index)));
+let waypoint;
 let contract = 0;
 try {
   const stored = Number(localStorage.getItem(contractKey));
@@ -24,10 +28,11 @@ let scene;
 
 function renderHud() {
   const delivering = run.mission === 'deliver';
-  const target = districtTarget(run);
+  const delivery = districtTarget(run);
+  const target = delivery ?? waypoint;
   byId('bearing').hidden = byId('distance').hidden = !target;
   byId('clock').hidden = !delivering;
-  byId('interact').hidden = !target;
+  byId('interact').hidden = !delivery;
   if (!target) {
     showText('objective', 'Free roam');
     return;
@@ -61,9 +66,11 @@ function openMap() {
     (view.height - 2 * margin) / (2 * DISTRICT.halfLength));
   const x = value => view.width / 2 + value * scale;
   const y = value => view.height / 2 + value * scale;
-  const destination = districtTarget(run);
+  const destination = districtTarget(run) ?? waypoint;
+  byId('waypoint-controls').hidden = run.mission !== 'roam';
+  waypointSelect.value = waypoint ? String(landmarks.indexOf(waypoint)) : '';
   showText('map-summary', destination
-    ? `${destination.name} is ${Math.ceil(Math.hypot(run.x - destination.x, run.z - destination.z))} metres away. The cyan dot marks your position. The gold ring marks the stop.`
+    ? `${destination.name} is ${Math.ceil(Math.hypot(run.x - destination.x, run.z - destination.z))} metres away. The cyan dot marks your position. The gold ring marks the ${run.mission === 'roam' ? 'waypoint' : 'delivery stop'}.`
     : 'The cyan dot marks your position. There is no active delivery.');
   if (ctx) {
     ctx.fillStyle = '#17242e';
@@ -86,6 +93,15 @@ function openMap() {
       ctx.lineTo(x(crossing), y(8));
     }
     ctx.stroke();
+    ctx.font = '600 16px system-ui';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#eef4e8';
+    for (const landmark of landmarks) {
+      const halfLabel = ctx.measureText(landmark.name).width / 2;
+      const labelX = Math.max(halfLabel + 8, Math.min(view.width - halfLabel - 8, x(landmark.x)));
+      const labelY = y(landmark.z) + (landmark.z < 0 ? -12 : 24);
+      ctx.fillText(landmark.name, labelX, labelY);
+    }
     if (destination) {
       ctx.strokeStyle = '#ffe7a0';
       ctx.lineWidth = 2;
@@ -100,6 +116,12 @@ function openMap() {
   }
   map.showModal();
 }
+
+map.addEventListener('close', () => {
+  if (map.returnValue !== 'waypoint' || run.mission !== 'roam') return;
+  waypoint = waypointSelect.value === '' ? undefined : landmarks[Number(waypointSelect.value)];
+  renderHud();
+});
 
 function conclude(title) {
   pressed.clear();
@@ -213,6 +235,7 @@ byId('help-open').addEventListener('click', () => {
 function restartContract(nextContract) {
   contract = nextContract;
   run = createDistrictRun(contract);
+  waypoint = undefined;
   yaw = 0;
   sprint = false;
   sprintButton.setAttribute('aria-pressed', 'false');

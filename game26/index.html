@@ -45,7 +45,14 @@
     <h2 id="map-title">District map</h2>
     <canvas id="map-canvas" width="440" height="355" role="img" aria-label="District streets, your position and any active delivery stop"></canvas>
     <p id="map-summary"></p>
-    <form method="dialog"><button>Close map</button></form>
+    <form method="dialog">
+      <div id="waypoint-controls" hidden>
+        <label for="waypoint-select">Free-roam waypoint</label>
+        <select id="waypoint-select"><option value="">None</option></select>
+        <button value="waypoint">Apply waypoint</button>
+      </div>
+      <button value="close">Close map</button>
+    </form>
   </dialog>
   <dialog id="result" aria-labelledby="result-title">
     <h2 id="result-title"></h2>

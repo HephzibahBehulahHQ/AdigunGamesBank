@@ -8,6 +8,11 @@ without a delivery marker. All 11 district tests passed. A 680 × 420
 Windows Chrome WebGL 2 run verified entry from Help, movement on the map
 and returning to the workshop contract. The district remains in development.
 
+The district map labels Depot, Clinic, Workshop and Park. Free roam players
+can set or clear a landmark waypoint without starting a delivery. Windows
+Chrome at 320 × 568 verified setting and clearing Park, movement after
+closing the map, and returning to a contract. The portrait map was inspected.
+
 ## Adigun City traffic signal checkpoint
 
 Vehicle brake lights now respond to the same braking state used when
