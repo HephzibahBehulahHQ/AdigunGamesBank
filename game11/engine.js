@@ -320,6 +320,7 @@ function restart(s, team, x, y, type, reason = '') {
   s.phase = 'restart'; s.restartTime = 1.1;
   announce(s, `${type} for ${teamName(s, team)}. ${reason} ${type === 'Penalty' ? 'Aim and shoot.' : type === 'Throw-in' ? 'Pass to throw the ball in.' : 'Pass or shoot to restart.'}`.trim());
 }
+
 function segmentDistance(x, y, a, b) {
   const dx = b.x - a.x, dy = b.y - a.y, square = dx * dx + dy * dy;
   const t = square ? clamp(((x - a.x) * dx + (y - a.y) * dy) / square, 0, 1) : 0;

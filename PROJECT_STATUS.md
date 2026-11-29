@@ -1,5 +1,16 @@
 # Adigun Game Bank — current project status
 
+## World Football draft integration
+
+The player-model draft incorporates main revision
+`0aa19096e1ba24cc15f4b4086013444c196c6ae7` and retains the corner restart
+rules and painted arcs. The shared renderer preserves APEX portrait
+buffers and football's optional native 16K allocation. Thirty-four
+football and resilience tests, the static build, and three targeted
+Chrome tests passed. A short Windows Chrome Intel Arc 140T probe
+reported an actual 15,360 × 8,640 drawing buffer with zero WebGL errors.
+The probe does not establish sustained performance.
+
 ## World Football pitch corners
 
 The draft adds one-metre painted corner arcs and 1.55 m posts. All 22
@@ -128,6 +139,132 @@ filtering produced 149 and 109 callbacks, median 58.1 and 58.3 ms, and
 p95 183.4 and 199.8 ms. All four trials completed with zero GL errors
 and no context loss. The results did not show a consistent improvement
 in slow frames, so the candidate retains PCF filtering.
+
+## World Football campaign save fix
+
+[PR #51](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/pull/51)
+passed [candidate CI](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46234679869)
+and merged at `50dd7b0c170ef3f7a6b41c267141828582e9ba5a`.
+Ten local resilience tests covered both campaign keys and failed or silent
+international writes with a valid club save present.
+[Main CI](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46235846405)
+and [publication](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46236783995)
+passed. On 2026-11-29, the production studio markup, stylesheet, game script
+and scene matched the build manifest and inspected source. In a 390 × 844
+Windows Chrome guest trial, the club-to-international switch, WebGL 2
+kickoff, shot and zero page scrolling passed. A qualifying win and save
+were not exercised in production.
+
+## APEX Strategy 3D production release
+
+[PR #42](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/pull/42)
+passed [candidate CI](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46233553272)
+and merged at `7c12585ee350727f123328eb298209894b347794`.
+[Main CI](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46234580269)
+and [publication](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46235719427)
+passed. The production markup, stylesheet, game script, scene and shared
+renderer matched the build manifest and inspected source. On 2026-11-29,
+a 390 × 844 Windows Chrome guest trial verified the native WebGL 2 buffer,
+trackside replay, all ten laps, restart and zero page scrolling. The
+candidate also rendered an actual 3840 × 2160 buffer in Chrome. Sustained
+high-resolution performance remains unverified.
+
+## Last Signal 3D production release
+
+[PR #50](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/pull/50)
+published the WebGL terrain at revision
+`18cbf0de711e3c884ac5641f395d9872959a77ac`.
+[Main CI](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46233288670)
+and [publication](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46234207419)
+passed. On 2026-11-29 the production manifest and source matched the studio
+markup, CSS, game script and scene. A Windows Chrome guest trial verified
+the native 390 × 844 WebGL 2 buffer, touch input and zero page scrolling.
+
+## Billionaire Challenge 3D production release
+
+[PR #49](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/pull/49)
+published the WebGL prize ladder at revision
+`8b0241706b2d49e1154c1dad3a6ae2b774219a01`.
+[Main CI](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46231519238)
+and [publication](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46232452233)
+passed. Production markup, CSS, game script and scene matched the verified
+manifest. In a 320 × 568 Windows Chrome guest trial, £100 was banked on
+the active prize rung and remained after reload.
+
+## Debate Arena 3D production release
+
+[PR #48](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/pull/48)
+displays both sides' rubric results on a WebGL score stage with labeled
+logic, evidence, and rhetoric pairs. Windows Chrome inspected the labeled
+390 × 844 frame. Five focused tests on the combined Casefile and Debate
+Arena candidate passed, covering graphics-loss recovery, both game flows
+and 320px keyboard, reflow, and axe checks.
+[Candidate CI](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46229292641)
+passed. Release
+`e825d52ef136178f9dd9504b2f3b2c7f1a3f0eb8` passed
+[main CI](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46230287323)
+and [publication](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46231169062).
+The live studio markup, stylesheet, app script and WebGL scene matched
+the production manifest. Chrome guest play completed three rounds with
+the WebGL score stage at 390 × 844.
+
+## Casefile 3D production release
+
+The inspection bench renders exhibits for all three authored cases. The
+Inspect evidence control opens the corresponding evidence in the case notes.
+On 2026-11-29 Windows Chrome verified the 320 × 568 WebGL drawing buffer,
+all three exhibit switches, keyboard inspection, and preservation of the
+briefing after deliberate graphics loss. Three focused tests passed, including
+the accusation flow and the 320px keyboard/reflow/axe audit. Inspected phone
+frames led to centering the exhibit and moving its button below it.
+[Candidate CI](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46227980981)
+passed and Casefile merged at `80ea2074b8d95757fde04bd29bc1f296f30c48c6`.
+[Main CI](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46229123875)
+and [publication](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46230026862)
+passed. The live studio markup, CSS, app and WebGL scene hashes matched
+the production manifest. A 320 × 568 Chrome guest trial verified WebGL
+evidence inspection, interview and correct accusation.
+
+## Market Duel 3D production release
+
+[PR #46](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/pull/46)
+renders the selected simulated closing-price history as an extruded WebGL 2
+chart using the same price and day coordinates as the 2D fallback.
+Windows Chrome completed the 30-day order and replay flow, measured
+320 × 568 and 390 × 844 drawing buffers, and verified fallback after deliberate
+context loss. Day 24 frames inspected at 320 × 568 and 1366 × 768 revealed
+the phone hotbar covered some day labels. The candidate now positions the
+chart above the measured hotbar. The 320px keyboard/reflow/axe check passed
+after adding a keyboard skip link to the trading controls.
+
+Release `195ad49111a5520255f12de009bd3caac3450c5e` passed
+[main CI](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46227603396)
+and [publication](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46228505472).
+The production markup, stylesheet, script, and WebGL scene matched the live
+manifest and inspected source. A 320 × 568 Chrome guest trial bought shares
+and settled all 30 days. Physical touch, 4K and expanded progression remain
+unverified.
+
+## Cortex Prime 3D integration
+
+[PR #45](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/pull/45)
+renders the current sequence, matrix and rule puzzles on a WebGL 2 display
+rack. The accessible text puzzle remains available when graphics fail.
+On 2026-11-29, Windows Chrome passed three focused `game-viewport.spec.js`
+tests at scene revision `3216862`, including a measured 320 × 568 drawing
+buffer, saved stage progress and keyboard completion after context loss.
+All three modes were visually inspected at 320 × 568. The catalog change
+also passed the static build and the Cortex Prime 320px keyboard/reflow/axe
+check in `accessibility.spec.js`.
+
+The combined candidate passed [full CI](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46225423858)
+and merged at `60149fb790c16a0063df71d24d0b12164585479f`.
+[Main CI](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46226621358)
+and [publication](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46227459497)
+passed. The production studio markup, CSS, game script and WebGL scene matched
+the live manifest and inspected source. Chrome guest play solved Matrix Vault
+and verified stage 2 after reload. Physical touch, 4K and expanded progression
+remain unverified.
 
 ## Universal Game Studio redesign
 

@@ -8,7 +8,9 @@
   <link rel="stylesheet" href="studio.css">
 </head>
 <body>
+<a class="debate-skip" href="#debate-controls">Skip to debate controls</a>
 <main id="studio" class="game-viewport" aria-label="Debate Arena">
+  <canvas id="score-stage" aria-hidden="true" hidden></canvas>
   <section class="debate-field" aria-label="Debate">
     <h1 id="start">Debate Arena</h1>
     <form id="play" hidden>
@@ -26,7 +28,7 @@
     <span><i aria-hidden="true">◎</i><span class="sr-only">Opponent wins</span> <b id="ai-wins">0</b></span>
   </div>
   <button class="debate-help" id="help-open" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
-  <div class="debate-controls">
+  <div id="debate-controls" class="debate-controls" tabindex="-1">
     <button id="begin" type="button">Begin debate</button>
     <button id="submit" type="submit" form="play" hidden>Submit argument</button>
     <button id="review" type="button" hidden>Review result</button>
@@ -48,6 +50,7 @@
     <form method="dialog"><button class="close" aria-label="Close help" autofocus>×</button></form>
     <h2 id="help-title">How to debate</h2>
     <p>Pick a topic and make a case in at least 20 characters. Play three rounds against curated opponent responses. The local rubric scores logic, evidence and rhetoric from 0 to 100. It does not fact-check either argument.</p>
+    <p>After a round, the stage compares logic, evidence and rhetoric from left to right. Blue is your case and amber is your opponent’s. Review result opens the exact scores.</p>
     <h3>Round history</h3>
     <ol id="history"></ol>
     <button id="restart" type="button">New debate</button>
