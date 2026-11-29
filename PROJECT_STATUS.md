@@ -121,6 +121,12 @@ Sustained native 16K remains open.
 
 ## Adigun City automatic shuttle pause
 
+Manual driving now honors the gamepad Menu button. Chrome injected
+standard Menu and B input during a moving clinic trial and verified
+that the vehicle pose and clock held until resume. The trial finished
+in 12.2 seconds. All 46 district tests and the static build passed.
+Physical controller input remains NOT TESTED.
+
 P also pauses on foot and during manual driving. Chrome resumed
 walking via the button, then paused a moving shuttle and verified
 its pose and trial clock held for 1.2 seconds. Escape resumed the

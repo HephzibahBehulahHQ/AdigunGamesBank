@@ -957,6 +957,7 @@ function readGamepad() {
       if (run.driving) {
         if (tapped(3)) toggleCameraView();
         if (tapped(8)) openMap();
+        if (tapped(9)) openPause();
       } else {
         if (tapped(3)) toggleCameraView();
         if (tapped(8)) openMap();
