@@ -267,4 +267,19 @@ the Universal Game Studio layout. The current Bible routes remain available
 while this slice is developed. World Football is the starting point for the
 club and international match presentation. Its current art and documented 4K
 build do not establish realistic human presentation or hardware-qualified 16K.
+
+### World Football 16K feasibility probe
+
+On 2026-11-29, Windows Chrome with ANGLE D3D11 reported Intel Arc 140T
+(device 0x00007D51), a 16,384-pixel maximum renderbuffer and 32,767 × 32,767
+maximum viewport. A local Playwright probe loaded the actual `game11/scene.js`
+and initialized the match using the shared antialiased WebGL 2 stage.
+A 3,840 × 2,160 request produced that exact drawing buffer with zero GL errors.
+A 15,360 × 8,640 request produced an actual **7,680 × 4,320** drawing buffer
+with zero GL errors and no context loss. The current configuration therefore
+fails native 16K on this setup. The five synchronous 4K render/readback
+samples were 31.8, 18.2, 16.5, 15.9 and 16.7 ms. They are diagnostic samples.
+Gameplay frame pacing and native 16K performance remain **NOT TESTED**.
+The next renderer experiment is an isolated single-sample WebGL 2 context;
+accept the result only if the reported drawing buffer exactly matches 16K.
 Full-project finish time is **unknown**, ETA **pending**.
