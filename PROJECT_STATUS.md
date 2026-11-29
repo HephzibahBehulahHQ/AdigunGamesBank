@@ -29,6 +29,14 @@ camera value activated follow mode. The replacement defaults unrecognized
 values to Full pitch. The full local JavaScript suite finished with
 279 passed, one skipped and no failures. The browser flow passed again.
 
+## World Football automatic portrait buffer candidate
+
+Automatic rendering now sizes the drawing buffer to the visible game
+viewport. Chrome touch at device pixel ratio 2 verified 780 × 1688 in
+portrait and 1688 × 780 after rotation. The explicit 4K mode returned
+3840 × 2160, and the player-follow camera, kickoff and a shot worked
+without WebGL errors or page scrolling. The static build passed.
+
 ## World Football corner restart production release
 
 [PR #53](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/pull/53)
