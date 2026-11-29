@@ -255,12 +255,15 @@ byId('help-open').addEventListener('click', () => {
   showText('route-help', run.mission === 'roam' ? 'Choose a contract here when you are ready for a delivery.' : run.route.instructions);
   showText('contract-action', run.mission === 'roam' ? 'Accept selected contract' : 'Restart selected contract');
   routeSelect.replaceChildren(...CONTRACTS.map(({ title }, index) => {
-    const option = new Option(title, index, false, index === contract);
+    const best = bestTimes[index];
+    const label = best === null ? title : `${title} · Best ${best.toFixed(1)} s`;
+    const option = new Option(label, index, false, index === contract);
     option.disabled = index > unlocked;
     return option;
   }));
   help.returnValue = '';
   help.showModal();
+  byId('help-title').focus();
 });
 function restartContract(nextContract) {
   contract = nextContract;

@@ -5,6 +5,9 @@
 Successful deliveries now show elapsed time and save a personal best for
 each contract. A 680 × 420 Chrome keyboard run verified the displayed
 Workshop time and storage record. The other two records remained empty.
+Chrome verified that a slower Workshop run retained a seeded earlier
+record after reload. The 320 × 568 contract menu showed the valid best
+time, excluded invalid records and stayed within the page viewport.
 
 Accepting an unlocked contract from Free roam keeps the player's
 position and facing direction and leaves traffic running. The delivery

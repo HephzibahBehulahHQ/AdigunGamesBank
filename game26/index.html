@@ -28,17 +28,16 @@
     <button id="interact">Interact</button>
   </div>
   <dialog id="help" aria-labelledby="help-title">
-    <h1 id="help-title">Adigun City</h1>
+    <h1 id="help-title" tabindex="-1">Adigun City</h1>
     <p id="route-help"></p>
-    <p>Follow the amber marker to your next stop. You can take any street that gets you there.</p>
-    <p>Cars use both sides of the central avenue. Leave room for them to slow down before crossing.</p>
-    <p>Move with WASD or hold the direction buttons. Drag the view or use Q and E to turn. Hold Shift or toggle the sprint button. Press F or choose Interact near a destination. Press M or open the map to plan your route.</p>
+    <p>Follow the amber marker and watch for traffic at the crossings.</p>
+    <p>Move with WASD or the direction buttons. Turn with Q and E or drag the view. Use Shift to sprint, F to interact and M to open the map.</p>
     <form method="dialog">
       <label for="contract-select">Contract</label>
       <select id="contract-select"></select>
       <button id="contract-action" value="route">Restart selected contract</button>
       <button value="explore">Explore without a contract</button>
-      <button value="close" autofocus>Return to district</button>
+      <button value="close">Return to district</button>
     </form>
   </dialog>
   <dialog id="district-map" aria-labelledby="map-title">
