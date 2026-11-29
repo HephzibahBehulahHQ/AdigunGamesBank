@@ -273,6 +273,7 @@ export function driveDistrictVehicle(run, heading, throttle, steering, brake, se
   const acceleration = brake ? 8 : throttle ? 3.4 : 2.2;
   const radius = CAR.halfWidth;
   const axleOffset = CAR.halfLength - radius;
+  run.shuttleBraking = Boolean(brake);
   for (let index = 0; index < steps; index++) {
     moveInDistrict(run, { x: 0, z: 0 }, step);
     run.shuttleSpeed += Math.max(-acceleration * step, Math.min(acceleration * step, targetSpeed - run.shuttleSpeed));
@@ -287,7 +288,10 @@ export function driveDistrictVehicle(run, heading, throttle, steering, brake, se
         run.pedestrians.some(person => Math.hypot(person.x - bodyX, person.z - bodyZ) < radius + WALKER_RADIUS) ||
         run.traffic.some(car => Math.abs(car.x - bodyX) < radius + CAR.halfLength && Math.abs(car.z - bodyZ) < radius + CAR.halfWidth);
     });
-    if (blocked) run.shuttleSpeed = 0;
+    if (blocked) {
+      run.shuttleBraking = true;
+      run.shuttleSpeed = 0;
+    }
     else {
       Object.assign(run, { x, z });
       heading = nextHeading;

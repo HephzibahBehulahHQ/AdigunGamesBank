@@ -2,6 +2,12 @@
 
 ## Adigun City manual driving
 
+The shuttle now casts a forward beam at dusk in both cameras and shows
+brake lamps during manual braking. Chrome verified the beam in cabin and
+overhead modes, brake lighting and beam shutdown when parked. The dusk
+frame was inspected. All 37 district tests and static build passed.
+Native 16K performance with these lights remains untested.
+
 On `aa51740`, visible Chrome on Intel Arc 140T / ANGLE D3D11 used the
 native 15,360 × 8,640 buffer to drive, steer, brake, exit and save the
 shuttle in both daylight and dusk. Browser frame interval p95 during

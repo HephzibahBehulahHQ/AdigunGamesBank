@@ -546,6 +546,7 @@ function finishShuttle() {
   }
   ride = undefined;
   run.riding = run.driving = false;
+  run.shuttleBraking = false;
   byId('vehicle-speed').hidden = true;
   syncShuttleSound();
   boardingView = undefined;

@@ -1132,6 +1132,9 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   const cars = ['#8b333d', '#344a6d', '#b6b8af', '#456658', '#66645b'].map(color => avenueCar(scene, color));
   const shuttle = avenueCar(scene, '#4c4676');
   shuttle.group.visible = false;
+  const shuttleLights = new THREE.Group();
+  shuttleLights.add(shuttle.headlight, shuttle.headlight.target);
+  scene.add(shuttleLights);
   const walkers = makePedestrians(scene);
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const ambient = scene.children.find(object => object.isHemisphereLight);
@@ -1186,6 +1189,11 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     }
     const overhead = run.riding && run.overhead;
     const parked = !run.riding && run.mission === 'roam' ? run.parkedShuttle : undefined;
+    shuttle.headlight.visible = dusk && Boolean(run.riding);
+    if (shuttle.headlight.visible) {
+      shuttleLights.position.set(run.x, districtWalkingHeight(run.x, run.z), run.z);
+      shuttleLights.rotation.y = yaw - Math.PI / 2;
+    }
     cab.visible = Boolean(run.riding && !overhead);
     shuttle.group.visible = Boolean(overhead || parked);
     if (overhead) {
@@ -1194,10 +1202,12 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
       shuttle.group.position.set(run.x, districtWalkingHeight(run.x, run.z), run.z);
       shuttle.group.rotation.y = yaw - Math.PI / 2;
       shuttle.headlamp.emissiveIntensity = dusk ? 2.2 : 0;
+      shuttle.tailLamp.emissiveIntensity = run.shuttleBraking ? 1.8 : dusk ? .45 : .05;
     } else if (parked) {
       shuttle.group.position.set(parked.x, districtWalkingHeight(parked.x, parked.z), parked.z);
       shuttle.group.rotation.y = parked.yaw - Math.PI / 2;
       shuttle.headlamp.emissiveIntensity = 0;
+      shuttle.tailLamp.emissiveIntensity = .05;
     }
     if (cab.visible) {
       updateSpeed(Math.abs(run.shuttleSpeed));
@@ -1264,6 +1274,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
       lightFrustum.setFromProjectionMatrix(viewProjection);
       for (const { light } of streetlights) updateLightVisibility(light);
       for (const { headlight } of cars) updateLightVisibility(headlight);
+      if (shuttle.headlight.visible) updateLightVisibility(shuttle.headlight);
     }
     if (start16K) {
       const now = performance.now();
