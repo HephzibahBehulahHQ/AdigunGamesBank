@@ -34,6 +34,13 @@ test('each authored stage has a distinct demand schedule and a flawless solution
   assert.equal(new Set(schedules).size, STAGES.length);
 });
 
+test('unbroken support ends on the first lapse', () => {
+  let state = createWatch(3);
+  while (state.phase === 'playing') state = advanceWatch(state, [false, false]);
+  assert.equal(state.phase, 'lost');
+  assert.equal(state.lapses, 1);
+});
+
 test('unsupported watches fail and insufficient helper energy does not spend a turn', () => {
   const initial = createWatch();
   const tired = advanceWatch(advanceWatch(initial, [true, true]), [true, true]);

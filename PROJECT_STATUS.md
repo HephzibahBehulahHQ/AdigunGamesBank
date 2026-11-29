@@ -1,5 +1,12 @@
 # Adigun Game Bank — current project status
 
+## Rephidim at Sunset progression
+
+Unbroken support is the fourth original scenario. The first lapse ends
+this stage. All three engine tests passed. Windows Chrome with 320 × 568
+emulated touch seeded stage-four access, verified the first-lapse loss
+and saved a flawless twelve-watch retry using the WebGL 2 studio.
+
 ## Rephidim at Sunset 3D checkpoint
 
 The development branch renders the valley, hilltop and sunset progression

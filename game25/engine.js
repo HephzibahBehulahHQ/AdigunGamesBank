@@ -2,7 +2,11 @@
 // Energy and timing are game mechanics.
 const MAX_ENERGY = 8;
 export const WATCHES = 12;
-export const STAGES = Object.freeze(['The first watch', 'The heavy watches', 'Until sunset']);
+export const STAGES = Object.freeze(['The first watch', 'The heavy watches', 'Until sunset', 'Unbroken support']);
+
+export function lapseLimit(stage) {
+  return stage === 3 ? 1 : 2;
+}
 
 export function createWatch(stage = 0) {
   if (!Number.isInteger(stage) || stage < 0 || stage >= STAGES.length) throw new RangeError('Unknown stage.');
@@ -10,6 +14,7 @@ export function createWatch(stage = 0) {
 }
 
 export function supportNeeded(turn, stage = 0) {
+  if (stage === 3) return [[4, 3], [2, 3], [3, 2], [3, 4], [2, 3], [3, 2]][turn % 6];
   if (stage === 2) return [[4, 2], [3, 4], [2, 4], [4, 3], [2, 2], [3, 3]][turn % 6];
   if (stage === 1) return [[2, 4], [3, 3], [4, 2], [2, 3]][turn % 4];
   if (turn % 4 === 3) return [3, 3];
@@ -29,7 +34,7 @@ export function advanceWatch(state, brace) {
   const lapses = state.lapses + Number(remaining.some(energy => energy < 0));
   const turn = state.turn + 1;
   let phase = 'playing';
-  if (lapses >= 2) phase = 'lost';
+  if (lapses >= lapseLimit(state.stage)) phase = 'lost';
   else if (turn === WATCHES) phase = 'won';
 
   return {

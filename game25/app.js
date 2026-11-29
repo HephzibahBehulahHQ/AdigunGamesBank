@@ -1,4 +1,4 @@
-import { advanceWatch, createWatch, STAGES, supportNeeded, WATCHES } from './engine.js';
+import { advanceWatch, createWatch, lapseLimit, STAGES, supportNeeded, WATCHES } from './engine.js';
 import { campaign } from '../shared/progression.js';
 
 const byId = id => document.getElementById(id);
@@ -57,7 +57,8 @@ function render() {
   const demand = supportNeeded(state.turn, state.stage);
   const available = state.moses.map((strength, side) => strength + (support[side] ? 3 : 0));
   byId('watch').textContent = `${Math.min(state.turn + 1, WATCHES)}/${WATCHES}`;
-  byId('lapses').textContent = `${state.lapses}/2`;
+  const limit = lapseLimit(state.stage);
+  byId('lapses').textContent = `${state.lapses}/${limit}`;
   helpers.forEach((button, side) => {
     const name = side === 0 ? 'Aaron' : 'Hur';
     button.disabled = state.phase !== 'playing' || state.helpers[side] < 2;
@@ -69,7 +70,7 @@ function render() {
   });
   advance.disabled = state.phase !== 'playing';
   byId('status').textContent = state.phase === 'playing'
-    ? `${STAGES[state.stage]}. Watch ${state.turn + 1}. ${state.lapses} lapses. Aaron’s side has ${available[0]}, needs ${demand[0]}. Hur’s side has ${available[1]}, needs ${demand[1]}.`
+    ? `${STAGES[state.stage]}. Watch ${state.turn + 1}. ${state.lapses} of ${limit} lapses. Aaron’s side has ${available[0]}, needs ${demand[0]}. Hur’s side has ${available[1]}, needs ${demand[1]}.`
     : `Run finished after ${state.turn} watches with ${state.lapses} lapses.`;
 }
 
