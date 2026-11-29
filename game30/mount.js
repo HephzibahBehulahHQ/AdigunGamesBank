@@ -33,13 +33,22 @@ export function makeMount(scene) {
   shape(muzzle, [.115, .096, .138], [0, 1.295, .94]);
   limb(coat, .044, .04, [0, 1, -.69], [0, .61, -.85]);
   shape(mane, [.065, .105, .047], [0, .58, -.85]);
+  const legs = [];
   for (const side of [-1, 1]) {
     const x = side * .154;
-    limb(coat, .065, .09, [x, .96, .44], [x, .49, .43]);
-    limb(coat, .045, .051, [x, .52, .42], [x, .11, .46]);
-    limb(coat, .095, .12, [x, .97, -.49], [x, .56, -.63]);
-    limb(coat, .052, .061, [x, .59, -.63], [x, .11, -.53]);
-    for (const z of [.46, -.53]) shape(hoof, [.06, .071, .068], [x, .065, z + .015]);
+    const front = new THREE.Group(), rear = new THREE.Group();
+    front.name = 'foreleg';
+    rear.name = 'hindleg';
+    front.position.set(x, .96, .44);
+    rear.position.set(x, .97, -.49);
+    mount.add(front, rear);
+    front.attach(limb(coat, .065, .09, [x, .96, .44], [x, .49, .43]));
+    front.attach(limb(coat, .045, .051, [x, .52, .42], [x, .11, .46]));
+    front.attach(shape(hoof, [.06, .071, .068], [x, .065, .475]));
+    rear.attach(limb(coat, .095, .12, [x, .97, -.49], [x, .56, -.63]));
+    rear.attach(limb(coat, .052, .061, [x, .59, -.63], [x, .11, -.53]));
+    rear.attach(shape(hoof, [.06, .071, .068], [x, .065, -.515]));
+    legs.push(front, rear);
     limb(coat, .048, .037, [side * .064, 1.54, .67], [side * .12, 1.825, .632]);
     limb(muzzle, .027, .013, [side * .073, 1.595, .698], [side * .108, 1.78, .658]);
     shape(hoof, [.015, .017, .019], [side * .102, 1.474, .777]);
@@ -54,5 +63,12 @@ export function makeMount(scene) {
   }
   blanket.computeVertexNormals();
   mount.add(new THREE.Mesh(blanket, cloth));
-  return mount;
+  return {
+    root: mount,
+    stride(phase, amplitude) {
+      legs.forEach((leg, index) => {
+        leg.rotation.x = Math.sin(phase + index * Math.PI / 2) * amplitude;
+      });
+    }
+  };
 }

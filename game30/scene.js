@@ -81,9 +81,39 @@ export function createRoadScene(canvas) {
   marker.rotation.x = -Math.PI / 2;
   scene.add(marker);
   const mount = makeMount(scene);
-  mount.rotation.y = .9;
+  mount.root.rotation.y = .9;
   const point = new THREE.Vector3();
-  let previousPlace;
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let lastState, walkFrame = 0;
+  function moveMount(state, x, z) {
+    if (lastState?.stage === state.stage && lastState.place === state.place && state.elapsed >= lastState.elapsed) return;
+    cancelAnimationFrame(walkFrame);
+    walkFrame = 0;
+    const endX = x + 3.35, endZ = z + .64;
+    const start = mount.root.position.clone();
+    const walking = lastState?.stage === state.stage && state.elapsed > lastState.elapsed;
+    if (walking) mount.root.rotation.y = Math.atan2(endX - start.x, endZ - start.z);
+    function place(progress) {
+      const stepX = THREE.MathUtils.lerp(start.x, endX, progress);
+      const stepZ = THREE.MathUtils.lerp(start.z, endZ, progress);
+      mount.root.position.set(stepX, hillsideHeight(stepX, stepZ), stepZ);
+      const ease = Math.min(1, progress * 8, (1 - progress) * 8);
+      mount.stride(progress * Math.PI * 6, ease * .27);
+    }
+    if (!walking || reducedMotion.matches) {
+      place(1);
+      return;
+    }
+    const started = performance.now();
+    const duration = THREE.MathUtils.clamp(Math.hypot(endX - start.x, endZ - start.z) * 58, 360, 700);
+    const walk = time => {
+      const progress = reducedMotion.matches ? 1 : THREE.MathUtils.clamp((time - started) / duration, 0, 1);
+      place(progress);
+      stage.render();
+      walkFrame = progress < 1 ? requestAnimationFrame(walk) : 0;
+    };
+    walkFrame = requestAnimationFrame(walk);
+  }
   function draw(state) {
     fitStudioCamera(camera, canvas, { verticalFov: 48, minimumAspect: .76 });
     const plan = JOURNEYS[state.stage];
@@ -91,12 +121,8 @@ export function createRoadScene(canvas) {
     water.position.y = fordClosed ? .08 : -.045;
     const [x, z] = sites[state.place];
     marker.position.set(x, .09, z);
-    if (previousPlace && previousPlace !== state.place) {
-      const [previousX, previousZ] = sites[previousPlace];
-      mount.rotation.y = Math.atan2(x - previousX, z - previousZ);
-    }
-    previousPlace = state.place;
-    mount.position.set(x + 3.35, hillsideHeight(x + 3.35, z + .64), z + .64);
+    moveMount(state, x, z);
+    lastState = state;
     for (const { from, to, track } of roads) {
       const closed = (plan.blockedRidge && [from, to].includes('ridge'))
         || (fordClosed && [from, to].includes('ford'));
@@ -108,5 +134,8 @@ export function createRoadScene(canvas) {
       return [id, [(point.x + 1) * 50, (1 - point.y) * 50]];
     }));
   }
-  return { draw, dispose: () => stage.dispose() };
+  return { draw, dispose() {
+    cancelAnimationFrame(walkFrame);
+    stage.dispose();
+  } };
 }

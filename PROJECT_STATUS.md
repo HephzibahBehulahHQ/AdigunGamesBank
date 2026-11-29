@@ -2,6 +2,12 @@
 
 ## The Samaritan Road development
 
+The mount now walks between route stops with four articulated legs
+and follows the hillside height. In Chrome touch, the roadside-to-ridge
+check observed 57 renders with intermediate position and foreleg flex.
+Reduced motion rendered the destination in one frame. The complete
+three-journey Chrome touch check and all three engine tests passed.
+
 An original 3D mount now appears beside the active stop and faces
 the direction of the most recent leg. Chrome touch completed all
 three journeys at 320 × 568 and 960 × 540. The wide shaded-stop
