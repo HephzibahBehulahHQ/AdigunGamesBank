@@ -2,6 +2,13 @@
 
 ## Adigun City third-person walking
 
+On `a1d4760`, paired dusk walks in visible Chrome on Intel Arc 140T /
+ANGLE D3D11 retained 15,360 × 8,640 without WebGL errors or context loss.
+First-person GPU median/p95 was 154.5/842.2 ms, and third-person was
+173.7/231.1 ms. Browser frame interval p95 was 2683.3 and 733.3 ms.
+The cameras traveled different distances in the timed samples, so these
+results confirm the dusk performance issue without isolating camera cost.
+
 On `42c9d3f`, four alternating 12-second daylight walks in visible
 Chrome on Intel Arc 140T / ANGLE D3D11 held 15,360 × 8,640 without
 WebGL errors or context loss. First-person GPU median was 40.1–41.7 ms
