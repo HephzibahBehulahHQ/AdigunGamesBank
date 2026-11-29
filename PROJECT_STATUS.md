@@ -7,7 +7,7 @@ passed [candidate CI](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/acti
 and merged at `50dd7b0c170ef3f7a6b41c267141828582e9ba5a`.
 Ten local resilience tests covered both campaign keys and failed or silent
 international writes with a valid club save present.
-[Main CI](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46235846419)
+[Main CI](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46235846405)
 and production verification are pending.
 
 ## APEX Strategy 3D production release
