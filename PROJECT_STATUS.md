@@ -2,6 +2,12 @@
 
 ## Adigun City Northbound Glassware
 
+In-range delivery actions identify the current step as Pick up, Check in
+or Deliver. They disappear outside the interaction radius. The engine
+shares that radius between the prompt and interaction. Chrome completed
+Northbound Glassware in 29.0 seconds by tapping all three buttons after
+keyboard travel. Build and all 21 district tests passed.
+
 East Workshop now offers both unlocked contracts in its street dialog,
 alongside the shuttle. Chrome touch at 390 × 844 confirmed Northbound
 Glassware stayed hidden before unlock and Clinic Relay could still be

@@ -1,4 +1,4 @@
-import { acceptDistrictContract, CONTRACTS, createDistrictRun, CROSSINGS, DISTRICT, districtCanSprint, districtShuttleRoutes, districtTarget, districtWalkingRoute, exploreDistrict, interactInDistrict, LANDMARKS, moveInDistrict, nearbyContracts, nearbyLandmark, PARK_BEDS, restoreDistrictContract, restoreDistrictRoam, SHUTTLE_ROUTES } from './engine.js';
+import { acceptDistrictContract, CONTRACTS, createDistrictRun, CROSSINGS, DISTRICT, districtCanSprint, districtDeliveryAction, districtShuttleRoutes, districtTarget, districtWalkingRoute, exploreDistrict, interactInDistrict, LANDMARKS, moveInDistrict, nearbyContracts, nearbyLandmark, PARK_BEDS, restoreDistrictContract, restoreDistrictRoam, SHUTTLE_ROUTES } from './engine.js';
 import { createDistrictScene } from './scene.js';
 
 const byId = id => document.getElementById(id);
@@ -131,8 +131,9 @@ function renderHud() {
   }
   const localOffer = nearbyContracts(run, unlocked).length > 0;
   const localRide = districtShuttleRoutes(run).length > 0;
-  byId('interact').hidden = !delivery && !localOffer && !localRide;
-  showText('interact', localRide ? 'Stop' : localOffer ? 'Contract' : 'Interact');
+  const deliveryAction = districtDeliveryAction(run);
+  byId('interact').hidden = !deliveryAction && !localOffer && !localRide;
+  showText('interact', localRide ? 'Stop' : localOffer ? 'Contract' : deliveryAction || 'Interact');
   if (!target) {
     navigation = undefined;
     showText('objective', 'Free roam');

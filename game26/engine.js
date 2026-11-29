@@ -288,11 +288,18 @@ export function moveInDistrict(run, direction, seconds) {
   }
 }
 
-export function interactInDistrict(run) {
+export function districtDeliveryAction(run) {
   if (run.mission !== 'collect' && run.mission !== 'deliver') return false;
   const target = districtTarget(run);
   if (Math.hypot(run.x - target.x, run.z - target.z) > INTERACTION_DISTANCE) return false;
-  if (run.stop === run.route.stops.length - 1) run.mission = 'delivered';
+  if (run.mission === 'collect') return 'Pick up';
+  return run.stop === run.route.stops.length - 1 ? 'Deliver' : 'Check in';
+}
+
+export function interactInDistrict(run) {
+  const action = districtDeliveryAction(run);
+  if (!action) return false;
+  if (action === 'Deliver') run.mission = 'delivered';
   else {
     run.stop++;
     run.mission = 'deliver';
