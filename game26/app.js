@@ -299,6 +299,7 @@ function interact() {
   const routes = districtShuttleRoutes(run);
   if (local.length || routes.length) {
     pressed.clear();
+    releaseMouse();
     const localContract = CONTRACTS[local.at(-1)];
     showText('offer-title', routes.length ? (nearbyLandmark(run) ?? run.route.stops[run.stop - 1]).name : localContract.title);
     showText('offer-brief', localContract?.instructions ?? 'Choose a shuttle destination.');
@@ -398,6 +399,7 @@ function finishShuttle() {
 
 function openMap() {
   pressed.clear();
+  releaseMouse();
   const view = byId('map-canvas');
   const ctx = view.getContext('2d');
   const margin = 14;
@@ -538,6 +540,7 @@ map.addEventListener('close', () => {
 
 function conclude(title) {
   pressed.clear();
+  releaseMouse();
   saveProgress();
   byId('result-title').textContent = title;
   const delivered = run.mission === 'delivered';
@@ -634,6 +637,7 @@ function frame(time) {
 function graphicsUnavailable() {
   cancelAnimationFrame(frameRequest);
   pressed.clear();
+  releaseMouse();
   previousTime = undefined;
   saveProgress();
   scene?.dispose();
@@ -716,8 +720,14 @@ for (const button of document.querySelectorAll('[data-move]')) {
     button.addEventListener(type, () => pressed.delete(key));
   }
 }
+function releaseMouse() {
+  if (document.pointerLockElement === canvas) document.exitPointerLock();
+}
+
+let mousePointer = false;
 canvas.addEventListener('pointerdown', event => {
-  if (dragging !== null || ride) return;
+  mousePointer = event.pointerType === 'mouse';
+  if (dragging !== null || ride || document.pointerLockElement === canvas) return;
   dragging = event.pointerId;
   dragX = event.clientX;
   dragY = event.clientY;
@@ -733,6 +743,18 @@ canvas.addEventListener('pointermove', event => {
   scene.draw(run, yaw, pitch);
 });
 canvas.addEventListener('lostpointercapture', () => { dragging = null; });
+canvas.addEventListener('dblclick', () => {
+  if (!mousePointer || !scene || ride || modalOpen() || document.pointerLockElement) return;
+  try { canvas.requestPointerLock?.()?.catch(() => {}); } catch {}
+});
+document.addEventListener('pointerlockchange', () => { dragging = null; });
+document.addEventListener('mousemove', event => {
+  if (document.pointerLockElement !== canvas || !scene || ride || modalOpen()) return;
+  yaw -= event.movementX * .004;
+  pitch = clampPitch(pitch - event.movementY * .004);
+  renderHud();
+  scene.draw(run, yaw, pitch);
+});
 byId('interact').addEventListener('click', interact);
 byId('map-open').addEventListener('click', openMap);
 function saveGraphics() {
@@ -751,6 +773,7 @@ sprintButton.addEventListener('click', () => {
 });
 byId('help-open').addEventListener('click', () => {
   pressed.clear();
+  releaseMouse();
   const medals = run.route.medalTimes;
   const goals = medals ? ` Gold in ${medals.gold} seconds, Silver in ${medals.silver} seconds, or Bronze before the deadline.` : '';
   showText('route-help', run.mission === 'roam' ? 'Choose a contract here when you are ready for a delivery.' : run.route.instructions + goals);

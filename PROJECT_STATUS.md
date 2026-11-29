@@ -338,6 +338,11 @@ buffer size only for this setup. Sustained interactive 16K remains open.
 
 ## Adigun City free roam
 
+Desktop double-click captures the mouse for continuous first-person
+look. Opening a dialog or losing graphics releases capture. Visible
+Chrome verified lock, a rendered view change and release on opening
+the district map. The drag regression, static build and 27 tests passed.
+
 Footsteps distinguish park grass from stone paths and street surfaces.
 The park cross-path dimensions are shared by terrain, rendering and
 audio. Chrome verified the 620, 1850 and 1450 Hz filters for those three
