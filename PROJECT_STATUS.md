@@ -1,5 +1,13 @@
 # Adigun Game Bank — current project status
 
+## Adigun City crossing queues
+
+Following cars cap their movement to preserve a bumper gap of 0.55 metres
+behind a stopped vehicle. Gap calculations use the positions at the start
+of each simulation step. All 29 district tests passed, including stopping
+and restarting a crossing queue, and the static build passed. The Chrome
+shuttle fixture still yielded to traffic and saved arrival at the clinic.
+
 ## Adigun City regression on `f5d7ccb`
 
 `node --test tests/*.test.* game15/test.js game16/test.js game17/test.js game18/test.js game19/test.js game20/test.js game21/test.js game22/test.js`

@@ -405,6 +405,22 @@ test('a car already entering a crossing clears it when the pedestrian waits at t
   }
 });
 
+test('a following car leaves a physical gap behind a stationary crossing queue', () => {
+  const run = createDistrictRun();
+  run.pedestrians = [];
+  const [follower, leader] = run.traffic;
+  Object.assign(run, { x: 26, z: -9 });
+  Object.assign(leader, { x: 20, speed: 0 });
+  Object.assign(follower, { x: 13.01, speed: 8 });
+  move(run, 0, 0, 4);
+  assert.ok(leader.x - follower.x >= 2 * CAR.halfLength + .54);
+  assert.equal(follower.speed, 0);
+  assert.equal(follower.braking, true);
+  run.z = -12;
+  move(run, 0, 0, 12);
+  assert.ok(follower.speed > 0);
+});
+
 test('avenue traffic retains its remaining travel through the loop boundary', () => {
   const run = createDistrictRun();
   const car = run.traffic[0];

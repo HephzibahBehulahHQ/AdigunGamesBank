@@ -85,6 +85,7 @@ export const SPRINT_RESERVE = 6;
 export const CAR = Object.freeze({ halfLength: 2.15, halfWidth: .92, wheelRadius: .31 });
 const TRAFFIC_EDGE = 77;
 const LOOKAHEAD = 7;
+const QUEUE_SPACING = 2 * CAR.halfLength + .55;
 
 export const CONTRACTS = Object.freeze([
   { title: 'Workshop delivery', start: { x: -66, z: 20 }, stops: [DEPOT, WORKSHOP], time: DELIVERY_SECONDS,
@@ -341,13 +342,14 @@ function stepTraffic(run, seconds) {
   const northWaiting = people.some(person =>
     Math.abs(person.x - north.x) <= AVENUE_WALK.rampHalfWidth &&
     person.z >= north.z0 - .6 && person.z <= north.z1 + .6);
-  for (const car of run.traffic) {
+  const followingGaps = run.traffic.map(car => {
     const laneCrossings = car.z === north.laneZ ? (northWaiting ? [north.x] : []) : priorityCrossings;
-    const following = run.traffic.some(other => {
-      if (other === car || other.z !== car.z) return false;
+    let nearest = Infinity;
+    for (const other of run.traffic) {
+      if (other === car || other.z !== car.z) continue;
       const gap = ((other.x - car.x) * car.direction + 2 * TRAFFIC_EDGE) % (2 * TRAFFIC_EDGE);
-      return gap >= 0 && gap < LOOKAHEAD;
-    });
+      nearest = Math.min(nearest, gap);
+    }
     const yielding = people.some(person => {
       const ahead = (person.x - car.x) * car.direction;
       return Math.abs(car.z - person.z) < CAR.halfWidth + RADIUS && ahead > 0 && ahead < LOOKAHEAD;
@@ -355,12 +357,14 @@ function stepTraffic(run, seconds) {
       const ahead = (x - car.x) * car.direction;
       return ahead > CAR.halfLength + AVENUE_WALK.rampHalfWidth && ahead < 10;
     });
-    car.braking = yielding || following;
-  }
-  for (const car of run.traffic) {
+    car.braking = yielding || nearest < LOOKAHEAD;
+    return nearest;
+  });
+  for (const [index, car] of run.traffic.entries()) {
     const acceleration = car.braking ? -10 : 2.6;
     car.speed = Math.max(0, Math.min(8, car.speed + acceleration * seconds));
-    const travel = car.speed * seconds;
+    const travel = Math.min(car.speed * seconds, Math.max(0, followingGaps[index] - QUEUE_SPACING));
+    car.speed = travel / seconds;
     car.x += travel * car.direction;
     car.wheelAngle = (car.wheelAngle - travel / CAR.wheelRadius) % (2 * Math.PI);
     if (Math.abs(car.x) > TRAFFIC_EDGE) car.x -= 2 * TRAFFIC_EDGE * car.direction;
