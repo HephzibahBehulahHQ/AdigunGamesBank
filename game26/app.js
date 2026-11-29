@@ -4,6 +4,8 @@ import { createDistrictScene } from './scene.js';
 const byId = id => document.getElementById(id);
 const canvas = byId('district');
 const help = byId('help');
+const nativeRenderMode = byId('native-render-mode');
+const native16KRequested = new URLSearchParams(location.search).get('render') === '16k';
 const pauseRide = byId('pause-ride');
 const ridePause = byId('ride-pause');
 const result = byId('result');
@@ -1305,7 +1307,7 @@ function initializeScene() {
   try {
     scene = createDistrictScene(canvas, {
       workshopPowered,
-      start16K: new URLSearchParams(location.search).get('render') === '16k',
+      start16K: native16KRequested,
       qualitySelect: quality,
       status: byId('render-status')
     });
@@ -1536,3 +1538,11 @@ offer.addEventListener('close', () => {
   }
 });
 initializeScene();
+nativeRenderMode.textContent = native16KRequested ? 'Exit native 16K' : 'Try native 16K';
+nativeRenderMode.addEventListener('click', () => {
+  saveProgress();
+  const destination = new URL(location.href);
+  if (native16KRequested) destination.searchParams.delete('render');
+  else destination.searchParams.set('render', '16k');
+  location.replace(destination);
+});

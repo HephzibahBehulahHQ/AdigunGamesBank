@@ -416,6 +416,15 @@ was 1925.2, 232.8, 208.2 and 208.1 ms in run order. The final baseline
 matched the best variant p95 and had the lowest maximum gap. The
 variant did not show a repeatable gain and remains outside the game.
 
+## Adigun City native 16K settings
+
+Help now offers Try native 16K and Exit native 16K. The control saves
+progress and reloads in the same tab. Visible Chrome on Intel Arc
+140T / ANGLE D3D11 entered 15,360 × 8,640 and returned to automatic
+resolution, preserving the South Overlook position, South Plaza
+waypoint and unrelated query parameter. All 46 district tests and
+the static build passed. Sustained 16K frame delivery is unverified.
+
 ## Adigun City native 16K GPU completion cadence
 
 On 3a83704, a 20-second dusk walk east from the west avenue in visible
