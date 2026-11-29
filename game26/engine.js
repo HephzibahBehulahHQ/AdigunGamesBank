@@ -35,6 +35,7 @@ export const PARK = Object.freeze({ name: 'Park', x: 47.5, z: 30.5 });
 export const ARCADE = Object.freeze({ name: 'Arcade', x: 4.5, z: 30 });
 export const LANDMARKS = Object.freeze([DEPOT, CLINIC, WORKSHOP, PARK, ARCADE]);
 const RADIUS = .4;
+const WALKER_RADIUS = .3;
 const INTERACTION_DISTANCE = 2;
 export const DELIVERY_SECONDS = 42;
 export const CAR = Object.freeze({ halfLength: 2.15, halfWidth: .92, wheelRadius: .31 });
@@ -56,6 +57,10 @@ export function createDistrictRun(contract = 0) {
   const route = CONTRACTS[contract] ?? CONTRACTS[0];
   return {
     ...route.start, route, stop: 0, seconds: 0, mission: 'collect',
+    pedestrians: [
+      { x: -8.4, z: 28.35, direction: 1, distance: 0, pace: 1.32 },
+      { x: 15.6, z: 31.75, direction: -1, distance: 0, pace: 1.53 }
+    ],
     traffic: [
       { x: -58, z: -4.2, direction: 1, speed: 8 },
       { x: 13, z: -4.2, direction: 1, speed: 8 },
@@ -85,9 +90,10 @@ export function acceptDistrictContract(run, contract) {
   return true;
 }
 
-function openAt(x, z, traffic) {
+function openAt(x, z, { traffic, pedestrians }) {
   if (Math.abs(x) > DISTRICT.halfWidth - RADIUS || Math.abs(z) > DISTRICT.halfLength - RADIUS) return false;
   if (traffic.some(car => Math.abs(car.x - x) < CAR.halfLength + RADIUS && Math.abs(car.z - z) < CAR.halfWidth + RADIUS)) return false;
+  if (pedestrians.some(person => Math.hypot(person.x - x, person.z - z) < RADIUS + WALKER_RADIUS)) return false;
   if (PARK_BEDS.some(bed => Math.hypot(x - bed.x, z - bed.z) < bed.radius + RADIUS)) return false;
   return !DISTRICT.blocks.some(block => {
     if (block.park) return false;
@@ -95,6 +101,18 @@ function openAt(x, z, traffic) {
     const dz = Math.max(block.z0 - z, z - block.z1, 0);
     return Math.hypot(dx, dz) < RADIUS;
   });
+}
+
+function stepPedestrians(run, seconds) {
+  for (const person of run.pedestrians) {
+    const next = person.x + person.direction * person.pace * seconds;
+    person.walking = Math.hypot(next - run.x, person.z - run.z) >= RADIUS + WALKER_RADIUS;
+    if (!person.walking) continue;
+    const x = Math.max(-10, Math.min(19, next));
+    person.distance += Math.abs(x - person.x);
+    person.x = x;
+    if (x !== next) person.direction *= -1;
+  }
 }
 
 export function activeCrossing(run) {
@@ -140,9 +158,10 @@ export function moveInDistrict(run, direction, seconds) {
   for (let step = 0; step < steps; step++) {
     const nextX = run.x + x / length * distance;
     const nextZ = run.z + z / length * distance;
-    if (openAt(nextX, run.z, run.traffic)) run.x = nextX;
-    if (openAt(run.x, nextZ, run.traffic)) run.z = nextZ;
+    if (openAt(nextX, run.z, run)) run.x = nextX;
+    if (openAt(run.x, nextZ, run)) run.z = nextZ;
     stepTraffic(run, frameTime / steps);
+    stepPedestrians(run, frameTime / steps);
   }
   if (run.mission === 'deliver') {
     run.seconds = Math.min(run.route.time, run.seconds + frameTime);

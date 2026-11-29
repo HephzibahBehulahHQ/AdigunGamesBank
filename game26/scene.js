@@ -1,5 +1,6 @@
 import { THREE, box, cylinder, createStage, fitStudioCamera } from '../shared/three-stage.js';
 import { activeCrossing, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, CROSSINGS, DEPOT, DISTRICT, districtTarget, LANDMARKS, PARK, PARK_BEDS, WORKSHOP } from './engine.js';
+import { makePedestrians } from './pedestrian.js';
 
 function masonryTexture() {
   const image = document.createElement('canvas');
@@ -502,6 +503,8 @@ export function createDistrictScene(canvas) {
     new THREE.MeshBasicMaterial({ color: '#ffe7a0' }));
   scene.add(waypointPin);
   const cars = ['#8b333d', '#344a6d', '#b6b8af', '#456658'].map(color => avenueCar(scene, color));
+  const walkers = makePedestrians(scene);
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const ambient = scene.children.find(object => object.isHemisphereLight);
   const sun = scene.children.find(object => object.isDirectionalLight);
   let dusk = false;
@@ -542,6 +545,7 @@ export function createDistrictScene(canvas) {
       tailLamp.emissiveIntensity = car.braking ? 1.8 : dusk ? .45 : .05;
       for (const wheel of wheels) wheel.rotation.z = car.wheelAngle;
     });
+    run.pedestrians.forEach((person, index) => walkers[index].pose(person, reducedMotion.matches));
     const groundHeight = avenueWalkingHeight(run.x, run.z);
     camera.position.set(run.x, groundHeight + 1.66, run.z);
     camera.lookAt(run.x + Math.sin(yaw), groundHeight + 1.58, run.z + Math.cos(yaw));

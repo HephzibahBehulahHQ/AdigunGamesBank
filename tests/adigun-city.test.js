@@ -6,6 +6,23 @@ function move(run, x, z, frames) {
   for (let frame = 0; frame < frames; frame++) moveInDistrict(run, { x, z, sprint: true }, .25);
 }
 
+test('arcade pedestrians follow their own lanes and yield to the player', () => {
+  const run = createDistrictRun(3);
+  const walker = run.pedestrians[0];
+  run.x = walker.x + 1;
+  run.z = walker.z;
+  move(run, 0, 0, 4);
+  assert.ok(walker.distance > 0);
+  assert.ok(run.x - walker.x >= .7);
+  assert.equal(walker.walking, false);
+  move(run, 0, 1, 2);
+  move(run, 0, 0, 4);
+  assert.equal(walker.walking, true);
+  move(run, 0, 0, 120);
+  assert.equal(walker.direction, -1);
+  assert.equal(walker.z, 28.35);
+});
+
 test('the arcade shortcut opens under the roof and makes the dispatch deadline reachable', () => {
   const blocked = createDistrictRun(3);
   blocked.z = 24;

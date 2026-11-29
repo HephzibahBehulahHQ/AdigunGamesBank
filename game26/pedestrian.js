@@ -1,0 +1,64 @@
+import { THREE, material } from '../shared/three-stage.js';
+import headMesh from './character-head.json' with { type: 'json' };
+
+export function makePedestrians(scene) {
+  const head = new THREE.BufferGeometry();
+  head.setAttribute('position', new THREE.Float32BufferAttribute(headMesh.positions, 3));
+  head.setIndex(headMesh.indices);
+  head.computeVertexNormals();
+  const round = new THREE.SphereGeometry(1, 16, 12);
+  const shoes = material('#342e2c', { roughness: .83 });
+  const cloth = (points, depth) => new THREE.LatheGeometry(points.map(point => new THREE.Vector2(...point)), 22).scale(1, 1, depth);
+  const jacket = cloth([[.174,.85],[.186,.91],[.163,1.04],[.18,1.25],[.218,1.38],[.171,1.44],[.073,1.47]], .71);
+  const trouser = cloth([[.055,-.742],[.06,-.681],[.064,-.498],[.073,-.34],[.098,-.122],[.095,.054]], 1.04);
+  const sleeve = cloth([[.044,-.56],[.047,-.51],[.057,-.313],[.07,-.174],[.071,-.034],[.037,.04]], .94);
+  const shortHair = material('#322620', { roughness: .96 });
+  const add = (parent, geometry, surface, position, dimensions) => {
+    const part = new THREE.Mesh(geometry, surface);
+    part.position.fromArray(position);
+    if (dimensions) part.scale.fromArray(dimensions);
+    part.castShadow = part.receiveShadow = true;
+    parent.add(part);
+    return part;
+  };
+  return [
+    { skin: '#9b674a', top: '#446360', trousers: '#343b42', height: 1.03 },
+    { skin: '#bf997a', top: '#826052', trousers: '#303942', height: .95 }
+  ].map(({ skin, top, trousers, height }, index) => {
+    const root = new THREE.Group();
+    root.name = `arcade-pedestrian-${index + 1}`;
+    root.scale.setScalar(height);
+    scene.add(root);
+    const skinTone = material(skin, { roughness: .9 });
+    const fabric = material(top, { roughness: .99 });
+    const denim = material(trousers, { roughness: .97 });
+    add(root, jacket, fabric, [0, 0, 0]);
+    add(root, head, skinTone, [0, 1.465, 0]);
+    add(root, round, shortHair, [0, 1.61, -.027], [.09,.068,.081]);
+    const legs = [], arms = [];
+    for (const side of [-1, 1]) {
+      const leg = new THREE.Group();
+      leg.position.set(side * .101, .789, 0);
+      root.add(leg);
+      add(leg, trouser, denim, [0, 0, 0]);
+      add(leg, round, shoes, [0, -.758, .052], [.063,.031,.117]);
+      legs.push(leg);
+      const arm = new THREE.Group();
+      arm.position.set(side * .204, 1.385, 0);
+      arm.rotation.z = side * .13;
+      root.add(arm);
+      add(arm, sleeve, fabric, [0, 0, 0]);
+      add(arm, round, skinTone, [0, -.577, .013], [.036,.065,.029]);
+      arms.push(arm);
+    }
+    return {
+      pose(person, reducedMotion) {
+        const swing = person.walking && !reducedMotion ? Math.sin(person.distance * 5.4) * .29 : 0;
+        root.position.set(person.x, .025 + Math.abs(swing) * .07, person.z);
+        root.rotation.y = person.direction * Math.PI / 2;
+        legs[0].rotation.x = arms[1].rotation.x = swing;
+        legs[1].rotation.x = arms[0].rotation.x = -swing;
+      }
+    };
+  });
+}
