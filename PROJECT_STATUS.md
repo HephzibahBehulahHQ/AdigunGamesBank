@@ -184,6 +184,11 @@ Sustained native 16K remains open.
 
 ## Adigun City automatic shuttle pause
 
+Automatic rides now show remaining distance in the HUD. Chrome
+verified it decreased during travel and matched the paused map.
+Workshop Service Dispatch finished in 21.0 seconds. All 46 district
+tests and the static build passed.
+
 The district map opens during automatic rides and shows the remaining
 shuttle path and distance. The ride and delivery clock pause with
 the map open. Chrome verified M, the route summary, disabled waypoint

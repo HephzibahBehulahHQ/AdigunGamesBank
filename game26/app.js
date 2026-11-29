@@ -589,6 +589,10 @@ function interact() {
   } else saveProgress();
 }
 
+function remainingShuttleMetres() {
+  return ride?.length ? Math.ceil(distanceBetween(run, ride[0]) + walkingLength(ride)) : 0;
+}
+
 function stepShuttle(seconds) {
   const instant = reducedMotion.matches;
   const elapsed = Math.min(seconds, .25);
@@ -780,7 +784,7 @@ function openMap() {
   const directDistance = destination ? distanceBetween(run, destination) : 0;
   const mapSummary = ride
     ? destination
-      ? `Shuttle to ${destination.name} · ${Math.ceil(walkingLength([run, ...ride]))} m remaining. ${positionSummary}`
+      ? `Shuttle to ${destination.name} · ${remainingShuttleMetres()} m remaining. ${positionSummary}`
       : `Shuttle is arriving. ${positionSummary}`
     : destination
     ? `${destination.name} is ${Math.ceil(route.length ? routeLength : directDistance)} m ${route.length ? 'on foot' : 'away'}. ${positionSummary}${route.length ? ' Follow the dashed route to the gold ring.' : ''}`
@@ -1128,6 +1132,7 @@ function frame(time) {
         if (ride) finishShuttle();
         conclude('Delivery time expired');
       } else {
+        if (ride) showText('distance', `↦ ${remainingShuttleMetres()} m`);
         if (run.mission === 'deliver') showText('clock', `${Math.ceil(run.route.time - run.seconds)} s`);
         if (ride && boardingView && time >= nextSave) {
           saveProgress();
@@ -1468,7 +1473,9 @@ offer.addEventListener('close', () => {
     pressed.clear();
     byId('help-open').disabled = true;
     document.querySelector('.controls').hidden = true;
-    byId('bearing').hidden = byId('distance').hidden = true;
+    byId('bearing').hidden = true;
+    byId('distance').hidden = false;
+    showText('distance', `↦ ${remainingShuttleMetres()} m`);
     showText('objective', `Shuttle to ${route.at(-1).name}`);
     showText('delivery-announcement', `Boarded the shuttle to ${route.at(-1).name}.`);
     canvas.focus();
