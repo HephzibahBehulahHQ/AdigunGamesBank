@@ -2,6 +2,10 @@
 
 ## Adigun City pedestrian transitions
 
+Both head detail levels now use the same vertex color shading for
+the cheeks, ears and jaw. Inspected the workshop technician close-up
+in Chrome WebGL2. All 46 district tests and the static build passed.
+
 Distant character heads now use a 1,856-triangle mesh derived from
 the 7,748-triangle original, retaining the scalp material. Node
 verified switching beyond 24 m and restoring detail within 21 m.

@@ -5,6 +5,18 @@ import { districtWalkingHeight } from './engine.js';
 function headGeometry(positions, indices) {
   const head = new THREE.BufferGeometry();
   head.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  const colors = [];
+  for (let index = 0; index < positions.length; index += 3) {
+    const x = Math.abs(positions[index]), y = positions[index + 1], z = positions[index + 2];
+    // Soft color variation shared by both meshes so the face stays
+    // consistent when the camera crosses the detail boundary.
+    const ear = THREE.MathUtils.smoothstep(x, .075, .102);
+    const cheek = Math.exp(-((x - .05) ** 2 / .00055 + (y - .104) ** 2 / .0006 + (z - .078) ** 2 / .0014));
+    const jaw = 1 - THREE.MathUtils.smoothstep(y, .025, .085);
+    const warmth = Math.min(1, ear * .55 + cheek * .65);
+    colors.push(1 - jaw * .07, 1 - warmth * .16 - jaw * .08, 1 - warmth * .14 - jaw * .08);
+  }
+  head.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
   const face = [], scalp = [];
   for (let index = 0; index < indices.length; index += 3) {
     const triangle = indices.slice(index, index + 3);
@@ -85,6 +97,7 @@ export function makePedestrians(scene) {
     root.scale.setScalar(height);
     scene.add(root);
     const skinTone = material(skin, { roughness: .9 });
+    const faceTone = material(skin, { roughness: .86, vertexColors: true });
     const fabric = material(top, { roughness: .99 });
     const denim = material(trousers, { roughness: .97 });
     add(root, jacket, fabric, [0, 0, 0]);
@@ -95,8 +108,8 @@ export function makePedestrians(scene) {
     }
     const headDetail = new THREE.LOD();
     headDetail.position.y = 1.465;
-    headDetail.addLevel(add(headDetail, head, [skinTone, shortHair], [0, 0, 0]), 0);
-    headDetail.addLevel(add(headDetail, distantHead, [skinTone, shortHair], [0, 0, 0]), 24, .125);
+    headDetail.addLevel(add(headDetail, head, [faceTone, shortHair], [0, 0, 0]), 0);
+    headDetail.addLevel(add(headDetail, distantHead, [faceTone, shortHair], [0, 0, 0]), 24, .125);
     root.add(headDetail);
     const legs = [], arms = [];
     for (const side of [-1, 1]) {
