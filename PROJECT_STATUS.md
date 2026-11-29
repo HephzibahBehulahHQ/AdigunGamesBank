@@ -41,6 +41,12 @@ and all 21 district tests passed.
 
 ## Adigun City native 16K measurement
 
+Automatic resolution now matches Adigun City's visible canvas and caps
+the long edge at 2560 pixels. Chrome touch at device scale factor 2
+measured 781 × 1688 in portrait and 1688 × 781 after rotation, both matching
+the measured CSS rectangle times two. The same browser rechecked 1080p,
+4K and native 16K. The build and all 21 district tests passed.
+
 Help now exposes Automatic, 1080p and 4K UHD with the measured WebGL
 buffer. Chrome touch on Intel Arc 140T confirmed 3840 × 2160 and
 1920 × 1080, restored Automatic and inspected the 4K portrait view at

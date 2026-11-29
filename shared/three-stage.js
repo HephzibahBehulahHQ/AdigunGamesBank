@@ -15,7 +15,7 @@ export function fitStudioCamera(camera, canvas, { verticalFov = 42, minimumAspec
 }
 
 /** A real WebGL render surface. Resolution labels always describe its drawing buffer. */
-export function createStage({ canvas, qualitySelect, status, position = [12, 15, 18], target = [0, 0, 0], shadows = true, start16K = false }) {
+export function createStage({ canvas, qualitySelect, status, position = [12, 15, 18], target = [0, 0, 0], shadows = true, start16K = false, matchViewport = false }) {
   const width16K = 15360, height16K = 8640;
   let nativeContext;
   if (start16K) {
@@ -69,7 +69,12 @@ export function createStage({ canvas, qualitySelect, status, position = [12, 15,
       if (qualitySelect) qualitySelect.value = 'auto';
       width = Math.min(maxBuffer, Math.max(320, Math.round(rect.width)));
     }
-    const height = Math.round(width * 9 / 16);
+    let height = Math.round(width * 9 / 16);
+    if (matchViewport && quality === 'auto' && rect.width > 0 && rect.height > 0) {
+      const scale = Math.min(density, Math.min(2560, maxBuffer) / Math.max(rect.width, rect.height));
+      width = Math.max(1, Math.round(rect.width * scale));
+      height = Math.max(1, Math.round(rect.height * scale));
+    }
     if (!native16K) renderer.setSize(width, height, false);
     camera.aspect = gl.drawingBufferWidth / Math.max(1, gl.drawingBufferHeight);
     camera.updateProjectionMatrix();
