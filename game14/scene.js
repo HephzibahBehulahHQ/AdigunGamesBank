@@ -1,6 +1,6 @@
 import { THREE, box, createStage, fitStudioCamera } from '../shared/three-stage.js';
 
-function createPrizeStage(canvas, source) {
+function createPrizeStage(canvas, source, prize, restart) {
   const stage = createStage({ canvas, position: [2.5, 10, 16], target: [.55, 0, 3], shadows: false });
   const { scene, camera, renderer } = stage;
   scene.background = new THREE.Color('#110e22');
@@ -32,22 +32,28 @@ function createPrizeStage(canvas, source) {
     canvas.dataset.resolution = `${gl.drawingBufferWidth}x${gl.drawingBufferHeight}`;
     fitStudioCamera(camera, canvas, { verticalFov: 49, minimumAspect: 1 });
     const rungs = Array.from(source.children).reverse();
-    const current = rungs.findIndex(node => node.classList.contains('current'));
+    const finished = !restart.hidden;
+    const current = finished ? -1 : rungs.findIndex(node => node.classList.contains('current'));
+    const earned = rungs.findIndex(node => node.textContent.endsWith(' ' + prize.textContent));
     for (const [index, step] of steps.entries()) {
       const next = index === current;
+      const banked = finished && index === earned;
       const safe = rungs[index]?.classList.contains('safe');
-      const color = next ? '#ffe0a0' : safe ? '#7aaea1' : index < current ? '#a891cf' : '#544b74';
+      const color = banked ? '#91ecc5' : next ? '#ffe0a0' : safe ? '#7aaea1' : index <= earned ? '#a891cf' : '#544b74';
       step.material.color.set(color);
       step.material.emissive.set(color);
-      step.material.emissiveIntensity = next ? .71 : .14;
+      step.material.emissiveIntensity = next || banked ? .71 : .14;
     }
     canvas.dataset.rung = String(current + 1);
+    canvas.dataset.banked = finished ? String(earned + 1) : '';
     stage.render();
   }
   const resized = new ResizeObserver(draw);
   resized.observe(canvas);
   const updated = new MutationObserver(draw);
   updated.observe(source, { childList: true });
+  updated.observe(prize, { childList: true });
+  updated.observe(restart, { attributes: true, attributeFilter: ['hidden'] });
   canvas.addEventListener('stage-lost', () => {
     resized.disconnect();
     updated.disconnect();
@@ -61,7 +67,8 @@ const canvas = document.getElementById('prize-stage');
 if (window.WebGL2RenderingContext) {
   try {
     canvas.hidden = false;
-    createPrizeStage(canvas, document.getElementById('rungs'));
+    createPrizeStage(canvas, document.getElementById('rungs'), document.getElementById('prize'),
+      document.getElementById('next'));
   } catch {
     canvas.hidden = true;
   }
