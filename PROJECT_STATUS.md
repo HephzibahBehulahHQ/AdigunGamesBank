@@ -60,6 +60,15 @@ WebGL errors or context losses. Run-to-run variability leaves the
 frame-time effect inconclusive. The static build, 46 football tests
 and Chrome keeper catch render passed.
 
+Instancing both eye whites and both irises per player reduced the
+same visible native 16K sample from 1,160 to 1,072 renderer draw
+calls per frame. Chrome rendered the inspected roster without WebGL
+errors, and all 46 football tests passed. The 12-second Arc 140T
+sample held 15,360 × 8,640 with 112 GPU queries at 50.8/167.7 ms
+median/p95 and 117 animation intervals at 66.8/341.7 ms, with no
+context losses or WebGL errors. One sample does not establish a
+frame-time improvement or sustained 16K.
+
 If the browser rejects the oversized WebGL context, football retries
 at standard resolution and reports 16K unavailable. Chrome simulated
 the rejected allocation and verified international kickoff and a shot

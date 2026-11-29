@@ -195,7 +195,7 @@ export function buildFootballScene(stage) {
   const face = {
     head, scalp: createScalp(head),
     eye: new THREE.SphereGeometry(.0126, 12, 8),
-    iris: new THREE.SphereGeometry(.0055, 10, 6),
+    iris: new THREE.SphereGeometry(.0055, 10, 6).scale(1, 1, .56),
     white: material('#e7dfd0', { roughness: .38, metalness: 0 }),
     pupil: material('#332721', { roughness: .34, metalness: 0 }),
     hair: ['#251d19', '#3a2921', '#534032'].map(color => material(color, { roughness: .94, metalness: 0 }))
@@ -289,6 +289,7 @@ export function buildFootballScene(stage) {
     dispose() {
       for (const root of playerRoots) root.traverse(part => {
         if (part.isSkinnedMesh) part.skeleton.dispose();
+        if (part.isInstancedMesh) part.dispose();
       });
       turfMap.dispose();
       for (const texture of jerseyMaps.values()) texture?.dispose();
@@ -510,11 +511,13 @@ function makePlayer(face, kitGeometry, team, number, keeper = number === 1) {
   if ((number + team * 2) % 5) {
     mesh(head,face.scalp,face.hair[(number + team) % face.hair.length],[0,0,0]);
   }
-  for (const side of [-1, 1]) {
-    const x = side * .0354;
-    mesh(head,face.eye,face.white,[x,.0959,.069]);
-    const iris = mesh(head,face.iris,face.pupil,[x,.0959,.079]);
-    iris.scale.z = .56;
+  const eyeTransform = new THREE.Matrix4();
+  for (const [geometry, surface, depth] of [[face.eye, face.white, .069], [face.iris, face.pupil, .079]]) {
+    const pair = new THREE.InstancedMesh(geometry, surface, 2);
+    pair.setMatrixAt(0, eyeTransform.makeTranslation(-.0354, .0959, depth));
+    pair.setMatrixAt(1, eyeTransform.makeTranslation(.0354, .0959, depth));
+    pair.castShadow = pair.receiveShadow = true;
+    head.add(pair);
   }
   const hips=[],knees=[],arms=[],elbows=[],hands=[];
   const glovePalm = material('#e3e2d7', { roughness: .82, metalness: 0 });
