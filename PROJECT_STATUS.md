@@ -6,7 +6,11 @@ The shuttle now casts a forward beam at dusk in both cameras and shows
 brake lamps during manual braking. Chrome verified the beam in cabin and
 overhead modes, brake lighting and beam shutdown when parked. The dusk
 frame was inspected. All 37 district tests and static build passed.
-Native 16K performance with these lights remains untested.
+On `5a0d6fb`, Chrome on Intel Arc 140T / ANGLE D3D11 drove and parked
+with the dusk beam active at native 15,360 × 8,640. The short overhead
+sample had a 193.2 ms p95 frame interval and no GL errors or context
+loss. Sustained performance remains unqualified. The wider Node suite
+finished with 314 passed, one skipped and zero failures.
 
 On `aa51740`, visible Chrome on Intel Arc 140T / ANGLE D3D11 used the
 native 15,360 × 8,640 buffer to drive, steer, brake, exit and save the
