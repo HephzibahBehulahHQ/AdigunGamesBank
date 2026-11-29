@@ -2,7 +2,7 @@ html, body, #studio { width: 100vw; height: 100vh; margin: 0; padding: 0; overfl
 body { background: #152331; color: #f2f8fa; font: 15px system-ui, sans-serif; }
 #studio { position: fixed; inset: 0; height: 100dvh; isolation: isolate; }
 #district { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; touch-action: none; }
-.hud, .controls, #help-open, #map-open, #delivery-audio, #graphics-error { position: absolute; z-index: 3; }
+.hud, .controls, #help-open, #map-open, #pause-ride, #delivery-audio, #graphics-error { position: absolute; z-index: 3; }
 .hud { top: 16px; left: 16px; max-width: calc(100% - 179px); display: flex; flex-wrap: wrap; gap: 5px; pointer-events: none; }
 .hud > span, button, dialog { color: inherit; background: #122534ef; border: 1px solid #91bacb; }
 .hud > span { padding: 5px 8px; border-radius: 999px; font-size: 13px; }
@@ -10,11 +10,12 @@ body { background: #152331; color: #f2f8fa; font: 15px system-ui, sans-serif; }
 #bearing { display: inline-block; color: #f9de91; }
 #delivery-announcement { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
 #help-open { top: 16px; right: 16px; }
-#map-open { top: 16px; right: 65px; }
+#map-open, #pause-ride { top: 16px; right: 65px; }
 #delivery-audio { top: 16px; right: 114px; }
 #shuttle-view { position: absolute; z-index: 3; top: 16px; right: 16px; }
 #walk-view { position: absolute; z-index: 3; bottom: max(68px, calc(env(safe-area-inset-bottom) + 52px)); right: 16px; }
 #studio:has(#shuttle-view:not([hidden])) #help-open { visibility: hidden; }
+#studio:has(#pause-ride:not([hidden])) #map-open { visibility: hidden; }
 #map-title { margin: 0 0 8px; }
 #map-canvas { display: block; width: auto; height: auto; max-width: 100%; max-height: max(80px, calc(100dvh - 270px)); margin-inline: auto; }
 #map-summary { margin-block: 8px; }
@@ -28,7 +29,7 @@ body { background: #152331; color: #f2f8fa; font: 15px system-ui, sans-serif; }
   .hud > span { padding-inline: 5px; font-size: 12px; }
   #help-open { top: 10px; right: 8px; }
   #shuttle-view { top: 10px; right: 8px; }
-  #map-open { top: 10px; right: 57px; }
+  #map-open, #pause-ride { top: 10px; right: 57px; }
   #delivery-audio { top: 10px; right: 106px; }
 }
 .controls { left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; gap: 5px; width: max-content; pointer-events: none; }

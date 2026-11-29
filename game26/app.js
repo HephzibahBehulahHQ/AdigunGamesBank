@@ -4,6 +4,8 @@ import { createDistrictScene } from './scene.js';
 const byId = id => document.getElementById(id);
 const canvas = byId('district');
 const help = byId('help');
+const pauseRide = byId('pause-ride');
+const ridePause = byId('ride-pause');
 const result = byId('result');
 const driveResult = byId('drive-result');
 const workshopPanel = byId('workshop-panel');
@@ -118,7 +120,7 @@ if (run.mission !== 'roam') {
     }
   } catch {}
 }
-const modalOpen = () => help.open || result.open || map.open || offer.open || driveResult.open || workshopPanel.open;
+const modalOpen = () => help.open || result.open || map.open || offer.open || driveResult.open || workshopPanel.open || ridePause.open;
 
 function saveProgress() {
   if (run.mission === 'roam') {
@@ -612,6 +614,7 @@ function finishShuttle() {
   boardingView = undefined;
   run.overhead = false;
   byId('shuttle-view').hidden = true;
+  pauseRide.hidden = true;
   byId('shuttle-view').setAttribute('aria-pressed', 'false');
   byId('map-open').disabled = byId('help-open').disabled = false;
   document.querySelector('.controls').hidden = false;
@@ -926,7 +929,7 @@ function readGamepad() {
   const buttons = pad?.buttons.map(button => button.pressed) ?? [];
   const tapped = index => buttons[index] && !previousPadButtons[index];
   if (!document.hidden && pad) {
-    const dialog = [help, result, map, offer, driveResult, workshopPanel].find(panel => panel.open);
+    const dialog = [help, result, map, offer, driveResult, workshopPanel, ridePause].find(panel => panel.open);
     if (dialog) {
       if (tapped(1)) (dialog.querySelector('button[value="close"]') ?? dialog.querySelector('button[value="explore"]'))?.click();
       else if (tapped(0) && dialog.contains(document.activeElement) && document.activeElement.tagName === 'BUTTON') {
@@ -948,6 +951,7 @@ function readGamepad() {
       }
     } else if (ride) {
       if (tapped(3)) toggleCameraView();
+      if (tapped(9)) pauseRide.click();
     } else {
       if (tapped(0)) interact();
       if (run.driving) {
@@ -1149,6 +1153,7 @@ function graphicsUnavailable() {
   scene?.dispose();
   scene = null;
   byId('shuttle-view').hidden = true;
+  pauseRide.hidden = true;
   byId('walk-view').hidden = true;
   syncShuttleSound();
   syncStreetSound();
@@ -1190,6 +1195,7 @@ function initializeScene() {
     }
     document.querySelector('.controls').hidden = Boolean(ride);
     byId('shuttle-view').hidden = !run.riding;
+    pauseRide.hidden = !ride;
     byId('graphics-error').hidden = true;
     if (!run.riding) renderHud();
     scene.draw(run, yaw, pitch);
@@ -1202,6 +1208,11 @@ canvas.addEventListener('webglcontextrestored', initializeScene);
 
 addEventListener('keydown', event => {
   const key = event.key.toLowerCase();
+  if (key === 'p' && ride && !modalOpen() && !event.repeat && !event.ctrlKey && !event.altKey && !event.metaKey) {
+    event.preventDefault();
+    pauseRide.click();
+    return;
+  }
   if (key === 'v' && !modalOpen() && !event.repeat && !event.ctrlKey && !event.altKey && !event.metaKey) {
     event.preventDefault();
     toggleCameraView();
@@ -1276,6 +1287,16 @@ document.addEventListener('mousemove', event => {
 });
 byId('interact').addEventListener('click', interact);
 byId('map-open').addEventListener('click', openMap);
+pauseRide.addEventListener('click', () => {
+  if (!scene || !ride || modalOpen()) return;
+  pressed.clear();
+  ridePause.showModal();
+  syncShuttleSound();
+});
+ridePause.addEventListener('close', () => {
+  previousTime = undefined;
+  canvas.focus();
+});
 function saveGraphics() {
   const resolution = quality.disabled ? graphics?.quality ?? 'auto' : quality.value;
   graphics = { lighting: lighting.value, quality: resolution };
@@ -1375,6 +1396,7 @@ offer.addEventListener('close', () => {
     if (!route) return;
     saveProgress();
     ride = route;
+    pauseRide.hidden = false;
     if (run.mission === 'deliver') boardingView = { x: run.x, z: run.z, yaw, pitch };
     arrivalPause = .35;
     run.shuttleSpeed = 0;

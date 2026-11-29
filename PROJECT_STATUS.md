@@ -119,6 +119,16 @@ context loss occurred. All 43 district tests and the static build
 passed. The 960 × 540 Chrome entrance frame was inspected again.
 Sustained native 16K remains open.
 
+## Adigun City automatic shuttle pause
+
+Automatic rides offer a pause button, P shortcut and gamepad Menu
+control. The pause button uses the map slot during automatic travel.
+Chrome at 680 × 420 paused a timed Workshop Service Dispatch ride,
+verified the delivery clock held for 1.6 seconds, then used Resume
+and separately P and Escape. The full contract finished in 21.4 s
+with no page errors. All 46 district tests and static build passed.
+Physical gamepad pause and native 16K pause are NOT TESTED.
+
 ## Adigun City Workshop service task
 
 A technician in reflective workwear now staffs the service bay. The
