@@ -127,6 +127,7 @@ function buildWell(scene) {
 
 function makeRuth(scene) {
   const root = new THREE.Group();
+  root.name = 'ruth';
   scene.add(root);
   const linen = material('#6d3c32', { roughness: .98 });
   const wool = material('#bca57e', { roughness: 1 });
@@ -144,8 +145,9 @@ function makeRuth(scene) {
   ].map(([radius, y]) => new THREE.Vector2(radius, y)), 24).scale(1, 1, .7);
   add(robe, linen, 0, 0, 0);
   add(new THREE.TorusGeometry(.153, .021, 7, 24).rotateX(Math.PI / 2).scale(1, 1, .72), leather, 0, .95, 0);
+  const feet = [];
   for (const side of [-1, 1]) {
-    add(new THREE.SphereGeometry(1, 12, 8).scale(.071, .037, .128), leather, side * .09, .044, .057);
+    feet.push(add(new THREE.SphereGeometry(1, 12, 8).scale(.071, .037, .128), leather, side * .09, .044, .057));
     const sleeve = add(new THREE.CapsuleGeometry(.055, .27, 5, 12), linen, side * .19, 1.17, .014);
     sleeve.rotation.z = side * .22;
     const arm = add(new THREE.CapsuleGeometry(.041, .19, 5, 10), skin, side * .22, .99, .09);
@@ -169,7 +171,7 @@ function makeRuth(scene) {
       leather, .255, .82 + row * .043, .22);
   }
   const fill = add(new THREE.SphereGeometry(1, 12, 8).scale(.132, .05, .132), material('#dbb370'), .255, .88, .22);
-  return { root, fill };
+  return { root, fill, feet };
 }
 
 export function createHarvestScene(canvas) {
@@ -215,12 +217,44 @@ export function createHarvestScene(canvas) {
   const ruth = makeRuth(scene);
   const bundles = makeReaperBundles(scene);
   const point = new THREE.Vector3();
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const destination = new THREE.Vector3();
+  let walkFrame = 0;
   let lastState;
+  function poseFeet(stride) {
+    ruth.feet.forEach((foot, index) => {
+      const swing = index === 0 ? stride : -stride;
+      foot.position.y = .044 + Math.max(0, swing) * .07;
+      foot.position.z = .057 + swing * .11;
+    });
+  }
   function draw(state) {
     if (!state) return;
-    if (lastState && state.place !== lastState.place) {
-      const [fromX, fromZ] = sites[lastState.place], [toX, toZ] = sites[state.place];
-      ruth.root.rotation.y = Math.atan2(toX - fromX, toZ - fromZ);
+    const [x, z] = sites[state.place];
+    if (!lastState || state.place !== lastState.place || state.stage !== lastState.stage || state.turn < lastState.turn) {
+      cancelAnimationFrame(walkFrame);
+      walkFrame = 0;
+      destination.set(x + 2.55, .05, z + 1.5);
+      const start = ruth.root.position.clone();
+      const walking = lastState?.stage === state.stage && state.turn === lastState.turn + 1;
+      if (walking) ruth.root.rotation.y = Math.atan2(destination.x - start.x, destination.z - start.z);
+      if (walking && !reducedMotion.matches) {
+        const duration = THREE.MathUtils.clamp(start.distanceTo(destination) * 34, 270, 520);
+        const started = performance.now();
+        const walk = time => {
+          const progress = reducedMotion.matches ? 1 : THREE.MathUtils.clamp((time - started) / duration, 0, 1);
+          const stride = progress < 1 ? Math.sin(progress * 6 * Math.PI) : 0;
+          ruth.root.position.lerpVectors(start, destination, progress);
+          ruth.root.position.y = .05 + Math.abs(stride) * .035;
+          poseFeet(stride);
+          stage.render();
+          walkFrame = progress < 1 ? requestAnimationFrame(walk) : 0;
+        };
+        walkFrame = requestAnimationFrame(walk);
+      } else {
+        ruth.root.position.copy(destination);
+        poseFeet(0);
+      }
     }
     lastState = state;
     const width = canvas.clientWidth, height = canvas.clientHeight;
@@ -239,9 +273,7 @@ export function createHarvestScene(canvas) {
       heads.count = state.turn < plan.ripe[id] ? 80 : looseGrain * 6;
     }
     bundles.forEach((sheaf, index) => { sheaf.visible = index < remaining; });
-    const [x, z] = sites[state.place];
     marker.position.set(x, .143, z + 1.48);
-    ruth.root.position.set(x + 2.55, .05, z + 1.5);
     ruth.fill.visible = state.basket > 0;
     ruth.fill.position.y = .81 + .095 * state.basket / plan.basket;
     light.intensity = 3.2 - 1.75 * state.turn / plan.turns;
@@ -254,6 +286,7 @@ export function createHarvestScene(canvas) {
   const resize = new ResizeObserver(() => draw(lastState));
   resize.observe(canvas);
   return { draw, dispose() {
+    cancelAnimationFrame(walkFrame);
     resize.disconnect();
     stage.dispose();
     pasture.dispose();

@@ -2,6 +2,13 @@
 
 ## Ruth at the Harvest progression
 
+Ruth now animates between field stops. Reduced-motion preference
+moves her directly to the destination. The 320 × 568 Chrome touch
+fixture observed 45 renders with intermediate positions for the
+home-to-well walk and one destination render with reduced motion.
+The unchanged touch campaign completed all four harvests and all
+five engine tests passed.
+
 Ruth now appears beside her current field location in WebGL, turns
 toward the next stop and carries a basket whose contents follow the
 harvest state. The head uses a documented CC0 derivative. Chrome touch
