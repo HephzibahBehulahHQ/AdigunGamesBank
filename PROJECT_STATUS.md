@@ -29,6 +29,17 @@ The large between-trial variance prevents attributing sustained gains to
 stand removal. The draft retains the stands. A follow-up needs longer,
 warmed samples and separate GPU and presentation timings.
 
+An instrumented loopback run on the same GPU and Chrome 158 used
+`EXT_disjoint_timer_query_webgl2` around the full scene renderer after a
+five-second kickoff warmup. In 12-second trials, native 16K yielded 103 GPU
+samples at 72.1 ms median and 118.5 ms p95. Native 4K yielded 526 samples
+at 11.3 ms median and 15.7 ms p95. Animation-frame p95 was 291.6 ms at 16K
+and 25.0 ms at 4K. Both had zero disjoint flags, WebGL errors or context
+loss. The timer includes shadow and scene draws and excludes browser
+compositing. The large GPU cost is present before presentation. The
+comparison uses the respective standard and experimental context settings
+and does not isolate resolution from antialiasing.
+
 [Draft PR #43](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/pull/43)
 passed [candidate CI](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46223875242)
 at `fe552718fe8fa851a847bb108ca165db29d40c8f`. On 2026-11-29,
