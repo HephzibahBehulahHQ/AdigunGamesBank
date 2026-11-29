@@ -2,6 +2,10 @@
 
 ## Adigun City West Warehouse
 
+During inventory inspection the North Station shelf holds the cargo.
+Chrome touch captured the crate on the shelf and verified it returned
+to the first-person view on completion. The build and 22 tests passed.
+
 North Station's Warehouse Inventory inspection takes 1.25 seconds on
 the delivery clock and cancels if the player leaves the register area.
 The engine regression verified cancellation and completion. Chrome

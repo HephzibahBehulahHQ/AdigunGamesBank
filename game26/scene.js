@@ -635,6 +635,8 @@ function addNorthStreetMarkings(scene) {
   scene.add(paint);
 }
 
+const inspectionShelf = { x: STATION.x + 2.3, y: 1.07, z: STATION_PLATFORM.z0 + .25 };
+
 function buildNorthStation(scene, block, masonry, streetlights) {
   const width = block.x1 - block.x0, depth = block.z1 - block.z0;
   const x = (block.x0 + block.x1) / 2, z = (block.z0 + block.z1) / 2;
@@ -688,6 +690,11 @@ function buildNorthStation(scene, block, masonry, streetlights) {
     box(scene, [2.15, 1.16, .045], [x + offset, 1.56, block.z1 + .027], '#4a575a', { roughness: .36 });
     for (const trim of [-.97, 0, .97]) box(scene, [.06, 1.25, .065], [x + offset + trim, 1.56, block.z1 + .06], '#d6c9ac');
     box(scene, [2.24, .14, .28], [x + offset, .95, block.z1 + .14], '#7b6e5e');
+  }
+  const shelf = inspectionShelf;
+  box(scene, [.94, .08, .49], [shelf.x, shelf.y - .04, shelf.z], '#5a6467', { metalness: .52, roughness: .64 });
+  for (const offset of [-.31, .31]) {
+    box(scene, [.071, .26, .26], [shelf.x + offset, shelf.y - .17, shelf.z - .09], '#4e585b', { metalness: .48 });
   }
   return storefront(scene, { name: 'NORTH STATION', x, z: block.z1 + .022, rotation: 0, color: '#9bc5c8', scale: 1.05 });
 }
@@ -944,7 +951,8 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     if (currentRun) draw(currentRun, currentYaw, currentPitch);
   }
   function draw(run, yaw, pitch = 0) {
-    const carrying = run.mission === 'deliver' && !run.riding;
+    const inspecting = Boolean(run.inspection);
+    const carrying = run.mission === 'deliver' && !run.riding && !inspecting;
     const cargoTravel = run === currentRun && crate.parent === camera && crate.visible && carrying
       ? Math.hypot(run.x - cargoX, run.z - cargoZ)
       : 0;
@@ -960,7 +968,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
       updateSpeed(run.shuttleSpeed);
       wheelPivot.rotation.z = run.shuttleSteering ?? 0;
     }
-    const placed = run.mission === 'collect' || run.mission === 'delivered';
+    const placed = run.mission === 'collect' || run.mission === 'delivered' || inspecting;
     crate.visible = carrying || placed;
     const cargoParent = placed ? scene : camera;
     if (crate.parent !== cargoParent) {
@@ -986,8 +994,8 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     } else {
       cargoStride = cargoSway = 0;
       if (placed) {
-        const stop = districtTarget(run);
-        crate.position.set(stop.x, districtWalkingHeight(stop.x, stop.z) + .126, stop.z);
+        const stop = inspecting ? inspectionShelf : districtTarget(run);
+        crate.position.set(stop.x, (inspecting ? inspectionShelf.y : districtWalkingHeight(stop.x, stop.z)) + .126, stop.z);
         crate.rotation.z = 0;
       }
     }
