@@ -294,6 +294,10 @@ the current car footprint and a short motion forecast. A regression
 verified blocking, a clear parallel lane, and movement after the car
 clears. Chrome completed Warehouse Inventory via shuttle in 24.8 seconds.
 The build and all 26 district tests passed.
+On `5741d84`, a separate Chrome touch fixture injected a moving car ahead
+on the North Station → Clinic ride. The shuttle stopped outside the car's
+clearance envelope, resumed after it passed and saved the Clinic arrival.
+There were no page errors. The fixture did not modify the shipped game.
 
 The shuttle motor sound follows speed and the HUD mute control. It stops
 on arrival, browser hide or graphics loss. Chrome touch verified motor
