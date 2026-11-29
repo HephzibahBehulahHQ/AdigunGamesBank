@@ -21,7 +21,7 @@ const renderMode = $('render-mode');
 renderMode.textContent = requested16K ? 'Return to standard rendering' : 'Try native 16K';
 const visual = buildFootballScene(stage), raycaster = new THREE.Raycaster();
 const cameraView = $('match-camera');
-let broadcastActive = false, cameraX = 0, cameraZ = 0;
+let activeCamera = 'wide', cameraX = 0, cameraZ = 0, playerCameraScale = 1;
 const activePhases = ['live','goal','restart'];
 const actionButtons = ['pass','shoot','switch','tackle','sprint','up','down','left','right'];
 
@@ -29,22 +29,33 @@ function clearInput() { held.clear(); queued = {}; touchSprint = false; $('sprin
 function focusPitch() { if (!$('studio-help').open) canvas.focus({preventScroll:true}); }
 function paintPitch(seconds = 0) {
   const camera = stage.camera;
-  const broadcast = cameraView.value === 'broadcast' && !reducedMotion.matches;
-  if (broadcast) {
+  const view = reducedMotion.matches ? 'wide' : cameraView.value;
+  if (view !== 'wide') {
     const player = match.players.find(candidate => candidate.id === match.controlledId) ?? match.ball;
-    const x = Math.max(-39, Math.min(39, .66 * match.ball.x + .34 * player.x));
-    const z = Math.max(-23, Math.min(23, .66 * match.ball.y + .34 * player.y));
-    const blend = broadcastActive ? 1 - Math.exp(-5 * seconds) : 1;
+    const playerView = view === 'player';
+    const ballWeight = playerView ? .42 : .66;
+    const limitX = playerView ? 49 : 39, limitZ = playerView ? 30 : 23;
+    const x = THREE.MathUtils.clamp(THREE.MathUtils.lerp(player.x, match.ball.x, ballWeight), -limitX, limitX);
+    const z = THREE.MathUtils.clamp(THREE.MathUtils.lerp(player.y, match.ball.y, ballWeight), -limitZ, limitZ);
+    const blend = activeCamera === view ? 1 - Math.exp(-5 * seconds) : 1;
     cameraX += (x - cameraX) * blend;
     cameraZ += (z - cameraZ) * blend;
-    camera.position.set(cameraX, 20, cameraZ + 28);
-    camera.lookAt(cameraX, .4, cameraZ);
-  } else if (broadcastActive) {
+    if (playerView) {
+      const separation = Math.hypot(player.x - match.ball.x, player.y - match.ball.y);
+      const scale = THREE.MathUtils.clamp(1 + (separation - 9) / 17, 1, 3);
+      playerCameraScale += (scale - playerCameraScale) * blend;
+      camera.position.set(cameraX, 9 * playerCameraScale, cameraZ + 16 * playerCameraScale);
+      camera.lookAt(cameraX, .85, cameraZ);
+    } else {
+      camera.position.set(cameraX, 20, cameraZ + 28);
+      camera.lookAt(cameraX, .4, cameraZ);
+    }
+  } else if (activeCamera !== view) {
     camera.position.set(0, 58, 65);
     camera.lookAt(0, 0, 0);
   }
-  if (broadcastActive !== broadcast) canvas.dataset.camera = broadcast ? 'broadcast' : 'wide';
-  broadcastActive = broadcast;
+  if (activeCamera !== view) canvas.dataset.camera = view;
+  activeCamera = view;
   fitStudioCamera(camera, canvas);
   stage.render();
 }

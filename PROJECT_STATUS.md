@@ -46,6 +46,13 @@ on Intel Arc 140T with ANGLE D3D11.
 
 ## World Football draft integration
 
+Player follow adds a closer match camera that tracks the controlled
+player and widens with distance to the ball. Reduced motion returns
+to the fixed full-pitch view. The static build passed. Chrome at
+1280 × 720 and 390 × 844 verified camera selection, kickoff, a shot,
+the reduced-motion fallback and a locked viewport. Both views were
+inspected.
+
 Goalkeepers now raise their gloves for high catches and bring the ball
 down to chest height. The animation uses the height at swept contact.
 All 51 football tests and the static build passed. The high and low
