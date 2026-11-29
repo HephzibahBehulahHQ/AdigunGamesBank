@@ -2,6 +2,16 @@
 
 ## Adigun City native 16K measurement
 
+At `f34c478`, the real North Station → Workshop ride completed with
+saved arrival in visible Chrome on Intel Arc 140T (ANGLE D3D11), holding
+15,360 × 8,640 in daylight and dusk without GL errors or context loss.
+`node test-results/adigun-city-native16k-ride.mjs` measured 43.0/60.3 ms
+daylight GPU median/p95 and 48.7/314.4 ms at dusk. The instrumented dusk
+repeat (`node test-results/adigun-city-native16k-ride-programs.mjs`)
+measured 55.0/326.7 ms and recorded program counts rising from 26 to 92
+during the ride. This identifies shader variants as a candidate for the
+dusk hitch investigation. Sustained interactive 16K is still unverified.
+
 Dusk now submits only lights whose finite range intersects the camera
 view. Lamp lenses retain their dusk glow and the North Station capture
 shows the platform lit. In the same 12-second Intel Arc 140T D3D11 scene,
