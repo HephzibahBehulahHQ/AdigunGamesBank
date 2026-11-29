@@ -43,21 +43,30 @@ let scene;
 let navigation;
 const modalOpen = () => help.open || result.open || map.open || offer.open;
 
+function distanceBetween(a, b) {
+  return Math.hypot(a.x - b.x, a.z - b.z);
+}
+
+function walkingLength(route) {
+  return route.slice(1).reduce((total, point, index) => total + distanceBetween(point, route[index]), 0);
+}
+
 function streetCue(target) {
-  if (Math.hypot(target.x - run.x, target.z - run.z) <= 2) return target;
-  const distanceTo = point => Math.hypot(run.x - point.x, run.z - point.z);
+  if (distanceBetween(run, target) <= 2) return { to: target, remaining: 0 };
   if (navigation?.run !== run || navigation.target !== target ||
-      distanceTo(navigation.from) + distanceTo(navigation.to) >
-        Math.hypot(navigation.to.x - navigation.from.x, navigation.to.z - navigation.from.z) + 1.25) {
+      distanceBetween(run, navigation.from) + distanceBetween(run, navigation.to) >
+        distanceBetween(navigation.from, navigation.to) + 1.25) {
     const origin = { x: run.x, z: run.z };
     const points = districtWalkingRoute(origin, target).slice(1);
-    navigation = { run, target, from: origin, to: points.shift() ?? target, points };
+    const remaining = walkingLength(points);
+    navigation = { run, target, from: origin, to: points.shift() ?? target, points, remaining };
   }
-  while (navigation.points.length && distanceTo(navigation.to) <= .5) {
+  while (navigation.points.length && distanceBetween(run, navigation.to) <= .5) {
     navigation.from = navigation.to;
     navigation.to = navigation.points.shift();
+    navigation.remaining = Math.max(0, navigation.remaining - distanceBetween(navigation.from, navigation.to));
   }
-  return navigation.to;
+  return navigation;
 }
 
 function renderHud() {
@@ -74,12 +83,11 @@ function renderHud() {
     showText('objective', 'Free roam');
     return;
   }
-  const dx = target.x - run.x, dz = target.z - run.z;
-  const cue = streetCue(target);
+  const { to: cue, remaining } = streetCue(target);
   const bearing = yaw - Math.atan2(cue.x - run.x, cue.z - run.z);
   byId('bearing').style.transform = `rotate(${bearing}rad)`;
   showText('objective', target.name);
-  showText('distance', `${Math.ceil(Math.hypot(dx, dz))} m`);
+  showText('distance', `${Math.ceil(distanceBetween(run, cue) + remaining)} m`);
   showText('clock', `${Math.ceil(run.route.time - run.seconds)} s`);
 }
 
@@ -121,9 +129,8 @@ function openMap() {
   const positionSummary = `The cyan arrow marks your position and faces ${heading}.`;
   byId('waypoint-controls').hidden = run.mission !== 'roam';
   waypointSelect.value = waypoint ? String(LANDMARKS.indexOf(waypoint)) : '';
-  const routeLength = route.slice(1).reduce((total, point, index) =>
-    total + Math.hypot(point.x - route[index].x, point.z - route[index].z), 0);
-  const directDistance = destination ? Math.hypot(run.x - destination.x, run.z - destination.z) : 0;
+  const routeLength = walkingLength(route);
+  const directDistance = destination ? distanceBetween(run, destination) : 0;
   const mapSummary = destination
     ? `${destination.name} is ${Math.ceil(route.length ? routeLength : directDistance)} m ${route.length ? 'on foot' : 'away'}. ${positionSummary}${route.length ? ' Follow the dashed route to the gold ring.' : ''}`
     : `${positionSummary} There is no active delivery.`;
