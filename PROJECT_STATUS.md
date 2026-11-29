@@ -37,8 +37,12 @@ at 11.3 ms median and 15.7 ms p95. Animation-frame p95 was 291.6 ms at 16K
 and 25.0 ms at 4K. Both had zero disjoint flags, WebGL errors or context
 loss. The timer includes shadow and scene draws and excludes browser
 compositing. The large GPU cost is present before presentation. The
-comparison uses the respective standard and experimental context settings
-and does not isolate resolution from antialiasing.
+comparison uses the respective standard and experimental context settings.
+A warmed follow-up held native 16K and context settings constant and
+disabled shadows only in the second loopback trial. GPU median/p95 were
+58.8/84.3 ms with shadows and 46.4/55.1 ms without. Both 12-second samples
+reported zero disjoints, WebGL errors or context loss. The remaining GPU
+time still exceeds a 33.3 ms frame interval, even with shadows disabled.
 
 [Draft PR #43](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/pull/43)
 passed [candidate CI](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46223875242)
