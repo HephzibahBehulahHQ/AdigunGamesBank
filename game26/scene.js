@@ -723,7 +723,41 @@ function addDistrictHills(scene) {
   scene.add(new THREE.Mesh(terrain, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 })));
 }
 
-function addDistrictOutskirts(scene) {
+function fieldTexture() {
+  const size = 128;
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = size;
+  const context = canvas.getContext('2d');
+  const image = context.createImageData(size, size);
+  let seed = 18439;
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      const patch = Math.sin(x * Math.PI / 16) * Math.cos((y * 3 + x) * Math.PI / 32);
+      const shade = 218 + (seed >>> 27) + Math.round(patch * 5);
+      image.data.set([shade, shade, shade, 255], (y * size + x) * 4);
+    }
+  }
+  context.putImageData(image, 0, 0);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  texture.anisotropy = 4;
+  return texture;
+}
+
+function fieldPatch(x0, x1, z0, z1, height, columns = 1, rows = 1) {
+  const geometry = new THREE.PlaneGeometry(x1 - x0, z1 - z0, columns, rows);
+  geometry.rotateX(-Math.PI / 2);
+  geometry.translate((x0 + x1) / 2, height, (z0 + z1) / 2);
+  const { position, uv } = geometry.attributes;
+  for (let index = 0; index < position.count; index++) {
+    uv.setXY(index, position.getX(index) / 4, position.getZ(index) / 4);
+  }
+  return geometry;
+}
+
+function addDistrictOutskirts(scene, field) {
   const { halfWidth: xLimit, halfLength: zLimit } = DISTRICT;
   const edge = 128;
   const patches = [
@@ -733,12 +767,10 @@ function addDistrictOutskirts(scene) {
   const green = new THREE.Color('#5a694e');
   const straw = new THREE.Color('#8c8666');
   const tint = new THREE.Color();
-  const surface = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 });
+  const surface = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, map: field });
   for (const [x0, x1, z0, z1] of patches) {
     const width = x1 - x0, depth = z1 - z0;
-    const geometry = new THREE.PlaneGeometry(width, depth, width / 4, depth / 4);
-    geometry.rotateX(-Math.PI / 2);
-    geometry.translate((x0 + x1) / 2, -.004, (z0 + z1) / 2);
+    const geometry = fieldPatch(x0, x1, z0, z1, -.004, width / 4, depth / 4);
     const vertices = geometry.attributes.position;
     const colors = [];
     for (let index = 0; index < vertices.count; index++) {
@@ -756,7 +788,7 @@ function addDistrictOutskirts(scene) {
   }
 }
 
-function addWestCorridor(scene) {
+function addWestCorridor(scene, field) {
   const walk = WEST_CORRIDOR_WALK;
   const width = walk.x1 - walk.x0, length = walk.z1 - walk.z0;
   const x = (walk.x0 + walk.x1) / 2, z = (walk.z0 + walk.z1) / 2;
@@ -770,10 +802,8 @@ function addWestCorridor(scene) {
   seams.receiveShadow = true;
   scene.add(seams);
   const verge = WEST_CORRIDOR_VERGE;
-  const edge = new THREE.Mesh(new THREE.PlaneGeometry(verge.x1 - verge.x0, verge.z1 - verge.z0),
-    material('#667254', { roughness: 1 }));
-  edge.rotation.x = -Math.PI / 2;
-  edge.position.set((verge.x0 + verge.x1) / 2, .004, (verge.z0 + verge.z1) / 2);
+  const edge = new THREE.Mesh(fieldPatch(verge.x0, verge.x1, verge.z0, verge.z1, .004),
+    material('#667254', { roughness: 1, map: field }));
   edge.receiveShadow = true;
   scene.add(edge);
 }
@@ -1349,6 +1379,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   scene.fog = new THREE.Fog('#91aebd', 72, 200);
   const { sky, uniforms: skyColors } = districtSky(scene, stage.light);
   const asphalt = asphaltMap();
+  const field = fieldTexture();
   const masonry = masonryTexture();
   const windowMap = windowTexture();
   const glass = material('#416776', { map: windowMap, metalness: .37, roughness: .38 });
@@ -1362,8 +1393,8 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   // Opaque street geometry can reject hidden asphalt fragments before lighting.
   ground.renderOrder = .5;
   addDistrictHills(scene);
-  addDistrictOutskirts(scene);
-  addWestCorridor(scene);
+  addDistrictOutskirts(scene, field);
+  addWestCorridor(scene, field);
   addOverlookMeadow(scene);
   const updateFountain = addSouthPlaza(scene);
   const stationLights = [];
@@ -1714,6 +1745,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     if (pendingFrame && !gl.isContextLost()) gl.deleteSync(pendingFrame);
     stage.dispose();
     asphalt.dispose();
+    field.dispose();
     masonry.dispose();
     windowMap.dispose();
     crossingSigns.dispose();

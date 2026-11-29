@@ -192,6 +192,11 @@ Sustained native 16K remains open.
 
 ## Adigun City outskirts
 
+The outskirts and western verge share an original field texture with
+world-space alignment. Inspected the east boundary in Chrome WebGL2.
+All 47 district tests and the static build passed. Native 16K timing
+for the texture change is NOT TESTED.
+
 The terrain outside the district now uses continuous field colors
 between the road edge and hills. Inspected the east-facing boundary
 and West Depot views in Chrome WebGL2. The playable boundary remains
