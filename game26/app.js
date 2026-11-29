@@ -10,16 +10,23 @@ const sprintButton = byId('sprint');
 const pressed = new Set();
 const keys = new Set(['w', 'a', 's', 'd', 'q', 'e', 'shift', 'f', 'm']);
 const contractKey = 'adigun-city-contract';
+const bestTimesKey = 'adigun-city-best-times';
 const routeSelect = byId('contract-select');
 const landmarks = [DEPOT, CLINIC, WORKSHOP, PARK];
 const headings = ['south', 'southeast', 'east', 'northeast', 'north', 'northwest', 'west', 'southwest'];
 const waypointSelect = byId('waypoint-select');
 waypointSelect.append(...landmarks.map(({ name }, index) => new Option(name, index)));
 let contract = 0;
+let storedTimes;
 try {
   const stored = Number(localStorage.getItem(contractKey));
   if (Number.isInteger(stored) && stored >= 0 && stored < CONTRACTS.length) contract = stored;
+  storedTimes = JSON.parse(localStorage.getItem(bestTimesKey) ?? 'null');
 } catch {}
+const bestTimes = CONTRACTS.map(({ time }, index) => {
+  const value = Array.isArray(storedTimes) ? storedTimes[index] : null;
+  return Number.isFinite(value) && value > 0 && value <= time ? value : null;
+});
 let unlocked = contract;
 let run = createDistrictRun(contract);
 let yaw = 0, dragging = null, dragX = 0, sprint = false, previousTime;
@@ -138,7 +145,17 @@ map.addEventListener('close', () => {
 function conclude(title) {
   pressed.clear();
   byId('result-title').textContent = title;
-  const next = run.mission === 'delivered' && contract + 1 < CONTRACTS.length;
+  const delivered = run.mission === 'delivered';
+  byId('result-time').hidden = !delivered;
+  if (delivered) {
+    const elapsed = run.seconds;
+    if (bestTimes[contract] === null || elapsed < bestTimes[contract]) {
+      bestTimes[contract] = elapsed;
+      try { localStorage.setItem(bestTimesKey, JSON.stringify(bestTimes)); } catch {}
+    }
+    showText('result-time', `Time ${elapsed.toFixed(1)} s · Best ${bestTimes[contract].toFixed(1)} s`);
+  }
+  const next = delivered && contract + 1 < CONTRACTS.length;
   if (next && unlocked < contract + 1) {
     unlocked = contract + 1;
     try { localStorage.setItem(contractKey, String(unlocked)); } catch {}

@@ -2,6 +2,10 @@
 
 ## Adigun City free roam
 
+Successful deliveries now show elapsed time and save a personal best for
+each contract. A 680 × 420 Chrome keyboard run verified the displayed
+Workshop time and storage record. The other two records remained empty.
+
 Accepting an unlocked contract from Free roam keeps the player's
 position and facing direction and leaves traffic running. The delivery
 timer still begins at pickup. Twelve district tests passed. Chrome at
