@@ -28,6 +28,17 @@ test('endurance deliveries slow to walking pace when sprint stamina is exhausted
   assert.ok(Math.abs(run.stamina - .14) < 1e-8);
 });
 
+test('warehouse pallets block walking while the central pickup remains open', () => {
+  const run = createDistrictRun(7);
+  exploreDistrict(run);
+  Object.assign(run, { x: -50.5, z: -57 });
+  for (let frame = 0; frame < 5; frame++) moveInDistrict(run, { x: 0, z: -1 }, .25);
+  assert.ok(run.z >= -58.3 && run.z < -58.2);
+  Object.assign(run, { x: -44, z: -57 });
+  moveInDistrict(run, { x: 0, z: -1 }, .25);
+  assert.ok(run.z < -57.8);
+});
+
 test('warehouse inspection consumes delivery time and restarts if the player leaves', () => {
   const run = createDistrictRun(7);
   Object.assign(run, { x: STATION.x, z: STATION.z, stop: 1, mission: 'deliver' });

@@ -44,6 +44,11 @@ export const STATION = Object.freeze({ name: 'North Station', x: 26, z: -60 });
 export const STATION_PLATFORM = Object.freeze({ x0: 20, x1: 33, z0: -63, z1: -59.6, height: .117 });
 export const STATION_RAMP = Object.freeze({ x0: STATION.x - 1.35, x1: STATION.x + 1.35, endZ: -58.2 });
 export const WAREHOUSE = Object.freeze({ name: 'West Warehouse', x: -44, z: -58 });
+export const WAREHOUSE_PALLETS = Object.freeze([
+  { x0: -52, x1: -49.5, z0: -60.5, z1: -58.7 },
+  { x0: -38.7, x1: -36, z0: -60.2, z1: -58.35 }
+].map(Object.freeze));
+const districtSolids = [...DISTRICT.blocks.filter(block => !block.park), ...WAREHOUSE_PALLETS];
 export const LANDMARKS = Object.freeze([DEPOT, CLINIC, WORKSHOP, PARK, ARCADE, STATION, WAREHOUSE]);
 
 export function districtWalkingHeight(x, z) {
@@ -166,8 +171,7 @@ export function acceptDistrictContract(run, contract) {
 function walkable(x, z) {
   if (Math.abs(x) > DISTRICT.halfWidth - RADIUS || Math.abs(z) > DISTRICT.halfLength - RADIUS) return false;
   if (PARK_BEDS.some(bed => Math.hypot(x - bed.x, z - bed.z) < bed.radius + RADIUS)) return false;
-  return !DISTRICT.blocks.some(block => {
-    if (block.park) return false;
+  return !districtSolids.some(block => {
     const dx = Math.max(block.x0 - x, x - block.x1, 0);
     const dz = Math.max(block.z0 - z, z - block.z1, 0);
     return Math.hypot(dx, dz) < RADIUS;

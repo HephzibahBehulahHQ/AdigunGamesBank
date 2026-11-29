@@ -1,5 +1,5 @@
 import { THREE, box, cylinder, createStage, fitStudioCamera, material } from '../shared/three-stage.js';
-import { activeCrossing, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, CROSSINGS, DEPOT, DISTRICT, districtTarget, districtWalkingHeight, LANDMARKS, PARK, PARK_ACCESS, PARK_BEDS, SHUTTLE_ROUTES, SHUTTLE_STOPS, STATION, STATION_PLATFORM, STATION_RAMP, WAREHOUSE, WORKSHOP } from './engine.js';
+import { activeCrossing, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, CROSSINGS, DEPOT, DISTRICT, districtTarget, districtWalkingHeight, LANDMARKS, PARK, PARK_ACCESS, PARK_BEDS, SHUTTLE_ROUTES, SHUTTLE_STOPS, STATION, STATION_PLATFORM, STATION_RAMP, WAREHOUSE, WAREHOUSE_PALLETS, WORKSHOP } from './engine.js';
 import { makePedestrians } from './pedestrian.js';
 
 function masonryTexture() {
@@ -713,6 +713,22 @@ function buildWestWarehouse(scene, block, masonry) {
       box(scene, [3.26, .032, .047], [bay, .19 + slat * .30, front + .077], '#788487', { metalness: .36 });
     }
     box(scene, [.13, 4.4, .13], [bay + side * 1.8, 2.2, front + 1.93], '#555c58', { metalness: .32 });
+  }
+  for (const [index, pallet] of WAREHOUSE_PALLETS.entries()) {
+    const width = pallet.x1 - pallet.x0, depth = pallet.z1 - pallet.z0;
+    const centerX = (pallet.x0 + pallet.x1) / 2, centerZ = (pallet.z0 + pallet.z1) / 2;
+    for (const runner of [-.37, 0, .37]) {
+      box(scene, [.17, .14, depth], [centerX + width * runner, .14, centerZ], '#6f563c', { roughness: .98 });
+    }
+    for (let slat = 0; slat < 5; slat++) {
+      box(scene, [width, .085, depth / 5 - .04], [centerX, .24, pallet.z0 + depth * (slat + .5) / 5], '#967754', { roughness: .86 });
+    }
+    const boxHeight = index ? .57 : .82;
+    box(scene, [width - .26, boxHeight, depth - .2], [centerX, .2825 + boxHeight / 2, centerZ], '#86785e', { roughness: .93 });
+    for (const strap of [-.3, .3]) {
+      box(scene, [.07, .012, depth - .17], [centerX + width * strap, .289 + boxHeight, centerZ], '#424944');
+      box(scene, [.07, boxHeight, .017], [centerX + width * strap, .2825 + boxHeight / 2, pallet.z1 - .09], '#424944');
+    }
   }
   return storefront(scene, { name: 'WEST WAREHOUSE', x, z: front + .025, rotation: 0, color: '#baa783' });
 }

@@ -35,6 +35,11 @@ dialog, screen-reader play or production deployment.
 
 ## Adigun City West Warehouse
 
+Loaded pallets now flank the warehouse loading apron. Their visible
+footprints match walking and route-planning collision. The center pickup
+approach remains open. Chrome captured the apron in daylight and dusk
+with no WebGL errors. The static build and all 24 district tests passed.
+
 The active Warehouse Inventory map now shows the authorized shuttle leg
 in purple alongside the walking route when the player can board. Chrome
 touch verified the rendered route and text, then repeated timed ride
