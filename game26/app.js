@@ -187,6 +187,8 @@ function showText(id, value) {
 
 let deliveryAudio;
 let shuttleAudio;
+const trafficAudio = new Map();
+let nextTrafficAudio = 0;
 let footstepBuffer;
 let strideTravel = 0;
 
@@ -263,6 +265,50 @@ function syncShuttleSound() {
     shuttleAudio.motor.frequency.setTargetAtTime(34 + speed * 4.6, context.currentTime, .12);
     shuttleAudio.gain.gain.setTargetAtTime(.014 + speed * .002, context.currentTime, .12);
   } catch {}
+}
+
+function syncTrafficSound(time = performance.now()) {
+  const context = deliveryAudio;
+  const audible = deliverySound && context?.state === 'running' && scene && !document.hidden && !modalOpen();
+  if (!audible && !trafficAudio.size) return;
+  if (audible && time < nextTrafficAudio) return;
+  nextTrafficAudio = time + 65;
+  for (const [index, car] of run.traffic.entries()) {
+    const dx = car.x - run.x, dz = car.z - run.z;
+    const distance = Math.hypot(dx, dz);
+    let voice = trafficAudio.get(index);
+    if (!audible || distance >= 27) {
+      if (voice) {
+        voice.gain.gain.setTargetAtTime(0, context.currentTime, .04);
+        voice.motor.stop(context.currentTime + .2);
+        trafficAudio.delete(index);
+      }
+      continue;
+    }
+    if (!voice) {
+      const motor = context.createOscillator();
+      const filter = context.createBiquadFilter();
+      const gain = context.createGain();
+      const pan = context.createStereoPanner();
+      motor.type = 'sawtooth';
+      filter.type = 'lowpass';
+      gain.gain.value = 0;
+      motor.connect(filter).connect(gain).connect(pan).connect(context.destination);
+      motor.onended = () => { motor.disconnect(); filter.disconnect(); gain.disconnect(); pan.disconnect(); };
+      motor.start();
+      voice = { motor, filter, gain, pan };
+      trafficAudio.set(index, voice);
+    }
+    const radialSpeed = dx * car.direction * car.speed / Math.max(1, distance);
+    const pitchShift = 343 / (343 + radialSpeed);
+    const falloff = (1 - distance / 27) ** 2;
+    const side = (-dx * Math.cos(yaw) + dz * Math.sin(yaw)) / Math.max(3, distance);
+    const now = context.currentTime;
+    voice.motor.frequency.setTargetAtTime((38 + car.speed * 4 + index * 2) * pitchShift, now, .08);
+    voice.filter.frequency.setTargetAtTime(115 + car.speed * 17, now, .08);
+    voice.pan.pan.setTargetAtTime(side * .78, now, .08);
+    voice.gain.gain.setTargetAtTime(.043 * falloff * (ride ? .45 : 1), now, .08);
+  }
 }
 
 function playDeliveryCue(action) {
@@ -572,6 +618,7 @@ function conclude(title) {
 
 function frame(time) {
   if (!scene) return;
+  syncTrafficSound(time);
   const elapsed = previousTime === undefined ? 0 : (time - previousTime) / 1000;
   previousTime = time;
   if (!document.hidden && !modalOpen()) {
@@ -644,6 +691,7 @@ function graphicsUnavailable() {
   scene?.dispose();
   scene = null;
   syncShuttleSound();
+  syncTrafficSound();
   document.querySelector('.controls').hidden = true;
   byId('graphics-error').hidden = false;
 }
@@ -660,7 +708,9 @@ renderAudioButton();
 audioButton.addEventListener('click', () => {
   deliverySound = !deliverySound;
   renderAudioButton();
+  if (deliverySound) enableFootsteps();
   syncShuttleSound();
+  syncTrafficSound();
   try { localStorage.setItem(audioKey, deliverySound ? 'on' : 'off'); } catch {}
 });
 lighting.value = graphics?.lighting === 'dusk' ? 'dusk' : 'day';
@@ -707,6 +757,7 @@ addEventListener('pagehide', saveProgress);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) saveProgress();
   syncShuttleSound();
+  syncTrafficSound();
   previousTime = undefined;
   pressed.clear();
 });

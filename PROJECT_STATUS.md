@@ -1,5 +1,14 @@
 # Adigun Game Bank — current project status
 
+## Adigun City street audio
+
+Nearby vehicles now synthesize engine sound that changes with speed,
+distance and bearing. The audio follows the player's view, fades beyond
+27 metres, and is dampened inside the shuttle. Chrome WebGL2 verified
+directional pan and oscillator shutdown on mute with instrumented Web
+Audio nodes. Physical playback was not tested. Static build and all 28
+district tests passed. No production deployment.
+
 ## Adigun City Maintenance Relay
 
 The tenth authored contract offers two shuttle legs under a single
