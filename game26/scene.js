@@ -1600,6 +1600,10 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     if (overhead) camera.position.set(run.x - 5 * Math.sin(yaw), 16, run.z - 5 * Math.cos(yaw));
     else if (player.root.visible) camera.position.set(run.x - follow * Math.sin(yaw), groundHeight + 2.45, run.z - follow * Math.cos(yaw));
     else camera.position.set(run.x, groundHeight + (run.riding ? 1.91 : 1.66), run.z);
+    if (pinTarget) {
+      const scale = pinTarget === walkingCue ? Math.min(1, camera.position.distanceTo(waypointPin.position) * .2) : 1;
+      waypointPin.scale.setScalar(scale);
+    }
     updateFountain(performance.now(), camera.position, reducedMotion.matches);
     sky.position.copy(camera.position);
     const lookHeight = run.riding ? -.08 : Math.tan(pitch) - .08;

@@ -29,6 +29,10 @@ tests and the static build passed.
 
 ## Adigun City walking navigation
 
+The walking diamond scales down near the camera. Chrome verified
+its close-range scale and that it still advances toward South Overlook.
+All 46 district tests and the static build passed.
+
 A world-space diamond now marks the next walking turn while the floor
 ring still marks the destination. Chrome verified the diamond advances
 when walking the South Plaza route and agrees with the map and distance
