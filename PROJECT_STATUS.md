@@ -99,6 +99,17 @@ runs with similar distances showed no gain. The sky shader stays
 as shipped on the branch. No WebGL errors or context loss were
 observed. Sustained 16K remains open.
 
+## Adigun City native 16K rough-surface lighting
+
+At c7d8dfa, a loopback variant kept point and spot light attenuation
+and used diffuse-only local lighting on rough nonmetallic surfaces.
+Four alternating 12-second runs used the same east-facing dusk view,
+Chrome, Intel Arc 140T / ANGLE D3D11 and 15,360 × 8,640 buffer.
+Baseline GPU medians were 115.9 and 122.5 ms. Variant medians were
+116.7 and 116.5 ms. The variant showed no consistent gain and was
+excluded from the game. No WebGL errors or context loss occurred.
+Sustained 16K remains open.
+
 ## Adigun City native 16K asphalt light profiling
 
 Four 12-second fixed-view passes repeated the east-facing avenue test
