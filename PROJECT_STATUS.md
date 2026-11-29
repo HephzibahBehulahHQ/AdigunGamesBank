@@ -308,6 +308,12 @@ buffer size only for this setup. Sustained interactive 16K remains open.
 
 ## Adigun City free roam
 
+Instanced the warehouse shutter slats and arcade roof beams without
+changing their materials or shadow flags. Matched Chrome poses reported
+567 → 504 calls at the warehouse and 756 → 689 at the arcade. The
+captured arcade retained the beam shadows. Static build and 26 tests
+passed. This is a draw-count check, not a sustained 16K qualification.
+
 West Warehouse and North Station now use the same metre-scaled brick UVs
 as the other blocks. The shared masonry texture has higher resolution
 and subtle surface detail. Chrome captured both buildings in daylight

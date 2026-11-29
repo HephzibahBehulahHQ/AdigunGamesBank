@@ -758,14 +758,21 @@ function buildWestWarehouse(scene, block, masonry) {
   box(scene, [20.5, .26, 7.5], [x, 5.57, front - 3.5], '#445259', { roughness: .76 });
   box(scene, [19.4, .08, 5], [x, .029, front + 2.5], '#a6a398', { roughness: .94 });
   box(scene, [17.4, .16, 2.3], [x, 4.42, front + 1.04], '#454e50', { metalness: .31 });
+  const shutters = new THREE.InstancedMesh(
+    new THREE.BoxGeometry(3.26, .032, .047), material('#788487', { metalness: .36 }), 22
+  );
+  const slatTransform = new THREE.Matrix4();
+  let slatIndex = 0;
   for (const side of [-1, 1]) {
     const bay = x + side * 6.1;
     box(scene, [3.35, 3.3, .06], [bay, 1.7, front + .038], '#424c51');
     for (let slat = 0; slat < 11; slat++) {
-      box(scene, [3.26, .032, .047], [bay, .19 + slat * .30, front + .077], '#788487', { metalness: .36 });
+      shutters.setMatrixAt(slatIndex++, slatTransform.makeTranslation(bay, .19 + slat * .30, front + .077));
     }
     box(scene, [.13, 4.4, .13], [bay + side * 1.8, 2.2, front + 1.93], '#555c58', { metalness: .32 });
   }
+  shutters.castShadow = shutters.receiveShadow = true;
+  scene.add(shutters);
   for (const [index, pallet] of WAREHOUSE_PALLETS.entries()) {
     const width = pallet.x1 - pallet.x0, depth = pallet.z1 - pallet.z0;
     const centerX = (pallet.x0 + pallet.x1) / 2, centerZ = (pallet.z0 + pallet.z1) / 2;
@@ -920,9 +927,15 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
       box(scene, [.19, 3.1, .22], [entry, 1.55, arcadeZ + side * 3.42], '#62625c', { metalness: .24 });
     }
   }
-  for (let slat = -10.8; slat <= 19.9; slat += .73) {
-    box(scene, [.24, .18, 7.12], [slat, 3.18, arcadeZ], '#746b57', { roughness: .88 });
+  const roofSlats = new THREE.InstancedMesh(
+    new THREE.BoxGeometry(.24, .18, 7.12), material('#746b57', { roughness: .88 }), 43
+  );
+  const roofSlat = new THREE.Matrix4();
+  for (let index = 0; index < roofSlats.count; index++) {
+    roofSlats.setMatrixAt(index, roofSlat.makeTranslation(-10.8 + index * .73, 3.18, arcadeZ));
   }
+  roofSlats.castShadow = roofSlats.receiveShadow = true;
+  scene.add(roofSlats);
   for (const x of [-7, 4.5, 16]) {
     box(scene, [.53, .15, .34], [x, 3.06, arcadeZ], '#444740', { metalness: .32 });
     const lens = box(scene, [.45, .052, .27], [x, 2.976, arcadeZ], '#d7c9aa', {
