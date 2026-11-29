@@ -228,6 +228,18 @@ Draw counts included different shadow-update frames and were not
 used for comparison. No WebGL errors, disjoint queries or context
 loss occurred. Sustained native 16K gameplay remains open.
 
+## Adigun City viewport regression
+
+On 09d7cc0 the repository unit suite reported 324 passes, one skip
+and zero failures. Release integrity checked the 24 catalog entries.
+The draft district is outside that catalog. Its new Playwright test
+passed on the built site at 320 × 568 and 568 × 320, checking zero
+scroll, canvas input, pause focus and map access. The separate public
+viewport run reported all 34 cases individually passing, although the
+runner did not return a clean exit during observation. Chrome used
+a temporary Node preview because python3 could not start on this host.
+Sustained native 16K gameplay and production-quality art remain open.
+
 ## Adigun City western shuttle corridor
 
 The depot corridor now has a raised sidewalk and grass verge beside
