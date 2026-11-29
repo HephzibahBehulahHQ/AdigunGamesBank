@@ -1,5 +1,14 @@
 # Adigun Game Bank — current project status
 
+## Adigun City gamepad controls
+
+Standard-mapped gamepads can walk, look, sprint, interact and navigate
+the floating dialogs. Help documents the bindings. Chrome at 960 × 540
+used injected standard Gamepad states to walk into South Plaza, open and
+close the map, and interact with the shuttle. Physical hardware remains
+untested. Chrome Axe reported zero findings in play, Help and map.
+All 32 district tests and the static build passed.
+
 ## Adigun City South Plaza
 
 South Plaza and the clinic now have a bidirectional shuttle across the

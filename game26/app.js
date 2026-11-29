@@ -660,11 +660,54 @@ function conclude(title) {
   result.showModal();
 }
 
+let previousPadButtons = [];
+function readGamepad() {
+  let pad;
+  try { pad = Array.from(navigator.getGamepads?.() ?? []).find(device => device?.mapping === 'standard'); } catch {}
+  const buttons = pad?.buttons.map(button => button.pressed) ?? [];
+  const tapped = index => buttons[index] && !previousPadButtons[index];
+  if (!document.hidden && pad) {
+    const dialog = [help, result, map, offer].find(panel => panel.open);
+    if (dialog) {
+      if (tapped(1)) (dialog.querySelector('button[value="close"]') ?? dialog.querySelector('button[value="explore"]'))?.click();
+      else if (tapped(0) && dialog.contains(document.activeElement) && document.activeElement.tagName === 'BUTTON') {
+        document.activeElement.click();
+      } else if (tapped(12) || tapped(13)) {
+        const items = [...dialog.querySelectorAll('button:not([disabled]), select:not([disabled])')]
+          .filter(item => item.getClientRects().length);
+        const current = items.indexOf(document.activeElement);
+        items[current < 0 ? 0 : (current + (tapped(12) ? -1 : 1) + items.length) % items.length]?.focus();
+      } else if ((tapped(14) || tapped(15)) && dialog.contains(document.activeElement) && document.activeElement.tagName === 'SELECT') {
+        const select = document.activeElement;
+        const step = tapped(14) ? -1 : 1;
+        let next = select.selectedIndex + step;
+        while (select.options[next]?.disabled) next += step;
+        if (select.options[next]) {
+          select.selectedIndex = next;
+          select.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+      }
+    } else if (!ride) {
+      if (tapped(0)) interact();
+      if (tapped(8)) openMap();
+      if (tapped(9)) byId('help-open').click();
+    }
+  }
+  previousPadButtons = buttons;
+  return pad;
+}
+
+function stick(value = 0) {
+  const magnitude = Math.abs(value);
+  return magnitude > .18 ? Math.sign(value) * (magnitude - .18) / .82 : 0;
+}
+
 function frame(time) {
   if (!scene) return;
   syncStreetSound(time);
   const elapsed = previousTime === undefined ? 0 : (time - previousTime) / 1000;
   previousTime = time;
+  const pad = readGamepad();
   if (!document.hidden && !modalOpen()) {
     if (ride) {
       moveInDistrict(run, { x: 0, z: 0 }, elapsed);
@@ -684,10 +727,10 @@ function frame(time) {
       frameRequest = requestAnimationFrame(frame);
       return;
     }
-    const forward = Number(pressed.has('w')) - Number(pressed.has('s'));
-    const right = Number(pressed.has('d')) - Number(pressed.has('a'));
-    const turn = Number(pressed.has('e')) - Number(pressed.has('q'));
-    const tilt = Number(pressed.has('arrowup')) - Number(pressed.has('arrowdown'));
+    const forward = Number(pressed.has('w')) - Number(pressed.has('s')) || -stick(pad?.axes[1]);
+    const right = Number(pressed.has('d')) - Number(pressed.has('a')) || stick(pad?.axes[0]);
+    const turn = Number(pressed.has('e')) - Number(pressed.has('q')) || stick(pad?.axes[2]);
+    const tilt = Number(pressed.has('arrowup')) - Number(pressed.has('arrowdown')) || -stick(pad?.axes[3]);
     yaw -= turn * Math.min(elapsed, .25) * 1.6;
     pitch = clampPitch(pitch + tilt * Math.min(elapsed, .25) * 1.4);
     const previousStop = run.stop;
@@ -696,7 +739,7 @@ function frame(time) {
     moveInDistrict(run, {
       x: forward * Math.sin(yaw) - right * Math.cos(yaw),
       z: forward * Math.cos(yaw) + right * Math.sin(yaw),
-      sprint: sprint || pressed.has('shift')
+      sprint: sprint || pressed.has('shift') || pad?.buttons[10]?.pressed
     }, elapsed);
     updateFootsteps(Math.hypot(run.x - previousX, run.z - previousZ), elapsed);
     if (run.stop > previousStop) {
