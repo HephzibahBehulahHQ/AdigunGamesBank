@@ -6,7 +6,38 @@ function elevation(x, z) {
   const ridge = 2.7 * Math.sin(x * .072 + z * .043) + 1.6 * Math.cos(x * .13 - z * .085);
   const shelves = 2.1 * Math.sin(.19 * z + .83 * Math.sin(.05 * x));
   const scree = .8 * Math.sin(x * .63 + z * .32) * Math.cos(x * .17 - z * .47);
-  return ranges * (1.3 + .45 * Math.sin(x * .043 + z * .098)) + ridge + shelves + scree - valley;
+  const overlook = 20 * Math.exp(-(((x + 5) / 19) ** 2 + ((z - 13) / 14) ** 2));
+  return ranges * (1.3 + .45 * Math.sin(x * .043 + z * .098)) + ridge + shelves + scree + overlook - valley;
+}
+
+function addTalus(scene) {
+  const geometry = new THREE.IcosahedronGeometry(1, 2);
+  const points = geometry.getAttribute('position');
+  for (let vertex = 0; vertex < points.count; vertex++) {
+    const x = points.getX(vertex), y = points.getY(vertex), z = points.getZ(vertex);
+    const fracture = 1 + .14 * Math.sin(19 * x + 13 * y - 8 * z);
+    points.setXYZ(vertex, x * fracture, Math.min(.72, y) * fracture, z * fracture);
+  }
+  geometry.computeVertexNormals();
+  const stones = new THREE.InstancedMesh(geometry,
+    new THREE.MeshStandardMaterial({ color: '#beb0a4', roughness: .92 }), 210);
+  const rock = new THREE.Object3D(), pigment = new THREE.Color();
+  let seed = 7511;
+  const next = () => {
+    seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+  for (let i = 0; i < stones.count; i++) {
+    const x = next() * 110 - 55, z = next() * 140 - 114;
+    const size = .25 + next() ** 3 * 2.35;
+    rock.position.set(x, elevation(x, z) - size * .06, z);
+    rock.rotation.set(next() * .55, next() * Math.PI * 2, next() * .74);
+    rock.scale.set(size, size * (.42 + next() * .45), size * (1.2 + next() * .5));
+    rock.updateMatrix();
+    stones.setMatrixAt(i, rock.matrix);
+    stones.setColorAt(i, pigment.setHSL(.055 + next() * .07, .14, .38 + next() * .23));
+  }
+  scene.add(stones);
 }
 
 export function createRephidimScene(canvas) {
@@ -57,6 +88,7 @@ export function createRephidimScene(canvas) {
   terrain.setAttribute('color', new THREE.BufferAttribute(pigments, 3));
   terrain.computeVertexNormals();
   scene.add(new THREE.Mesh(terrain, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .98 })));
+  addTalus(scene);
   scene.getObjectsByProperty('isHemisphereLight', true)[0].intensity = 1.64;
 
   function draw() {

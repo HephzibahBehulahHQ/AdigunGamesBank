@@ -1,5 +1,16 @@
 # Adigun Game Bank — current project status
 
+## Rephidim at Sunset 3D checkpoint
+
+The development branch renders the valley, hilltop and sunset progression
+in WebGL 2. At `12b43d7`, Windows Chrome completed all three authored stages
+with emulated touch at 390 × 844 and confirmed the final unlock after reload.
+The same revision verified an exact 390 × 844 drawing buffer and restored the
+original illustrated scene after forced WebGL context loss.
+The terrain follow-up adds the rocky overlook and talus slopes. The engine
+tests passed and a 1280 × 720 Chrome frame was inspected.
+Character art, physical touch and production publication remain open.
+
 ## Universal Game Studio redesign
 
 All 24 studio redesigns are integrated and verified live on **2026-11-29
