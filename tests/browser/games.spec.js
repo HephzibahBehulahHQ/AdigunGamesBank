@@ -22,6 +22,14 @@ test('Game Arena launches and returns in the same tab and honors a preset deep l
   await page.goto('/#studio?game=game3');
   await expect(page.locator('#arena-game')).toHaveAttribute('src', /\/game3\/$/);
   await expect(page.locator('#arena-game').contentFrame().locator('#studio')).toBeVisible();
+  // The account UI changes the host arena's inert state on authorization.
+  // A game opened before authorization must recheck its session.
+  const reloaded = page.waitForResponse(response => response.url().endsWith('/game3/') && response.request().isNavigationRequest());
+  await page.locator('#studio').evaluate(element => {
+    element.inert = true;
+    element.inert = false;
+  });
+  expect((await reloaded).ok()).toBe(true);
 });
 
 test('catalog filters, search, empty results and persistent accessible theme', async ({ page }) => {
