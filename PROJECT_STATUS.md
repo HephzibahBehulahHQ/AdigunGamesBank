@@ -9,6 +9,9 @@ Corner restarts now use the same radius as the rendered arc. Opponents
 are placed at least 9.15 m from the arc, measured at the simulated player
 centre. The 22-test football suite passed with a regression case that
 previously satisfied distance from the ball but infringed the arc.
+The expanded 23-test suite then verified both teams at all four corners,
+the ball fully within the arc, and play resuming through the home pass
+control and the away AI.
 
 ## World Football running form
 
