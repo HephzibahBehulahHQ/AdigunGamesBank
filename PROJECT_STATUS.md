@@ -166,6 +166,12 @@ Sustained native 16K remains open.
 
 ## Adigun City automatic shuttle pause
 
+The pause button is now on the top right for walking and driving too.
+The map sits in the lower-left corner. Touch-enabled Chrome verified
+pause, resume, map and viewport lock at 320 × 568 and 568 × 320.
+Automatic shuttle pause still held the timer and the service contract
+finished in 21.0 s. All 46 district tests and static build passed.
+
 Manual driving now honors the gamepad Menu button. Chrome injected
 standard Menu and B input during a moving clinic trial and verified
 that the vehicle pose and clock held until resume. The trial finished

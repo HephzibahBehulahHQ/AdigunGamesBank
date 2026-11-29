@@ -614,7 +614,7 @@ function finishShuttle() {
   boardingView = undefined;
   run.overhead = false;
   byId('shuttle-view').hidden = true;
-  pauseRide.hidden = true;
+  pauseRide.setAttribute('aria-label', 'Pause district');
   byId('shuttle-view').setAttribute('aria-pressed', 'false');
   byId('map-open').disabled = byId('help-open').disabled = false;
   document.querySelector('.controls').hidden = false;
@@ -1196,7 +1196,7 @@ function initializeScene() {
     }
     document.querySelector('.controls').hidden = Boolean(ride);
     byId('shuttle-view').hidden = !run.riding;
-    pauseRide.hidden = !ride;
+    pauseRide.hidden = false;
     byId('graphics-error').hidden = true;
     if (!run.riding) renderHud();
     scene.draw(run, yaw, pitch);
@@ -1401,7 +1401,7 @@ offer.addEventListener('close', () => {
     if (!route) return;
     saveProgress();
     ride = route;
-    pauseRide.hidden = false;
+    pauseRide.setAttribute('aria-label', 'Pause shuttle');
     if (run.mission === 'deliver') boardingView = { x: run.x, z: run.z, yaw, pitch };
     arrivalPause = .35;
     run.shuttleSpeed = 0;
