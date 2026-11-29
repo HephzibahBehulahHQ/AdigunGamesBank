@@ -1,5 +1,13 @@
 # Adigun Game Bank — current project status
 
+## Samson carrier render
+
+The gate now has a visible 3D carrier, with a gait driven by distance
+and a braced pose driven by gate lean and fatigue. Reduced motion omits
+the gait cycle. The portrait drawing buffer matches the viewport. The
+390 × 844 Chrome carry frame was inspected and WebGL and fallback
+reload and restart passed. All four engine tests passed.
+
 ## Samson ascent checkpoints
 
 The ascent saves distance, balance, fatigue and elapsed time on pause,

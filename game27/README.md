@@ -11,8 +11,12 @@ The sliders support touch, pointer and keyboard input. Lower pace to
 recover strength before the steep sections. Help and Pause stop the
 simulation clock.
 
-The original WebGL 2 gate and terrain respond to the simulation. Each of
-four trail sections changes grade and cross-slope. Faster movement adds
+The original WebGL 2 gate, carrier and terrain respond to the simulation.
+The carrier's head uses the repository's CC0 MakeHuman derivative from
+revision `a8bc2d54ff0ac92e78ff71431b1023eda42bf482`. The clothing and
+carrying pose were made for this chapter.
+[Source and bundled asset terms](https://github.com/makehumancommunity/makehuman/blob/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/LICENSE.md#c-the-license-for-the-bundled-assets).
+Each of four trail sections changes grade and cross-slope. Faster movement adds
 fatigue and increases the force pushing the gate off balance. A drop
 ends the attempt and reaching the summit clears it. The HUD and controls
 remain usable without the WebGL view.

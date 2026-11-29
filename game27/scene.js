@@ -1,5 +1,6 @@
 import { THREE, box, createStage, fitStudioCamera } from '../shared/three-stage.js';
 import { TRAIL, trailSection } from './engine.js';
+import headMesh from './character-head.json' with { type: 'json' };
 
 function altitude(distance) {
   let start = 0, height = 0;
@@ -10,8 +11,60 @@ function altitude(distance) {
   return height;
 }
 
+function makeCarrier(scene) {
+  const root = new THREE.Group();
+  root.name = 'samson';
+  scene.add(root);
+  const skin = new THREE.MeshStandardMaterial({ color: '#94644d', roughness: .88 });
+  const cloth = new THREE.MeshStandardMaterial({ color: '#8b674e', roughness: 1 });
+  const leather = new THREE.MeshStandardMaterial({ color: '#45302b', roughness: .94 });
+  const hair = new THREE.MeshStandardMaterial({ color: '#2f2523', roughness: .95 });
+  const oval = new THREE.SphereGeometry(1, 14, 10);
+  function part(parent, geometry, finish, position, scale = [1, 1, 1]) {
+    const mesh = new THREE.Mesh(geometry, finish);
+    mesh.position.fromArray(position);
+    mesh.scale.fromArray(scale);
+    mesh.castShadow = true;
+    parent.add(mesh);
+    return mesh;
+  }
+  const torso = new THREE.Group();
+  torso.position.y = .83;
+  root.add(torso);
+  const tunic = new THREE.LatheGeometry([[.22,-.19],[.20,0],[.16,.15],[.21,.37],[.235,.57],[.21,.64],[.085,.69]]
+    .map(([radius, y]) => new THREE.Vector2(radius, y)), 24).scale(1, 1, .7);
+  part(torso, tunic, cloth, [0, 0, 0]);
+  part(torso, new THREE.TorusGeometry(.171, .018, 8, 24).rotateX(Math.PI / 2).scale(1, 1, .72), leather, [0, .15, 0]);
+  const head = new THREE.BufferGeometry();
+  head.setAttribute('position', new THREE.Float32BufferAttribute(headMesh.positions, 3));
+  head.setIndex(headMesh.indices);
+  head.computeVertexNormals();
+  part(torso, head, skin, [0, .68, 0]);
+  part(torso, oval, hair, [0, .835, -.036], [.105, .105, .09]);
+  for (let lock = 0; lock < 7; lock++) {
+    const angle = Math.PI + lock * Math.PI / 6;
+    const strand = part(torso, oval, hair, [.083 * Math.cos(angle), .735 - lock % 2 * .014, -.05 + .05 * Math.sin(angle)], [.019, .127, .022]);
+    strand.rotation.z = .18 * Math.cos(angle);
+  }
+  const feet = [];
+  for (const side of [-1, 1]) {
+    part(torso, oval, skin, [side * .252, .51, .047], [.077, .146, .076]).rotation.z = side * .34;
+    const forearm = part(torso, oval, skin, [side * .30, .633, .12], [.047, .135, .05]);
+    forearm.rotation.x = .82;
+    part(torso, oval, skin, [side * .30, .735, .205], [.055, .061, .052]);
+    const leg = new THREE.Group();
+    leg.position.set(side * .105, .76, 0);
+    root.add(leg);
+    part(leg, oval, skin, [0, -.29, 0], [.07, .27, .067]);
+    part(leg, oval, skin, [0, -.56, .019], [.057, .204, .055]);
+    part(leg, oval, leather, [0, -.711, .063], [.065, .041, .12]);
+    feet.push(leg);
+  }
+  return { root, torso, feet };
+}
+
 export function createTrailScene(canvas) {
-  const stage = createStage({ canvas });
+  const stage = createStage({ canvas, matchViewport: true });
   const { camera, scene } = stage;
   scene.background = new THREE.Color('#25374e');
   scene.fog = new THREE.Fog('#25374e', 42, 125);
@@ -58,14 +111,24 @@ export function createTrailScene(canvas) {
   for (const side of [-1, 1]) box(gate, [.16, 2.05, .23], [side * 1.38, 0, 0], '#543b2c');
   for (const height of [-.49, .5]) box(gate, [2.7, .14, .13], [0, height, -.08], '#866044');
   box(gate, [2.6, .085, .14], [0, .08, -.19], '#554338', { roughness: .6 });
+  gate.traverse(part => { if (part.isMesh) part.castShadow = true; });
+  const carrier = makeCarrier(scene);
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let run;
   function draw(state) {
     run = state;
     const rise = altitude(state.distance);
-    gate.position.set(0, rise + 1.3, state.distance);
-    gate.rotation.z = state.lean;
-    camera.position.set(0, rise + 3.2, state.distance - 4.15);
-    camera.lookAt(0, rise + 1.9, state.distance + 3.2);
+    const dropped = state.phase === 'dropped';
+    gate.position.set(0, rise + (dropped ? 1.24 : 2.11), state.distance);
+    gate.rotation.z = dropped ? Math.sign(state.lean) * .78 : state.lean;
+    const footfall = reducedMotion.matches || state.phase !== 'carrying' ? 0 : Math.sin(state.distance * 5.7) * .34;
+    carrier.root.position.set(0, altitude(state.distance - .38) + Math.abs(footfall) * .018, state.distance - .38);
+    carrier.torso.rotation.z = dropped ? 0 : state.lean * .42;
+    carrier.torso.rotation.x = .075 + state.fatigue * .11;
+    carrier.feet[0].rotation.x = footfall;
+    carrier.feet[1].rotation.x = -footfall;
+    camera.position.set(2.6, rise + 3.15, state.distance - 4.45);
+    camera.lookAt(0, rise + 1.6, state.distance + 1.65);
     fitStudioCamera(camera, canvas, { verticalFov: 50, minimumAspect: .88 });
     stage.render();
   }
