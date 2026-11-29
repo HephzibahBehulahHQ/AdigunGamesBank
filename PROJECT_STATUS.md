@@ -46,6 +46,15 @@ and all 21 district tests passed.
 
 ## Adigun City native 16K measurement
 
+On `8a6afb4`, the visible Chrome North Station → Workshop ride completed
+and saved arrival in daylight and dusk at 3840 × 2160 on Intel Arc 140T
+(ANGLE D3D11), with no GL errors or context loss. The daylight ride
+took 6.9 seconds with GPU median/p95 7.2/10.0 ms. Dusk took 14.4 seconds
+with 6.7/15.0 ms. The dusk arrival frame was inspected. A second dusk
+run measured 12 callback gaps over 250 ms, p99 1533.3 ms and a 4516.6 ms
+maximum. Dusk travel hitches also occur at 4K. Shader warmup needs a
+separate measurement. No game code changed in this checkpoint.
+
 Graphics preferences now persist. Chrome touch reloaded with Dusk and
 1080p selected and confirmed an actual 1920 × 1080 buffer. Switching
 lighting in native 16K preserved the ordinary resolution preference.
