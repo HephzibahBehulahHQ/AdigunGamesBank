@@ -38,7 +38,7 @@ function soilTexture(furrowed) {
   texture.colorSpace = THREE.SRGBColorSpace;
   if (!furrowed) {
     texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
-    texture.repeat.set(13, 13);
+    texture.repeat.set(26, 26);
   }
   texture.anisotropy = 4;
   return texture;
@@ -76,13 +76,61 @@ function makeReaperBundles(scene) {
   });
 }
 
+function buildHome(scene) {
+  const [x, z] = sites.home;
+  const clay = '#c6a878', timber = '#75533a';
+  const masonry = ['#aa9069', '#bca182', '#9c8263', '#c9af84'];
+  const home = new THREE.Group();
+  home.position.set(x, 0, z);
+  scene.add(home);
+  box(home, [3.52, .28, 2.72], [0, .14, 0], '#9d835f');
+  box(home, [3.48, 1.5, .18], [0, 1.03, -1.25], clay);
+  for (const side of [-1, 1]) {
+    box(home, [.18, 1.5, 2.55], [side * 1.65, 1.03, 0], clay);
+  }
+  box(home, [1.67, 1.5, .22], [-.905, 1.03, 1.24], clay);
+  box(home, [.98, 1.5, .22], [1.247, 1.03, 1.24], clay);
+  box(home, [.84, .24, .29], [.35, 1.66, 1.24], timber);
+  box(home, [.69, .035, .73], [.35, .29, 1.46], '#9b8160');
+  for (let row = 0; row < 2; row++) {
+    for (let stone = 0; stone < 9; stone++) {
+      box(home, [.37, .095, .098], [-1.55 + stone * .386, .101 + row * .106, 1.35], masonry[(stone + row * 3) % masonry.length]);
+    }
+  }
+  box(home, [3.83, .18, 3.04], [0, 1.88, 0], '#987457');
+  for (const side of [-1, 1]) {
+    box(home, [3.77, .24, .13], [0, 2.02, side * 1.46], clay);
+    box(home, [.13, .24, 2.83], [side * 1.82, 2.02, 0], clay);
+  }
+  for (let beam = 0; beam < 7; beam++) {
+    box(home, [.105, .106, .285], [-1.5 + beam * .5, 1.81, 1.46], timber);
+  }
+}
+
+function buildWell(scene) {
+  const [x, z] = sites.well;
+  const tones = ['#8d8575', '#aea494', '#9f9683', '#797365'];
+  const stone = new THREE.BoxGeometry(.41, .18, .29);
+  for (let course = 0; course < 3; course++) {
+    for (let block = 0; block < 12; block++) {
+      const angle = (block + course * .5) * Math.PI / 6;
+      const radius = .77;
+      const brick = new THREE.Mesh(stone, material(tones[(block + course) % tones.length], { roughness: 1 }));
+      brick.position.set(x + Math.cos(angle) * radius, .12 + course * .185, z + Math.sin(angle) * radius);
+      brick.rotation.y = Math.PI / 2 - angle;
+      scene.add(brick);
+    }
+  }
+  cylinder(scene, .73, .05, [x, .25, z], '#274e5a', { roughness: .28, metalness: .14 });
+}
+
 export function createHarvestScene(canvas) {
-  const stage = createStage({ canvas, position: [0, 25, 19], target: [0, 0, 0], shadows: false });
+  const stage = createStage({ canvas, position: [0, 21, 24], target: [0, 0, 0], shadows: false });
   const { camera, scene, renderer, light } = stage;
   scene.background = new THREE.Color('#302c21');
   scene.fog = new THREE.FogExp2('#302c21', .014);
   const pasture = soilTexture(false), furrows = soilTexture(true);
-  box(scene, [75, .28, 75], [0, -.17, 0], '#aaa16d', { map: pasture, roughness: 1 });
+  box(scene, [150, .28, 150], [0, -.17, 0], '#aaa16d', { map: pasture, roughness: 1 });
   for (const [from, neighbors] of Object.entries(LOCATIONS)) {
     const [x, z] = sites[from];
     for (const to of neighbors) {
@@ -92,17 +140,8 @@ export function createHarvestScene(canvas) {
       path.rotation.y = -Math.atan2(v - z, u - x);
     }
   }
-  const [homeX, homeZ] = sites.home;
-  box(scene, [3.5, 1.78, 2.7], [homeX, .89, homeZ], '#c3aa79', { roughness: .98 });
-  box(scene, [3.9, .22, 3.08], [homeX, 1.86, homeZ], '#8a6346', { roughness: .96 });
-  box(scene, [.73, 1.2, .045], [homeX + .51, .6, homeZ + 1.36], '#4e3c2e');
-  const [wellX, wellZ] = sites.well;
-  const stone = new THREE.Mesh(new THREE.TorusGeometry(.83, .19, 7, 18), material('#a29b89', { roughness: .98 }));
-  stone.rotation.x = -Math.PI / 2;
-  stone.position.set(wellX, .54, wellZ);
-  scene.add(stone);
-  cylinder(scene, .81, .42, [wellX, .22, wellZ], '#6e685d');
-  cylinder(scene, .67, .09, [wellX, .42, wellZ], '#315058');
+  buildHome(scene);
+  buildWell(scene);
 
   const rows = Object.entries(sites).filter(([id]) => id !== 'home' && id !== 'well').map(([id, [x, z]]) => {
     box(scene, [5.2, .12, 3.08], [x, .055, z], '#b48960', { map: furrows, roughness: 1 });

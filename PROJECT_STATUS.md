@@ -2,6 +2,13 @@
 
 ## Ruth at the Harvest progression
 
+Naomi's home now has an open doorway, timber supports and a raised
+roof edge. The well has staggered stone courses around recessed water.
+A lower camera angle exposes more of the structures and the ground
+extends past the frame. Chrome touch completed all four harvests at
+320 × 568 and 960 × 540 with the new structures. All five engine
+tests passed.
+
 The WebGL field now uses original seeded soil textures with visible
 furrows and lighter haze. All five engine tests passed. Chrome touch
 completed all four harvests at 960 × 540 with the revised textures,
