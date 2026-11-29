@@ -65,6 +65,11 @@ rules tests passed, and a Chrome roster close-up showed clear hand placement.
 Goalkeepers now wear shaped gloves with wrist cuffs. The rendering
 follows the active goalkeeper role after reassignment. Twenty-nine pose
 and rules tests passed, and the Chrome roster frame showed the new kit.
+A successful save now triggers a short two-handed catch pose. The
+rendered ball follows the gloves before returning to the simulated
+pitch position. Thirty pose and rules tests passed. A 960 × 540 Chrome
+fixture produced a save through the match engine and rendered the catch
+with zero WebGL errors.
 
 The shirt, shoulders and head now share a torso pivot that leans forward
 and counter-rotates with the stride. The existing leg rig still handles

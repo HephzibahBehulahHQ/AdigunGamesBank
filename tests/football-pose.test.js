@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { THREE } from '../shared/three-stage.js';
-import { createMatch, KICK_POSE_SECONDS, shootBall, startMatch, stepMatch } from '../game11/engine.js';
+import { createMatch, FIELD, KICK_POSE_SECONDS, shootBall, startMatch, stepMatch } from '../game11/engine.js';
 import { buildFootballScene } from '../game11/scene.js';
 
 function lowestBootVertex(root) {
@@ -114,4 +114,25 @@ test('gloves follow the active goalkeeper role', () => {
   assert.equal(glove('h1').visible, false);
   assert.equal(glove('h2').visible, true);
   assert.equal(model('h2').getObjectByName('player-hand').visible, false);
+});
+
+test('a saved shot appears between the keeper gloves before returning to the pitch', () => {
+  const scene = new THREE.Scene();
+  const visual = buildFootballScene({ scene });
+  const match = createMatch(1);
+  startMatch(match);
+  const keeper = match.players.find(player => player.id === 'a1');
+  Object.assign(keeper, { x: 52, y: 0, cooldown: 0 });
+  Object.assign(match.ball, { owner: null, x: 51.8, y: 0, z: FIELD.ballRadius, vx: 65, vy: 0, vz: 0 });
+  stepMatch(match, {}, 1 / 60);
+  assert.equal(match.ball.owner, keeper.id);
+  assert.equal(match.stats.saves[1], 1);
+  visual.update(match, 0);
+  const rendered = scene.getObjectByName('match-ball');
+  assert.ok(rendered.position.y > 1);
+  assert.equal(match.ball.z, FIELD.ballRadius);
+  for (let frame = 0; frame < 24; frame++) stepMatch(match, {}, 1 / 60);
+  visual.update(match, 0);
+  assert.equal(keeper.saveTime, 0);
+  assert.equal(rendered.position.y, match.ball.z);
 });

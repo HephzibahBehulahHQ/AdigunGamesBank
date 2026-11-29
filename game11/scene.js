@@ -243,6 +243,8 @@ export function buildFootballScene(stage) {
     scene.add(model.root); models.set(id, model);
   }
   const football = new THREE.Group();
+  football.name = 'match-ball';
+  const catchLeft = new THREE.Vector3(), catchRight = new THREE.Vector3();
   const sphere = new THREE.Mesh(new THREE.SphereGeometry(FIELD.ballRadius, 24, 16), material('#f4f1df', { roughness: 0.82, metalness: 0 }));
   sphere.castShadow = true; football.add(sphere);
   const panelMaterial = material('#152031', { roughness: 0.9, metalness: 0, side: THREE.DoubleSide });
@@ -271,6 +273,7 @@ export function buildFootballScene(stage) {
       jerseyMaps.clear();
     },
     update(state, dt, reducedMotion = false) {
+      let catchModel, catchBlend = 0;
       const shirts = state.config.competition === 'international' ? ['#f2eee2', '#96283f'] : ['#2563EB', '#ef7022'];
       for (const model of models.values()) model.root.visible = false;
       for (const p of state.players) {
@@ -318,7 +321,14 @@ export function buildFootballScene(stage) {
         const elbowFlex = -.15 - moving * .75;
         m.leftElbow.rotation.x = elbowFlex - stride * moving * .2;
         m.rightElbow.rotation.x = elbowFlex + stride * moving * .2;
-        if (p.throwTime > 0 || (state.restartKick?.type === 'Throw-in' && state.restartKick.takerId === p.id)) {
+        if (p.keeper && p.saveTime > 0 && state.ball.owner === p.id) {
+          catchBlend = Math.min(1, p.saveTime / .12);
+          catchModel = m;
+          m.leftArm.rotation.x = m.rightArm.rotation.x = -1.08 * catchBlend;
+          m.leftElbow.rotation.x = m.rightElbow.rotation.x = -.15 - 1.18 * catchBlend;
+          m.leftArm.rotation.z = -.16 + .34 * catchBlend;
+          m.rightArm.rotation.z = .16 - .34 * catchBlend;
+        } else if (p.throwTime > 0 || (state.restartKick?.type === 'Throw-in' && state.restartKick.takerId === p.id)) {
           m.leftArm.rotation.x = m.rightArm.rotation.x = -2.8;
           m.leftElbow.rotation.x = m.rightElbow.rotation.x = -.27;
           m.leftArm.rotation.z = -0.15; m.rightArm.rotation.z = 0.15;
@@ -328,6 +338,11 @@ export function buildFootballScene(stage) {
         } else { m.leftArm.rotation.z = -0.16; m.rightArm.rotation.z = 0.16; }
       }
       football.position.set(state.ball.x, state.ball.z, state.ball.y);
+      if (catchModel) {
+        catchModel.hands[0].glove.getWorldPosition(catchLeft);
+        catchModel.hands[1].glove.getWorldPosition(catchRight);
+        football.position.lerp(catchLeft.lerp(catchRight, .5), catchBlend);
+      }
       const owner = state.players.find(p => p.id === state.ball.owner);
       football.rotation.z -= (owner?.vx ?? state.ball.vx) * dt / FIELD.ballRadius;
       football.rotation.x += (owner?.vy ?? state.ball.vy) * dt / FIELD.ballRadius;
