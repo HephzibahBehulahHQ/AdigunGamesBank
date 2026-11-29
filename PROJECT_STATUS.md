@@ -1,6 +1,17 @@
 # Adigun Game Bank — current project status
 
-## Debate Arena 3D integration
+## Billionaire Challenge 3D production release
+
+[PR #49](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/pull/49)
+published the WebGL prize ladder at revision
+`8b0241706b2d49e1154c1dad3a6ae2b774219a01`.
+[Main CI](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46231519238)
+and [publication](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46232452233)
+passed. Production markup, CSS, game script and scene matched the verified
+manifest. In a 320 × 568 Windows Chrome guest trial, £100 was banked on
+the active prize rung and remained after reload.
+
+## Debate Arena 3D production release
 
 [PR #48](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/pull/48)
 displays both sides' rubric results on a WebGL score stage with labeled
@@ -9,7 +20,10 @@ logic, evidence, and rhetoric pairs. Windows Chrome inspected the labeled
 Arena candidate passed, covering graphics-loss recovery, both game flows
 and 320px keyboard, reflow, and axe checks. [Candidate CI](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46229292641)
 passed and the conversion merged at `e825d52ef136178f9dd9504b2f3b2c7f1a3f0eb8`.
-Post-merge verification and publication remain pending.
+[Main CI](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46230287323)
+and [publication](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46231169062)
+passed. The live files matched the manifest and the 390 × 844 Chrome
+guest trial completed all three rounds with WebGL scores.
 
 ## Casefile 3D production release
 
