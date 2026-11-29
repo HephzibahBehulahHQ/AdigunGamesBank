@@ -73,17 +73,23 @@ export function makeTravelers(mount, scene, [innX, innZ]) {
   guide.root.position.set(.69, 0, .24);
   keeper.root.position.set(innX - .72, 0, innZ - .19);
   return {
-    arrange(state) {
+    arrange(state, mounting = 1) {
       const sheltered = state.phase === 'sheltered';
       const parent = sheltered ? scene : mount;
       if (passenger.root.parent !== parent) parent.add(passenger.root);
       keeper.root.rotation.y = sheltered ? 1.27 : .32;
       if (state.passenger && !sheltered) {
-        passenger.root.position.set(0, 1.26, -.17);
-        passenger.root.rotation.y = 0;
+        const lift = THREE.MathUtils.smoothstep(mounting, 0, .72);
+        const seat = THREE.MathUtils.smoothstep(mounting, .44, 1);
+        passenger.root.position.set(
+          THREE.MathUtils.lerp(-.83, 0, seat),
+          THREE.MathUtils.lerp(.24, 1.26, lift) + Math.sin(Math.PI * seat) * .13,
+          THREE.MathUtils.lerp(.12, -.17, seat)
+        );
+        passenger.root.rotation.y = .68 * (1 - seat);
         passenger.legs.forEach((leg, index) => {
-          leg.position.x = index ? .29 : -.29;
-          leg.rotation.x = -.14;
+          leg.position.x = (index ? 1 : -1) * THREE.MathUtils.lerp(.13, .29, seat);
+          leg.rotation.x = THREE.MathUtils.lerp(-1.39, -.14, lift);
         });
       } else {
         if (sheltered) passenger.root.position.set(innX + 1.05, .5, innZ - .46);

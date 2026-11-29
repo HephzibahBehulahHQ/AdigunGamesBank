@@ -152,7 +152,7 @@ export function createRoadScene(canvas) {
   mount.root.rotation.y = .9;
   const point = new THREE.Vector3();
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  let lastState, walkFrame = 0;
+  let lastState, walkFrame = 0, assistFrame = 0;
   let closeView = false;
   function paint() {
     if (closeView) {
@@ -218,6 +218,7 @@ export function createRoadScene(canvas) {
   }
   function draw(state, close = false) {
     closeView = close;
+    const previous = lastState;
     const plan = JOURNEYS[state.stage];
     const late = state.elapsed / plan.daylight;
     scene.background.copy(morning).lerp(evening, late);
@@ -230,8 +231,24 @@ export function createRoadScene(canvas) {
     const [x, z] = sites[state.place];
     marker.position.set(x, .09, z);
     moveMount(state, x, z);
-    travelers.arrange(state);
     lastState = state;
+    if (state !== previous) {
+      cancelAnimationFrame(assistFrame);
+      assistFrame = 0;
+      const assisted = previous?.stage === state.stage && !previous.passenger && state.passenger
+        && previous.place === state.place;
+      if (assisted && !reducedMotion.matches) {
+        travelers.arrange(state, 0);
+        const started = performance.now();
+        const assist = time => {
+          const progress = reducedMotion.matches ? 1 : THREE.MathUtils.clamp((time - started) / 525, 0, 1);
+          travelers.arrange(state, progress);
+          paint();
+          assistFrame = progress < 1 ? requestAnimationFrame(assist) : 0;
+        };
+        assistFrame = requestAnimationFrame(assist);
+      } else travelers.arrange(state);
+    }
     for (const { from, to, turns, track } of roads) {
       const closed = roadClosed(state, from, to, turns);
       track.material.color.set(closed ? '#8d6359' : '#e1bd8a');
@@ -245,6 +262,7 @@ export function createRoadScene(canvas) {
   }
   return { draw, dispose() {
     cancelAnimationFrame(walkFrame);
+    cancelAnimationFrame(assistFrame);
     stage.dispose();
   } };
 }

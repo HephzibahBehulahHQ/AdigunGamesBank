@@ -2,6 +2,11 @@
 
 ## The Samaritan Road development
 
+Assist now animates the traveler from the roadside onto the saddle.
+Chrome touch recorded intermediate poses in 65 renders with standard
+motion and one destination render with reduced motion. The four-journey
+close-camera playthrough and the separate inn handoff check passed.
+
 Between Floods adds a fourth journey with a ford that reopens at
 turn five and floods again at turn ten. Both legs must finish by
 closure. The route and HUD show the closing countdown. Five engine
