@@ -1,6 +1,21 @@
 # Adigun Game Bank — current project status
 
-## Casefile 3D development candidate
+## Debate Arena 3D production release
+
+[PR #48](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/pull/48)
+displays both sides' rubric results on a WebGL score stage with labeled
+logic, evidence, and rhetoric pairs. Windows Chrome inspected the labeled
+390 × 844 frame. Five focused tests on the combined Casefile and Debate
+Arena candidate passed, covering graphics-loss recovery, both game flows
+and 320px keyboard, reflow, and axe checks. Release
+`e825d52ef136178f9dd9504b2f3b2c7f1a3f0eb8` passed
+[main CI](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46230287323)
+and [publication](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46231169062).
+The live studio markup, stylesheet, app script and WebGL scene matched
+the production manifest. Chrome guest play completed three rounds with
+the WebGL score stage at 390 × 844.
+
+## Casefile 3D integration
 
 The inspection bench renders exhibits for all three authored cases. The
 Inspect evidence control opens the corresponding evidence in the case notes.
@@ -9,11 +24,13 @@ all three exhibit switches, keyboard inspection, and preservation of the
 briefing after deliberate graphics loss. Three focused tests passed, including
 the accusation flow and the 320px keyboard/reflow/axe audit. Inspected phone
 frames led to centering the exhibit and moving its button below it.
-Full CI and publication remain pending.
+[Candidate CI](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46227980981)
+passed and Casefile merged at `80ea2074b8d95757fde04bd29bc1f296f30c48c6`.
+Post-merge verification and publication remain pending.
 
-## Market Duel 3D development candidate
+## Market Duel 3D production release
 
-[Draft PR #46](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/pull/46)
+[PR #46](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/pull/46)
 renders the selected simulated closing-price history as an extruded WebGL 2
 chart using the same price and day coordinates as the 2D fallback.
 Windows Chrome completed the 30-day order and replay flow, measured
@@ -23,8 +40,13 @@ the phone hotbar covered some day labels. The candidate now positions the
 chart above the measured hotbar. The 320px keyboard/reflow/axe check passed
 after adding a keyboard skip link to the trading controls.
 
-Next: verify exact candidate CI and production publication. Physical touch,
-4K and expanded progression remain unverified.
+Release `195ad49111a5520255f12de009bd3caac3450c5e` passed
+[main CI](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46227603396)
+and [publication](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46228505472).
+The production markup, stylesheet, script, and WebGL scene matched the live
+manifest and inspected source. A 320 × 568 Chrome guest trial bought shares
+and settled all 30 days. Physical touch, 4K and expanded progression remain
+unverified.
 
 ## Cortex Prime 3D integration
 
