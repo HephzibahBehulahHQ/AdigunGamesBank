@@ -1,4 +1,4 @@
-import { THREE, box, cylinder, createStage, fitStudioCamera } from '../shared/three-stage.js';
+import { THREE, box, cylinder, createStage, fitStudioCamera, material } from '../shared/three-stage.js';
 import { activeCrossing, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, CROSSINGS, DEPOT, DISTRICT, districtTarget, LANDMARKS, PARK, PARK_BEDS, SHUTTLE_ROUTES, STATION, WORKSHOP } from './engine.js';
 import { makePedestrians } from './pedestrian.js';
 
@@ -587,13 +587,39 @@ function districtSky(scene, sun) {
   return { sky, uniforms };
 }
 
-function buildNorthStation(scene, block, masonry) {
+function buildNorthStation(scene, block, masonry, streetlights) {
   const width = block.x1 - block.x0, depth = block.z1 - block.z0;
   const x = (block.x0 + block.x1) / 2, z = (block.z0 + block.z1) / 2;
   box(scene, [width, 4.15, depth], [x, 2.075, z], '#af9e8b', { map: masonry, roughness: .95 }).castShadow = true;
   box(scene, [width + .8, .27, depth + .55], [x, 4.21, z], '#454c50', { roughness: .74 }).castShadow = true;
   box(scene, [width, .12, 3.4], [x, .042, block.z1 + 1.7], '#b7ac98', { roughness: .9 }).receiveShadow = true;
+  const paving = new THREE.InstancedMesh(
+    new THREE.BoxGeometry(1.28, .018, .78), material('#a79c8b', { roughness: .95 }), 40
+  );
+  const tile = new THREE.Matrix4();
+  for (let row = 0; row < 4; row++) {
+    const pavingZ = block.z1 + .43 + row * .8;
+    for (let column = 0; column < 10; column++) {
+      const tileX = block.x0 + .65 + column * 1.3;
+      paving.setMatrixAt(row * 10 + column, tile.makeTranslation(tileX, .108, pavingZ));
+    }
+  }
+  paving.receiveShadow = true;
+  scene.add(paving);
+  box(scene, [width - .1, .014, .14], [x, .125, block.z1 + 3.12], '#d8b86a').castShadow = false;
   box(scene, [width, .14, 1.1], [x, 2.75, block.z1 + .51], '#454c50', { metalness: .2 }).castShadow = true;
+  for (const offset of [-3.1, 0, 3.1]) {
+    const lightZ = block.z1 + .66;
+    const lens = box(scene, [.49, .048, .23], [x + offset, 2.66, lightZ], '#d7c9aa', {
+      emissive: '#ffd59b', emissiveIntensity: 0, roughness: .6
+    });
+    lens.castShadow = false;
+    const light = new THREE.PointLight('#ffd59b', 24, 6.5, 2);
+    light.position.set(x + offset, 2.59, lightZ);
+    light.visible = false;
+    scene.add(light);
+    streetlights.push({ light, lens: lens.material });
+  }
   for (const offset of [-4.7, 4.7]) {
     box(scene, [2.15, 1.16, .045], [x + offset, 1.56, block.z1 + .027], '#4a575a', { roughness: .36 });
     for (const trim of [-.97, 0, .97]) box(scene, [.06, 1.25, .065], [x + offset + trim, 1.56, block.z1 + .06], '#d6c9ac');
@@ -637,10 +663,11 @@ export function createDistrictScene(canvas) {
   const ground = box(scene, [480, .35, 480], [0, -.185, 0], '#b4b9b7', { map: asphalt, roughness: .98 });
   ground.receiveShadow = true;
   addDistrictHills(scene);
+  const stationLights = [];
   let stationSign;
   DISTRICT.blocks.forEach((block, index) => {
     if (block.station) {
-      stationSign = buildNorthStation(scene, block, masonry);
+      stationSign = buildNorthStation(scene, block, masonry, stationLights);
       return;
     }
     if (block.park) {
@@ -685,7 +712,7 @@ export function createDistrictScene(canvas) {
   const signFace = new THREE.MeshStandardMaterial({ map: crossingSigns, roughness: .65 });
   const signGeometry = new THREE.PlaneGeometry(.65, .65);
   const crossingBeacons = new Map();
-  const streetlights = [...arcadeLights];
+  const streetlights = [...arcadeLights, ...stationLights];
   for (const x of CROSSINGS) {
     const lamps = [];
     crossingBeacons.set(x, lamps);

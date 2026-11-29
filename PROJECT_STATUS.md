@@ -2,6 +2,12 @@
 
 ## Adigun City free roam
 
+North Station gained a paved boarding platform, a contrasting edge strip
+and canopy lamps that switch on at dusk. Chrome at 960 × 540 rendered and
+captured the station in daylight and dusk. The final capture showed the
+lit entrance and platform with no GL errors. The static build passed and
+all 19 district engine tests passed.
+
 The boarding dialog names the current stop and focuses its heading so a
 keyboard user can read the choices before tabbing to an action. Chrome
 at 390 × 844 verified keyboard boarding when a contract was also offered,
