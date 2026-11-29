@@ -71,16 +71,24 @@ export function buildFootballScene(stage) {
   const sphere = new THREE.Mesh(new THREE.SphereGeometry(FIELD.ballRadius, 24, 16), material('#f4f1df', { roughness: 0.82, metalness: 0 }));
   sphere.castShadow = true; football.add(sphere);
   const panelMaterial = material('#152031', { roughness: 0.9, metalness: 0, side: THREE.DoubleSide });
-  const ico = new THREE.IcosahedronGeometry(1, 0).getAttribute('position'), vertices = new Set();
-  for (let i = 0; i < ico.count; i++) {
-    const direction = new THREE.Vector3().fromBufferAttribute(ico, i).normalize();
+  const ico = new THREE.IcosahedronGeometry(1, 0);
+  const corners = ico.getAttribute('position'), directions = new Map();
+  for (let i = 0; i < corners.count; i++) {
+    const direction = new THREE.Vector3().fromBufferAttribute(corners, i).normalize();
     const key = direction.toArray().map(n => n.toFixed(3)).join(',');
-    if (vertices.has(key)) continue; vertices.add(key);
-    const panel = new THREE.Mesh(new THREE.CircleGeometry(0.033, 5), panelMaterial);
-    panel.position.copy(direction).multiplyScalar(FIELD.ballRadius + 0.002);
-    panel.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1), direction);
-    football.add(panel);
+    if (!directions.has(key)) directions.set(key, direction);
   }
+  ico.dispose();
+  const panels = new THREE.InstancedMesh(new THREE.CircleGeometry(0.033, 5), panelMaterial, directions.size);
+  const panel = new THREE.Object3D(), forward = new THREE.Vector3(0, 0, 1);
+  let instance = 0;
+  for (const direction of directions.values()) {
+    panel.position.copy(direction).multiplyScalar(FIELD.ballRadius + 0.002);
+    panel.quaternion.setFromUnitVectors(forward, direction);
+    panel.updateMatrix();
+    panels.setMatrixAt(instance++, panel.matrix);
+  }
+  football.add(panels);
   scene.add(football);
   const indicator = new THREE.Mesh(new THREE.RingGeometry(0.9, 1.07, 48), new THREE.MeshBasicMaterial({ color: '#f3d471', side: THREE.DoubleSide }));
   indicator.rotation.x = -Math.PI / 2; indicator.position.y = 0.06; scene.add(indicator);

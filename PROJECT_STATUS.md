@@ -1,5 +1,14 @@
 # Adigun Game Bank — current project status
 
+## World Football match-ball candidate
+
+The twelve pentagonal ball panels now share one instanced draw, with
+the same placement and material. The 38 football tests and static build
+passed. Windows Chrome compared the base and candidate at 3840 × 2160,
+switched to the international fixture, kicked off and registered a shot.
+The candidate issued one instanced call for the twelve panels per draw,
+with no WebGL or page errors. This check verifies draw batching.
+
 ## World Football corner restart production release
 
 [PR #53](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/pull/53)
