@@ -16,6 +16,11 @@ clinic arrival without mouse or keyboard input or browser errors.
 
 ## Adigun City South Plaza
 
+The district map now draws the plaza paving, both planter footprints
+and the fountain. Its coordinates come from the same district data as
+the 3D scene. Chrome verified all four features in the map canvas after
+walking into the plaza. All 32 district tests and static build passed.
+
 South Plaza and the clinic now have a bidirectional shuttle across the
 avenue. The plaza has a boarding sign and the map shows the route.
 Chrome at 960 × 540 boarded both ways in free roam and verified both

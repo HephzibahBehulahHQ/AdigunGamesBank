@@ -1,4 +1,4 @@
-import { acceptDistrictContract, CONTRACTS, createDistrictRun, CROSSINGS, DISTRICT, districtCanSprint, districtDeliveryAction, districtShuttleClearance, districtShuttleRoutes, districtSurface, districtTarget, districtWalkingRoute, exploreDistrict, interactInDistrict, LANDMARKS, moveInDistrict, nearbyContracts, nearbyLandmark, NORTH_CROSSING, PARK_BEDS, PLAZA_FOUNTAIN, restoreDistrictContract, restoreDistrictRoam, SHUTTLE_ROUTES, SHUTTLE_STOPS, SPRINT_RESERVE } from './engine.js';
+import { acceptDistrictContract, CONTRACTS, createDistrictRun, CROSSINGS, DISTRICT, districtCanSprint, districtDeliveryAction, districtShuttleClearance, districtShuttleRoutes, districtSurface, districtTarget, districtWalkingRoute, exploreDistrict, interactInDistrict, LANDMARKS, moveInDistrict, nearbyContracts, nearbyLandmark, NORTH_CROSSING, PARK_BEDS, PLAZA_FOUNTAIN, PLAZA_PAVING, PLAZA_PLANTERS, restoreDistrictContract, restoreDistrictRoam, SHUTTLE_ROUTES, SHUTTLE_STOPS, SPRINT_RESERVE } from './engine.js';
 import { createDistrictScene } from './scene.js';
 
 const byId = id => document.getElementById(id);
@@ -530,6 +530,17 @@ function openMap() {
       ctx.fillStyle = block.park ? '#45664c' : '#829597';
       ctx.fillRect(x(block.x0), y(block.z0), (block.x1 - block.x0) * scale, (block.z1 - block.z0) * scale);
     }
+    ctx.fillStyle = '#696355';
+    const plaza = PLAZA_PAVING;
+    ctx.fillRect(x(plaza.x0), y(plaza.z0), (plaza.x1 - plaza.x0) * scale, (plaza.z1 - plaza.z0) * scale);
+    ctx.fillStyle = '#83ac78';
+    for (const bed of PLAZA_PLANTERS) {
+      ctx.fillRect(x(bed.x0), y(bed.z0), (bed.x1 - bed.x0) * scale, (bed.z1 - bed.z0) * scale);
+    }
+    ctx.fillStyle = '#8fc5cf';
+    ctx.beginPath();
+    ctx.arc(x(PLAZA_FOUNTAIN.x), y(PLAZA_FOUNTAIN.z), PLAZA_FOUNTAIN.radius * scale, 0, Math.PI * 2);
+    ctx.fill();
     ctx.fillStyle = '#83ac78';
     for (const bed of PARK_BEDS) {
       ctx.beginPath();
