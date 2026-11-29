@@ -12,6 +12,7 @@ const keys = new Set(['w', 'a', 's', 'd', 'q', 'e', 'shift', 'f', 'm']);
 const contractKey = 'adigun-city-contract';
 const routeSelect = byId('contract-select');
 const landmarks = [DEPOT, CLINIC, WORKSHOP, PARK];
+const headings = ['south', 'southeast', 'east', 'northeast', 'north', 'northwest', 'west', 'southwest'];
 const waypointSelect = byId('waypoint-select');
 waypointSelect.append(...landmarks.map(({ name }, index) => new Option(name, index)));
 let contract = 0;
@@ -67,11 +68,13 @@ function openMap() {
   const y = value => view.height / 2 + value * scale;
   const waypoint = run.waypoint;
   const destination = districtTarget(run) ?? waypoint;
+  const heading = headings[((Math.round(yaw / (Math.PI / 4)) % headings.length) + headings.length) % headings.length];
+  const positionSummary = `The cyan arrow marks your position and faces ${heading}.`;
   byId('waypoint-controls').hidden = run.mission !== 'roam';
   waypointSelect.value = waypoint ? String(landmarks.indexOf(waypoint)) : '';
   showText('map-summary', destination
-    ? `${destination.name} is ${Math.ceil(Math.hypot(run.x - destination.x, run.z - destination.z))} metres away. The cyan dot marks your position. The gold ring marks the ${run.mission === 'roam' ? 'waypoint' : 'delivery stop'}.`
-    : 'The cyan dot marks your position. There is no active delivery.');
+    ? `${destination.name} is ${Math.ceil(Math.hypot(run.x - destination.x, run.z - destination.z))} metres away. ${positionSummary} The gold ring marks the ${run.mission === 'roam' ? 'waypoint' : 'delivery stop'}.`
+    : `${positionSummary} There is no active delivery.`);
   if (ctx) {
     ctx.fillStyle = '#17242e';
     ctx.fillRect(0, 0, view.width, view.height);
@@ -110,9 +113,17 @@ function openMap() {
       ctx.stroke();
     }
     ctx.fillStyle = '#92f3f0';
+    ctx.save();
+    ctx.translate(x(run.x), y(run.z));
+    ctx.rotate(-yaw);
     ctx.beginPath();
-    ctx.arc(x(run.x), y(run.z), 4, 0, Math.PI * 2);
+    ctx.moveTo(0, 9);
+    ctx.lineTo(-5, -5);
+    ctx.lineTo(0, -3);
+    ctx.lineTo(5, -5);
+    ctx.closePath();
     ctx.fill();
+    ctx.restore();
   }
   map.showModal();
 }

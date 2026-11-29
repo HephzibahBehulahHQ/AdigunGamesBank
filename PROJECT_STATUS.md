@@ -15,6 +15,9 @@ closing the map, and returning to a contract. The portrait map was inspected.
 A selected waypoint also shows a gold pin in the street view. The park
 ground ring now sits above the raised path. A 960 × 540 Chrome scene
 fixture rendered the pin on and off with zero WebGL errors.
+The district map now shows heading with a cyan arrow and a compass
+direction in its text. Chrome at 320 × 568 verified that turning east
+updated the direction, and waypoint selection and movement still worked.
 
 ## Adigun City traffic signal checkpoint
 
