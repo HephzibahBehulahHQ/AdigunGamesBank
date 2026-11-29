@@ -4,6 +4,7 @@ const byId = id => document.getElementById(id);
 const canvas = byId('terrain');
 const ctx = canvas.getContext('2d');
 const helpers = ['aaron', 'hur'].map(byId);
+const readouts = ['aaron-demand', 'hur-demand'].map(byId);
 const advance = byId('advance');
 const help = byId('studio-help');
 const result = byId('result');
@@ -44,22 +45,11 @@ function draw() {
     ctx.fillRect(0, top, width, plateHeight);
   }
 
-  const span = Math.min(width * .37, 190);
-  const y = height * .73;
-  const demand = supportNeeded(state.turn);
-  helpers.forEach((_, side) => {
-    const x = width / 2 + (side === 0 ? -.75 : .75) * span;
-    ctx.fillStyle = support[side] ? '#f8d183' : '#f5e2c8';
-    ctx.textAlign = 'center';
-    ctx.font = '600 15px system-ui';
-    ctx.fillText(side === 0 ? 'Aaron' : 'Hur', x, y - 16);
-    ctx.fillText(`${state.moses[side]} / ${demand[side]}`, x, y + 22);
-    ctx.fillRect(x - 32, y, 8 * state.moses[side], 4);
-  });
 }
 
 function render() {
   const demand = supportNeeded(state.turn);
+  const available = state.moses.map((strength, side) => strength + (support[side] ? 3 : 0));
   byId('watch').textContent = `${Math.min(state.turn + 1, 12)}/12`;
   byId('lapses').textContent = `${state.lapses}/2`;
   helpers.forEach((button, side) => {
@@ -68,12 +58,13 @@ function render() {
     button.setAttribute('aria-pressed', String(support[side]));
     button.setAttribute('aria-label', `Brace with ${name}, energy ${state.helpers[side]}`);
     button.querySelector('b').textContent = state.helpers[side];
+    readouts[side].querySelector('b').textContent = `${available[side]}/${demand[side]}`;
+    readouts[side].classList.toggle('shortfall', available[side] < demand[side]);
   });
   advance.disabled = state.phase !== 'playing';
   byId('status').textContent = state.phase === 'playing'
-    ? `Watch ${state.turn + 1}. ${state.lapses} lapses. Aaron’s side has ${state.moses[0]}, needs ${demand[0]}. Hur’s side has ${state.moses[1]}, needs ${demand[1]}.`
+    ? `Watch ${state.turn + 1}. ${state.lapses} lapses. Aaron’s side has ${available[0]}, needs ${demand[0]}. Hur’s side has ${available[1]}, needs ${demand[1]}.`
     : `Run finished after ${state.turn} watches with ${state.lapses} lapses.`;
-  draw();
 }
 
 helpers.forEach((button, side) => button.addEventListener('click', () => {
@@ -97,3 +88,4 @@ result.addEventListener('close', () => {
 byId('help-open').addEventListener('click', () => help.showModal());
 addEventListener('resize', draw);
 render();
+draw();
