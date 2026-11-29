@@ -90,13 +90,19 @@ export function nearbyLandmark(run) {
   return LANDMARKS.find(({ x, z }) => Math.hypot(run.x - x, run.z - z) <= INTERACTION_DISTANCE);
 }
 
-const shuttleStops = [STATION, { x: 26, z: -54 }, { x: 67, z: -54 }, WORKSHOP];
+const northJunction = { x: 26, z: -54 };
+const eastJunction = { x: 67, z: -54 };
+const shuttleRoutes = [
+  [STATION, northJunction, eastJunction, WORKSHOP],
+  [STATION, CLINIC],
+  [WORKSHOP, eastJunction, northJunction, CLINIC]
+];
 
-export function districtShuttleRoute(run) {
+export function districtShuttleRoutes(run) {
   const stop = nearbyLandmark(run);
-  if (stop === STATION) return shuttleStops.slice(1);
-  if (stop === WORKSHOP) return shuttleStops.slice(0, -1).reverse();
-  return [];
+  return shuttleRoutes
+    .filter(route => route[0] === stop || route.at(-1) === stop)
+    .map(route => route[0] === stop ? route.slice(1) : route.slice(0, -1).reverse());
 }
 
 export function nearbyContract(run, unlocked) {

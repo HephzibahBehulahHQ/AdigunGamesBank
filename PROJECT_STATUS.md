@@ -2,6 +2,13 @@
 
 ## Adigun City free roam
 
+The district shuttle now also stops at the clinic. Riders can choose
+either of the other stops from North Station, the clinic or the workshop.
+The static build and all 19 district tests passed. Chrome at 390 × 844
+verified Station → Workshop → Station → Clinic → Workshop with standard
+and reduced motion, saved arrivals, and zero page scrolling. The title
+remains in development pending its production release checks.
+
 The shuttle camera now turns smoothly into the next street. Chrome at
 390 × 844 verified both legs and both motion modes after this change.
 

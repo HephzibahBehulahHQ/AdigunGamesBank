@@ -31,6 +31,11 @@ explicitly; do not silently follow a moving branch.
   **https://hephzibahbehulahhq.github.io/AdigunGamesBank/**. Inspect the actual
   branch and remote before writing. Preserve branch protections and unrelated
   work; no force pushes, new spending, changed audience or access-control changes.
+- Work on one game at a time. Finish the selected game, pass its release
+  checks, merge it into `main`, deploy it, and verify it in production before
+  starting or resuming another game. Merge and deploy independently releasable
+  changes to the selected game as they pass their checks. Switch games early
+  only at the owner's explicit direction.
 - Use scoped work branches for incomplete or failing work. Integrate into
   `main` only after applicable release checks pass. An authorized deployment
   does not need another permission request.

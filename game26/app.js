@@ -1,4 +1,4 @@
-import { acceptDistrictContract, CONTRACTS, createDistrictRun, CROSSINGS, DISTRICT, districtCanSprint, districtShuttleRoute, districtTarget, districtWalkingRoute, exploreDistrict, interactInDistrict, LANDMARKS, moveInDistrict, nearbyContract, nearbyLandmark, PARK_BEDS, restoreDistrictRoam } from './engine.js';
+import { acceptDistrictContract, CONTRACTS, createDistrictRun, CROSSINGS, DISTRICT, districtCanSprint, districtShuttleRoutes, districtTarget, districtWalkingRoute, exploreDistrict, interactInDistrict, LANDMARKS, moveInDistrict, nearbyContract, nearbyLandmark, PARK_BEDS, restoreDistrictRoam } from './engine.js';
 import { createDistrictScene } from './scene.js';
 
 const byId = id => document.getElementById(id);
@@ -102,7 +102,7 @@ function renderHud() {
     sprintButton.setAttribute('aria-pressed', String(sprint && !walkingOnly));
   }
   const localOffer = nearbyContract(run, unlocked) >= 0;
-  const localRide = districtShuttleRoute(run).length > 0;
+  const localRide = districtShuttleRoutes(run).length > 0;
   byId('interact').hidden = !delivery && !localOffer && !localRide;
   showText('interact', localRide ? 'Stop' : localOffer ? 'Contract' : 'Interact');
   if (!target) {
@@ -126,14 +126,19 @@ function showText(id, value) {
 function interact() {
   if (!scene || modalOpen() || ride) return;
   const local = nearbyContract(run, unlocked);
-  const destination = districtShuttleRoute(run).at(-1);
-  if (local >= 0 || destination) {
+  const routes = districtShuttleRoutes(run);
+  if (local >= 0 || routes.length) {
     pressed.clear();
     showText('offer-title', CONTRACTS[local]?.title ?? 'District shuttle');
     showText('offer-brief', CONTRACTS[local]?.instructions ?? 'Ride across the north district.');
     byId('offer-accept').hidden = local < 0;
-    byId('offer-ride').hidden = !destination;
-    if (destination) showText('offer-ride', `Ride to ${destination.name}`);
+    byId('offer-rides').replaceChildren(...routes.map(route => {
+      const button = document.createElement('button');
+      const destination = route.at(-1).name;
+      button.value = `ride:${destination}`;
+      button.textContent = `Ride to ${destination}`;
+      return button;
+    }));
     offer.returnValue = '';
     offer.showModal();
     return;
@@ -465,9 +470,9 @@ result.addEventListener('close', () => {
 offer.addEventListener('close', () => {
   const local = nearbyContract(run, unlocked);
   if (offer.returnValue === 'accept' && local >= 0) startContract(local);
-  if (offer.returnValue === 'ride') {
-    const route = districtShuttleRoute(run);
-    if (!route.length) return;
+  if (offer.returnValue.startsWith('ride:')) {
+    const route = districtShuttleRoutes(run).find(path => path.at(-1).name === offer.returnValue.slice(5));
+    if (!route) return;
     saveRoam();
     ride = route;
     run.riding = true;
