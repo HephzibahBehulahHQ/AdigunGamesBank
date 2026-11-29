@@ -52,6 +52,7 @@ let lastTrafficDraw = 0;
 let scene;
 let navigation;
 let ride;
+let arrivalPause = 0;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let savedRoam;
 let nextSave = 0;
@@ -233,7 +234,8 @@ function stepShuttle(seconds) {
   const instant = reducedMotion.matches;
   const elapsed = Math.min(seconds, .25);
   let distance = Infinity;
-  if (!instant) {
+  const wasMoving = ride.length > 0;
+  if (!instant && wasMoving) {
     const next = ride[0];
     const following = ride[1];
     const segmentLength = distanceBetween(run, next);
@@ -265,10 +267,14 @@ function stepShuttle(seconds) {
     ride.shift();
   }
   if (instant) yaw = heading;
-  ride = undefined;
-  run.riding = false;
   run.shuttleSpeed = 0;
   run.shuttleSteering = 0;
+  if (!instant) {
+    if (!wasMoving) arrivalPause -= elapsed;
+    if (arrivalPause > 0) return;
+  }
+  ride = undefined;
+  run.riding = false;
   byId('map-open').disabled = byId('help-open').disabled = false;
   document.querySelector('.controls').hidden = false;
   navigation = undefined;
@@ -651,6 +657,7 @@ offer.addEventListener('close', () => {
     if (!route) return;
     saveRoam();
     ride = route;
+    arrivalPause = .35;
     run.shuttleSpeed = 0;
     run.shuttleSteering = 0;
     run.riding = true;

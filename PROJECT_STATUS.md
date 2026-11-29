@@ -174,6 +174,11 @@ buffer size only for this setup. Sustained interactive 16K remains open.
 
 ## Adigun City free roam
 
+Normal-motion shuttle arrivals show 0 km/h for a brief stop before
+returning walking controls. Chrome verified the final zero reading and
+saved arrival. The reduced-motion circuit still arrives immediately.
+The build and all 21 district tests passed.
+
 The shuttle's three-spoke steering wheel turns with the current heading
 correction and recenters on straight roads. Chrome at 390 × 844 verified
 wheel rotation above .5 radians and return within .05 radians of center
