@@ -70,9 +70,15 @@ pause.addEventListener('click', () => {
   pause.setAttribute('aria-label', paused ? 'Resume ascent' : 'Pause ascent');
   pause.textContent = paused ? '▶' : 'Ⅱ';
 });
-byId('help-open').addEventListener('click', () => help.showModal());
-result.addEventListener('close', () => {
-  state = createCarry(state.crosswind || result.returnValue === 'crosswind');
+const routeSelect = byId('ascent-route');
+byId('help-open').addEventListener('click', () => {
+  routeSelect.options[1].disabled = progress.unlocked < 2;
+  routeSelect.value = state.crosswind ? 'crosswind' : 'standard';
+  help.returnValue = '';
+  help.showModal();
+});
+function resetAscent(crosswind) {
+  state = createCarry(crosswind);
   started = false;
   paused = false;
   pause.setAttribute('aria-pressed', 'false');
@@ -84,6 +90,12 @@ result.addEventListener('close', () => {
   start.textContent = state.crosswind ? 'Start crosswind ascent' : 'Start ascent';
   start.focus();
   draw();
+}
+result.addEventListener('close', () => {
+  resetAscent(state.crosswind || result.returnValue === 'crosswind');
+});
+help.addEventListener('close', () => {
+  if (help.returnValue === 'route') resetAscent(routeSelect.value === 'crosswind' && progress.unlocked >= 2);
 });
 start.textContent = state.crosswind ? 'Start crosswind ascent' : 'Start ascent';
 document.addEventListener('visibilitychange', () => { lastTime = undefined; });

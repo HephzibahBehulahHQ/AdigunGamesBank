@@ -28,7 +28,12 @@
     <p>Samson carries the city gate uphill in <a href="https://ebible.org/eng-web/JDG16.htm">Judges 16:1–3</a>. The trail and balance rules are original gameplay.</p>
     <p>Advance with Pace. When the gate leans, move Brace the opposite way. The ground slopes differently across the trail. Lower your pace to recover from fatigue. Both sliders respond to touch and arrow keys.</p>
     <p>The summit unlocks Crosswind Ascent. Gusts turn as you climb and still affect the gate while you stop to rest. The wind pill shows direction and the strength of the current gust.</p>
-    <form method="dialog"><button>Close</button></form>
+    <form method="dialog">
+      <label for="ascent-route">Ascent</label>
+      <select id="ascent-route"><option value="standard">Midnight Ascent</option><option value="crosswind" disabled>Crosswind Ascent</option></select>
+      <button value="route">Restart on selected ascent</button>
+      <button value="close">Close</button>
+    </form>
   </dialog>
   <dialog id="result" aria-labelledby="result-title">
     <h2 id="result-title"></h2>
