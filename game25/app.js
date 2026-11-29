@@ -3,6 +3,7 @@ import { campaign } from '../shared/progression.js';
 
 const byId = id => document.getElementById(id);
 const canvas = byId('terrain');
+const terrain = byId('terrain-3d');
 const ctx = canvas.getContext('2d');
 const helpers = ['aaron', 'hur'].map(byId);
 const readouts = ['aaron-demand', 'hur-demand'].map(byId);
@@ -16,6 +17,7 @@ plate.addEventListener('load', draw);
 plate.src = new URL('./rephidim.jpg', import.meta.url);
 let state = createWatch(Math.min(progress.unlocked, STAGES.length) - 1);
 const support = [false, false];
+let scene;
 
 function draw() {
   if (!ctx) return;
@@ -51,6 +53,7 @@ function draw() {
 }
 
 function render() {
+  scene?.setWatch(Math.min(1, state.turn / WATCHES));
   const demand = supportNeeded(state.turn, state.stage);
   const available = state.moses.map((strength, side) => strength + (support[side] ? 3 : 0));
   byId('watch').textContent = `${Math.min(state.turn + 1, WATCHES)}/${WATCHES}`;
@@ -114,3 +117,18 @@ help.addEventListener('close', () => {
 addEventListener('resize', draw);
 render();
 draw();
+if (window.WebGL2RenderingContext) {
+  import('./scene.js').then(({ createRephidimScene }) => {
+    terrain.hidden = false;
+    scene = createRephidimScene(terrain);
+    scene.setWatch(Math.min(1, state.turn / WATCHES));
+    canvas.hidden = true;
+  }).catch(() => { terrain.hidden = true; });
+  terrain.addEventListener('stage-lost', () => {
+    scene?.dispose();
+    scene = undefined;
+    terrain.hidden = true;
+    canvas.hidden = false;
+    draw();
+  });
+}
