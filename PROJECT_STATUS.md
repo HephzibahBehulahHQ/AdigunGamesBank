@@ -54,6 +54,16 @@ and the static build passed.
 
 ## Adigun City avenue paint
 
+On 13ca5bb, Chrome on Intel Arc 140T / ANGLE D3D11 rendered the central
+crossing at 15,360 × 8,640. Four 8-second fixed-view dusk runs with
+traffic active compared the boxed and flat versions and measured GPU
+medians of 111.6, 98.1, 122.5 and 110.3 ms. A separate pair with all
+traffic and pedestrians held fixed measured 789 → 786 render calls
+and 383,341 → 382,335 triangles. GPU median/p95 was 109.9/126.1 ms
+with boxes and 106.3/132.2 ms with planes. No WebGL errors or context
+loss occurred. The geometry is cheaper to submit. A consistent frame
+time gain and sustained 16K presentation remain unverified.
+
 Avenue lane paint and zebra stripes now use flat instanced geometry
 that receives shadows without entering the shadow-caster pass. Chrome
 WebGL2 at 960 × 540 verified the crossing in daylight and dusk. The dusk
