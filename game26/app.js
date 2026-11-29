@@ -144,12 +144,18 @@ function streetCue(target) {
   return navigation;
 }
 
+function packingWarning() {
+  return run.mission === 'deliver' && run.cargoStress >= run.route.cargoSprintLimit * .75;
+}
+
 function renderHud() {
   const delivering = run.mission === 'deliver';
   const delivery = districtTarget(run);
   const target = delivery ?? run.waypoint;
   byId('bearing').hidden = byId('distance').hidden = !target;
   byId('clock').hidden = !delivering;
+  const packingLow = packingWarning();
+  byId('stamina').classList.toggle('packing-low', packingLow);
   byId('stamina').hidden = !delivering || !(run.route.endurance || run.route.cargoSprintLimit);
   if (delivering && run.route.endurance) {
     const percent = Math.round(run.stamina / SPRINT_RESERVE * 100);
@@ -157,7 +163,7 @@ function renderHud() {
     byId('stamina').setAttribute('aria-label', `Stamina ${percent}%`);
   } else if (delivering && run.route.cargoSprintLimit) {
     const percent = Math.ceil(100 * (1 - run.cargoStress / run.route.cargoSprintLimit));
-    showText('stamina', `◈ ${percent}%`);
+    showText('stamina', `${packingLow ? '⚠' : '◈'} ${percent}%`);
     byId('stamina').setAttribute('aria-label', `Packing integrity ${percent}%`);
   }
   const walkingOnly = !districtCanSprint(run);
@@ -364,7 +370,7 @@ function playDeliveryCue(action) {
   try {
     deliveryAudio ??= new AudioContext();
     const context = deliveryAudio;
-    const cues = { 'Pick up': [330], 'Check in': [330, 440], Deliver: [440, 554, 659] };
+    const cues = { 'Pick up': [330], 'Check in': [330, 440], Deliver: [440, 554, 659], 'Packing low': [311, 208] };
     const play = () => {
       if (!deliverySound) return;
       for (const [index, frequency] of cues[action].entries()) {
@@ -771,6 +777,7 @@ function frame(time) {
     yaw -= turn * Math.min(elapsed, .25) * 1.6;
     pitch = clampPitch(pitch + tilt * Math.min(elapsed, .25) * 1.4);
     const previousStop = run.stop;
+    const packingWasLow = packingWarning();
     const wasInspecting = Boolean(run.inspection);
     const previousX = run.x, previousZ = run.z;
     moveInDistrict(run, {
@@ -779,6 +786,11 @@ function frame(time) {
       sprint: sprint || pressed.has('shift') || pad?.buttons[10]?.pressed
     }, elapsed);
     updateFootsteps(Math.hypot(run.x - previousX, run.z - previousZ), elapsed);
+    if (!packingWasLow && packingWarning()) {
+      showText('delivery-announcement', 'Packing integrity is low. Walk to protect the porcelain.');
+      playDeliveryCue('Packing low');
+      saveProgress();
+    }
     if (run.stop > previousStop) {
       playDeliveryCue('Check in');
       showText('delivery-announcement', `Inspection complete. Next stop: ${districtTarget(run).name}.`);

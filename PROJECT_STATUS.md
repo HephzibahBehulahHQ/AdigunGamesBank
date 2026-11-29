@@ -62,6 +62,12 @@ clinic arrival without mouse or keyboard input or browser errors.
 
 ## Adigun City South Plaza
 
+Porcelain Courier signals low packing integrity at 25% with an amber
+warning icon, live announcement and a descending audio cue. Chrome
+verified the threshold announcement, HUD warning and saved warning
+state after reload. Audio playback was not independently verified.
+All 34 district tests and static build passed.
+
 Porcelain Courier is the twelfth contract. The run uses the passage to
 the arcade and finishes at West Depot. Sprinting wears the packing and
 can end the delivery. The four-pill HUD shows packing integrity and the
