@@ -2,6 +2,12 @@
 
 ## Adigun City free roam
 
+Daylight and dusk now use an elevation-based sky gradient with a warm
+glow aligned to the scene light. The rendered ground extends beyond the
+walkable district into the fog. Chrome at 320 × 568 switched lighting
+both ways by touch without WebGL errors or page scroll. Both frames
+were inspected.
+
 The park paths now use a staggered stone paving texture with individual
 joints and color variation. A 960 × 540 Chrome frame was inspected at
 street level. Park Service finished in 27.7 seconds without page errors.

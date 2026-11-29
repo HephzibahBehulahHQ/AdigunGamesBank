@@ -159,7 +159,7 @@ function asphaltMap() {
   const texture = new THREE.CanvasTexture(sample);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
-  texture.repeat.set(62, 56);
+  texture.repeat.set(124, 158);
   texture.anisotropy = 4;
   return texture;
 }
@@ -482,14 +482,51 @@ function addPark(scene, block) {
   }
 }
 
+function districtSky(scene, sun) {
+  const uniforms = {
+    horizon: { value: scene.fog.color },
+    zenith: { value: new THREE.Color('#447caf') },
+    glow: { value: new THREE.Color('#ffdfad') },
+    lightDirection: { value: sun.position.clone().normalize() }
+  };
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(560, 32, 16), new THREE.ShaderMaterial({
+    uniforms, side: THREE.BackSide, depthWrite: false, toneMapped: false,
+    vertexShader: `
+      varying vec3 direction;
+      void main() {
+        direction = position;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      varying vec3 direction;
+      uniform vec3 horizon, zenith, glow, lightDirection;
+      void main() {
+        vec3 ray = normalize(direction);
+        float elevation = smoothstep(0.0, 0.78, ray.y);
+        float facingLight = max(0.0, dot(ray, lightDirection));
+        float haze = pow(facingLight, 10.0) * smoothstep(0.0, 0.09, ray.y);
+        vec3 color = mix(horizon, zenith, elevation);
+        color = mix(color, glow, haze * 0.54);
+        gl_FragColor = vec4(color, 1.0);
+        #include <colorspace_fragment>
+      }
+    `
+  }));
+  sky.renderOrder = 1;
+  scene.add(sky);
+  return { sky, uniforms };
+}
+
 export function createDistrictScene(canvas) {
   const stage = createStage({ canvas, position: [0, 1.66, 0], target: [0, 1.4, 1] });
   const { camera, scene } = stage;
   scene.background = new THREE.Color('#91aebd');
   scene.fog = new THREE.Fog('#91aebd', 72, 200);
+  const { sky, uniforms: skyColors } = districtSky(scene, stage.light);
   const asphalt = asphaltMap();
   const masonry = masonryTexture();
-  const ground = box(scene, [240, .35, 170], [0, -.185, 0], '#b4b9b7', { map: asphalt, roughness: .98 });
+  const ground = box(scene, [480, .35, 480], [0, -.185, 0], '#b4b9b7', { map: asphalt, roughness: .98 });
   ground.receiveShadow = true;
   DISTRICT.blocks.forEach((block, index) => {
     if (block.park) {
@@ -589,6 +626,9 @@ export function createDistrictScene(canvas) {
     sun.color.set(dusk ? '#ffc09b' : '#fff4df');
     sun.intensity = dusk ? 1.15 : 3.2;
     sun.position.set(...(dusk ? [-27, 13, 20] : [-14, 32, 16]));
+    skyColors.zenith.value.set(dusk ? '#272b57' : '#447caf');
+    skyColors.glow.value.set(dusk ? '#e49c78' : '#ffdfad');
+    skyColors.lightDirection.value.copy(sun.position).normalize();
     for (const { headlamp, headlight } of cars) {
       headlamp.emissiveIntensity = dusk ? 2.2 : 0;
       headlight.visible = dusk;
@@ -622,6 +662,7 @@ export function createDistrictScene(canvas) {
     run.pedestrians.forEach((person, index) => walkers[index].pose(person, reducedMotion.matches));
     const groundHeight = avenueWalkingHeight(run.x, run.z);
     camera.position.set(run.x, groundHeight + 1.66, run.z);
+    sky.position.copy(camera.position);
     camera.lookAt(run.x + Math.sin(yaw), groundHeight + 1.58, run.z + Math.cos(yaw));
     fitStudioCamera(camera, canvas, { verticalFov: 61, minimumAspect: .85 });
     stage.render();
