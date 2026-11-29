@@ -312,13 +312,17 @@ export function acceptDistrictContract(run, contract) {
 
 function walkable(x, z, radius = RADIUS) {
   if (Math.abs(x) > DISTRICT.halfWidth - radius || Math.abs(z) > DISTRICT.halfLength - radius) return false;
-  if (PARK_BEDS.some(bed => Math.hypot(x - bed.x, z - bed.z) < bed.radius + radius)) return false;
-  if (Math.hypot(x - PLAZA_FOUNTAIN.x, z - PLAZA_FOUNTAIN.z) < PLAZA_FOUNTAIN.radius + radius) return false;
-  return !districtSolids.some(block => {
+  for (const bed of PARK_BEDS) {
+    if ((x - bed.x) ** 2 + (z - bed.z) ** 2 < (bed.radius + radius) ** 2) return false;
+  }
+  if ((x - PLAZA_FOUNTAIN.x) ** 2 + (z - PLAZA_FOUNTAIN.z) ** 2 < (PLAZA_FOUNTAIN.radius + radius) ** 2) return false;
+  const radiusSquared = radius * radius;
+  for (const block of districtSolids) {
     const dx = Math.max(block.x0 - x, x - block.x1, 0);
     const dz = Math.max(block.z0 - z, z - block.z1, 0);
-    return Math.hypot(dx, dz) < radius;
-  });
+    if (dx * dx + dz * dz < radiusSquared) return false;
+  }
+  return true;
 }
 
 export function districtShuttleExit(run, yaw) {

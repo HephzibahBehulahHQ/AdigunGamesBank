@@ -2,6 +2,14 @@
 
 ## Adigun City walking navigation
 
+Static collision now compares squared distances during simulation and
+camera checks. A Node benchmark ran 16,200 movement and camera samples
+from nine landmarks with identical final simulation state to 9ca3e62.
+Paired warm timings were 165–173 ms before and 68–71 ms after. All 46
+district tests and the static build passed. Chrome completed the seeded
+survey at 15,360 × 8,640 in 15.7 seconds, confirming inspection and handoff
+crate placement. Sustained frame delivery remains unverified.
+
 A bounded half-metre grid caches static collision checks for walking
 route searches. Compared all 72 directed landmark pairs against
 adf9431 with identical paths. In Node, two warm passes of 720 searches
