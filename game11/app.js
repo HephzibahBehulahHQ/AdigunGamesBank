@@ -6,10 +6,17 @@ import { buildFootballScene } from './scene.js';
 const $ = id => document.getElementById(id);
 const canvas = $('pitch'), held = new Set();
 const saves = { club: campaign('football'), international: campaign('football-international') };
-let save = saves.club;
-let match = createMatch(save.unlocked), queued = {}, touchSprint = false, lastTime = null, lastUI = -1, lastTactical = -1, lastEvent = -1, lastRoster = -1, recorded = false;
+const initialRoute = new URL(location.href);
+const requested16K = initialRoute.searchParams.get('render') === '16k';
+const competition = initialRoute.searchParams.get('fixture') === 'international' ? 'international' : 'club';
+let save = saves[competition];
+const requestedLevel = Number(initialRoute.searchParams.get('level'));
+const initialLevel = Number.isInteger(requestedLevel) && requestedLevel >= 1 && requestedLevel <= save.unlocked ? requestedLevel : save.unlocked;
+let match = createMatch(initialLevel, competition), queued = {}, touchSprint = false, lastTime = null, lastUI = -1, lastTactical = -1, lastEvent = -1, lastRoster = -1, recorded = false;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const stage = createStage({canvas,qualitySelect:$('quality'),status:$('render-status'),position:[0,58,65],target:[0,0,0]});
+const stage = createStage({canvas,qualitySelect:$('quality'),status:$('render-status'),position:[0,58,65],target:[0,0,0],start16K:requested16K});
+const renderMode = $('render-mode');
+renderMode.textContent = requested16K ? 'Return to standard rendering' : 'Try native 16K';
 const visual = buildFootballScene(stage), raycaster = new THREE.Raycaster();
 const activePhases = ['live','goal','restart'];
 const actionButtons = ['pass','shoot','switch','tackle','sprint','up','down','left','right'];
@@ -100,6 +107,7 @@ function updateUI(force = false) {
   $('football-ball-controls').hidden=!playing;
   $('load-level').disabled=playing;$('level').disabled=playing;
   $('competition').disabled=playing||paused;
+  renderMode.disabled=playing||paused;
   actionButtons.forEach(id=>$(id).disabled=match.phase!=='live');
   if(match.restartKick) {
     ['switch','tackle','sprint','up','down','left','right'].forEach(id=>$(id).disabled=true);
@@ -142,6 +150,15 @@ $('competition').addEventListener('change',event=>{
   const competition = event.target.value === 'international' ? 'international' : 'club';
   save = saves[competition];
   reset(save.unlocked, competition);
+});
+renderMode.addEventListener('click', () => {
+  if (renderMode.disabled) return;
+  const url = new URL(location.href);
+  if (requested16K) url.searchParams.delete('render');
+  else url.searchParams.set('render', '16k');
+  url.searchParams.set('fixture', match.config.competition);
+  url.searchParams.set('level', match.config.level);
+  location.replace(url);
 });
 $('load-level').addEventListener('click',()=>{
   const level=Number($('level').value);

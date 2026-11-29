@@ -55,6 +55,13 @@ some distant line segments still subject to downsampling at preview size.
 Each sample included the simulation step, scene update, render and
 synchronous center-pixel readback. The first took 241.7 ms, the
 second took 64.2 ms, and the remaining 16 took 46.4–52.4 ms.
-These are diagnostic samples on one setup. The normal Graphics menu,
-sustained gameplay performance and native 16K production qualification
-remain open.
+These are diagnostic samples on one setup.
+
+The development Graphics menu now offers **Try native 16K** between
+matches. It reloads the current fixture and level, allocates the 16K
+canvas before creating the context and labels 16K only when the exact
+buffer is present. On the same Chrome and Intel Arc 140T setup, the normal
+menu entered 15,360 × 8,640, preserved the international fixture and
+retained the exact buffer after kickoff. Returning to standard rendering
+allowed the 3,840 × 2,160 option again. Sustained gameplay performance
+and native 16K production qualification remain open.
