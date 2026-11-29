@@ -224,4 +224,8 @@ function frame(time) {
   updateUI(before!==match.phase);paintPitch();requestAnimationFrame(frame);
 }
 brief();updateUI(true);visual.update(match,0,reducedMotion.matches);paintPitch();requestAnimationFrame(frame);
-window.addEventListener('pagehide',event=>{if(!event.persisted)stage.dispose();});
+window.addEventListener('pagehide',event=>{
+  if(event.persisted)return;
+  visual.dispose();
+  stage.dispose();
+});

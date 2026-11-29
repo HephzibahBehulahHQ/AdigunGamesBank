@@ -45,6 +45,34 @@ function tailoredFabric(profile, depth) {
   return geometry;
 }
 
+function createJerseyNumberMap(number, background) {
+  if (typeof document === 'undefined') return null;
+  const image = document.createElement('canvas');
+  image.width = 512;
+  image.height = 256;
+  const ink = image.getContext('2d');
+  if (!ink) return null;
+  const color = new THREE.Color(background);
+  const markings = color.r * .2126 + color.g * .7152 + color.b * .0722 > .27 ? '#172136' : '#fffaf0';
+  ink.fillStyle = background;
+  ink.fillRect(0, 0, image.width, image.height);
+  ink.fillStyle = markings;
+  ink.textAlign = 'center';
+  ink.textBaseline = 'middle';
+  ink.font = '800 112px sans-serif';
+  ink.save();
+  ink.translate(256, 117);
+  ink.scale(.64, 1);
+  ink.fillText(String(number), 0, 0, 115);
+  ink.restore();
+  ink.font = '700 38px sans-serif';
+  ink.fillText(String(number), 24, 94);
+  const texture = new THREE.CanvasTexture(image);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 4;
+  return texture;
+}
+
 function buildTurf(scene) {
   const stripes = 21;
   const geometry = new THREE.PlaneGeometry(FIELD.length, FIELD.width, stripes, 1).toNonIndexed();
@@ -118,6 +146,10 @@ export function buildFootballScene(stage) {
     collar: new THREE.TorusGeometry(.082, .01, 8, 24).rotateX(Math.PI / 2),
     boot: new THREE.SphereGeometry(1, 24, 16).scale(.066, LEG.bootHeight, LEG.bootLength)
   };
+  const shirtUV = kitGeometry.shirt.getAttribute('uv');
+  const shirtPosition = kitGeometry.shirt.getAttribute('position');
+  for (let index = 0; index < shirtUV.count; index++) shirtUV.setY(index, (shirtPosition.getY(index) - .91) / .61);
+  const jerseyMaps = new Map();
   scene.background = new THREE.Color('#8fa6b3');
   scene.fog = new THREE.Fog('#8fa6b3', 150, 290);
   box(scene, [134, 0.4, 96], [0, -0.24, 0], '#31573a').castShadow = false;
@@ -177,6 +209,10 @@ export function buildFootballScene(stage) {
   const playerRoots = [...models.values()].map(model => model.root);
   return {
     playerRoots,
+    dispose() {
+      for (const texture of jerseyMaps.values()) texture?.dispose();
+      jerseyMaps.clear();
+    },
     update(state, dt, reducedMotion = false) {
       const shirts = state.config.competition === 'international' ? ['#f2eee2', '#96283f'] : ['#2563EB', '#ef7022'];
       for (const model of models.values()) model.root.visible = false;
@@ -188,7 +224,17 @@ export function buildFootballScene(stage) {
         }
         const m = models.get(p.id), speed = Math.hypot(p.vx, p.vy);
         m.root.visible = true;
-        m.kit.color.set(p.keeper ? (p.team === 0 ? '#D4AF37' : '#22D3EE') : shirts[p.team]);
+        const shirtColor = p.keeper ? (p.team === 0 ? '#D4AF37' : '#22D3EE') : shirts[p.team];
+        if (m.shirtColor !== shirtColor) {
+          const jersey = `${shirtColor}/${p.number}`;
+          if (!jerseyMaps.has(jersey)) jerseyMaps.set(jersey, createJerseyNumberMap(p.number, shirtColor));
+          const map = jerseyMaps.get(jersey);
+          m.shirt.map = map;
+          m.shirt.color.set(map ? '#ffffff' : shirtColor);
+          m.shirt.needsUpdate = true;
+          m.kit.color.set(shirtColor);
+          m.shirtColor = shirtColor;
+        }
         const moving = state.phase === 'live' ? Math.min(1, speed / 4.8) * (reducedMotion ? .6 : 1) : 0;
         const stride = Math.sin(p.running * 3.1);
         const kick = state.phase === 'live' ? Math.min(1, p.kickTime / KICK_POSE_SECONDS) : 0;
@@ -291,7 +337,8 @@ function makePlayer(face, kitGeometry, team, number, keeper = number === 1) {
   const skin = material(['#70472f','#9f7150','#bd8b69','#60402d','#d7b090','#815739'][(number+team*3)%6],{roughness:0.92,metalness:0});
   const boot = material('#172024',{roughness:0.65,metalness:0});
   const mesh = (parent,geometry,mat,position) => { const m=new THREE.Mesh(geometry,mat);m.position.set(...position);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m; };
-  mesh(root,kitGeometry.shirt,kit,[0,0,0]).name = 'tailored-shirt';
+  const shirt = kit.clone();
+  mesh(root,kitGeometry.shirt,shirt,[0,0,0]).name = 'tailored-shirt';
   mesh(root,kitGeometry.waist,shorts,[0,0,0]);
   mesh(root,kitGeometry.collar,shorts,[0,1.514,0]);
   mesh(root,new THREE.CylinderGeometry(0.073,0.085,0.16,10),skin,[0,1.54,0]);
@@ -325,7 +372,7 @@ function makePlayer(face, kitGeometry, team, number, keeper = number === 1) {
     mesh(elbow,kitGeometry.forearm,skin,[0,0,0]).name = 'forearm';
     mesh(elbow,kitGeometry.hand,skin,[0,-.278,.006]);
   }
-  return { root,kit,leftHip:hips[0],rightHip:hips[1],leftKnee:knees[0],rightKnee:knees[1],
+  return { root,kit,shirt,leftHip:hips[0],rightHip:hips[1],leftKnee:knees[0],rightKnee:knees[1],
     leftArm:arms[0],rightArm:arms[1],leftElbow:elbows[0],rightElbow:elbows[1] };
 }
 
