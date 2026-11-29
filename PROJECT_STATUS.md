@@ -35,6 +35,12 @@ dialog, screen-reader play or production deployment.
 
 ## Adigun City West Warehouse
 
+The northern east-west road now carries a car on a lane outside the
+shuttle path. It yields locally and ignores pedestrian calls on the
+avenue. The road edge markings enclose both paths. Chrome completed
+Warehouse Inventory on foot in 26.3 seconds by leaving the loading
+apron before heading east. The build and all 25 district tests passed.
+
 Loaded pallets now flank the warehouse loading apron. Their visible
 footprints match walking and route-planning collision. The center pickup
 approach remains open. Chrome captured the apron in daylight and dusk

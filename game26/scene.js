@@ -610,11 +610,12 @@ function addNorthStreetMarkings(scene) {
       sections.add(key);
       const length = Math.hypot(to.x - from.x, to.z - from.z);
       const yaw = Math.atan2(to.x - from.x, to.z - from.z);
+      const roadHalfWidth = to.z === from.z ? 3.9 : 2.2;
       for (let distance = 3; distance < length - 2; distance += 4.5) {
         const fraction = distance / length;
         const x = from.x + fraction * (to.x - from.x);
         const z = from.z + fraction * (to.z - from.z);
-        for (const edge of [-2.2, 2.2]) {
+        for (const edge of [-roadHalfWidth, roadHalfWidth]) {
           markings.push({ x: x + Math.cos(yaw) * edge, z: z - Math.sin(yaw) * edge, yaw });
         }
       }
@@ -927,7 +928,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   const waypointPin = new THREE.Mesh(new THREE.OctahedronGeometry(.42),
     new THREE.MeshBasicMaterial({ color: '#ffe7a0' }));
   scene.add(waypointPin);
-  const cars = ['#8b333d', '#344a6d', '#b6b8af', '#456658'].map(color => avenueCar(scene, color));
+  const cars = ['#8b333d', '#344a6d', '#b6b8af', '#456658', '#66645b'].map(color => avenueCar(scene, color));
   const walkers = makePedestrians(scene);
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const ambient = scene.children.find(object => object.isHemisphereLight);

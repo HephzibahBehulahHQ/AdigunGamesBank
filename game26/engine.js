@@ -113,7 +113,8 @@ export function createDistrictRun(contract = 0) {
       { x: -58, z: -4.2, direction: 1, speed: 8 },
       { x: 13, z: -4.2, direction: 1, speed: 8 },
       { x: 57, z: 4.2, direction: -1, speed: 8 },
-      { x: -13, z: 4.2, direction: -1, speed: 8 }
+      { x: -13, z: 4.2, direction: -1, speed: 8 },
+      { x: -29, z: -51.1, direction: 1, speed: 8 }
     ].map(car => ({ ...car, braking: false, wheelAngle: 0 }))
   };
 }
@@ -285,10 +286,10 @@ function stepTraffic(run, seconds) {
     const yielding = people.some(person => {
       const ahead = (person.x - car.x) * car.direction;
       return Math.abs(car.z - person.z) < CAR.halfWidth + RADIUS && ahead > 0 && ahead < LOOKAHEAD;
-    }) || priorityCrossings.some(x => {
+    }) || (Math.abs(car.z) < AVENUE_WALK.roadEdge && priorityCrossings.some(x => {
       const ahead = (x - car.x) * car.direction;
       return ahead > CAR.halfLength + AVENUE_WALK.rampHalfWidth && ahead < 10;
-    });
+    }));
     car.braking = yielding || following;
   }
   for (const car of run.traffic) {
