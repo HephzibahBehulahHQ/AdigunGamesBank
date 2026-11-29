@@ -70,10 +70,12 @@ function repeatMasonry(geometry, width, height, depth) {
   }
 }
 
+const blockHeight = index => 8 + index % 3 * 3;
+
 function buildBlock(scene, block, index, masonry, glass, occupiedGlass) {
   const width = block.x1 - block.x0, depth = block.z1 - block.z0;
   const x = (block.x0 + block.x1) / 2, z = (block.z0 + block.z1) / 2;
-  const height = 8 + index % 3 * 3;
+  const height = blockHeight(index);
   const shell = box(scene, [width, height, depth], [x, height / 2, z],
     ['#b9a68f', '#87989c', '#a08774'][index % 3], { roughness: .88, map: masonry });
   repeatMasonry(shell.geometry, width, height, depth);
@@ -123,6 +125,60 @@ function buildBlock(scene, block, index, masonry, glass, occupiedGlass) {
     }
   }
   scene.add(windows, occupied, frames);
+}
+
+function addRooftopEquipment(scene) {
+  const roofs = DISTRICT.blocks.flatMap((block, index) => block.park || block.station || block.warehouse ? [] : [{
+    x: (block.x0 + block.x1) / 2,
+    y: blockHeight(index) + .28,
+    z: (block.z0 + block.z1) / 2,
+    width: block.x1 - block.x0,
+    depth: block.z1 - block.z0
+  }]);
+  const units = new THREE.InstancedMesh(new THREE.BoxGeometry(2.1, .82, 1.34),
+    material('#8a938e', { roughness: .69, metalness: .38 }), roofs.length * 2);
+  const vents = new THREE.InstancedMesh(new THREE.CylinderGeometry(.34, .34, .075, 16),
+    material('#373f41', { roughness: .65, metalness: .48 }), roofs.length * 4);
+  const racks = new THREE.InstancedMesh(new THREE.BoxGeometry(1.72, .11, 1.18),
+    material('#293c4e', { roughness: .34, metalness: .58 }), roofs.length * 3);
+  const parapets = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1),
+    material('#77786d', { roughness: .89 }), roofs.length * 4);
+  const transform = new THREE.Object3D();
+  roofs.forEach(({ x, y, z, width, depth }, index) => {
+    for (let unit = 0; unit < 2; unit++) {
+      const centerX = x + unit * 2.5 - 1.25;
+      transform.position.set(centerX, y + .41, z + 1.55);
+      transform.updateMatrix();
+      units.setMatrixAt(index * 2 + unit, transform.matrix);
+      for (let fan = 0; fan < 2; fan++) {
+        transform.position.set(centerX + fan * .86 - .43, y + .84, z + 1.55);
+        transform.updateMatrix();
+        vents.setMatrixAt(index * 4 + unit * 2 + fan, transform.matrix);
+      }
+    }
+    transform.rotation.x = -.22;
+    for (let panel = 0; panel < 3; panel++) {
+      transform.position.set(x + (panel - 1) * 1.83, y + .22, z - 2.2);
+      transform.updateMatrix();
+      racks.setMatrixAt(index * 3 + panel, transform.matrix);
+    }
+    transform.rotation.x = 0;
+    for (const [edge, side] of [-1, 1].entries()) {
+      transform.scale.set(width, .45, .26);
+      transform.position.set(x, y + .225, z + side * (depth / 2 - .13));
+      transform.updateMatrix();
+      parapets.setMatrixAt(index * 4 + edge, transform.matrix);
+      transform.scale.set(.26, .45, depth - .52);
+      transform.position.set(x + side * (width / 2 - .13), y + .225, z);
+      transform.updateMatrix();
+      parapets.setMatrixAt(index * 4 + edge + 2, transform.matrix);
+    }
+    transform.scale.setScalar(1);
+  });
+  for (const batch of [units, vents, racks, parapets]) {
+    batch.castShadow = batch.receiveShadow = true;
+    scene.add(batch);
+  }
 }
 
 function crossingSignMap() {
@@ -1074,6 +1130,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     pavement.receiveShadow = true;
     buildBlock(scene, block, index, masonry, glass, occupiedGlass);
   });
+  addRooftopEquipment(scene);
   const { x: arcadeX, z: arcadeZ } = ARCADE;
   box(scene, [31.4, .08, 7], [arcadeX, -.015, arcadeZ], '#8c8679', { roughness: .96 });
   const arcadeLights = [];

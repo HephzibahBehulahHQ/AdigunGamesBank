@@ -1,5 +1,12 @@
 # Adigun Game Bank — current project status
 
+## Adigun City roof detail
+
+Standard district roofs now have parapets, ventilation units and angled
+solar panels in four instanced batches. Chrome rendered and inspected
+them from a fixed elevated test camera. All 40 district tests and the
+static build passed. Native 16K performance for this detail is unmeasured.
+
 ## Adigun City native 16K render queue
 
 GPU readiness is now checked before preparing lights, geometry and
