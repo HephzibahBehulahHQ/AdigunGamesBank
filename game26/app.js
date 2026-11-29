@@ -1,4 +1,4 @@
-import { acceptDistrictContract, advanceClinicDrive, confirmWorkshopStage, CLINIC_DRIVE, CONTRACTS, createDistrictRun, CROSSINGS, DISTRICT, districtCanSprint, districtDeliveryAction, districtDrivingTarget, districtShuttleClearance, districtShuttleRoutes, districtShuttleExit, districtSurface, districtTarget, districtWalkingRoute, driveDistrictVehicle, exploreDistrict, inWorkshopBay, interactInDistrict, LANDMARKS, moveInDistrict, nearbyContracts, nearbyLandmark, NORTH_CROSSING, PARK_BEDS, PLAZA_BORDER_BEDS, PLAZA_FOUNTAIN, PLAZA_PASSAGE, PLAZA_PAVING, PLAZA_PLANTERS, restoreDistrictContract, restoreDistrictRoam, restoreWorkshopPanel, SHUTTLE_ROUTES, SHUTTLE_STOPS, SOUTH_PLAZA, SPRINT_RESERVE, toggleWorkshopCircuit, validParkedShuttle, WORKSHOP, WORKSHOP_BAY, WORKSHOP_SERVICE_POINT, WORKSHOP_CIRCUITS, WORKSHOP_LIMIT, workshopLoad } from './engine.js';
+import { acceptDistrictContract, advanceClinicDrive, confirmWorkshopStage, CLINIC_DRIVE, CONTRACTS, createDistrictRun, CROSSINGS, DISTRICT, districtCanSprint, districtDeliveryAction, districtDrivingTarget, districtShuttleClearance, districtShuttleRoutes, districtShuttleExit, districtSurface, districtTarget, districtWalkingRoute, driveDistrictVehicle, exploreDistrict, inWorkshopBay, interactInDistrict, LANDMARKS, moveInDistrict, nearbyContracts, nearbyLandmark, NORTH_CROSSING, OVERLOOK_PAVING, PARK_BEDS, PLAZA_BORDER_BEDS, PLAZA_FOUNTAIN, PLAZA_PASSAGE, PLAZA_PAVING, PLAZA_PLANTERS, restoreDistrictContract, restoreDistrictRoam, restoreWorkshopPanel, SHUTTLE_ROUTES, SHUTTLE_STOPS, SOUTH_PLAZA, SPRINT_RESERVE, toggleWorkshopCircuit, validParkedShuttle, WORKSHOP, WORKSHOP_BAY, WORKSHOP_SERVICE_POINT, WORKSHOP_CIRCUITS, WORKSHOP_LIMIT, workshopLoad } from './engine.js';
 import { createDistrictScene } from './scene.js';
 
 const byId = id => document.getElementById(id);
@@ -738,7 +738,7 @@ function openMap() {
       ctx.fillRect(x(block.x0), y(block.z0), (block.x1 - block.x0) * scale, (block.z1 - block.z0) * scale);
     }
     ctx.fillStyle = '#696355';
-    for (const area of [PLAZA_PAVING, PLAZA_PASSAGE]) {
+    for (const area of [PLAZA_PAVING, PLAZA_PASSAGE, OVERLOOK_PAVING]) {
       ctx.fillRect(x(area.x0), y(area.z0), (area.x1 - area.x0) * scale, (area.z1 - area.z0) * scale);
     }
     const bay = WORKSHOP_BAY;

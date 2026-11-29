@@ -326,6 +326,11 @@ clinic arrival without mouse or keyboard input or browser errors.
 
 ## Adigun City South Plaza
 
+South Overlook extends the plaza's walkable central exit onto a paved terrace.
+The railing stops movement at the district edge. Chrome WebGL2 confirmed that
+walking onto the terrace discovers the landmark and adds it to the map waypoint
+list. All 43 district tests and the static build passed on the working candidate.
+
 The southern plaza edge now has two planted beds with built-in seating
 and a clear passage between them. Their footprints update the map and
 collisions. Chrome verified movement and camera switching beside the

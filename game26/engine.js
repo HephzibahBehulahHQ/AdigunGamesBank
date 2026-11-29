@@ -100,6 +100,8 @@ export const STATION_PLATFORM = Object.freeze({ x0: 20, x1: 33, z0: -63, z1: -59
 export const STATION_RAMP = Object.freeze({ x0: STATION.x - 1.35, x1: STATION.x + 1.35, endZ: -58.2 });
 export const WAREHOUSE = Object.freeze({ name: 'West Warehouse', x: -44, z: -58 });
 export const SOUTH_PLAZA = Object.freeze({ name: 'South Plaza', x: 5, z: 58 });
+export const SOUTH_OVERLOOK = Object.freeze({ name: 'South Overlook', x: 5, z: 69 });
+export const OVERLOOK_PAVING = Object.freeze({ x0: -6, x1: 16, z0: 66.3, z1: 71.4 });
 export const PLAZA_PAVING = Object.freeze({ x0: -6, x1: 16, z0: 52, z1: 65 });
 export const PLAZA_FOUNTAIN = Object.freeze({ x: 5, z: 62.2, radius: 2.05 });
 export const PLAZA_PLANTERS = Object.freeze([
@@ -115,11 +117,12 @@ export const WAREHOUSE_PALLETS = Object.freeze([
   { x0: -38.7, x1: -36, z0: -60.2, z1: -58.35 }
 ].map(Object.freeze));
 const districtSolids = [...DISTRICT.blocks.filter(block => !block.park), ...WAREHOUSE_PALLETS,
-  ...PLAZA_PLANTERS, ...PLAZA_BORDER_BEDS, ...WORKSHOP_BAY_SOLIDS];
-export const LANDMARKS = Object.freeze([DEPOT, CLINIC, WORKSHOP, PARK, ARCADE, STATION, WAREHOUSE, SOUTH_PLAZA]);
+  ...PLAZA_PLANTERS, ...PLAZA_BORDER_BEDS, ...WORKSHOP_BAY_SOLIDS,
+  { x0: OVERLOOK_PAVING.x0, x1: OVERLOOK_PAVING.x1, z0: OVERLOOK_PAVING.z1 - .065, z1: OVERLOOK_PAVING.z1 + .065 }];
+export const LANDMARKS = Object.freeze([DEPOT, CLINIC, WORKSHOP, PARK, ARCADE, STATION, WAREHOUSE, SOUTH_PLAZA, SOUTH_OVERLOOK]);
 
 export function districtSurface(x, z) {
-  if ([PLAZA_PAVING, PLAZA_PASSAGE].some(area => x >= area.x0 && x <= area.x1 && z >= area.z0 && z <= area.z1)) return 'paving';
+  if ([PLAZA_PAVING, PLAZA_PASSAGE, OVERLOOK_PAVING].some(area => x >= area.x0 && x <= area.x1 && z >= area.z0 && z <= area.z1)) return 'paving';
   const mainPath = x >= PARK_ACCESS.x0 && x <= PARK_ACCESS.x1;
   if (mainPath && z >= PARK_ACCESS.z0 && z <= PARK_ACCESS.z1) return 'paving';
   if (x < parkBlock.x0 || x > parkBlock.x1 || z < parkBlock.z0 || z > parkBlock.z1) return 'street';

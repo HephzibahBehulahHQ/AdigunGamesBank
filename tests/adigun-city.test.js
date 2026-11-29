@@ -307,6 +307,8 @@ test('the planted plaza border blocks the beds but leaves its central exit open'
   Object.assign(run, { x: 5, z: 65 });
   move(run, 0, 1, 2);
   assert.ok(run.z > 67);
+  move(run, 0, 1, 4);
+  assert.ok(run.z > 70 && run.z < 71.1);
   Object.assign(run, { x: 10, z: 63 });
   move(run, 0, 1, 2);
   assert.ok(run.z <= 64.3);

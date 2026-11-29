@@ -1,5 +1,5 @@
 import { THREE, box, cylinder, createStage, fitStudioCamera, material } from '../shared/three-stage.js';
-import { activeCrossing, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, CROSSINGS, DEPOT, DISTRICT, districtDrivingTarget, districtFollowDistance, districtTarget, districtWalkingHeight, LANDMARKS, PARK, PARK_ACCESS, NORTH_CROSSING, PARK_BEDS, PLAZA_BORDER_BEDS, PLAZA_FOUNTAIN, PLAZA_PASSAGE, PLAZA_PAVING, PLAZA_PLANTERS, SOUTH_PLAZA, SHUTTLE_ROUTES, SHUTTLE_STOPS, STATION, STATION_PLATFORM, STATION_RAMP, WAREHOUSE, WAREHOUSE_PALLETS, WORKSHOP, WORKSHOP_BAY, WORKSHOP_BAY_SOLIDS } from './engine.js';
+import { activeCrossing, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, CROSSINGS, DEPOT, DISTRICT, districtDrivingTarget, districtFollowDistance, districtTarget, districtWalkingHeight, LANDMARKS, PARK, PARK_ACCESS, NORTH_CROSSING, OVERLOOK_PAVING, PARK_BEDS, PLAZA_BORDER_BEDS, PLAZA_FOUNTAIN, PLAZA_PASSAGE, PLAZA_PAVING, PLAZA_PLANTERS, SOUTH_OVERLOOK, SOUTH_PLAZA, SHUTTLE_ROUTES, SHUTTLE_STOPS, STATION, STATION_PLATFORM, STATION_RAMP, WAREHOUSE, WAREHOUSE_PALLETS, WORKSHOP, WORKSHOP_BAY, WORKSHOP_BAY_SOLIDS } from './engine.js';
 import { makePedestrians } from './pedestrian.js';
 
 function masonryTexture() {
@@ -322,6 +322,7 @@ function addLandmarkSign(scene, landmark, eastArcade = false) {
   const x = arcade ? (eastArcade ? 21.7 : -12.7) : landmark.x - side * 2.3;
   const z = landmark === STATION ? -47 : landmark === WAREHOUSE ? -52
     : landmark === SOUTH_PLAZA ? PLAZA_PAVING.z0 + .6
+    : landmark === SOUTH_OVERLOOK ? OVERLOOK_PAVING.z0 + .6
     : arcade ? ARCADE.z + (eastArcade ? 2.6 : -2.6) : side * 11;
   const ground = avenueWalkingHeight(x, z);
   const post = new THREE.Group();
@@ -1016,6 +1017,20 @@ function addWorkshopBay(scene) {
 }
 
 function addSouthPlaza(scene) {
+  const overlook = OVERLOOK_PAVING;
+  const terrace = new THREE.Mesh(new THREE.PlaneGeometry(overlook.x1 - overlook.x0, overlook.z1 - overlook.z0),
+    material('#a29581', { roughness: .88 }));
+  terrace.rotation.x = -Math.PI / 2;
+  terrace.position.set(SOUTH_OVERLOOK.x, .009, (overlook.z0 + overlook.z1) / 2);
+  terrace.receiveShadow = true;
+  scene.add(terrace);
+  const railing = new THREE.InstancedMesh(new THREE.BoxGeometry(.085, 1.04, .085),
+    material('#42494a', { roughness: .71, metalness: .34 }), 23);
+  const post = new THREE.Matrix4();
+  for (let index = 0; index < railing.count; index++) railing.setMatrixAt(index, post.makeTranslation(overlook.x0 + index, .52, overlook.z1));
+  railing.castShadow = true;
+  scene.add(railing);
+  box(scene, [22.1, .065, .13], [SOUTH_OVERLOOK.x, 1.04, overlook.z1], '#42494a', { metalness: .34 });
   const passage = PLAZA_PASSAGE;
   const connector = new THREE.Mesh(new THREE.PlaneGeometry(passage.x1 - passage.x0, passage.z1 - passage.z0),
     material('#8b8375', { roughness: .92 }));
