@@ -1066,25 +1066,38 @@ function makeCarriedCargo(camera) {
   crate.rotation.y = -.16;
   crate.visible = false;
   camera.add(crate);
+  const timberBox = new THREE.Group();
+  const instrumentCase = new THREE.Group();
+  crate.add(timberBox, instrumentCase);
+  instrumentCase.visible = false;
   const timber = ['#705038', '#79573c', '#865e40', '#765236'];
   for (const [index, color] of timber.entries()) {
-    box(crate, [.101, .037, .28], [-.153 + index * .102, .108, 0], color, { roughness: .87 });
-    box(crate, [.41, .056, .032], [0, .076 - index * .058, -.134], color, { roughness: .87 });
-    box(crate, [.41, .056, .032], [0, .076 - index * .058, .134], color, { roughness: .87 });
+    box(timberBox, [.101, .037, .28], [-.153 + index * .102, .108, 0], color, { roughness: .87 });
+    box(timberBox, [.41, .056, .032], [0, .076 - index * .058, -.134], color, { roughness: .87 });
+    box(timberBox, [.41, .056, .032], [0, .076 - index * .058, .134], color, { roughness: .87 });
     for (const side of [-1, 1]) {
-      box(crate, [.032, .056, .242], [side * .189, .076 - index * .058, 0], color, { roughness: .87 });
+      box(timberBox, [.032, .056, .242], [side * .189, .076 - index * .058, 0], color, { roughness: .87 });
     }
   }
   const straps = [];
   for (const x of [-.126, .126]) {
-    straps.push(box(crate, [.025, .006, .29], [x, .13, 0], '#293034').material);
+    straps.push(box(timberBox, [.025, .006, .29], [x, .13, 0], '#293034').material);
     for (const side of [-1, 1]) {
-      straps.push(box(crate, [.025, .235, .006], [x, 0, .153 * side], '#293034').material);
+      straps.push(box(timberBox, [.025, .235, .006], [x, 0, .153 * side], '#293034').material);
     }
-    box(crate, [.038, .012, .027], [x, .136, .087], '#b6b8af', { metalness: .65 });
+    box(timberBox, [.038, .012, .027], [x, .136, .087], '#b6b8af', { metalness: .65 });
   }
+  box(instrumentCase, [.43, .18, .29], [0, -.036, 0], '#233e47', { roughness: .74 });
+  box(instrumentCase, [.44, .018, .3], [0, .052, 0], '#18272b', { roughness: .83 });
+  box(instrumentCase, [.425, .064, .282], [0, .092, 0], '#457887', { roughness: .62 });
+  for (const side of [-1, 1]) {
+    box(instrumentCase, [.045, .046, .022], [side * .145, .051, .151], '#bfc3b9', { metalness: .65 });
+    box(instrumentCase, [.018, .022, .042], [side * .075, .004, .15], '#253236', { metalness: .25 });
+  }
+  box(instrumentCase, [.17, .023, .019], [0, .004, .176], '#1f2a2e', { roughness: .88 });
+  box(instrumentCase, [.1, .002, .052], [0, .125, .02], '#e1c985', { roughness: .93 });
   crate.traverse(object => { object.castShadow = false; });
-  return { crate, straps };
+  return { crate, straps, timberBox, instrumentCase };
 }
 
 function addWorkshopBay(scene) {
@@ -1273,7 +1286,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   if (native16K) sunShadow.autoUpdate = false;
   scene.add(camera);
   const { cab, updateSpeed, texture: speedometer, wheelPivot } = makeShuttleCab(camera);
-  const { crate, straps } = makeCarriedCargo(camera);
+  const { crate, straps, timberBox, instrumentCase } = makeCarriedCargo(camera);
   // The camera-centered sky covers every pixel left by opaque geometry.
   // Native 16K can skip clearing the color buffer and still clear depth.
   if (native16K) stage.renderer.autoClearColor = false;
@@ -1545,8 +1558,10 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     cargoX = run.x;
     cargoZ = run.z;
     if (crate.visible) {
+      instrumentCase.visible = run.route.cargo === 'instrument-case';
+      timberBox.visible = !instrumentCase.visible;
       const strapColor = run.route.fragile || run.route.cargoSprintLimit ? '#b8822c' : '#293034';
-      for (const strap of straps) strap.color.set(strapColor);
+      if (timberBox.visible) for (const strap of straps) strap.color.set(strapColor);
     }
     if (carrying) {
       if (reducedMotion.matches) {

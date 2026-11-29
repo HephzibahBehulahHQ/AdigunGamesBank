@@ -192,6 +192,12 @@ Sustained native 16K remains open.
 
 ## Adigun City western shuttle corridor
 
+Clinic Instrument Transfer now uses a distinct blue case with a lid,
+metal latches, handle and identification plate. Chrome verified the
+case at pickup, in hand, at South Plaza inspection and at handover.
+The seeded contract finished in 30.6 seconds for Gold. Inspected the
+first-person carry frame. All 47 district tests and static build passed.
+
 On 8e1aa74, visible Chrome on Intel Arc 140T / ANGLE D3D11
 completed Overlook Survey Equipment in 15.6 seconds, unlocked
 Clinic Instrument Transfer through the results screen, and earned

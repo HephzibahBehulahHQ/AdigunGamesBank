@@ -193,7 +193,7 @@ export const CONTRACTS = Object.freeze([
     inspectionSeconds: 1.5, medalTimes: Object.freeze({ gold: 13, silver: 17 }),
     instructions: 'Pick up the survey kit at the arcade. Take the central passage to South Plaza and stay at the checkpoint while the kit is inspected. Go around the fountain, then through the opening between the planted beds to deliver at South Overlook.' },
   { title: 'Clinic instrument transfer', start: { x: DEPOT.x, z: DEPOT.z }, stops: [DEPOT, SOUTH_PLAZA, CLINIC], time: 42,
-    fragile: true, inspectionSeconds: 1.5, shuttleLegs: Object.freeze([1, 2]),
+    fragile: true, cargo: 'instrument-case', inspectionSeconds: 1.5, shuttleLegs: Object.freeze([1, 2]),
     medalTimes: Object.freeze({ gold: 34, silver: 38 }),
     instructions: 'Collect the fragile instrument case at West Depot. Take the western shuttle to South Plaza and stay at the checkpoint for the case inspection. Transfer to the clinic shuttle and hand over the instruments. The delivery clock runs during both rides and the inspection.' }
 ].map(route => Object.freeze({ ...route, start: Object.freeze(route.start), stops: Object.freeze(route.stops) })));
