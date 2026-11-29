@@ -5,9 +5,12 @@
 The tenth authored contract offers two shuttle legs under a single
 26-second timer, from North Station through the clinic to East Workshop.
 Chrome WebGL2 at 680 × 420 completed both rides, the clinic sign-off and
-final delivery through public controls in 19.2 seconds. This browser test
-pre-unlocked contract 10 and did not cover its on-foot route. Static build
-and all 28 district tests passed. No production deployment.
+final delivery through public controls in 19.2 seconds. Static build
+and all 28 district tests passed. On `2c840a5`, a second Chrome run at
+680 × 420 finished a seeded Cross-district Supplies delivery, verified
+that the results button unlocked and launched Maintenance Relay, walked
+from West Warehouse to the pickup, and finished the timed leg on foot in
+18.8 seconds. No production deployment.
 
 ## Adigun City native 16K color clear
 
