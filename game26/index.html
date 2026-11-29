@@ -11,9 +11,9 @@
 <main id="studio" aria-label="Adigun City">
   <canvas id="district" tabindex="0" aria-label="First-person city district. Open Help for controls."></canvas>
   <div class="hud" aria-label="Delivery status">
-    <output id="objective">Depot</output>
-    <output id="distance"></output>
-    <output id="clock"></output>
+    <span><span id="bearing" aria-hidden="true">↑</span> <b id="objective">Depot</b></span>
+    <span id="distance"></span>
+    <span id="clock" aria-label="Seconds remaining"></span>
   </div>
   <button id="help-open" aria-label="Help" aria-haspopup="dialog">?</button>
   <div class="controls">

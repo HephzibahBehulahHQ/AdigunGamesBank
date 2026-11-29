@@ -4,8 +4,9 @@ body { background: #152331; color: #f2f8fa; font: 15px system-ui, sans-serif; }
 #district { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; touch-action: none; }
 .hud, .controls, #help-open, #graphics-error { position: absolute; z-index: 3; }
 .hud { top: 16px; left: 16px; display: flex; gap: 5px; pointer-events: none; }
-output, button, dialog { color: inherit; background: #122534ef; border: 1px solid #91bacb; }
-output { padding: 5px 8px; border-radius: 999px; font-size: 13px; }
+.hud > span, button, dialog { color: inherit; background: #122534ef; border: 1px solid #91bacb; }
+.hud > span { padding: 5px 8px; border-radius: 999px; font-size: 13px; }
+#bearing { display: inline-block; color: #f9de91; }
 #help-open { top: 16px; right: 16px; }
 .controls { left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; gap: 5px; width: max-content; pointer-events: none; }
 .directions { display: flex; gap: 3px; }

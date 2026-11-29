@@ -9,16 +9,24 @@ const sprintButton = byId('sprint');
 const pressed = new Set();
 const keys = new Set(['w', 'a', 's', 'd', 'q', 'e', 'shift', 'f']);
 let run = createDistrictRun();
-let yaw = 0, dragging = null, sprint = false, previousTime;
+let yaw = 0, dragging = null, dragX = 0, sprint = false, previousTime;
 let scene;
 
 function renderHud() {
   const delivering = run.mission === 'deliver';
   const target = delivering ? WORKSHOP : DEPOT;
-  byId('objective').textContent = delivering ? 'Workshop' : 'Depot';
-  byId('distance').textContent = `${Math.ceil(Math.hypot(run.x - target.x, run.z - target.z))} m`;
+  const dx = target.x - run.x, dz = target.z - run.z;
+  const bearing = yaw - Math.atan2(dx, dz);
+  byId('bearing').style.transform = `rotate(${bearing}rad)`;
+  showText('objective', delivering ? 'Workshop' : 'Depot');
+  showText('distance', `${Math.ceil(Math.hypot(dx, dz))} m`);
   byId('clock').hidden = !delivering;
-  byId('clock').textContent = `${Math.ceil(DELIVERY_SECONDS - run.seconds)} s`;
+  showText('clock', `${Math.ceil(DELIVERY_SECONDS - run.seconds)} s`);
+}
+
+function showText(id, value) {
+  const node = byId(id);
+  if (node.textContent !== value) node.textContent = value;
 }
 
 function interact() {
@@ -96,11 +104,14 @@ for (const button of document.querySelectorAll('[data-move]')) {
 canvas.addEventListener('pointerdown', event => {
   if (dragging !== null) return;
   dragging = event.pointerId;
+  dragX = event.clientX;
   canvas.setPointerCapture(dragging);
 });
 canvas.addEventListener('pointermove', event => {
   if (event.pointerId !== dragging || !scene) return;
-  yaw -= event.movementX * .008;
+  yaw -= (event.clientX - dragX) * .008;
+  dragX = event.clientX;
+  renderHud();
   scene.draw(run, yaw);
 });
 canvas.addEventListener('lostpointercapture', () => { dragging = null; });
