@@ -2,6 +2,15 @@
 
 ## Adigun City native 16K measurement
 
+Dusk now submits only lights whose finite range intersects the camera
+view. Lamp lenses retain their dusk glow and the North Station capture
+shows the platform lit. In the same 12-second Intel Arc 140T D3D11 scene,
+dusk GPU median/p95 measured 50.6/61.4 ms versus the previous run's
+147.5/166.6 ms. Daylight measured 41.6/46.0 ms in the new session. Both
+held 15,360 × 8,640 with no WebGL errors or context loss. Build, 20 tests,
+and the Chrome touch lighting transition passed. Moving native-16K
+performance and shader compilation across routes remain to be measured.
+
 The development build accepts `?render=16k` for hardware verification.
 The default still uses the ordinary studio context. `node test-results/adigun-city-native16k.mjs`
 measured two 12-second idle street views in visible Windows Chrome on

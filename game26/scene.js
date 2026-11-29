@@ -762,6 +762,14 @@ export function createDistrictScene(canvas, { start16K = false } = {}) {
   const sun = scene.children.find(object => object.isDirectionalLight);
   let dusk = false;
   let currentRun, currentYaw;
+  const lightFrustum = new THREE.Frustum();
+  const viewProjection = new THREE.Matrix4();
+  const lightRange = new THREE.Sphere();
+  function updateLightVisibility(light) {
+    light.getWorldPosition(lightRange.center);
+    lightRange.radius = light.distance;
+    light.visible = lightFrustum.intersectsSphere(lightRange);
+  }
   function setLighting(mode) {
     dusk = mode === 'dusk';
     scene.background.set(dusk ? '#554e6e' : '#91aebd');
@@ -811,6 +819,13 @@ export function createDistrictScene(canvas, { start16K = false } = {}) {
     sky.position.copy(camera.position);
     camera.lookAt(run.x + Math.sin(yaw), camera.position.y - .08, run.z + Math.cos(yaw));
     fitStudioCamera(camera, canvas, { verticalFov: 61, minimumAspect: .85 });
+    if (dusk) {
+      camera.updateMatrixWorld();
+      viewProjection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+      lightFrustum.setFromProjectionMatrix(viewProjection);
+      for (const { light } of streetlights) updateLightVisibility(light);
+      for (const { headlight } of cars) updateLightVisibility(headlight);
+    }
     stage.render();
   }
   const resize = new ResizeObserver(() => { if (currentRun) draw(currentRun, currentYaw); });
