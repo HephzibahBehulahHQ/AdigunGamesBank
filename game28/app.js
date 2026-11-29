@@ -1,4 +1,4 @@
-import { advanceShelterPlan, createShelterPlan, passageLimits, PATHS, SCENARIOS, STOPS } from './engine.js';
+import { advanceShelterPlan, createShelterPlan, passageLimits, PATHS, resumeShelterPlan, SCENARIOS, STOPS } from './engine.js';
 import { createThebezScene } from './scene.js';
 import { campaign } from '../shared/progression.js';
 
@@ -11,7 +11,19 @@ const help = byId('help');
 const scenarioSelect = byId('scenario-select');
 const allocations = {};
 const progress = campaign('thebez');
+const attemptKey = 'adigun.thebez.plan.v1';
 let state = createShelterPlan(Math.min(progress.unlocked, SCENARIOS.length) - 1);
+let rounds = [];
+try {
+  const saved = JSON.parse(localStorage.getItem(attemptKey));
+  if (saved?.stage < progress.unlocked) {
+    const resumed = resumeShelterPlan(saved.stage, saved.rounds);
+    if (resumed) {
+      state = resumed;
+      rounds = saved.rounds;
+    }
+  }
+} catch {}
 let plannedGroups = state.groups;
 const town = byId('town');
 let scene;
@@ -156,6 +168,10 @@ function render() {
 advance.addEventListener('click', () => {
   state = advanceShelterPlan(state, allocations);
   scene?.animateWalk(allocations);
+  rounds.push({ ...allocations });
+  if (state.phase === 'planning') {
+    try { localStorage.setItem(attemptKey, JSON.stringify({ stage: state.stage, rounds })); } catch {}
+  } else discardAttempt();
   clearAssignments();
   render();
   if (state.phase !== 'planning') {
@@ -170,6 +186,11 @@ advance.addEventListener('click', () => {
 });
 function clearAssignments() {
   for (const { id } of PATHS) delete allocations[id];
+}
+
+function discardAttempt() {
+  rounds = [];
+  try { localStorage.removeItem(attemptKey); } catch {}
 }
 
 result.addEventListener('close', () => {
@@ -193,6 +214,7 @@ help.addEventListener('close', () => {
   if (!Number.isInteger(stage) || stage < 0 || stage >= Math.min(progress.unlocked, SCENARIOS.length)) return;
   state = createShelterPlan(stage);
   scene?.clearWalk();
+  discardAttempt();
   clearAssignments();
   render();
   tiles[0].button.focus();

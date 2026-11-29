@@ -64,3 +64,15 @@ export function advanceShelterPlan(state, allocation) {
   const phase = groups.shelter === scenario.market + scenario.terraces ? 'sheltered' : round === scenario.rounds ? 'incomplete' : 'planning';
   return { stage: state.stage, groups, round, phase };
 }
+
+export function resumeShelterPlan(stage, rounds) {
+  const scenario = SCENARIOS[stage];
+  if (!Number.isInteger(stage) || !scenario || !Array.isArray(rounds) || rounds.length >= scenario.rounds) return null;
+  let state = createShelterPlan(stage);
+  for (const allocation of rounds) {
+    if (!allocation || typeof allocation !== 'object' || Array.isArray(allocation)) return null;
+    try { state = advanceShelterPlan(state, allocation); } catch { return null; }
+    if (state.phase !== 'planning') return null;
+  }
+  return state;
+}

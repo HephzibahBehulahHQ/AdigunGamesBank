@@ -1,5 +1,12 @@
 # Adigun Game Bank — current project status
 
+## Thebez round resume
+
+Reload restores committed allocations and resident counts for the
+unfinished scenario. Uncommitted route previews are cleared. All five
+engine tests passed. Chrome reloaded after the first Tower Doors round,
+verified the original counts and completed the plan with 22 sheltered.
+
 ## Thebez Tower Doors
 
 The fifth scenario gives players two staging rounds before tower intake

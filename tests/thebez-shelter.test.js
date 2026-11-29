@@ -1,6 +1,14 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { advanceShelterPlan, createShelterPlan, DEADLINE, passageLimits, PATHS, RESIDENTS, SCENARIOS } from '../game28/engine.js';
+import { advanceShelterPlan, createShelterPlan, DEADLINE, passageLimits, PATHS, RESIDENTS, resumeShelterPlan, SCENARIOS } from '../game28/engine.js';
+
+test('resume replays committed residents but rejects invalid departures', () => {
+  const recorded = [{ 'market-court': 2, 'terraces-stair': 3 }, { 'market-stair': 4 }];
+  assert.deepEqual(resumeShelterPlan(4, recorded), recorded.reduce(advanceShelterPlan, createShelterPlan(4)));
+  assert.equal(resumeShelterPlan(4, [...recorded, { 'court-shelter': 5 }]), null);
+  assert.equal(resumeShelterPlan(4, [null]), null);
+  assert.equal(resumeShelterPlan(5, recorded), null);
+});
 
 test('a shelter plan conserves residents and finishes with everyone sheltered', () => {
   let plan = createShelterPlan();
