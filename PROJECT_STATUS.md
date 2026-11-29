@@ -192,6 +192,11 @@ Sustained native 16K remains open.
 
 ## Adigun City western shuttle corridor
 
+The depot corridor now has a raised sidewalk and grass verge beside
+the shuttle lane. Node verified street, paving and grass classification
+and the 0.10 m sidewalk height. Inspected the depot frontage in Chrome
+WebGL2. All 47 district tests and the static build passed.
+
 Clinic Instrument Transfer now uses a distinct blue case with a lid,
 metal latches, handle and identification plate. Chrome verified the
 case at pickup, in hand, at South Plaza inspection and at handover.

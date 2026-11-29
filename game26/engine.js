@@ -102,6 +102,8 @@ export const WAREHOUSE = Object.freeze({ name: 'West Warehouse', x: -44, z: -58 
 export const SOUTH_PLAZA = Object.freeze({ name: 'South Plaza', x: 5, z: 58 });
 export const SOUTH_OVERLOOK = Object.freeze({ name: 'South Overlook', x: 5, z: 69 });
 export const OVERLOOK_PAVING = Object.freeze({ x0: -6, x1: 16, z0: 66.3, z1: 71.4 });
+export const WEST_CORRIDOR_WALK = Object.freeze({ x0: -70.7, x1: -68.3, z0: AVENUE_WALK.outerEdge, z1: 55.6, height: .1 });
+export const WEST_CORRIDOR_VERGE = Object.freeze({ x0: -112, x1: WEST_CORRIDOR_WALK.x0, z0: WEST_CORRIDOR_WALK.z0, z1: 67 });
 export const OVERLOOK_SURVEY_BENCH = Object.freeze({ x0: 6.1, x1: 8.05, z0: 69.9, z1: 70.65 });
 export const PLAZA_PAVING = Object.freeze({ x0: -6, x1: 16, z0: 52, z1: 65 });
 export const PLAZA_FOUNTAIN = Object.freeze({ x: 5, z: 62.2, radius: 2.05 });
@@ -123,7 +125,9 @@ const districtSolids = [...DISTRICT.blocks.filter(block => !block.park), ...WARE
 export const LANDMARKS = Object.freeze([DEPOT, CLINIC, WORKSHOP, PARK, ARCADE, STATION, WAREHOUSE, SOUTH_PLAZA, SOUTH_OVERLOOK]);
 
 export function districtSurface(x, z) {
-  if ([PLAZA_PAVING, PLAZA_PASSAGE, OVERLOOK_PAVING].some(area => x >= area.x0 && x <= area.x1 && z >= area.z0 && z <= area.z1)) return 'paving';
+  if ([PLAZA_PAVING, PLAZA_PASSAGE, OVERLOOK_PAVING, WEST_CORRIDOR_WALK].some(area => x >= area.x0 && x <= area.x1 && z >= area.z0 && z <= area.z1)) return 'paving';
+  const verge = WEST_CORRIDOR_VERGE;
+  if (x >= verge.x0 && x <= verge.x1 && z >= verge.z0 && z <= verge.z1) return 'grass';
   const mainPath = x >= PARK_ACCESS.x0 && x <= PARK_ACCESS.x1;
   if (mainPath && z >= PARK_ACCESS.z0 && z <= PARK_ACCESS.z1) return 'paving';
   if (x < parkBlock.x0 || x > parkBlock.x1 || z < parkBlock.z0 || z > parkBlock.z1) return 'street';
@@ -131,6 +135,8 @@ export function districtSurface(x, z) {
 }
 
 export function districtWalkingHeight(x, z) {
+  const westWalk = WEST_CORRIDOR_WALK;
+  if (x >= westWalk.x0 && x <= westWalk.x1 && z >= westWalk.z0 && z <= westWalk.z1) return westWalk.height;
   if (x >= PARK_ACCESS.x0 && x <= PARK_ACCESS.x1 && z >= PARK_ACCESS.z0 && z <= PARK_ACCESS.z1) {
     const progress = (z - PARK_ACCESS.z0) / (PARK_ACCESS.z1 - PARK_ACCESS.z0);
     return AVENUE_WALK.height + progress * (PARK_ACCESS.height - AVENUE_WALK.height);

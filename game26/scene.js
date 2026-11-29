@@ -1,5 +1,5 @@
 import { THREE, box, cylinder, createStage, fitStudioCamera, material } from '../shared/three-stage.js';
-import { activeCrossing, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, CROSSINGS, DEPOT, DISTRICT, districtDrivingTarget, districtFollowDistance, districtTarget, districtWalkingHeight, LANDMARKS, PARK, PARK_ACCESS, NORTH_CROSSING, OVERLOOK_PAVING, OVERLOOK_SURVEY_BENCH, PARK_BEDS, PLAZA_BORDER_BEDS, PLAZA_FOUNTAIN, PLAZA_PASSAGE, PLAZA_PAVING, PLAZA_PLANTERS, SOUTH_OVERLOOK, SOUTH_PLAZA, SHUTTLE_ROUTES, SHUTTLE_STOPS, STATION, STATION_PLATFORM, STATION_RAMP, WAREHOUSE, WAREHOUSE_PALLETS, WORKSHOP, WORKSHOP_BAY, WORKSHOP_BAY_SOLIDS } from './engine.js';
+import { activeCrossing, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, CROSSINGS, DEPOT, DISTRICT, districtDrivingTarget, districtFollowDistance, districtTarget, districtWalkingHeight, LANDMARKS, PARK, PARK_ACCESS, NORTH_CROSSING, OVERLOOK_PAVING, OVERLOOK_SURVEY_BENCH, PARK_BEDS, PLAZA_BORDER_BEDS, PLAZA_FOUNTAIN, PLAZA_PASSAGE, PLAZA_PAVING, PLAZA_PLANTERS, SOUTH_OVERLOOK, SOUTH_PLAZA, SHUTTLE_ROUTES, SHUTTLE_STOPS, STATION, STATION_PLATFORM, STATION_RAMP, WAREHOUSE, WAREHOUSE_PALLETS, WEST_CORRIDOR_VERGE, WEST_CORRIDOR_WALK, WORKSHOP, WORKSHOP_BAY, WORKSHOP_BAY_SOLIDS } from './engine.js';
 import { makePedestrians } from './pedestrian.js';
 
 function masonryTexture() {
@@ -723,6 +723,28 @@ function addDistrictHills(scene) {
   scene.add(new THREE.Mesh(terrain, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 })));
 }
 
+function addWestCorridor(scene) {
+  const walk = WEST_CORRIDOR_WALK;
+  const width = walk.x1 - walk.x0, length = walk.z1 - walk.z0;
+  const x = (walk.x0 + walk.x1) / 2, z = (walk.z0 + walk.z1) / 2;
+  box(scene, [width, walk.height, length], [x, walk.height / 2, z], '#a7a295', { roughness: .92 });
+  const seams = new THREE.InstancedMesh(new THREE.PlaneGeometry(width - .08, .027),
+    material('#77756b', { roughness: .98 }), Math.floor(length / 1.6));
+  const transform = new THREE.Matrix4().makeRotationX(-Math.PI / 2);
+  for (let index = 0; index < seams.count; index++) {
+    seams.setMatrixAt(index, transform.setPosition(x, walk.height + .001, walk.z0 + (index + 1) * 1.6));
+  }
+  seams.receiveShadow = true;
+  scene.add(seams);
+  const verge = WEST_CORRIDOR_VERGE;
+  const edge = new THREE.Mesh(new THREE.PlaneGeometry(verge.x1 - verge.x0, verge.z1 - verge.z0),
+    material('#667254', { roughness: 1 }));
+  edge.rotation.x = -Math.PI / 2;
+  edge.position.set((verge.x0 + verge.x1) / 2, .004, (verge.z0 + verge.z1) / 2);
+  edge.receiveShadow = true;
+  scene.add(edge);
+}
+
 function addOverlookMeadow(scene) {
   const columns = 72, rows = 32;
   const positions = [], colors = [], indices = [];
@@ -1307,6 +1329,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   // Opaque street geometry can reject hidden asphalt fragments before lighting.
   ground.renderOrder = .5;
   addDistrictHills(scene);
+  addWestCorridor(scene);
   addOverlookMeadow(scene);
   const updateFountain = addSouthPlaza(scene);
   const stationLights = [];
