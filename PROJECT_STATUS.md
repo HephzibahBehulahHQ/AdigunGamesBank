@@ -7,6 +7,13 @@ discovery count and names in the District map. All 13 district tests
 passed. Chrome at 320 × 568 verified walking to Depot, a 1/4 map
 count, no page scroll and persistence after reload.
 
+Chrome at 680 × 420 completed Depot, Workshop, Clinic and Park
+in Free roam by keyboard, then verified all four names and the 4/4
+count after reload on draft `c28963c`. Inspecting that frame exposed
+a clipped map at short viewport heights. The updated dialog fits its
+canvas and controls without internal scrolling in the Depot discovery
+fixture at 320 × 568 and 680 × 420.
+
 Draft `51c0bf867449d1295c6ea7a7749e4913d309c58d` adds amber crossing
 beacons driven by the same pedestrian detection as vehicle yielding.
 All 13 district tests passed. The 960 × 540 Chrome fixture rendered
