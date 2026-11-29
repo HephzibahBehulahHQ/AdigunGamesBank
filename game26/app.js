@@ -33,11 +33,13 @@ try {
   legacyWorkshopPower = localStorage.getItem(workshopPowerKey) === 'yes';
   savedWorkshop = JSON.parse(localStorage.getItem(workshopStateKey));
 } catch {}
-const panel = restoreWorkshopPanel(savedWorkshop?.panel);
-let workshopPowered = legacyWorkshopPower || savedWorkshop?.powered === true || panel.step === 2;
+const freeWorkshopPanel = restoreWorkshopPanel(savedWorkshop?.panel);
+let panel = freeWorkshopPanel;
+let workshopPowered = legacyWorkshopPower || savedWorkshop?.powered === true || freeWorkshopPanel.step === 2;
 
 function saveWorkshop() {
-  try { localStorage.setItem(workshopStateKey, JSON.stringify({ powered: workshopPowered, panel })); } catch {}
+  try { localStorage.setItem(workshopStateKey, JSON.stringify({ powered: workshopPowered, panel: freeWorkshopPanel })); } catch {}
+  if (panel !== freeWorkshopPanel) saveProgress();
 }
 const graphicsKey = 'adigun-city-graphics';
 const audioKey = 'adigun-city-delivery-audio';
@@ -120,9 +122,9 @@ function saveProgress() {
   }
   try {
     if (run.mission === 'collect' || run.mission === 'deliver') {
-      const { stop, seconds, stamina, inspection, cargoStress } = run;
+      const { stop, seconds, stamina, inspection, cargoStress, servicePanel } = run;
       const view = boardingView ?? { x: run.x, z: run.z, yaw, pitch };
-      localStorage.setItem(runKey, JSON.stringify({ contract, ...view, stop, seconds, stamina, inspection, cargoStress }));
+      localStorage.setItem(runKey, JSON.stringify({ contract, ...view, stop, seconds, stamina, inspection, cargoStress, servicePanel }));
     } else localStorage.removeItem(runKey);
   } catch {}
 }
@@ -497,6 +499,11 @@ function interact() {
     return;
   }
   const action = districtDeliveryAction(run);
+  if (action === 'Service panel') {
+    run.servicePanel ??= restoreWorkshopPanel();
+    openWorkshopPanel(run.servicePanel);
+    return;
+  }
   if (!action || !interactInDistrict(run)) return;
   if (!run.inspection) playDeliveryCue(action);
   if (run.inspection) showText('delivery-announcement', 'Inspection started. Stay near the register.');
@@ -946,6 +953,22 @@ function renderWorkshopPanel(feedback = '') {
   byId('workshop-reset').hidden = !panel.tripped;
 }
 
+function openWorkshopPanel(activePanel) {
+  pressed.clear();
+  releaseMouse();
+  panel = activePanel;
+  renderWorkshopPanel();
+  workshopPanel.returnValue = '';
+  workshopPanel.showModal();
+  byId('workshop-panel-title').focus();
+}
+
+workshopPanel.addEventListener('close', () => {
+  panel = freeWorkshopPanel;
+  previousTime = undefined;
+  canvas.focus();
+});
+
 for (const [index, circuit] of WORKSHOP_CIRCUITS.entries()) {
   const button = document.createElement('button');
   button.textContent = `${circuit.name} · ${circuit.load}`;
@@ -1297,14 +1320,11 @@ offer.addEventListener('close', () => {
   if (offer.returnValue === 'drive' && nearParkedShuttle()) startManualShuttle();
   if (offer.returnValue === 'clinic-trial' && nearParkedShuttle() && nearbyLandmark(run) === SOUTH_PLAZA) startManualShuttle(true);
   if (offer.returnValue === 'workshop' && nearbyLandmark(run) === WORKSHOP) {
-    if (panel.step === 2) {
-      Object.assign(panel, restoreWorkshopPanel());
+    if (freeWorkshopPanel.step === 2) {
+      Object.assign(freeWorkshopPanel, restoreWorkshopPanel());
       saveWorkshop();
     }
-    renderWorkshopPanel();
-    workshopPanel.returnValue = '';
-    workshopPanel.showModal();
-    byId('workshop-panel-title').focus();
+    openWorkshopPanel(freeWorkshopPanel);
   }
   if (offer.returnValue.startsWith('ride:')) {
     const route = districtShuttleRoutes(run).find(path => path.at(-1).name === offer.returnValue.slice(5));

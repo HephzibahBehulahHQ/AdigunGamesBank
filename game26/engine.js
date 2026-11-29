@@ -162,7 +162,10 @@ export const CONTRACTS = Object.freeze([
     instructions: 'Collect the sealed supply kit at South Plaza. Approach the park from the south, check in at the park and clinic, then deliver to North Station. The clinic shuttle can carry your kit on the last leg.' },
   { title: 'Porcelain courier', start: { x: 5, z: 54 }, stops: [SOUTH_PLAZA, ARCADE, DEPOT], time: 44, cargoSprintLimit: 6,
     medalTimes: Object.freeze({ gold: 37, silver: 40 }),
-    instructions: 'Collect the porcelain at South Plaza. Take the passage to the arcade, then go around the depot block to deliver. Sprinting permanently wears the packing. Walk to preserve it and finish before the timer runs out.' }
+    instructions: 'Collect the porcelain at South Plaza. Take the passage to the arcade, then go around the depot block to deliver. Sprinting permanently wears the packing. Walk to preserve it and finish before the timer runs out.' },
+  { title: 'Workshop service dispatch', start: { x: -44, z: -53 }, stops: [WAREHOUSE, WORKSHOP], time: 38,
+    shuttleLegs: Object.freeze([1]), workshopService: true,
+    instructions: 'Collect the service kit at West Warehouse. Walk or take the shuttle to East Workshop. Complete both panel checks before handing over the kit. The delivery timer pauses while the panel is open.' }
 ].map(route => Object.freeze({ ...route, start: Object.freeze(route.start), stops: Object.freeze(route.stops) })));
 
 export function createDistrictRun(contract = 0) {
@@ -273,7 +276,7 @@ export function nearbyContracts(run, unlocked) {
 export function acceptDistrictContract(run, contract) {
   const route = CONTRACTS[contract];
   if (!['roam', 'delivered'].includes(run.mission) || !Number.isInteger(contract) || !route) return false;
-  Object.assign(run, { route, stop: 0, seconds: 0, mission: 'collect', waypoint: undefined, stamina: SPRINT_RESERVE, cargoStress: 0 });
+  Object.assign(run, { route, stop: 0, seconds: 0, mission: 'collect', waypoint: undefined, stamina: SPRINT_RESERVE, cargoStress: 0, servicePanel: undefined });
   return true;
 }
 
@@ -392,6 +395,8 @@ export function restoreDistrictContract(run, checkpoint) {
     x: checkpoint.x, z: checkpoint.z, stop: checkpoint.stop, seconds: checkpoint.seconds,
     mission: checkpoint.stop === 0 ? 'collect' : 'deliver',
     inspection,
+    servicePanel: run.route.workshopService && checkpoint.stop === run.route.stops.length - 1
+      ? restoreWorkshopPanel(checkpoint.servicePanel) : undefined,
     cargoStress: Number.isFinite(checkpoint.cargoStress) && checkpoint.cargoStress >= 0 &&
       checkpoint.cargoStress < run.route.cargoSprintLimit ? checkpoint.cargoStress : 0,
     stamina: Number.isFinite(checkpoint.stamina) ? Math.max(0, Math.min(SPRINT_RESERVE, checkpoint.stamina)) : SPRINT_RESERVE
@@ -600,12 +605,13 @@ export function districtDeliveryAction(run) {
   const target = districtTarget(run);
   if (Math.hypot(run.x - target.x, run.z - target.z) > INTERACTION_DISTANCE) return false;
   if (run.mission === 'collect') return 'Pick up';
+  if (run.route.workshopService && target === WORKSHOP && run.servicePanel?.step !== 2) return 'Service panel';
   return run.stop === run.route.stops.length - 1 ? 'Deliver' : 'Check in';
 }
 
 export function interactInDistrict(run) {
   const action = districtDeliveryAction(run);
-  if (!action) return false;
+  if (!action || action === 'Service panel') return false;
   if (action === 'Check in' && run.stop === 1 && run.route.inspectionSeconds) {
     run.inspection = run.route.inspectionSeconds;
     return true;

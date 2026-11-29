@@ -2,6 +2,14 @@
 
 ## Adigun City Workshop service task
 
+Workshop Service Dispatch is the thirteenth authored contract. It
+requires picking up a kit at West Warehouse, traveling to East Workshop,
+and completing both service stages before handover. The timer pauses
+in the panel. Chrome finished by shuttle in 17.9 of 38 seconds. It also
+verified that prior free-roam service does not bypass the contract and
+that a reload restores the contract's stage and selection. All 42
+district tests and static build passed.
+
 The overload dialog now fits in landscape without scrolling. Its
 controls show the relevant reset or confirm action and maintain keyboard
 focus through the trip. Chrome verified a keyboard-only service and

@@ -62,6 +62,21 @@ test('workshop loads trip the supply and require both service stages', () => {
   assert.equal(panel.step, 2);
 });
 
+test('the service dispatch cannot be delivered until its own workshop checks pass', () => {
+  const run = createDistrictRun(12);
+  Object.assign(run, { x: -44, z: -58 });
+  assert.ok(interactInDistrict(run));
+  Object.assign(run, WORKSHOP);
+  assert.equal(interactInDistrict(run), false);
+  run.servicePanel = { mask: 3, step: 0, tripped: false };
+  assert.ok(confirmWorkshopStage(run.servicePanel));
+  assert.equal(interactInDistrict(run), false);
+  run.servicePanel.mask = 5;
+  assert.ok(confirmWorkshopStage(run.servicePanel));
+  assert.ok(interactInDistrict(run));
+  assert.equal(run.mission, 'delivered');
+});
+
 test('the shuttle fits through the plaza passage using its actual width', () => {
   const run = createDistrictRun();
   exploreDistrict(run);
