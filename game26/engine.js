@@ -34,7 +34,7 @@ export const PARK = Object.freeze({ name: 'Park', x: 47.5, z: 30.5 });
 const RADIUS = .4;
 const INTERACTION_DISTANCE = 2;
 export const DELIVERY_SECONDS = 42;
-export const CAR = Object.freeze({ halfLength: 2.15, halfWidth: .92 });
+export const CAR = Object.freeze({ halfLength: 2.15, halfWidth: .92, wheelRadius: .31 });
 const TRAFFIC_EDGE = 77;
 const LOOKAHEAD = 7;
 
@@ -56,7 +56,7 @@ export function createDistrictRun(contract = 0) {
       { x: 13, z: -4.2, direction: 1, speed: 8 },
       { x: 57, z: 4.2, direction: -1, speed: 8 },
       { x: -13, z: 4.2, direction: -1, speed: 8 }
-    ].map(car => ({ ...car, braking: false }))
+    ].map(car => ({ ...car, braking: false, wheelAngle: 0 }))
   };
 }
 
@@ -100,7 +100,9 @@ function stepTraffic(run, seconds) {
   for (const car of run.traffic) {
     const acceleration = car.braking ? -10 : 2.6;
     car.speed = Math.max(0, Math.min(8, car.speed + acceleration * seconds));
-    car.x += car.speed * car.direction * seconds;
+    const travel = car.speed * seconds;
+    car.x += travel * car.direction;
+    car.wheelAngle = (car.wheelAngle - travel / CAR.wheelRadius) % (2 * Math.PI);
     if (Math.abs(car.x) > TRAFFIC_EDGE) car.x -= 2 * TRAFFIC_EDGE * car.direction;
   }
 }

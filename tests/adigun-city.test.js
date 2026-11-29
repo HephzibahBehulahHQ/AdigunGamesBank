@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { AVENUE_WALK, avenueWalkingHeight, CLINIC, createDistrictRun, CROSSINGS, DEPOT, DISTRICT, districtTarget, exploreDistrict, interactInDistrict, moveInDistrict, PARK, WORKSHOP } from '../game26/engine.js';
+import { AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, createDistrictRun, CROSSINGS, DEPOT, DISTRICT, districtTarget, exploreDistrict, interactInDistrict, moveInDistrict, PARK, WORKSHOP } from '../game26/engine.js';
 
 function move(run, x, z, frames) {
   for (let frame = 0; frame < frames; frame++) moveInDistrict(run, { x, z, sprint: true }, .25);
@@ -124,6 +124,9 @@ test('avenue traffic yields to a pedestrian and resumes when the lane clears', (
   move(run, 0, 0, 8);
   assert.equal(car.speed, 0);
   assert.equal(car.braking, true);
+  const stoppedAngle = car.wheelAngle;
+  move(run, 0, 0, 1);
+  assert.equal(car.wheelAngle, stoppedAngle);
   assert.ok(run.x - car.x > 2.55);
   move(run, 0, 1, 4);
   assert.ok(car.speed > 0);
@@ -165,4 +168,5 @@ test('avenue traffic retains its remaining travel through the loop boundary', ()
   car.x = 76.98;
   moveInDistrict(run, { x: 0, z: 0 }, .01);
   assert.ok(Math.abs(car.x - (-76.94)) < 1e-9);
+  assert.ok(Math.abs(car.wheelAngle + .08 / CAR.wheelRadius) < 1e-9);
 });

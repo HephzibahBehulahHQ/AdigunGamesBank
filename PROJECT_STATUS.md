@@ -27,6 +27,11 @@ Keep Exploring. The timer and delivery marker cleared.
 
 ## Adigun City traffic signal checkpoint
 
+Alloy wheel spokes now rotate according to vehicle travel and stop when
+traffic yields. Twelve district tests passed, including wheel phase
+while stopped and across the avenue loop boundary. Chrome drew the
+street fixture without WebGL errors and passed mobile touch navigation.
+
 All three marked crossings now have pedestrian signs on both approaches.
 A 960 × 540 Chrome street-level fixture drew the signs with zero WebGL
 errors. The 320 × 568 map heading and waypoint flow also passed.

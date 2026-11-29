@@ -237,6 +237,10 @@ function avenueCar(scene, color) {
   box(group, [.043, .09, .31], [-2.16, .52, 0], '#c6c3b4');
   const tailLamp = new THREE.MeshStandardMaterial({ color: '#9e2938', emissive: '#ff192e', emissiveIntensity: .05, roughness: .28 });
   const tailLens = new THREE.BoxGeometry(.045, .095, .29);
+  const wheels = [];
+  const spokeGeometry = new THREE.BoxGeometry(.12, .031, .014);
+  const spokeMaterial = new THREE.MeshStandardMaterial({ color: '#a1a9ad', metalness: .65 });
+  const spokeTransform = new THREE.Object3D();
   for (const side of [-1, 1]) {
     box(group, [.048, .085, .34], [2.115, .6, side * .5], '#f4e8c6');
     const lamp = new THREE.Mesh(tailLens, tailLamp);
@@ -245,14 +249,27 @@ function avenueCar(scene, color) {
     box(group, [.24, .12, .14], [.59, 1.04, side * .8], color);
     box(group, [.042, .39, .023], [-.38, 1.08, side * .769], '#1e262b');
     for (const x of [-1.28, 1.3]) {
-      for (const [radius, depth, offset, finish] of [[.31, .19, .806, '#202125'], [.195, .021, .912, '#828990'], [.072, .024, .927, '#49525a']]) {
-        const wheel = cylinder(group, radius, depth, [x, .31, side * offset], finish);
-        wheel.rotation.x = Math.PI / 2;
+      const hub = new THREE.Group();
+      hub.position.set(x, CAR.wheelRadius, 0);
+      group.add(hub);
+      wheels.push(hub);
+      for (const [radius, depth, offset, finish] of [[CAR.wheelRadius, .19, .806, '#202125'], [.195, .021, .912, '#363f47'], [.072, .024, .927, '#68727b']]) {
+        const disc = cylinder(hub, radius, depth, [0, 0, side * offset], finish);
+        disc.rotation.x = Math.PI / 2;
       }
+      const spokes = new THREE.InstancedMesh(spokeGeometry, spokeMaterial, 5);
+      for (let spoke = 0; spoke < 5; spoke++) {
+        const angle = spoke * Math.PI * 2 / 5;
+        spokeTransform.position.set(.125 * Math.cos(angle), .125 * Math.sin(angle), side * .929);
+        spokeTransform.rotation.z = angle;
+        spokeTransform.updateMatrix();
+        spokes.setMatrixAt(spoke, spokeTransform.matrix);
+      }
+      hub.add(spokes);
     }
   }
   scene.add(group);
-  return { group, tailLamp };
+  return { group, tailLamp, wheels };
 }
 
 function plantParkTree(scene, bed, variety) {
@@ -392,10 +409,11 @@ export function createDistrictScene(canvas) {
     waypointPin.visible = Boolean(waypoint);
     if (waypoint) waypointPin.position.set(waypoint.x, 2.1, waypoint.z);
     run.traffic.forEach((car, index) => {
-      const { group, tailLamp } = cars[index];
+      const { group, tailLamp, wheels } = cars[index];
       group.position.set(car.x, 0, car.z);
       group.rotation.y = car.direction === 1 ? 0 : Math.PI;
       tailLamp.emissiveIntensity = car.braking ? 1.8 : .05;
+      for (const wheel of wheels) wheel.rotation.z = car.wheelAngle;
     });
     const groundHeight = avenueWalkingHeight(run.x, run.z);
     camera.position.set(run.x, groundHeight + 1.66, run.z);
