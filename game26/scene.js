@@ -1,5 +1,5 @@
 import { THREE, box, cylinder, createStage, fitStudioCamera } from '../shared/three-stage.js';
-import { CAR, CLINIC, CROSSINGS, DEPOT, DISTRICT, districtTarget, PARK_BEDS, WORKSHOP } from './engine.js';
+import { CAR, CLINIC, CROSSINGS, DEPOT, DISTRICT, districtTarget, PARK, PARK_BEDS, WORKSHOP } from './engine.js';
 
 function masonryTexture() {
   const image = document.createElement('canvas');
@@ -311,14 +311,20 @@ export function createDistrictScene(canvas) {
     storefront(scene, { name: 'DISTRICT CLINIC', x: DISTRICT.blocks[2].x1 + .07, z: CLINIC.z, direction: 1, color: '#a8cfed' })
   ];
   const beacon = makeBeacon(scene, DEPOT, '#ffe7a0');
+  const waypointPin = new THREE.Mesh(new THREE.OctahedronGeometry(.42),
+    new THREE.MeshBasicMaterial({ color: '#ffe7a0' }));
+  scene.add(waypointPin);
   const cars = ['#8b333d', '#344a6d', '#b6b8af', '#456658'].map(color => avenueCar(scene, color));
   let currentRun, currentYaw;
   function draw(run, yaw) {
     currentRun = run;
     currentYaw = yaw;
-    const target = districtTarget(run);
-    if (target) beacon.position.set(target.x, .025, target.z);
-    beacon.visible = run.mission === 'collect' || run.mission === 'deliver';
+    const waypoint = run.mission === 'roam' ? run.waypoint : undefined;
+    const target = districtTarget(run) ?? waypoint;
+    if (target) beacon.position.set(target.x, target === PARK ? .15 : .025, target.z);
+    beacon.visible = Boolean(waypoint) || run.mission === 'collect' || run.mission === 'deliver';
+    waypointPin.visible = Boolean(waypoint);
+    if (waypoint) waypointPin.position.set(waypoint.x, 2.1, waypoint.z);
     run.traffic.forEach((car, index) => {
       const { group, tailLamp } = cars[index];
       group.position.set(car.x, 0, car.z);

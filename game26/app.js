@@ -14,7 +14,6 @@ const routeSelect = byId('contract-select');
 const landmarks = [DEPOT, CLINIC, WORKSHOP, PARK];
 const waypointSelect = byId('waypoint-select');
 waypointSelect.append(...landmarks.map(({ name }, index) => new Option(name, index)));
-let waypoint;
 let contract = 0;
 try {
   const stored = Number(localStorage.getItem(contractKey));
@@ -29,7 +28,7 @@ let scene;
 function renderHud() {
   const delivering = run.mission === 'deliver';
   const delivery = districtTarget(run);
-  const target = delivery ?? waypoint;
+  const target = delivery ?? run.waypoint;
   byId('bearing').hidden = byId('distance').hidden = !target;
   byId('clock').hidden = !delivering;
   byId('interact').hidden = !delivery;
@@ -66,6 +65,7 @@ function openMap() {
     (view.height - 2 * margin) / (2 * DISTRICT.halfLength));
   const x = value => view.width / 2 + value * scale;
   const y = value => view.height / 2 + value * scale;
+  const waypoint = run.waypoint;
   const destination = districtTarget(run) ?? waypoint;
   byId('waypoint-controls').hidden = run.mission !== 'roam';
   waypointSelect.value = waypoint ? String(landmarks.indexOf(waypoint)) : '';
@@ -119,8 +119,9 @@ function openMap() {
 
 map.addEventListener('close', () => {
   if (map.returnValue !== 'waypoint' || run.mission !== 'roam') return;
-  waypoint = waypointSelect.value === '' ? undefined : landmarks[Number(waypointSelect.value)];
+  run.waypoint = waypointSelect.value === '' ? undefined : landmarks[Number(waypointSelect.value)];
   renderHud();
+  scene?.draw(run, yaw);
 });
 
 function conclude(title) {
@@ -235,7 +236,6 @@ byId('help-open').addEventListener('click', () => {
 function restartContract(nextContract) {
   contract = nextContract;
   run = createDistrictRun(contract);
-  waypoint = undefined;
   yaw = 0;
   sprint = false;
   sprintButton.setAttribute('aria-pressed', 'false');

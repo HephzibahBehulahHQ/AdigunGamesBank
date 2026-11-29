@@ -12,6 +12,9 @@ The district map labels Depot, Clinic, Workshop and Park. Free roam players
 can set or clear a landmark waypoint without starting a delivery. Windows
 Chrome at 320 × 568 verified setting and clearing Park, movement after
 closing the map, and returning to a contract. The portrait map was inspected.
+A selected waypoint also shows a gold pin in the street view. The park
+ground ring now sits above the raised path. A 960 × 540 Chrome scene
+fixture rendered the pin on and off with zero WebGL errors.
 
 ## Adigun City traffic signal checkpoint
 
