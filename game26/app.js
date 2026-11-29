@@ -52,10 +52,15 @@ let ride;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let savedRoam;
 let nextSave = 0;
+function restoreView(checkpoint) {
+  yaw = checkpoint.yaw % (Math.PI * 2);
+  pitch = Number.isFinite(checkpoint.pitch) ? clampPitch(checkpoint.pitch) : 0;
+}
+
 try {
   savedRoam = localStorage.getItem(roamKey);
   const checkpoint = JSON.parse(savedRoam);
-  if (restoreDistrictRoam(run, checkpoint)) yaw = checkpoint.yaw % (Math.PI * 2);
+  if (restoreDistrictRoam(run, checkpoint)) restoreView(checkpoint);
 } catch {}
 if (run.mission !== 'roam') {
   try {
@@ -65,7 +70,7 @@ if (run.mission !== 'roam') {
       if (restoreDistrictContract(candidate, checkpoint)) {
         run = candidate;
         contract = checkpoint.contract;
-        yaw = checkpoint.yaw % (Math.PI * 2);
+        restoreView(checkpoint);
       }
     }
   } catch {}
@@ -80,14 +85,14 @@ function saveProgress() {
   try {
     if (run.mission === 'collect' || run.mission === 'deliver') {
       const { x, z, stop, seconds } = run;
-      localStorage.setItem(runKey, JSON.stringify({ contract, x, z, yaw, stop, seconds }));
+      localStorage.setItem(runKey, JSON.stringify({ contract, x, z, yaw, pitch, stop, seconds }));
     } else localStorage.removeItem(runKey);
   } catch {}
 }
 
 function saveRoam() {
   if (run.mission !== 'roam' || ride) return;
-  const data = JSON.stringify({ x: run.x, z: run.z, yaw: yaw % (Math.PI * 2), waypoint: run.waypoint?.name });
+  const data = JSON.stringify({ x: run.x, z: run.z, yaw: yaw % (Math.PI * 2), pitch, waypoint: run.waypoint?.name });
   if (data === savedRoam) return;
   try {
     localStorage.setItem(roamKey, data);
