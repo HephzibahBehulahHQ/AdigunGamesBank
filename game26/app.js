@@ -263,6 +263,9 @@ canvas.addEventListener('pointermove', event => {
 canvas.addEventListener('lostpointercapture', () => { dragging = null; });
 byId('interact').addEventListener('click', interact);
 byId('map-open').addEventListener('click', openMap);
+const lighting = byId('lighting');
+lighting.value = 'day';
+lighting.addEventListener('change', () => scene?.setLighting(lighting.value));
 sprintButton.addEventListener('click', () => {
   sprint = !sprint;
   sprintButton.setAttribute('aria-pressed', String(sprint));

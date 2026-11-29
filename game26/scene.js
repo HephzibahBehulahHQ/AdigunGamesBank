@@ -269,13 +269,18 @@ function avenueCar(scene, color) {
   box(group, [.037, .12, .55], [2.16, .49, 0], '#252a2b', { roughness: .76 });
   box(group, [.043, .09, .31], [-2.16, .52, 0], '#c6c3b4');
   const tailLamp = new THREE.MeshStandardMaterial({ color: '#9e2938', emissive: '#ff192e', emissiveIntensity: .05, roughness: .28 });
+  const headlamp = new THREE.MeshStandardMaterial({ color: '#f4e8c6', emissive: '#fff2ce', emissiveIntensity: 0, roughness: .36 });
+  const headlampLens = new THREE.BoxGeometry(.048, .085, .34);
   const tailLens = new THREE.BoxGeometry(.045, .095, .29);
   const wheels = [];
   const spokeGeometry = new THREE.BoxGeometry(.12, .031, .014);
   const spokeMaterial = new THREE.MeshStandardMaterial({ color: '#a1a9ad', metalness: .65 });
   const spokeTransform = new THREE.Object3D();
   for (const side of [-1, 1]) {
-    box(group, [.048, .085, .34], [2.115, .6, side * .5], '#f4e8c6');
+    const frontLens = new THREE.Mesh(headlampLens, headlamp);
+    frontLens.position.set(2.115, .6, side * .5);
+    frontLens.castShadow = frontLens.receiveShadow = true;
+    group.add(frontLens);
     const lamp = new THREE.Mesh(tailLens, tailLamp);
     lamp.position.set(-2.16, .682, side * .55);
     group.add(lamp);
@@ -302,7 +307,7 @@ function avenueCar(scene, color) {
     }
   }
   scene.add(group);
-  return { group, tailLamp, wheels };
+  return { group, headlamp, tailLamp, wheels };
 }
 
 function plantParkTree(scene, bed, variety) {
@@ -444,7 +449,22 @@ export function createDistrictScene(canvas) {
     new THREE.MeshBasicMaterial({ color: '#ffe7a0' }));
   scene.add(waypointPin);
   const cars = ['#8b333d', '#344a6d', '#b6b8af', '#456658'].map(color => avenueCar(scene, color));
+  const ambient = scene.children.find(object => object.isHemisphereLight);
+  const sun = scene.children.find(object => object.isDirectionalLight);
+  let dusk = false;
   let currentRun, currentYaw;
+  function setLighting(mode) {
+    dusk = mode === 'dusk';
+    scene.background.set(dusk ? '#554e6e' : '#91aebd');
+    scene.fog.color.copy(scene.background);
+    ambient.color.set(dusk ? '#adc5ec' : '#d9eeff');
+    ambient.intensity = dusk ? .95 : 2.3;
+    sun.color.set(dusk ? '#ffc09b' : '#fff4df');
+    sun.intensity = dusk ? 1.15 : 3.2;
+    sun.position.set(...(dusk ? [-27, 13, 20] : [-14, 32, 16]));
+    for (const { headlamp } of cars) headlamp.emissiveIntensity = dusk ? 2.2 : 0;
+    if (currentRun) draw(currentRun, currentYaw);
+  }
   function draw(run, yaw) {
     currentRun = run;
     currentYaw = yaw;
@@ -462,7 +482,7 @@ export function createDistrictScene(canvas) {
       const { group, tailLamp, wheels } = cars[index];
       group.position.set(car.x, 0, car.z);
       group.rotation.y = car.direction === 1 ? 0 : Math.PI;
-      tailLamp.emissiveIntensity = car.braking ? 1.8 : .05;
+      tailLamp.emissiveIntensity = car.braking ? 1.8 : dusk ? .45 : .05;
       for (const wheel of wheels) wheel.rotation.z = car.wheelAngle;
     });
     const groundHeight = avenueWalkingHeight(run.x, run.z);
@@ -473,7 +493,7 @@ export function createDistrictScene(canvas) {
   }
   const resize = new ResizeObserver(() => { if (currentRun) draw(currentRun, currentYaw); });
   resize.observe(canvas);
-  return { draw, dispose() {
+  return { draw, setLighting, dispose() {
     resize.disconnect();
     stage.dispose();
     asphalt.dispose();

@@ -2,6 +2,13 @@
 
 ## Adigun City free roam
 
+The Help menu can switch between Daylight and Dusk during play.
+Dusk changes sky, ambient light, sun angle and vehicle lamp
+emission. Touch selection at 320 × 568 switched both ways without
+page scrolling or WebGL errors. Four dusk street approaches rendered
+at 960 × 540, and the Clinic sign was legible on inspection. All 13
+district tests passed.
+
 The four landmark approaches have street-level directional signs.
 All four Chrome 960 × 540 approach frames were inspected. The
 wayfinding labels were legible. The approach frames exposed a post
