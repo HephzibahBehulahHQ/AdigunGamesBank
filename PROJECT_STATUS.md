@@ -2,6 +2,12 @@
 
 ## Adigun City Workshop service task
 
+The overload dialog now fits in landscape without scrolling. Its
+controls show the relevant reset or confirm action and maintain keyboard
+focus through the trip. Chrome verified a keyboard-only service and
+zero Axe findings in the tripped dialog at 320 × 568 and 568 × 320.
+All 41 district tests and static build passed.
+
 The workshop now saves the active circuit selection, service stage,
 trip state and restored power together. Existing restored-power saves
 still load. Chrome at 320 × 568 reopened the panel after reload both

@@ -942,6 +942,7 @@ function renderWorkshopPanel(feedback = '') {
     button.disabled = panel.tripped || done;
   }
   byId('workshop-confirm').disabled = panel.tripped || done;
+  byId('workshop-confirm').hidden = panel.tripped || done;
   byId('workshop-reset').hidden = !panel.tripped;
 }
 
