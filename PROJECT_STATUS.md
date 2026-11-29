@@ -2,6 +2,11 @@
 
 ## Adigun City manual driving
 
+The district map shows the parked shuttle at its saved position and
+heading. Players can set a walking waypoint to it. Chrome verified
+the marker, waypoint selection, waypoint restoration after reload and
+reboarding. All 37 district tests and static build passed.
+
 Exiting now parks the manual shuttle and places the player beside it
 on a clear side. The parked shuttle is visible on foot, obstructs walking
 and lane traffic, and can be reboarded where it was left after reload.

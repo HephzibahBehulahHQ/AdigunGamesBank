@@ -28,6 +28,9 @@ const routeSelect = byId('contract-select');
 const headings = ['south', 'southeast', 'east', 'northeast', 'north', 'northwest', 'west', 'southwest'];
 const waypointSelect = byId('waypoint-select');
 waypointSelect.append(...LANDMARKS.map(({ name }, index) => new Option(name, index)));
+const parkedWaypointName = 'Parked shuttle';
+const parkedWaypointOption = new Option(parkedWaypointName, 'parked-shuttle');
+waypointSelect.append(parkedWaypointOption);
 let contract = 0;
 let storedTimes;
 try {
@@ -72,7 +75,10 @@ function restoreView(checkpoint) {
 try {
   savedRoam = localStorage.getItem(roamKey);
   const checkpoint = JSON.parse(savedRoam);
-  if (restoreDistrictRoam(run, checkpoint)) restoreView(checkpoint);
+  if (restoreDistrictRoam(run, checkpoint)) {
+    restoreView(checkpoint);
+    if (checkpoint.waypoint === parkedWaypointName) run.waypoint = { ...parkedShuttle, name: parkedWaypointName };
+  }
 } catch {}
 if (run.mission === 'roam') run.parkedShuttle = parkedShuttle;
 if (run.mission !== 'roam') {
@@ -408,6 +414,7 @@ function nearParkedShuttle() {
 function startManualShuttle() {
   saveRoam();
   Object.assign(run, { x: parkedShuttle.x, z: parkedShuttle.z, parkedShuttle: undefined, riding: true, driving: true, shuttleSpeed: 0, shuttleSteering: 0 });
+  if (run.waypoint?.name === parkedWaypointName) run.waypoint = undefined;
   yaw = parkedShuttle.yaw;
   pitch = 0;
   pressed.clear();
@@ -592,7 +599,9 @@ function openMap() {
   const heading = headings[((Math.round(yaw / (Math.PI / 4)) % headings.length) + headings.length) % headings.length];
   const positionSummary = `The cyan arrow marks your position and faces ${heading}.`;
   byId('waypoint-controls').hidden = run.mission !== 'roam' || run.driving;
-  waypointSelect.value = waypoint ? String(LANDMARKS.indexOf(waypoint)) : '';
+  parkedWaypointOption.hidden = !run.parkedShuttle;
+  waypointSelect.value = waypoint?.name === parkedWaypointName ? parkedWaypointOption.value
+    : waypoint ? String(LANDMARKS.indexOf(waypoint)) : '';
   const routeLength = walkingLength(route);
   const directDistance = destination ? distanceBetween(run, destination) : 0;
   const mapSummary = destination
@@ -610,7 +619,8 @@ function openMap() {
     return `${name} (${state})`;
   }).join(' → ');
   const transitSummary = shuttleLeg ? ' Purple marks the shuttle option. The delivery timer still runs.' : '';
-  showText('map-summary', mapSummary + exploration + transitSummary + (schedule ? ` Stops: ${schedule}.` : ''));
+  const vehicleSummary = run.parkedShuttle ? ' The purple vehicle marker shows your parked shuttle.' : '';
+  showText('map-summary', mapSummary + exploration + transitSummary + vehicleSummary + (schedule ? ` Stops: ${schedule}.` : ''));
   if (ctx) {
     ctx.fillStyle = '#17242e';
     ctx.fillRect(0, 0, view.width, view.height);
@@ -661,6 +671,18 @@ function openMap() {
         ctx.arc(x(stop.x), y(stop.z), 3.5, 0, Math.PI * 2);
         ctx.fill();
       }
+    }
+    if (run.parkedShuttle) {
+      const { x: parkedX, z: parkedZ, yaw: parkedYaw } = run.parkedShuttle;
+      ctx.save();
+      ctx.translate(x(parkedX), y(parkedZ));
+      ctx.rotate(-parkedYaw);
+      ctx.fillStyle = '#ba97f2';
+      ctx.strokeStyle = '#322650';
+      ctx.lineWidth = 1.5;
+      ctx.fillRect(-3.5, -5.5, 7, 11);
+      ctx.strokeRect(-3.5, -5.5, 7, 11);
+      ctx.restore();
     }
     if (shuttleLeg) {
       ctx.strokeStyle = '#c7a8f6';
@@ -724,7 +746,9 @@ function openMap() {
 
 map.addEventListener('close', () => {
   if (map.returnValue !== 'waypoint' || run.mission !== 'roam') return;
-  run.waypoint = waypointSelect.value === '' ? undefined : LANDMARKS[Number(waypointSelect.value)];
+  run.waypoint = waypointSelect.value === parkedWaypointOption.value && run.parkedShuttle
+    ? { ...run.parkedShuttle, name: parkedWaypointName }
+    : waypointSelect.value === '' ? undefined : LANDMARKS[Number(waypointSelect.value)];
   saveRoam();
   renderHud();
   scene?.draw(run, yaw, pitch);
