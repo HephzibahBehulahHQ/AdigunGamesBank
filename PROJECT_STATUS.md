@@ -99,6 +99,19 @@ runs with similar distances showed no gain. The sky shader stays
 as shipped on the branch. No WebGL errors or context loss were
 observed. Sustained 16K remains open.
 
+## Adigun City native 16K local light profiling
+
+A fixed dusk view at district coordinates (-37, -7.6), facing east,
+was measured four times for 12 seconds at 15,360 × 8,640 on f3d8e8e.
+Visible Chrome on Intel Arc 140T / ANGLE D3D11 alternated the existing
+scene with a loopback-only variant suppressing point lights and
+spotlights. The normal scene measured GPU medians of 127.5 and
+122.3 ms. The diagnostic measured 36.0 and 36.1 ms. No WebGL errors,
+context loss or disjoint query results occurred. The diagnostic
+changes the lighting and was excluded from the game. The difference
+supports investigating lights whose shading is limited to their
+screen footprints. Sustained 16K remains open.
+
 ## Adigun City native 16K render queue
 
 At `da134bb`, a loopback shader trial checked point and spot light range
