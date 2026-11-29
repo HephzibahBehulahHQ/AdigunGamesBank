@@ -2,6 +2,12 @@
 
 ## Adigun City crossing queues
 
+An animated commuter now crosses at North Station. The engine test puts
+the commuter and a car on approach, observes the yield, then verifies
+that the commuter clears the road and the car resumes. All 30 district
+tests and the static build passed. Chrome completed the two-shuttle
+Maintenance Relay in 19.3 of 26 seconds with the new pedestrian active.
+
 Cars now ease forward as their leader pulls away, with speed limited by
 the leader's pace and available bumper gap. The queue test verifies that
 the follower starts moving before the gap reaches seven metres and displays

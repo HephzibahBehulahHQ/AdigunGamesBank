@@ -54,6 +54,19 @@ test('northern traffic yields at North Station and ignores the avenue crossing',
   assert.equal(northCar.braking, true);
 });
 
+test('the North Station commuter makes traffic yield and clears the road', () => {
+  const run = createDistrictRun();
+  const commuter = run.pedestrians.at(-1);
+  const car = run.traffic.at(-1);
+  commuter.z = -53.6;
+  Object.assign(car, { x: 19, speed: 5 });
+  move(run, 0, 0, 1);
+  assert.ok(car.braking);
+  move(run, 0, 0, 20);
+  assert.ok(commuter.z > -48.8);
+  assert.ok(car.speed > 0);
+});
+
 test('the shuttle stops short of a car crossing its route and continues after it clears', () => {
   const run = createDistrictRun();
   Object.assign(run, { x: 26, z: -54 });

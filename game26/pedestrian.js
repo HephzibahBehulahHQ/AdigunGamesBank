@@ -26,7 +26,8 @@ export function makePedestrians(scene) {
     { skin: '#9b674a', top: '#446360', trousers: '#343b42', height: 1.03 },
     { skin: '#bf997a', top: '#826052', trousers: '#303942', height: .95 },
     { skin: '#80543b', top: '#394c67', trousers: '#49403a', height: 1 },
-    { skin: '#a77658', top: '#72613d', trousers: '#373b40', height: .99 }
+    { skin: '#a77658', top: '#72613d', trousers: '#373b40', height: .99 },
+    { skin: '#68432f', top: '#57546b', trousers: '#303943', height: 1.01 }
   ].map(({ skin, top, trousers, height }, index) => {
     const root = new THREE.Group();
     root.name = `district-pedestrian-${index + 1}`;
