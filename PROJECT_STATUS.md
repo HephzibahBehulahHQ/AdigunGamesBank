@@ -2,6 +2,14 @@
 
 ## Adigun City native 16K color clear
 
+At `5531831`, a loopback shader trial skipped direct-light BRDF work for
+point and spot lights that contribute zero. With a fixed light count the
+dusk shuttle completed at native 16K with GPU median/p95 of 97.3/126.5 ms,
+compared with 51.8/686.8 ms on the exact-culling baseline in the same session.
+Browser frame interval p95 was 374.9 ms with the trial and 1216.6 ms with
+the baseline. Both rides arrived without WebGL errors or context loss.
+This single paired run did not qualify either path. No shader change shipped.
+
 A loopback comparison at `e56abd6` tested keeping every dusk light active
 with `node test-results/adigun-city-native16k-fixed-count.mjs`. Both native
 16K rides arrived without WebGL errors or context loss. Disabling culling
