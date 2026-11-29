@@ -50,7 +50,9 @@ export const CONTRACTS = Object.freeze([
   { title: 'Park service', start: { x: 26, z: -40 }, stops: [CLINIC, PARK, WORKSHOP], time: 33,
     instructions: 'Collect supplies at the clinic, stop between the park planters, then return the empty container to the workshop. Use the crossing on the way out.' },
   { title: 'Arcade dispatch', start: { x: -15, z: 30 }, stops: [ARCADE, PARK, DEPOT], time: 42,
-    instructions: 'Collect the dispatch under the arcade, stop at the park, then take the covered passage back to West Depot.' }
+    instructions: 'Collect the dispatch under the arcade, stop at the park, then take the covered passage back to West Depot.' },
+  { title: 'Clinic glassware', start: { x: 47.5, z: 39 }, stops: [PARK, CLINIC], time: 29, fragile: true,
+    instructions: 'Pick up the donated glassware at the park and deliver it to the clinic. Carry it at walking pace and use the central crossing.' }
 ].map(route => Object.freeze({ ...route, start: Object.freeze(route.start), stops: Object.freeze(route.stops) })));
 
 export function createDistrictRun(contract = 0) {
@@ -217,6 +219,10 @@ function stepTraffic(run, seconds) {
   }
 }
 
+export function districtCanSprint(run) {
+  return run.mission !== 'deliver' || !run.route.fragile;
+}
+
 export function moveInDistrict(run, direction, seconds) {
   if (!Number.isFinite(seconds) || seconds <= 0) return;
   const { x, z, sprint } = direction;
@@ -224,7 +230,7 @@ export function moveInDistrict(run, direction, seconds) {
   const length = Math.max(1, Math.hypot(x, z));
   const frameTime = Math.min(seconds, .25);
   const steps = Math.ceil(frameTime / .02);
-  const distance = (sprint ? 6 : 3.5) * frameTime / steps;
+  const distance = (sprint && districtCanSprint(run) ? 6 : 3.5) * frameTime / steps;
   for (let step = 0; step < steps; step++) {
     const nextX = run.x + x / length * distance;
     const nextZ = run.z + z / length * distance;

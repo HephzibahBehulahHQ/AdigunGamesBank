@@ -1,4 +1,4 @@
-import { acceptDistrictContract, CONTRACTS, createDistrictRun, CROSSINGS, DISTRICT, districtTarget, districtWalkingRoute, exploreDistrict, interactInDistrict, LANDMARKS, moveInDistrict, nearbyContract, nearbyLandmark, PARK_BEDS, restoreDistrictRoam } from './engine.js';
+import { acceptDistrictContract, CONTRACTS, createDistrictRun, CROSSINGS, DISTRICT, districtCanSprint, districtTarget, districtWalkingRoute, exploreDistrict, interactInDistrict, LANDMARKS, moveInDistrict, nearbyContract, nearbyLandmark, PARK_BEDS, restoreDistrictRoam } from './engine.js';
 import { createDistrictScene } from './scene.js';
 
 const byId = id => document.getElementById(id);
@@ -93,6 +93,12 @@ function renderHud() {
   const target = delivery ?? run.waypoint;
   byId('bearing').hidden = byId('distance').hidden = !target;
   byId('clock').hidden = !delivering;
+  const walkingOnly = !districtCanSprint(run);
+  if (sprintButton.disabled !== walkingOnly) {
+    sprintButton.disabled = walkingOnly;
+    sprintButton.setAttribute('aria-label', walkingOnly ? 'Sprint unavailable while carrying fragile cargo' : 'Sprint');
+    sprintButton.setAttribute('aria-pressed', String(sprint && !walkingOnly));
+  }
   const localOffer = nearbyContract(run, unlocked) >= 0;
   byId('interact').hidden = !delivery && !localOffer;
   showText('interact', localOffer ? 'Contract' : 'Interact');

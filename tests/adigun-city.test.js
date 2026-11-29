@@ -2,6 +2,20 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { acceptDistrictContract, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, createDistrictRun, CROSSINGS, DEPOT, DISTRICT, districtTarget, districtWalkingRoute, exploreDistrict, interactInDistrict, moveInDistrict, nearbyContract, PARK, WORKSHOP } from '../game26/engine.js';
 
+test('clinic glassware limits sprint input to walking pace after pickup', () => {
+  const run = createDistrictRun(4);
+  const sprintNorth = { x: 0, z: -1, sprint: true };
+  const start = run.z;
+  moveInDistrict(run, sprintNorth, .25);
+  assert.ok(Math.abs(start - run.z - 1.5) < 1e-9);
+  Object.assign(run, { x: PARK.x, z: PARK.z });
+  assert.equal(interactInDistrict(run), true);
+  moveInDistrict(run, sprintNorth, .25);
+  assert.ok(Math.abs(PARK.z - run.z - .875) < 1e-9);
+  assert.equal(districtTarget(run), CLINIC);
+  assert.equal(run.seconds, .25);
+});
+
 function move(run, x, z, frames) {
   for (let frame = 0; frame < frames; frame++) moveInDistrict(run, { x, z, sprint: true }, .25);
 }

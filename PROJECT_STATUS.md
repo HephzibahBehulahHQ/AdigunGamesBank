@@ -2,6 +2,13 @@
 
 ## Adigun City free roam
 
+Clinic Glassware is the fifth authored contract. Players pick up at the
+park and carry the glassware on foot to the clinic within 29 seconds.
+Sprint input is capped at walking pace after pickup and the sprint
+button is disabled while the cargo is carried. All 19 district tests
+passed. Chrome at 680 × 420 completed the route with keyboard controls
+in 23.3 seconds using the unlocked contract fixture.
+
 Free roam now saves position, facing direction and waypoint in browser
 storage. Reload resumes exploration. Starting a contract clears the
 checkpoint, and a saved position inside a building is rejected. All
