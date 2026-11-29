@@ -932,8 +932,8 @@
       ],
       "status": "In progress",
       "rendering": {
-        "engine": "DOM / Canvas 2D",
-        "is3D": false,
+        "engine": "Three.js / WebGL 2 with an accessible HTML prize ladder",
+        "is3D": true,
         "verified4K": false
       },
       "levels": {
@@ -953,7 +953,7 @@
       "performance": {
         "initialLoadTargetMs": 3000,
         "measured": null,
-        "lazy3DAssets": false
+        "lazy3DAssets": true
       },
       "assetRights": {
         "status": "Legacy asset review incomplete"
