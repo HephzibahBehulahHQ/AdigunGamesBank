@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Rephidim at Sunset | Adigun Game Bank</title>
+  <link rel="stylesheet" href="studio.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+<main id="studio" aria-label="Rephidim at Sunset">
+  <canvas id="terrain" aria-hidden="true"></canvas>
+  <div class="hud" aria-hidden="true">
+    <span>◷ <b id="watch"></b></span>
+    <span>✦ <b id="lapses"></b></span>
+  </div>
+  <button id="help-open" aria-label="Help" aria-haspopup="dialog">?</button>
+  <div class="dock" aria-label="Watch controls">
+    <button id="aaron" aria-pressed="false" aria-label="Brace with Aaron">A <b></b></button>
+    <button id="hur" aria-pressed="false" aria-label="Brace with Hur">H <b></b></button>
+    <button id="advance">Next watch</button>
+  </div>
+  <p id="status" class="sr-only" role="status"></p>
+  <dialog id="studio-help" aria-labelledby="help-title">
+    <h1 id="help-title">Rephidim at Sunset</h1>
+    <p>Aaron and Hur sustain Moses on the hill at Rephidim. Select either helper to brace his side during the next watch. An unselected helper rests and recovers strength.</p>
+    <p>Each brace costs two energy and restores three to Moses’ side before that watch’s demand. Keep both sides supported through twelve watches. Two lapses end the run.</p>
+    <p>The watches and energy rules are original gameplay inspired by <a href="https://ebible.org/eng-web/EXO17.htm">Exodus 17:8–13</a>.</p>
+    <form method="dialog"><button>Close</button></form>
+  </dialog>
+  <dialog id="result" aria-labelledby="result-title">
+    <h2 id="result-title"></h2>
+    <form method="dialog"><button id="retry">New watch</button></form>
+  </dialog>
+</main>
+</body>
+</html>
