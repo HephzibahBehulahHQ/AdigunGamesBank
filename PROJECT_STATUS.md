@@ -2,6 +2,10 @@
 
 ## Adigun City Overlook Survey Equipment
 
+Painted corners mark the survey standing area beside the field bench
+when its mission beacon is off. Inspected the 960 × 540 free-roam
+frame in Chrome WebGL2. All 45 district tests and static build passed.
+
 The carried crate now appears at the plaza during inspection and on the
 field bench after delivery. The results view retries its render if the
 GPU was busy. Visible Chrome / ANGLE D3D11 completed a seeded survey

@@ -1117,6 +1117,27 @@ function addSurveyBench(scene) {
   box(scene, [x1 - x0, .09, z1 - z0], [x, .95, z], '#847966', { roughness: .76 });
   const plan = box(scene, [.56, .012, .39], [x - .45, 1.006, z - .04], '#cac2ac', { roughness: .95 });
   plan.rotation.y = -.19;
+  // Keep the standing area visible even when the delivery beacon is off.
+  const paint = material('#d7bd81', { roughness: .95 });
+  const mark = new THREE.InstancedMesh(new THREE.PlaneGeometry(.53, .064), paint, 8);
+  const pose = new THREE.Object3D();
+  let index = 0;
+  for (const xSide of [-1, 1]) {
+    for (const zSide of [-1, 1]) {
+      const x = SOUTH_OVERLOOK.x + xSide * .92;
+      const z = SOUTH_OVERLOOK.z + zSide * .92;
+      pose.rotation.set(-Math.PI / 2, 0, 0);
+      pose.position.set(x - xSide * .24, .011, z);
+      pose.updateMatrix();
+      mark.setMatrixAt(index++, pose.matrix);
+      pose.rotateZ(Math.PI / 2);
+      pose.position.set(x, .011, z - zSide * .24);
+      pose.updateMatrix();
+      mark.setMatrixAt(index++, pose.matrix);
+    }
+  }
+  mark.receiveShadow = true;
+  scene.add(mark);
 }
 
 function addSouthPlaza(scene) {
