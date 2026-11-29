@@ -53,6 +53,7 @@ let scene;
 let navigation;
 let ride;
 let arrivalPause = 0;
+let boardingView;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let savedRoam;
 let nextSave = 0;
@@ -82,15 +83,15 @@ if (run.mission !== 'roam') {
 const modalOpen = () => help.open || result.open || map.open || offer.open;
 
 function saveProgress() {
-  if (ride) return;
   if (run.mission === 'roam') {
     saveRoam();
     return;
   }
   try {
     if (run.mission === 'collect' || run.mission === 'deliver') {
-      const { x, z, stop, seconds } = run;
-      localStorage.setItem(runKey, JSON.stringify({ contract, x, z, yaw, pitch, stop, seconds }));
+      const { stop, seconds } = run;
+      const view = boardingView ?? { x: run.x, z: run.z, yaw, pitch };
+      localStorage.setItem(runKey, JSON.stringify({ contract, ...view, stop, seconds }));
     } else localStorage.removeItem(runKey);
   } catch {}
 }
@@ -279,6 +280,7 @@ function stepShuttle(seconds) {
 
 function finishShuttle() {
   ride = undefined;
+  boardingView = undefined;
   run.riding = false;
   byId('map-open').disabled = byId('help-open').disabled = false;
   document.querySelector('.controls').hidden = false;
@@ -453,6 +455,10 @@ function frame(time) {
       } else {
         if (run.mission === 'deliver') showText('clock', `${Math.ceil(run.route.time - run.seconds)} s`);
         stepShuttle(elapsed);
+        if (ride && boardingView && time >= nextSave) {
+          saveProgress();
+          nextSave = time + 2000;
+        }
       }
       scene.draw(run, yaw, pitch);
       requestAnimationFrame(frame);
@@ -665,6 +671,7 @@ offer.addEventListener('close', () => {
     if (!route) return;
     saveProgress();
     ride = route;
+    if (run.mission === 'deliver') boardingView = { x: run.x, z: run.z, yaw, pitch };
     arrivalPause = .35;
     run.shuttleSpeed = 0;
     run.shuttleSteering = 0;

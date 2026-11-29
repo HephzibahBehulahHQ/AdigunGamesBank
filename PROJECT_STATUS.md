@@ -7,7 +7,9 @@ West Warehouse to North Station. The delivery timer runs throughout and
 the next leg is on foot. Interruption before arrival restores boarding
 state. Chrome completed the combined route in 23.6 of 32 seconds and
 verified the timer advanced during travel. Build and 21 tests passed.
-Expiry aboard and reload while aboard were not browser-tested.
+Chrome touch subsequently verified expiry aboard clears the delivery
+checkpoint and restores controls. Reload aboard returns to the boarding
+point and preserves elapsed delivery time. Build and 21 tests passed.
 
 West Warehouse is the fourth shuttle stop. All stop pairs connect via
 the northern streets. The map, signs, and boarding menus use the same
