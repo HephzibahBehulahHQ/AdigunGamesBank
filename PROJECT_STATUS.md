@@ -20,6 +20,15 @@ The loopback server disabled shadows in memory for the diagnostic only.
 The live-match frame intervals remain too high; shadows stay enabled in
 the draft. Profile the remaining scene and presentation cost separately.
 
+A second four-run diagnostic kept the lighting and omitted the assembled
+stands only in the two middle trials. At the same native buffer and on the
+same GPU, the eight-second samples returned 73, 104, 24, and 23 frames.
+Median intervals were 66.6, 50.1, 50.1, and 74.9 ms. P95 was 191.4,
+249.9, 258.4, and 1308.3 ms. WebGL reported no errors or context loss.
+The large between-trial variance prevents attributing sustained gains to
+stand removal. The draft retains the stands. A follow-up needs longer,
+warmed samples and separate GPU and presentation timings.
+
 [Draft PR #43](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/pull/43)
 passed [candidate CI](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46223875242)
 at `fe552718fe8fa851a847bb108ca165db29d40c8f`. On 2026-11-29,
