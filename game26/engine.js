@@ -68,6 +68,13 @@ export function exploreDistrict(run) {
   run.mission = 'roam';
 }
 
+export function acceptDistrictContract(run, contract) {
+  const route = CONTRACTS[contract];
+  if (run.mission !== 'roam' || !Number.isInteger(contract) || !route) return false;
+  Object.assign(run, { route, stop: 0, seconds: 0, mission: 'collect', waypoint: undefined });
+  return true;
+}
+
 function openAt(x, z, traffic) {
   if (Math.abs(x) > DISTRICT.halfWidth - RADIUS || Math.abs(z) > DISTRICT.halfLength - RADIUS) return false;
   if (traffic.some(car => Math.abs(car.x - x) < CAR.halfLength + RADIUS && Math.abs(car.z - z) < CAR.halfWidth + RADIUS)) return false;

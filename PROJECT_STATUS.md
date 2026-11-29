@@ -2,6 +2,12 @@
 
 ## Adigun City free roam
 
+Accepting an unlocked contract from Free roam keeps the player's
+position and facing direction and leaves traffic running. The delivery
+timer still begins at pickup. Twelve district tests passed. Chrome at
+320 × 568 confirmed the identical player marker before and after
+accepting the workshop delivery.
+
 Players can explore without a deadline from Help or the delivery result.
 Free roam retains position and traffic, and the map shows the player
 without a delivery marker. All 11 district tests passed. A 680 × 420

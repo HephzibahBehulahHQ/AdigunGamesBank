@@ -1,4 +1,4 @@
-import { CLINIC, CONTRACTS, createDistrictRun, CROSSINGS, DEPOT, DISTRICT, districtTarget, exploreDistrict, interactInDistrict, moveInDistrict, PARK, PARK_BEDS, WORKSHOP } from './engine.js';
+import { acceptDistrictContract, CLINIC, CONTRACTS, createDistrictRun, CROSSINGS, DEPOT, DISTRICT, districtTarget, exploreDistrict, interactInDistrict, moveInDistrict, PARK, PARK_BEDS, WORKSHOP } from './engine.js';
 import { createDistrictScene } from './scene.js';
 
 const byId = id => document.getElementById(id);
@@ -236,6 +236,7 @@ sprintButton.addEventListener('click', () => {
 byId('help-open').addEventListener('click', () => {
   pressed.clear();
   showText('route-help', run.mission === 'roam' ? 'Choose a contract here when you are ready for a delivery.' : run.route.instructions);
+  showText('contract-action', run.mission === 'roam' ? 'Accept selected contract' : 'Restart selected contract');
   routeSelect.replaceChildren(...CONTRACTS.map(({ title }, index) => {
     const option = new Option(title, index, false, index === contract);
     option.disabled = index > unlocked;
@@ -268,7 +269,12 @@ help.addEventListener('close', () => {
   }
   const selected = Number(routeSelect.value);
   if (help.returnValue === 'route' && Number.isInteger(selected) && selected >= 0 && selected <= unlocked) {
-    restartContract(selected);
+    if (acceptDistrictContract(run, selected)) {
+      contract = selected;
+      renderHud();
+      scene?.draw(run, yaw);
+      canvas.focus();
+    } else restartContract(selected);
   }
 });
 result.addEventListener('close', () => {

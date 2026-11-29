@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, createDistrictRun, CROSSINGS, DEPOT, DISTRICT, districtTarget, exploreDistrict, interactInDistrict, moveInDistrict, PARK, WORKSHOP } from '../game26/engine.js';
+import { acceptDistrictContract, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, createDistrictRun, CROSSINGS, DEPOT, DISTRICT, districtTarget, exploreDistrict, interactInDistrict, moveInDistrict, PARK, WORKSHOP } from '../game26/engine.js';
 
 function move(run, x, z, frames) {
   for (let frame = 0; frame < frames; frame++) moveInDistrict(run, { x, z, sprint: true }, .25);
@@ -30,6 +30,14 @@ test('free roam keeps position, movement and traffic without a delivery deadline
   assert.notEqual(run.traffic[0].x, initialTraffic);
   assert.equal(run.mission, 'roam');
   assert.equal(run.seconds, run.route.time - .01);
+  const { x, z, traffic } = run;
+  run.waypoint = PARK;
+  assert.equal(acceptDistrictContract(run, 1), true);
+  assert.deepEqual([run.x, run.z, run.traffic], [x, z, traffic]);
+  assert.equal(run.waypoint, undefined);
+  assert.equal(run.seconds, 0);
+  assert.equal(districtTarget(run), WORKSHOP);
+  assert.equal(acceptDistrictContract(run, 0), false);
 });
 
 test('blocks stop pedestrians and the outer boundary keeps them inside the district', () => {
