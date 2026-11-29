@@ -36,6 +36,21 @@ reported zero WebGL errors or context losses. This narrows the long
 delays to outside the instrumented game callback. It does not isolate
 asynchronous GPU execution from browser scheduling or presentation.
 
+A follow-up on the same Windows Chrome/Arc 140T D3D11 setup ran the
+`a7d403a` football assets with the canvas visible, hidden, hidden,
+then visible. Each trial warmed up for five seconds and sampled for
+twelve seconds. `node test-results/football-native16k-visibility.mjs
+visible hidden hidden visible` retained 15,360 × 8,640 and reported
+1,174 renderer draw calls per sampled frame in each trial. Visible
+frame interval p95 was 417.1 and 650.2 ms, with 104 and 82 completed
+GPU queries. Hidden interval p95 was 24.9 and 25.0 ms, but only 16
+GPU queries completed per run and the eight-query queue filled.
+All four trials reported zero WebGL errors, context losses and timer
+disjoints. Chrome's lower hidden-canvas callback intervals do not
+show sustained GPU throughput. Visibility strongly affects cadence
+and query completion in this test, which cannot quantify compositor
+cost independently of GPU work submission.
+
 If the browser rejects the oversized WebGL context, football retries
 at standard resolution and reports 16K unavailable. Chrome simulated
 the rejected allocation and verified international kickoff and a shot
