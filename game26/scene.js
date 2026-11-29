@@ -4,8 +4,9 @@ import { makePedestrians } from './pedestrian.js';
 
 function masonryTexture() {
   const image = document.createElement('canvas');
-  image.width = image.height = 256;
+  image.width = image.height = 512;
   const ink = image.getContext('2d');
+  ink.scale(2, 2);
   ink.fillStyle = '#a4a098';
   ink.fillRect(0, 0, 256, 256);
   let seed = 127;
@@ -19,6 +20,15 @@ function masonryTexture() {
       ink.fillRect(x + 1, y + 1, 62, 30);
       ink.fillStyle = '#dbd9d5';
       ink.fillRect(x + 1, y + 1, 62, 1);
+      ink.fillStyle = '#aaa69e';
+      ink.fillRect(x + 1, y + 30, 62, 1);
+      for (let fleck = 0; fleck < 34; fleck++) {
+        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+        const px = x + 3 + (seed % 57);
+        const py = y + 3 + ((seed >>> 12) % 25);
+        ink.fillStyle = fleck % 3 ? '#6d655529' : '#f7f2e33b';
+        ink.fillRect(px, py, 1.5, .65);
+      }
     }
   }
   const texture = new THREE.CanvasTexture(image);
@@ -50,19 +60,23 @@ function windowTexture() {
   return texture;
 }
 
+function repeatMasonry(geometry, width, height, depth) {
+  const uv = geometry.getAttribute('uv');
+  const normals = geometry.getAttribute('normal');
+  for (let vertex = 0; vertex < uv.count; vertex++) {
+    if (Math.abs(normals.getY(vertex)) === 1) continue;
+    const frontage = normals.getX(vertex) ? depth : width;
+    uv.setXY(vertex, uv.getX(vertex) * frontage / 2.4, uv.getY(vertex) * height / 1.2);
+  }
+}
+
 function buildBlock(scene, block, index, masonry, glass, occupiedGlass) {
   const width = block.x1 - block.x0, depth = block.z1 - block.z0;
   const x = (block.x0 + block.x1) / 2, z = (block.z0 + block.z1) / 2;
   const height = 8 + index % 3 * 3;
   const shell = box(scene, [width, height, depth], [x, height / 2, z],
     ['#b9a68f', '#87989c', '#a08774'][index % 3], { roughness: .88, map: masonry });
-  const uv = shell.geometry.getAttribute('uv');
-  const normals = shell.geometry.getAttribute('normal');
-  for (let vertex = 0; vertex < uv.count; vertex++) {
-    if (Math.abs(normals.getY(vertex)) === 1) continue;
-    const frontage = normals.getX(vertex) ? depth : width;
-    uv.setXY(vertex, uv.getX(vertex) * frontage / 2.4, uv.getY(vertex) * height / 1.2);
-  }
+  repeatMasonry(shell.geometry, width, height, depth);
   shell.castShadow = shell.receiveShadow = true;
   box(scene, [width, .28, depth], [x, height + .14, z], '#48505a');
   box(scene, [width + .12, .16, depth + .12], [x, 1.9, z], '#5a5e5d');
@@ -676,7 +690,8 @@ const inspectionShelf = { x: STATION.x + 2.3, y: 1.07, z: STATION_PLATFORM.z0 + 
 function buildNorthStation(scene, block, masonry, streetlights) {
   const width = block.x1 - block.x0, depth = block.z1 - block.z0;
   const x = (block.x0 + block.x1) / 2, z = (block.z0 + block.z1) / 2;
-  box(scene, [width, 4.15, depth], [x, 2.075, z], '#af9e8b', { map: masonry, roughness: .95 }).castShadow = true;
+  const walls = box(scene, [width, 4.15, depth], [x, 2.075, z], '#af9e8b', { map: masonry, roughness: .95 });
+  repeatMasonry(walls.geometry, width, 4.15, depth);
   box(scene, [width + .8, .27, depth + .55], [x, 4.21, z], '#454c50', { roughness: .74 }).castShadow = true;
   const platformDepth = STATION_PLATFORM.z1 - STATION_PLATFORM.z0;
   box(scene, [width, .12, platformDepth], [x, STATION_PLATFORM.height - .075, STATION_PLATFORM.z0 + platformDepth / 2], '#b7ac98', { roughness: .9 }).receiveShadow = true;
@@ -738,7 +753,8 @@ function buildNorthStation(scene, block, masonry, streetlights) {
 function buildWestWarehouse(scene, block, masonry) {
   const front = block.z1;
   const x = WAREHOUSE.x;
-  box(scene, [20, 5.6, 7], [x, 2.8, front - 3.5], '#978b7c', { map: masonry, roughness: .95 });
+  const walls = box(scene, [20, 5.6, 7], [x, 2.8, front - 3.5], '#978b7c', { map: masonry, roughness: .95 });
+  repeatMasonry(walls.geometry, 20, 5.6, 7);
   box(scene, [20.5, .26, 7.5], [x, 5.57, front - 3.5], '#445259', { roughness: .76 });
   box(scene, [19.4, .08, 5], [x, .029, front + 2.5], '#a6a398', { roughness: .94 });
   box(scene, [17.4, .16, 2.3], [x, 4.42, front + 1.04], '#454e50', { metalness: .31 });

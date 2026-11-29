@@ -289,6 +289,11 @@ buffer size only for this setup. Sustained interactive 16K remains open.
 
 ## Adigun City free roam
 
+West Warehouse and North Station now use the same metre-scaled brick UVs
+as the other blocks. The shared masonry texture has higher resolution
+and subtle surface detail. Chrome captured both buildings in daylight
+and dusk without WebGL errors. Build and 26 district tests passed.
+
 Building windows now show pane divisions and reflected sky tones by day.
 Some upper-floor windows glow from within at dusk. The panes are grouped
 in instanced batches and add no point lights. Chrome captures confirmed
