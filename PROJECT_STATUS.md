@@ -2,6 +2,16 @@
 
 ## Adigun City pedestrian transitions
 
+Distant character heads now use a 1,856-triangle mesh derived from
+the 7,748-triangle original, retaining the scalp material. Node
+verified switching beyond 24 m and restoring detail within 21 m.
+Chrome verified close third-person cargo. In a matched fixed dusk
+view at 15,360 × 8,640 on Intel Arc 140T / ANGLE D3D11, submitted
+triangles fell from 329,001 to 281,865 with 743 calls per render.
+GPU median/p95 moved from 91.6/129.5 to 89.1/106.9 ms in one pair.
+All 46 district tests and static build passed. Sustained 16K frame
+delivery remains unverified.
+
 The short hairline now follows the original head mesh via a separate
 material group. This removes the overlapping hair sphere. Chrome
 verified third-person cargo and returning to first person. Inspected
