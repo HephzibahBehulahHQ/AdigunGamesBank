@@ -1,5 +1,15 @@
 # Adigun Game Bank — current project status
 
+## Adigun City third-person walking
+
+Walking now has an optional trailing camera and visible animated player
+using the district's human rig. The camera retracts near static geometry
+and falls back to first person when it cannot fit. Chrome verified
+button switching, following the moving player and switching back with V.
+The South Plaza frame was inspected. All 40 district tests and static
+build passed. Physical gamepad and native 16K walking performance for
+the new camera remain untested.
+
 ## Adigun City manual driving
 
 The shuttle now loses traction and forward speed on park grass. Tests

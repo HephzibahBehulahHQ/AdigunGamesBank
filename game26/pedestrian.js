@@ -27,7 +27,8 @@ export function makePedestrians(scene) {
     { skin: '#bf997a', top: '#826052', trousers: '#303942', height: .95 },
     { skin: '#80543b', top: '#394c67', trousers: '#49403a', height: 1 },
     { skin: '#a77658', top: '#72613d', trousers: '#373b40', height: .99 },
-    { skin: '#68432f', top: '#57546b', trousers: '#303943', height: 1.01 }
+    { skin: '#68432f', top: '#57546b', trousers: '#303943', height: 1.01 },
+    { skin: '#85533c', top: '#3b545d', trousers: '#30343a', height: 1.02 }
   ].map(({ skin, top, trousers, height }, index) => {
     const root = new THREE.Group();
     root.name = `district-pedestrian-${index + 1}`;
@@ -56,13 +57,16 @@ export function makePedestrians(scene) {
       arms.push(arm);
     }
     return {
+      root,
       pose(person, reducedMotion) {
         const swing = person.walking && !reducedMotion ? Math.sin(person.distance * 5.4) * .29 : 0;
         const ground = Math.max(person.axis === 'x' ? .025 : 0, districtWalkingHeight(person.x, person.z));
         root.position.set(person.x, ground + Math.abs(swing) * .07, person.z);
-        root.rotation.y = person.axis === 'x' ? person.direction * Math.PI / 2 : person.direction > 0 ? 0 : Math.PI;
-        legs[0].rotation.x = arms[1].rotation.x = swing;
-        legs[1].rotation.x = arms[0].rotation.x = -swing;
+        root.rotation.y = person.yaw ?? (person.axis === 'x' ? person.direction * Math.PI / 2 : person.direction > 0 ? 0 : Math.PI);
+        legs[0].rotation.x = swing;
+        legs[1].rotation.x = -swing;
+        arms[1].rotation.x = person.carrying ? -.86 : swing;
+        arms[0].rotation.x = person.carrying ? -.86 : -swing;
       }
     };
   });

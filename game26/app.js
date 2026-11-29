@@ -164,6 +164,8 @@ function packingWarning() {
 }
 
 function renderHud() {
+  byId('walk-view').hidden = !scene || Boolean(run.riding);
+  byId('walk-view').setAttribute('aria-pressed', String(Boolean(run.thirdPerson)));
   const delivering = run.mission === 'deliver';
   const delivery = districtTarget(run);
   const target = delivery ?? run.waypoint;
@@ -428,6 +430,7 @@ function startManualShuttle(clinicTrial = false) {
   labelDrivingControls(true);
   byId('help-open').disabled = true;
   byId('shuttle-view').hidden = false;
+  byId('walk-view').hidden = true;
   byId('interact').hidden = byId('interact').disabled = false;
   showText('interact', 'Exit');
   showDrivingWaypoint();
@@ -575,13 +578,19 @@ function labelDrivingControls(driving) {
   ]) document.querySelector(`[data-move="${key}"]`).setAttribute('aria-label', driving ? drivingLabel : walkingLabel);
 }
 
-function toggleShuttleView() {
-  if (!run.riding || !scene) return;
-  run.overhead = !run.overhead;
-  byId('shuttle-view').setAttribute('aria-pressed', String(run.overhead));
+function toggleCameraView() {
+  if (!scene || modalOpen()) return;
+  if (run.riding) {
+    run.overhead = !run.overhead;
+    byId('shuttle-view').setAttribute('aria-pressed', String(run.overhead));
+  } else {
+    run.thirdPerson = !run.thirdPerson;
+    byId('walk-view').setAttribute('aria-pressed', String(run.thirdPerson));
+  }
   scene.draw(run, yaw, pitch);
 }
-byId('shuttle-view').addEventListener('click', toggleShuttleView);
+byId('shuttle-view').addEventListener('click', toggleCameraView);
+byId('walk-view').addEventListener('click', toggleCameraView);
 
 function showVehicleSpeed() {
   const speed = Math.round(Math.abs(run.shuttleSpeed) * 3.6);
@@ -881,13 +890,14 @@ function readGamepad() {
         }
       }
     } else if (ride) {
-      if (tapped(3)) toggleShuttleView();
+      if (tapped(3)) toggleCameraView();
     } else {
       if (tapped(0)) interact();
       if (run.driving) {
-        if (tapped(3)) toggleShuttleView();
+        if (tapped(3)) toggleCameraView();
         if (tapped(8)) openMap();
       } else {
+        if (tapped(3)) toggleCameraView();
         if (tapped(8)) openMap();
         if (tapped(9)) byId('help-open').click();
       }
@@ -1005,6 +1015,7 @@ function graphicsUnavailable() {
   scene?.dispose();
   scene = null;
   byId('shuttle-view').hidden = true;
+  byId('walk-view').hidden = true;
   syncShuttleSound();
   syncStreetSound();
   document.querySelector('.controls').hidden = true;
@@ -1056,9 +1067,9 @@ canvas.addEventListener('webglcontextrestored', initializeScene);
 
 addEventListener('keydown', event => {
   const key = event.key.toLowerCase();
-  if (key === 'v' && run.riding && !event.repeat && !event.ctrlKey && !event.altKey && !event.metaKey) {
+  if (key === 'v' && !modalOpen() && !event.repeat && !event.ctrlKey && !event.altKey && !event.metaKey) {
     event.preventDefault();
-    toggleShuttleView();
+    toggleCameraView();
     return;
   }
   if (!keys.has(key) || modalOpen() || ride || event.ctrlKey || event.altKey || event.metaKey) return;
@@ -1233,6 +1244,7 @@ offer.addEventListener('close', () => {
     run.shuttleSteering = 0;
     run.riding = true;
     byId('shuttle-view').hidden = false;
+    byId('walk-view').hidden = true;
     syncShuttleSound();
     pressed.clear();
     byId('map-open').disabled = byId('help-open').disabled = true;

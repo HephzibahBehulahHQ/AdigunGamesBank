@@ -13,6 +13,7 @@ body { background: #152331; color: #f2f8fa; font: 15px system-ui, sans-serif; }
 #map-open { top: 16px; right: 65px; }
 #delivery-audio { top: 16px; right: 114px; }
 #shuttle-view { position: absolute; z-index: 3; top: 16px; right: 16px; }
+#walk-view { position: absolute; z-index: 3; bottom: max(68px, calc(env(safe-area-inset-bottom) + 52px)); right: 16px; }
 #studio:has(#shuttle-view:not([hidden])) #help-open { visibility: hidden; }
 #map-title { margin: 0 0 8px; }
 #map-canvas { display: block; width: auto; height: auto; max-width: 100%; max-height: max(80px, calc(100dvh - 270px)); margin-inline: auto; }

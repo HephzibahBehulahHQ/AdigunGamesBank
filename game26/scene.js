@@ -1,5 +1,5 @@
 import { THREE, box, cylinder, createStage, fitStudioCamera, material } from '../shared/three-stage.js';
-import { activeCrossing, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, CROSSINGS, DEPOT, DISTRICT, districtDrivingTarget, districtTarget, districtWalkingHeight, LANDMARKS, PARK, PARK_ACCESS, NORTH_CROSSING, PARK_BEDS, PLAZA_FOUNTAIN, PLAZA_PASSAGE, PLAZA_PAVING, PLAZA_PLANTERS, SOUTH_PLAZA, SHUTTLE_ROUTES, SHUTTLE_STOPS, STATION, STATION_PLATFORM, STATION_RAMP, WAREHOUSE, WAREHOUSE_PALLETS, WORKSHOP } from './engine.js';
+import { activeCrossing, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, CROSSINGS, DEPOT, DISTRICT, districtDrivingTarget, districtFollowDistance, districtTarget, districtWalkingHeight, LANDMARKS, PARK, PARK_ACCESS, NORTH_CROSSING, PARK_BEDS, PLAZA_FOUNTAIN, PLAZA_PASSAGE, PLAZA_PAVING, PLAZA_PLANTERS, SOUTH_PLAZA, SHUTTLE_ROUTES, SHUTTLE_STOPS, STATION, STATION_PLATFORM, STATION_RAMP, WAREHOUSE, WAREHOUSE_PALLETS, WORKSHOP } from './engine.js';
 import { makePedestrians } from './pedestrian.js';
 
 function masonryTexture() {
@@ -1136,6 +1136,10 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   shuttleLights.add(shuttle.headlight, shuttle.headlight.target);
   scene.add(shuttleLights);
   const walkers = makePedestrians(scene);
+  const player = walkers.pop();
+  player.root.name = 'district-player';
+  player.root.visible = false;
+  let playerTravel = 0;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const ambient = scene.children.find(object => object.isHemisphereLight);
   const sun = scene.children.find(object => object.isDirectionalLight);
@@ -1177,9 +1181,14 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   function draw(run, yaw, pitch = 0) {
     const inspecting = Boolean(run.inspection);
     const carrying = run.mission === 'deliver' && !run.riding && !inspecting;
-    const cargoTravel = run === currentRun && crate.parent === camera && crate.visible && carrying
-      ? Math.hypot(run.x - cargoX, run.z - cargoZ)
-      : 0;
+    const movement = run === currentRun ? Math.hypot(run.x - cargoX, run.z - cargoZ) : 0;
+    const cargoTravel = crate.parent === camera && crate.visible && carrying ? movement : 0;
+    const follow = !run.riding && run.thirdPerson ? districtFollowDistance(run.x, run.z, yaw) : 0;
+    player.root.visible = follow > .8;
+    if (player.root.visible) {
+      playerTravel = (playerTravel + movement) % (2 * Math.PI / 5.4);
+      player.pose({ x: run.x, z: run.z, yaw, distance: playerTravel, walking: movement > .001, carrying }, reducedMotion.matches);
+    }
     currentRun = run;
     currentYaw = yaw;
     currentPitch = pitch;
@@ -1215,7 +1224,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     }
     const placed = run.mission === 'collect' || run.mission === 'delivered' || inspecting;
     crate.visible = carrying || placed;
-    const cargoParent = placed ? scene : camera;
+    const cargoParent = placed ? scene : player.root.visible && carrying ? player.root : camera;
     if (crate.parent !== cargoParent) {
       cargoParent.add(crate);
       crate.traverse(object => { object.castShadow = placed; });
@@ -1234,8 +1243,13 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
         cargoSway += ((cargoTravel > .001 ? 1 : 0) - cargoSway) * .28;
       }
       const sway = cargoSway * (run.route.fragile ? .45 : 1);
-      crate.position.set(.22, -.40 + Math.sin(cargoStride * 2) * .012 * sway, -.84);
-      crate.rotation.z = Math.sin(cargoStride) * .022 * sway;
+      if (player.root.visible) {
+        crate.position.set(0, .94, .49);
+        crate.rotation.z = 0;
+      } else {
+        crate.position.set(.22, -.40 + Math.sin(cargoStride * 2) * .012 * sway, -.84);
+        crate.rotation.z = Math.sin(cargoStride) * .022 * sway;
+      }
     } else {
       cargoStride = cargoSway = 0;
       if (placed) {
@@ -1260,11 +1274,13 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     run.pedestrians.forEach((person, index) => walkers[index].pose(person, reducedMotion.matches));
     const groundHeight = run.riding ? 0 : districtWalkingHeight(run.x, run.z);
     if (overhead) camera.position.set(run.x - 5 * Math.sin(yaw), 16, run.z - 5 * Math.cos(yaw));
+    else if (player.root.visible) camera.position.set(run.x - follow * Math.sin(yaw), groundHeight + 2.45, run.z - follow * Math.cos(yaw));
     else camera.position.set(run.x, groundHeight + (run.riding ? 1.91 : 1.66), run.z);
     updateFountain(performance.now(), camera.position, reducedMotion.matches);
     sky.position.copy(camera.position);
     const lookHeight = run.riding ? -.08 : Math.tan(pitch) - .08;
-    camera.lookAt(run.x + Math.sin(yaw), overhead ? .7 : camera.position.y + lookHeight, run.z + Math.cos(yaw));
+    const focusHeight = overhead ? .7 : player.root.visible ? groundHeight + 1.35 + lookHeight : camera.position.y + lookHeight;
+    camera.lookAt(run.x + Math.sin(yaw), focusHeight, run.z + Math.cos(yaw));
     fitStudioCamera(camera, canvas, { verticalFov: 61, minimumAspect: .85 });
     // Native 16K benefits from rejecting lights before shading. At ordinary
     // resolutions a stable light count avoids rebuilding shaders during travel.

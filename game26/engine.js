@@ -268,6 +268,14 @@ export function validParkedShuttle(parked) {
   return parked && [parked.x, parked.z, parked.yaw].every(Number.isFinite) && walkable(parked.x, parked.z);
 }
 
+export function districtFollowDistance(x, z, yaw) {
+  const behindX = -Math.sin(yaw), behindZ = -Math.cos(yaw);
+  for (let distance = .3; distance < 3.2; distance += .15) {
+    if (!walkable(x + behindX * distance, z + behindZ * distance, .2)) return Math.max(0, distance - .15);
+  }
+  return 3.2;
+}
+
 export function driveDistrictVehicle(run, heading, throttle, steering, brake, seconds) {
   const elapsed = Math.min(.25, Math.max(0, seconds));
   if (!elapsed) return heading;

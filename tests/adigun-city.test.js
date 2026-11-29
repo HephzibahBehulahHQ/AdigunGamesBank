@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { acceptDistrictContract, advanceClinicDrive, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, createDistrictRun, CROSSINGS, DEPOT, DISTRICT, districtShuttleClearance, districtTarget, districtWalkingHeight, districtWalkingRoute, driveDistrictVehicle, exploreDistrict, interactInDistrict, moveInDistrict, nearbyContracts, PARK, STATION, STATION_PLATFORM, STATION_RAMP, WORKSHOP } from '../game26/engine.js';
+import { acceptDistrictContract, advanceClinicDrive, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, createDistrictRun, CROSSINGS, DEPOT, DISTRICT, districtShuttleClearance, districtFollowDistance, districtTarget, districtWalkingHeight, districtWalkingRoute, driveDistrictVehicle, exploreDistrict, interactInDistrict, moveInDistrict, nearbyContracts, PARK, STATION, STATION_PLATFORM, STATION_RAMP, WORKSHOP } from '../game26/engine.js';
 
 test('street traffic and pedestrians advance while the shuttle owns player movement', () => {
   const run = createDistrictRun(5);
@@ -255,6 +255,11 @@ test('South Plaza stays reachable while the fountain blocks the central route', 
   move(run, 1, 0, 2);
   move(run, 0, 1, 4);
   assert.ok(run.z > 64);
+});
+
+test('the following camera retracts near a building and extends on an open street', () => {
+  assert.equal(districtFollowDistance(5, 55, 0), 3.2);
+  assert.ok(districtFollowDistance(0, 49, 0) < .9);
 });
 
 test('a street offer appears only at an unlocked pickup during free roam', () => {
