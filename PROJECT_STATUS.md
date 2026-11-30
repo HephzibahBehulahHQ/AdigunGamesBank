@@ -2,6 +2,16 @@
 
 ## Adigun City delivery playthrough
 
+On `6352094`, the loopback-only `adigun-city-west-depot-render-trace.mjs`
+completed and restarted the native 16K daylight trial in 33.7 s on
+Windows Chrome 158 and Arc 140T/D3D11. Across 599 submissions, gap p95
+was 82.8 ms and the maximum was 372 ms. Four gaps of 280–372 ms
+clustered near x=-16 and x=-51 on the south freight road (z=57).
+The following draw took 5–8 ms of main-thread time and the renderer's
+program count stayed flat at each of those draws. The trace does not
+isolate GPU completion from callback scheduling or rule out driver work.
+The next comparison should sample fence readiness at those two positions.
+
 On `5dcabfe`, `node test-results/adigun-city-west-depot-full-native16k.mjs`
 completed the daylight West Depot trial and restarted on Windows Chrome 158
 with Intel Arc 140T and ANGLE D3D11. The trial took 33.7 s. The probe
