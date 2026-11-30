@@ -1786,6 +1786,12 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     lens.castShadow = false;
     return lens.material;
   });
+  const reverseLamps = [-1, 1].map(side => {
+    const lens = box(shuttle.group, [.045, .052, .125], [-CAR.halfLength - .02, .61, side * .47],
+      '#b1b8ae', { emissive: '#e6f3ff', emissiveIntensity: 0, roughness: .32 });
+    lens.castShadow = false;
+    return lens.material;
+  });
   shuttle.group.visible = false;
   const shuttleLights = new THREE.Group();
   shuttleLights.add(shuttle.headlight, shuttle.headlight.target);
@@ -1890,6 +1896,8 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     }
     cab.visible = Boolean(run.riding && !overhead);
     shuttle.group.visible = Boolean(overhead || parked);
+    const reversing = run.driving && run.shuttleSpeed < -.12;
+    for (const lamp of reverseLamps) lamp.emissiveIntensity = reversing ? 1.8 : 0;
     if (overhead) {
       const roll = Math.sign(run.shuttleSpeed) * movement / CAR.wheelRadius;
       for (const wheel of shuttle.wheels) wheel.rotation.z = (wheel.rotation.z - roll) % (2 * Math.PI);

@@ -792,6 +792,14 @@ original lighting. Sustained native 16K remains open.
 
 ## Adigun City native 16K local light profiling
 
+The district shuttle now has rear reverse lamps driven by actual
+backward speed in manual driving. Chrome native 16K dusk verified
+that both lamps activated while reversing, then cleared after
+braking and exiting. No GL errors or context loss on Intel Arc 140T.
+All 51 district tests and the static build passed. Sustained native
+performance was not measured for this change.
+
+
 Traffic cars now have modeled door handles, a door seam and wing
 mirrors in one fitting batch per car. Inspected the close daylight
 side profile and verified the same camera at native 16K dusk with
