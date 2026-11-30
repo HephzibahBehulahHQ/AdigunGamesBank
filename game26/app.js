@@ -871,6 +871,7 @@ function finishShuttle(arrival) {
 
 function labelDrivingControls(driving) {
   sprintButton.setAttribute('aria-label', driving ? 'Brake' : 'Sprint');
+  sprintButton.textContent = driving ? '■' : '⇧';
   for (const [key, drivingLabel, walkingLabel] of [
     ['w', 'Accelerate', 'Forward'], ['s', 'Reverse', 'Backward'],
     ['a', 'Steer left', 'Strafe left'], ['d', 'Steer right', 'Strafe right']
@@ -1417,7 +1418,8 @@ function frame(time) {
     const forward = Number(pressed.has('w')) - Number(pressed.has('s')) || -stick(pad?.axes[1]);
     const right = Number(pressed.has('d')) - Number(pressed.has('a')) || stick(pad?.axes[0]);
     if (run.driving) {
-      yaw = driveDistrictVehicle(run, yaw, forward, right, sprint || pressed.has('shift') || pad?.buttons[10]?.pressed, elapsed);
+      const brake = sprint || pressed.has('shift') || pressed.has('touch-brake') || pad?.buttons[10]?.pressed;
+      yaw = driveDistrictVehicle(run, yaw, forward, right, brake, elapsed);
       updateDrivingTrial(elapsed);
       showVehicleSpeed();
       showDrivingWaypoint();
@@ -1660,7 +1662,16 @@ lighting.addEventListener('change', () => {
   saveGraphics();
 });
 quality.addEventListener('change', saveGraphics);
-sprintButton.addEventListener('click', () => {
+sprintButton.addEventListener('pointerdown', event => {
+  if (!run.driving || event.button !== 0) return;
+  sprintButton.setPointerCapture(event.pointerId);
+  pressed.set('touch-brake', event.timeStamp);
+});
+for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+  sprintButton.addEventListener(type, () => pressed.delete('touch-brake'));
+}
+sprintButton.addEventListener('click', event => {
+  if (run.driving && event.detail > 0) return;
   sprint = !sprint;
   sprintButton.setAttribute('aria-pressed', String(sprint));
 });

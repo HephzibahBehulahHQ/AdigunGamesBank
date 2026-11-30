@@ -12,6 +12,14 @@ on physical audio hardware.
 
 ## Adigun City shuttle driver view
 
+On `70374c0` plus the brake control change, the square Brake
+button brakes while a touch or mouse pointer is held. Keyboard
+activation can still latch and release the brake. The Chrome
+touch simulation verified reverse slows to a stop while held,
+then resumes on release. Enter toggled the keyboard brake.
+All 67 district tests and the static build passed. Physical
+touch hardware was not tested.
+
 On `22f5467` plus the lamp change, the shuttle's high-mounted
 brake light is visible in chase and overhead views. The Chrome
 WebGL2 probe verified the lamp illuminated when braking in
