@@ -567,6 +567,16 @@ original lighting. Sustained native 16K remains open.
 
 ## Adigun City native 16K local light profiling
 
+Automatic rides now advance shuttle, traffic and contract clock together
+in substeps through long frame gaps. Chrome injected a 2.5 s gap and
+observed 10 m of movement from the Depot, then completed the round trip.
+The native 16K dusk Clinic Instrument Transfer completed in 33.3 s for
+Gold on Intel Arc 140T / ANGLE D3D11. Chrome 158.0.8127.37 observed 150
+GPU completions with no GL errors or context loss. Ride p95 intervals
+still exceeded 1.5 s. All 47 district tests and static build passed.
+Sustained native performance remains unqualified.
+
+
 On 058045e, the dusk Clinic Instrument Transfer in Chrome 158.0.8127.37
 on Intel Arc 140T / ANGLE D3D11 expired during its second shuttle ride.
 The 15,360 × 8,640 buffer stayed active with no GL errors, context loss

@@ -1210,14 +1210,14 @@ function frame(time) {
     if (ride) {
       // Keep automatic travel and crossing traffic in sync through long frames.
       const idle = { x: 0, z: 0 };
-      const simulated = Math.min(elapsed, 1);
-      const steps = Math.max(1, Math.ceil(simulated / .05));
-      const step = simulated / steps;
-      for (let index = 0; index < steps && run.mission !== 'expired'; index++) {
+      const steps = Math.max(1, Math.ceil(elapsed / .05));
+      const step = elapsed / steps;
+      let completedSteps = 0;
+      for (; completedSteps < steps && ride && run.mission !== 'expired'; completedSteps++) {
         moveInDistrict(run, idle, step);
-        if (ride && run.mission !== 'expired') stepShuttle(step);
+        if (run.mission !== 'expired') stepShuttle(step);
       }
-      moveInDistrict(run, idle, elapsed - simulated);
+      moveInDistrict(run, idle, (steps - completedSteps) * step);
       if (run.mission === 'expired') {
         if (ride) finishShuttle();
         conclude('Delivery time expired');
