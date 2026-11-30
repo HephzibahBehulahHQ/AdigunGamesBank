@@ -421,11 +421,16 @@ function storefront(scene, {
   scene.add(front);
   box(front, [6.9, 3.4, .08], [0, 1.7, 0], '#373c41');
   box(front, [2.25, 2.65, .09], [0, 1.325, .055], '#203641');
+  if (framedDoors) {
+    box(front, [2.28, .09, .15], [0, 2.49, .137], '#59676a', { metalness: .42 });
+    box(front, [2.28, .055, .17], [0, .17, .121], '#828582', { metalness: .36, roughness: .68 });
+  }
   for (const side of [-1, 1]) {
     box(front, [1.85, 1.54, .09], [2.2 * side, 1.53, .056], glazing ? '#8c9ea4' : '#748c94',
       glazing ? { map: dispatchGlazing ?? glazing, roughness: .34 } : {});
     box(front, [.045, 1.54, .035], [2.2 * side, 1.53, .118], '#d2cbbd');
     if (framedDoors) {
+      box(front, [.085, 2.33, .15], [1.095 * side, 1.33, .137], '#59676a', { metalness: .42 });
       box(front, [.99, 2.38, .035], [.52 * side, 1.25, .127], '#344b52', { metalness: .25 });
       box(front, [.83, 1.45, .022], [.52 * side, 1.55, .153], '#52717c', { map: glazing, roughness: .27 });
       box(front, [.8, .17, .025], [.52 * side, .28, .153], '#83837a', { metalness: .55 });
@@ -435,6 +440,10 @@ function storefront(scene, {
         box(front, [.062, .36, .089], [.17 * side, 1.14, .184], '#b6a688', { metalness: .65 });
       }
       box(front, [1.96, .081, .13], [2.2 * side, .75, .113], '#a09a89', { roughness: .72 });
+      box(front, [1.91, .052, .08], [2.2 * side, 2.31, .12], '#808985', { metalness: .3 });
+      for (const edge of [-.913, .913]) {
+        box(front, [.052, 1.55, .08], [2.2 * side + edge, 1.53, .12], '#808985', { metalness: .3 });
+      }
     }
   }
   const canopy = box(front, [7.05, .17, .7], [0, 2.73, .35], color);

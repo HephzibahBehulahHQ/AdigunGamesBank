@@ -1,5 +1,14 @@
 # Adigun Game Bank — current project status
 
+## Adigun City storefront joinery
+
+On `93a9b0f` plus the storefront geometry, framed entrances have
+metal jambs, transoms, thresholds and window casings. All 67 district
+tests and `node scripts/build.mjs` passed. Inspected the West Depot dusk
+approach in Chrome WebGL2 at 960 × 540. The new trim was visible and
+left the sign legible. No page or WebGL errors or context loss.
+The other entrances and native 16K pacing are NOT TESTED for this change.
+
 ## Adigun City sustained dusk baseline
 
 On `349bac9`, the loopback `adigun-city-dusk-asphalt-specular.mjs`
