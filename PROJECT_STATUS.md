@@ -7,8 +7,12 @@ a direct line when it is clear and stays outside the central
 avenue and north crossing lanes. The park approach test verifies
 a diagonal without grid turns. Existing marked-crossing and
 obstacle routing tests still pass. All 67 district tests and the
-static build passed. Live browser route following for this change
-remains unverified.
+static build passed. On `91a1ccc`, the local
+`node test-results/adigun-city-park-direct-route.mjs` Chrome WebGL2
+probe loaded a final stop offset from the park path center, verified
+the 9 m HUD direction, walked straight using forward movement only,
+and completed the outdoor inspection. No page errors. This checked
+one direct park approach at ordinary resolution.
 
 ## Adigun City park sensor survey
 
