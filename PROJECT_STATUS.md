@@ -2,6 +2,12 @@
 
 ## Adigun City delivery playthrough
 
+On `a209361` plus the carry-pose change, shoulder rotation brings
+the hands against the sides of the timber crate in the inspected
+Windows Chrome front view. The cargo camera flow, all 69 City unit
+tests and the 230-file static build passed. Other cargo models and
+sustained 16K pacing were not verified by this check.
+
 On `ebcdf97` plus inward sleeve crown shaping, the inspected front
 cargo frame shows a smoother upper silhouette with a visible seam.
 The Chrome cargo probe passed turning and first-person placement,

@@ -560,6 +560,7 @@ export function makePedestrians(scene) {
           bodyHeight = Math.max(bodyHeight, ground - sole * height);
           const { shoulder, elbow } = arms[index];
           shoulder.rotation.x = THREE.MathUtils.lerp(-stride, -.58, carryWeight);
+          shoulder.rotation.z = Math.sign(shoulder.position.x) * THREE.MathUtils.lerp(.13, .035, carryWeight);
           elbow.rotation.x = THREE.MathUtils.lerp(-Math.max(0, stride) * .62, -.62, carryWeight);
         }
         root.position.set(person.x, bodyHeight, person.z);
