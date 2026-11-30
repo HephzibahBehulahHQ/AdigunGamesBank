@@ -2,6 +2,14 @@
 
 ## Adigun City pedestrian transitions
 
+Four in-world workshop indicator lamps now reflect the service
+panel circuits. Panel updates request a redraw while the contract
+clock is paused, and scene initialization applies the saved mask.
+Chrome at 15,360 × 8,640 on Intel Arc 140T verified rendered lamp
+masks through both stages and the workshop delivery finished in
+22.0 s. All 48 district tests and the static build passed.
+
+
 Workshop controls now focus the next instructions after stage one
 and Return to district after stage two. Chrome verified both focus
 changes, Enter closing the panel and canvas focus returning. The

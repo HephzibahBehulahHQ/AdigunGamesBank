@@ -1125,6 +1125,8 @@ function stick(value = 0) {
 }
 
 function renderWorkshopPanel(feedback = '') {
+  scene?.setWorkshopCircuits(panel.mask);
+  workshopViewDirty = true;
   const done = panel.step === 2;
   showText('workshop-stage', [
     'Energize the exit lights and extractor to purge the test bay. Supply limit is 7 units.',
@@ -1147,7 +1149,6 @@ function openWorkshopPanel(activePanel) {
   releaseMouse();
   panel = activePanel;
   run.workshopServicing = activePanel !== freeWorkshopPanel;
-  workshopViewDirty = true;
   renderWorkshopPanel();
   workshopPanel.returnValue = '';
   workshopPanel.showModal();
@@ -1192,7 +1193,6 @@ byId('workshop-confirm').addEventListener('click', () => {
   if (panel.step === 2) {
     workshopPowered = true;
     scene?.setWorkshopPower(true);
-    workshopViewDirty = true;
   }
   saveWorkshop();
   renderWorkshopPanel();
@@ -1341,6 +1341,7 @@ function initializeScene() {
       status: byId('render-status')
     });
     scene.setLighting(lighting.value);
+    scene.setWorkshopCircuits((run.servicePanel ?? freeWorkshopPanel).mask);
     if (!quality.disabled && ['1080', '4k'].includes(graphics?.quality)) {
       quality.value = graphics.quality;
       quality.dispatchEvent(new Event('change'));

@@ -1649,6 +1649,16 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   const bayZ = (WORKSHOP_BAY.z0 + WORKSHOP_BAY.z1) / 2;
   box(scene, [.14, .58, .49], [62.19, 1.44, bayZ], '#414b4e');
   const bayLamp = box(scene, [.06, .09, .21], [62.29, 1.56, bayZ], '#3b5955', { emissive: '#8effbb' });
+  const circuitLamps = ['#9fe8ff', '#ffc36a', '#a7ffcb', '#c9acff'].map((emissive, index) => {
+    const lamp = box(scene, [.024, .049, .056], [62.271, 1.36, bayZ + (index - 1.5) * .087], '#4e5655', {
+      emissive, emissiveIntensity: 0, roughness: .38
+    });
+    lamp.name = `workshop-circuit-lamp-${index}`;
+    return lamp.material;
+  });
+  const setWorkshopCircuits = mask => {
+    for (const [index, lamp] of circuitLamps.entries()) lamp.emissiveIntensity = mask & (1 << index) ? 1.35 : 0;
+  };
   const workLamp = box(scene, [.17, .12, 1.4], [62.27, 2.95, WORKSHOP.z], '#6b7167', { emissive: '#fff2ba' });
   const workshopLight = new THREE.SpotLight('#ffdfa9', 31, 5.8, .62, .7, 2);
   workshopLight.position.set(62.46, 2.88, WORKSHOP.z);
@@ -1971,7 +1981,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   }
   const resize = new ResizeObserver(() => { if (currentRun) draw(currentRun, currentYaw, currentPitch); });
   resize.observe(canvas);
-  return { draw, setLighting, setWorkshopPower, get preparingLighting() { return preparingLighting(); },
+  return { draw, setLighting, setWorkshopPower, setWorkshopCircuits, get preparingLighting() { return preparingLighting(); },
     setWalkingCue(cue) { walkingCue = cue; }, dispose() {
     resize.disconnect();
     if (pendingFrame && !gl.isContextLost()) gl.deleteSync(pendingFrame);
