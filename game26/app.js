@@ -84,7 +84,8 @@ try {
   const saved = JSON.parse(localStorage.getItem(parkingKey));
   if (validParkedShuttle(saved)) parkedShuttle = saved;
 } catch {}
-let yaw = 0, pitch = 0, dragging = null, dragX = 0, dragY = 0, sprint = false, previousTime;
+let yaw = run.route.startYaw ?? 0;
+let pitch = 0, dragging = null, dragX = 0, dragY = 0, sprint = false, previousTime;
 let lastTrafficDraw = 0;
 let frameRequest;
 let scene;
@@ -1488,7 +1489,7 @@ byId('help-open').addEventListener('click', () => {
 function restartContract(nextContract) {
   contract = nextContract;
   run = createDistrictRun(contract);
-  yaw = 0;
+  yaw = run.route.startYaw ?? 0;
   pitch = 0;
   sprint = false;
   sprintButton.setAttribute('aria-pressed', 'false');

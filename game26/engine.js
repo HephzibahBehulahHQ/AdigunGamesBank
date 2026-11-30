@@ -176,7 +176,7 @@ export const CONTRACTS = Object.freeze([
     instructions: 'Pick up at East Workshop, stop at the District Clinic, then deliver to West Depot under one deadline.' },
   { title: 'Park service', start: { x: 26, z: -40 }, stops: [CLINIC, PARK, WORKSHOP], time: 33,
     instructions: 'Collect supplies at the clinic, stop between the park planters, then return the empty container to the workshop. Use the crossing on the way out.' },
-  { title: 'Arcade dispatch', start: { x: -15, z: 30 }, stops: [ARCADE, PARK, DEPOT], time: 42,
+  { title: 'Arcade dispatch', start: { x: -15, z: 30 }, startYaw: Math.PI / 2, stops: [ARCADE, PARK, DEPOT], time: 42,
     instructions: 'Collect the dispatch under the arcade, stop at the park, then take the covered passage back to West Depot.' },
   { title: 'Clinic glassware', start: { x: 47.5, z: 39 }, stops: [PARK, CLINIC], time: 29, fragile: true,
     instructions: 'Pick up the donated glassware at the park and deliver it to the clinic. Carry it at walking pace and use the central crossing.' },

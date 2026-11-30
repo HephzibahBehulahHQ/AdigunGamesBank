@@ -567,6 +567,15 @@ original lighting. Sustained native 16K remains open.
 
 ## Adigun City native 16K local light profiling
 
+Arcade Dispatch now starts and retries facing east along the covered
+passage toward pickup. Fresh contracts use their authored heading,
+while restored runs use the saved camera. Chrome reached pickup with
+forward movement and completed the full delivery. The full-route probe
+then failed to read the retry save immediately after closing the dialog.
+A focused expiration and retry probe waited for the save and confirmed
+the authored eastbound heading. All 47 district tests and build passed.
+
+
 At d084f44, Chrome completed Arcade Dispatch using keyboard movement
 and interactions in 38.7 s against its 42 s deadline. Pickup at the
 arcade, the park stop and depot handover all worked. The first probe
