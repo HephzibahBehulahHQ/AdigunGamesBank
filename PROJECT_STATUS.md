@@ -2,6 +2,11 @@
 
 ## Adigun City delivery playthrough
 
+On `b40e9dc`, the new Adigun City browser regression seeded Workshop
+Delivery just before expiry. Windows Chrome verified the expiry dialog,
+no best time or next-contract award, and a return to the Depot pickup
+with the clock hidden after restart. The targeted case and build passed.
+
 On `73a675b`, `adigun-city-clinic-unlock-full.mjs` repeated the fresh
 save flow and continued Clinic Relay after reload. Chrome completed
 the Clinic check-in and Depot handover in 53.9 s, saved the best time,

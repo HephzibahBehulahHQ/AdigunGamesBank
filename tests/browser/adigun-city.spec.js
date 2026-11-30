@@ -145,6 +145,24 @@ test('West Depot trial survives a frame interruption and reload', async ({ page 
   expect(Math.abs(secondsAfterReload - secondsAfterGap)).toBeLessThanOrEqual(2);
 });
 
+test('an expired delivery can restart without awarding progress', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('adigun-city-active-run', JSON.stringify({
+      contract: 0, stop: 1, x: -66, z: 31, yaw: 0, seconds: 40.5
+    }));
+  });
+  await page.goto('/game26/');
+  await expect(page.locator('#objective')).toHaveText('Workshop');
+  const result = page.getByRole('dialog', { name: 'Delivery time expired' });
+  await expect(result).toBeVisible();
+  await expect(result.getByRole('button', { name: 'Start clinic relay' })).toBeHidden();
+  expect(await page.evaluate(() => localStorage.getItem('adigun-city-best-times'))).toBeNull();
+  await result.getByRole('button', { name: 'Restart delivery' }).click();
+  await expect(result).toBeHidden();
+  await expect(page.locator('#objective')).toHaveText('Depot');
+  await expect(page.locator('#clock')).toBeHidden();
+});
+
 test('Park Sensor Survey resumes its final inspection and saves the new best', async ({ page }) => {
   await page.addInitScript(() => {
     if (sessionStorage.getItem('survey-test-seeded')) return;
