@@ -567,6 +567,19 @@ original lighting. Sustained native 16K remains open.
 
 ## Adigun City native 16K local light profiling
 
+Native dusk Clinic Instrument Transfer diagnostics on 0d3b7d8 used
+Chrome 158.0.8127.37 and Intel Arc 140T / ANGLE D3D11. The earlier
+baseline saw 230 program links and 15 completion gaps of at least
+500 ms. Keeping point-light count fixed yielded 151 links and nine gaps.
+Keeping both counts fixed with zero intensity for culled or inactive
+lights yielded 20 links and three gaps, with 242 GPU completions
+and Gold in 33.5 s. Ride medians rose to 116–128 ms from baseline
+66–75 ms. All runs used a 15,360 × 8,640 buffer without GL errors or
+context loss. Single diagnostic passes show a useful tradeoff for
+variant stabilization. Candidate was loopback-only. Next test a
+bounded stable light count with less per-fragment work.
+
+
 An instrumented dusk Clinic Instrument Transfer on 33bb31b returned
 Gold in 32.9 s at 15,360 × 8,640 in Chrome 158.0.8127.37 on Intel Arc
 140T / ANGLE D3D11. All 15 GPU completion gaps of at least 500 ms
