@@ -2,6 +2,16 @@
 
 ## Adigun City storefront joinery
 
+On `323448a`, the loopback `adigun-city-arcade-depth-abba.mjs` probe
+compared the native 16K dusk walk with and without the depth prepass.
+On Intel Arc 140T / Chrome D3D11, completed samples gave 85.8/89.5 ms
+median/p95 with the prepass and 104.9/118.8 ms with the single pass.
+Both walked roughly 28 m with no page or WebGL errors. The alternating
+comparison did not complete: one prepass repeat hit a 25,957 ms gap
+and an earlier single-pass repeat did not move. This evidence supports
+retaining the existing renderer while investigating the long stalls.
+Interactive 16K remains unqualified.
+
 On `4737f98` plus the Arcade support batching, two instanced meshes
 replace ten individual beam and post meshes. The original dimensions,
 positions, materials and shadow settings are retained. The Chrome
