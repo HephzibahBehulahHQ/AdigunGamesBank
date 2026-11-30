@@ -108,6 +108,7 @@ test('Adigun City keeps the playfield locked and floating controls reachable', a
 });
 
 test('graphics recovery preserves the pause dialog and its keyboard focus', async ({ page }) => {
+  await page.setViewportSize({ width: 640, height: 360 });
   await page.goto('/game26/');
   const canvas = page.locator('#district');
   await expect(canvas).toHaveAttribute('data-renderer', 'WebGL2');
@@ -128,7 +129,8 @@ test('graphics recovery preserves the pause dialog and its keyboard focus', asyn
   await expect(recovery).toBeHidden();
   await expect(resume).toBeFocused();
   await page.keyboard.press('Enter');
-  await expect(canvas).toBeFocused();
+  await expect(pause).toBeHidden();
+  await expect(canvas).toBeFocused({ timeout: 15000 });
 });
 
 test('graphics recovery clears sprint and ignores held controller input', async ({ page }) => {

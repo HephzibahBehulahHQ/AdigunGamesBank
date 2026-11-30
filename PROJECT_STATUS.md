@@ -2,6 +2,13 @@
 
 ## Adigun City Linux failure evidence
 
+On `472bd12`, the full Windows Chrome suite passed nine of ten,
+including all three controlled timer cases. Graphics recovery timed
+out waiting for canvas focus after unpausing at 1440 × 1000. The case
+now uses a 640 × 360 viewport, explicitly checks that the pause modal
+closes, and gives focus restoration more time. The focused case passed
+in 11.9 s. Full-suite and exact-candidate Linux checks remain open.
+
 On `74e84b6`, the full Windows Chrome suite passed eight of ten;
 stamina clock advancement and the resumed Park inspection timed out.
 The controlled frame helper now waits for an actual game callback and
