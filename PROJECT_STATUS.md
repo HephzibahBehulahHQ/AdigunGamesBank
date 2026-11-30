@@ -10,6 +10,14 @@ passed. The local `adigun-city-third-person-cargo-current.mjs` Chrome
 probe verified cargo attachment and switching camera views. It did
 not inspect a full drop animation. Native 16K performance remains open.
 
+On `b55fd44`, `node test-results/adigun-city-clinic-third-person-release.mjs`
+verified the playable clinic check-in. The case moved from carried
+to the shelf. Sampled shoulder angles passed through an intermediate
+pose before settling. The inspected gameplay frame showed the case
+on the shelf and the character's arms lowered, with a foreground
+post partly obscuring the player. Inspection reload and completion
+also passed in Chrome at ordinary resolution.
+
 ## Adigun City pedestrian wardrobe
 
 The second pedestrian now wears a collared, button-front shirt.
