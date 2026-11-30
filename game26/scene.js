@@ -1951,21 +1951,27 @@ function addSouthPlaza(scene) {
   bowlRing(1.77, 1.98, .13, .66);
   bowlRing(1.72, radius, .63, .74);
   const mapSize = 128;
-  const waterNormals = new Uint8Array(mapSize * mapSize * 4);
+  const rippleFrameCount = 16;
+  const rippleFrames = Array.from({ length: rippleFrameCount }, () => new Uint8Array(mapSize * mapSize * 4));
   for (let row = 0; row < mapSize; row++) {
     for (let column = 0; column < mapSize; column++) {
       const x = (column + .5) / mapSize * 2 - 1;
       const y = (row + .5) / mapSize * 2 - 1;
       const distance = Math.hypot(x, y);
-      const slope = .105 * Math.cos(distance * 42) / Math.max(.12, distance);
-      const dx = x * slope + .025 * Math.cos(x * 17 + y * 29);
-      const dy = y * slope + .025 * Math.sin(x * 23 - y * 15);
-      const length = Math.hypot(dx, dy, 1);
-      waterNormals.set([(dx / length + 1) * 127.5, (dy / length + 1) * 127.5,
-        (1 / length + 1) * 127.5, 255], (row * mapSize + column) * 4);
+      const slopeScale = .105 / Math.max(.12, distance);
+      const crossX = .025 * Math.cos(x * 17 + y * 29);
+      const crossY = .025 * Math.sin(x * 23 - y * 15);
+      for (let frame = 0; frame < rippleFrameCount; frame++) {
+        const slope = slopeScale * Math.cos(distance * 42 - frame * 2 * Math.PI / rippleFrameCount);
+        const dx = x * slope + crossX;
+        const dy = y * slope + crossY;
+        const length = Math.hypot(dx, dy, 1);
+        rippleFrames[frame].set([(dx / length + 1) * 127.5, (dy / length + 1) * 127.5,
+          (1 / length + 1) * 127.5, 255], (row * mapSize + column) * 4);
+      }
     }
   }
-  const waterNormalMap = new THREE.DataTexture(waterNormals, mapSize, mapSize);
+  const waterNormalMap = new THREE.DataTexture(rippleFrames[0], mapSize, mapSize);
   waterNormalMap.generateMipmaps = true;
   waterNormalMap.minFilter = THREE.LinearMipmapLinearFilter;
   waterNormalMap.magFilter = THREE.LinearFilter;
@@ -2021,8 +2027,15 @@ function addSouthPlaza(scene) {
   });
   pose.scale.set(.75, 1.65, .75);
   let lastUpdate = -Infinity;
+  let rippleFrame = 0;
   function updateFountain(time, cameraPosition, reducedMotion) {
     spray.visible = !reducedMotion && Math.hypot(cameraPosition.x - fountainX, cameraPosition.z - fountainZ) < 35;
+    const nextRippleFrame = spray.visible ? Math.floor(time / 75) % rippleFrameCount : 0;
+    if (nextRippleFrame !== rippleFrame) {
+      rippleFrame = nextRippleFrame;
+      waterNormalMap.image.data = rippleFrames[rippleFrame];
+      waterNormalMap.needsUpdate = true;
+    }
     if (!spray.visible || time - lastUpdate < 32) return;
     lastUpdate = time;
     for (let jet = 0; jet < jetCount; jet++) {
