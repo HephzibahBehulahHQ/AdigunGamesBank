@@ -989,9 +989,11 @@ function openMap() {
     ctx.textAlign = 'center';
     for (const landmark of LANDMARKS) {
       ctx.fillStyle = discoveries.has(landmark.name) ? '#a7e9ad' : '#eef4e8';
-      const halfLabel = ctx.measureText(landmark.name).width / 2;
+      const label = ctx.measureText(landmark.name);
+      const halfLabel = label.width / 2;
       const labelX = Math.max(halfLabel + 8, Math.min(view.width - halfLabel - 8, x(landmark.x)));
-      const labelY = y(landmark.z) + (landmark.z < 0 ? -12 : 24);
+      const baseline = y(landmark.z) + (landmark.z < 0 ? -12 : 24);
+      const labelY = Math.max(label.actualBoundingBoxAscent + 4, Math.min(view.height - label.actualBoundingBoxDescent - 4, baseline));
       ctx.fillText(landmark.name, labelX, labelY);
     }
     for (const [index, stop] of itinerary.entries()) {

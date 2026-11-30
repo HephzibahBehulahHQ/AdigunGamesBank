@@ -2,6 +2,12 @@
 
 ## Adigun City pedestrian transitions
 
+District map label placement now uses measured glyph bounds at the
+canvas edges. Chrome verified all landmark labels fit and inspected
+South Plaza and South Overlook as separate, readable labels at
+568 × 240. All 48 district tests and the static build passed.
+
+
 On short landscape screens the district map places controls and
 route details beside the map. At 568 × 240 Chrome verified the
 contract map and a touch-selected North Station free-roam waypoint
