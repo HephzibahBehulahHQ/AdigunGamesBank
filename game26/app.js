@@ -234,8 +234,8 @@ function renderHud() {
   const delivering = run.mission === 'deliver';
   const delivery = districtTarget(run);
   const target = delivery ?? run.waypoint;
+  const bearingNode = byId('bearing');
   const distance = byId('distance');
-  byId('bearing').hidden = distance.hidden = !target;
   if (!run.inspection && distance.hasAttribute('role')) {
     distance.removeAttribute('role');
     distance.removeAttribute('aria-label');
@@ -265,6 +265,11 @@ function renderHud() {
   const canDrive = nearParkedShuttle();
   const canService = inWorkshopBay(run);
   const deliveryAction = districtDeliveryAction(run);
+  const arrived = Boolean(deliveryAction || run.inspection);
+  const hideBearing = !target || arrived;
+  const hideDistance = !target || (arrived && !run.inspection);
+  if (bearingNode.hidden !== hideBearing) bearingNode.hidden = hideBearing;
+  if (distance.hidden !== hideDistance) distance.hidden = hideDistance;
   const deliveryLabel = deliveryAction === 'Deliver' && run.route.inspections[run.stop]
     ? 'Inspect & deliver' : deliveryAction;
   byId('interact').hidden = !deliveryAction && !localOffer && !localRide && !canDrive && !canService;
@@ -275,13 +280,11 @@ function renderHud() {
     showText('objective', 'Free roam');
     return;
   }
-  const arrived = Boolean(deliveryAction) || Boolean(run.inspection);
   if (arrived) navigation = undefined;
   const { to: cue, remaining } = arrived ? { to: target, remaining: 0 } : streetCue(target);
   scene?.setWalkingCue(!run.riding && cue !== target ? cue : undefined);
   const bearing = yaw - Math.atan2(cue.x - run.x, cue.z - run.z);
-  byId('bearing').style.transform = `rotate(${bearing}rad)`;
-  byId('bearing').hidden = arrived;
+  if (!hideBearing) bearingNode.style.transform = `rotate(${bearing}rad)`;
   showText('objective', target.name);
   if (run.inspection) {
     const seconds = (Math.ceil(run.inspection * 10) / 10).toFixed(1);
@@ -292,9 +295,7 @@ function renderHud() {
       distance.setAttribute('role', 'timer');
       distance.setAttribute('aria-label', 'Inspection remaining');
     }
-  } else if (arrived) {
-    distance.hidden = true;
-  } else {
+  } else if (!arrived) {
     showText('distance', `${Math.ceil(distanceBetween(run, cue) + remaining)} m`);
   }
   showClock(run.route.time - run.seconds);

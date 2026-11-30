@@ -2,6 +2,12 @@
 
 ## Adigun City delivery playthrough
 
+On `cb672c7` plus the delivery HUD change, the bearing and distance
+indicators each apply their final visibility once per update. Arrival
+keeps the bearing hidden while an active inspection shows its timer.
+App syntax, static build, Arcade pickup and Park Sensor Survey recovery
+passed in Windows Chrome. No frame-pacing gain was measured.
+
 On `692a822` plus the façade update, City blocks use distinct window
 frame finishes and upper-floor pane widths within existing batches.
 Scene syntax and the static build passed. The ordinary Chrome avenue
