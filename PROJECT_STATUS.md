@@ -242,6 +242,17 @@ Sustained native 16K gameplay and production-quality art remain open.
 
 ## Adigun City western shuttle corridor
 
+Paired 30 s first-person dusk walks on 5faf893 in Chrome 158.0.8127.37
+on Intel Arc 140T / ANGLE D3D11 compared ordinary 1,280 × 720 with native
+15,360 × 8,640. The ordinary run had 3,527 animation callbacks and 3,529
+Viz display events. The native run had 1,410 callbacks, 93 Viz display events
+and 73 observed completions of the game's post-render GPU fence over 29.6 s.
+Both runs moved through the district without WebGL errors or context loss.
+The native fence count measures completed GPU work independently of the
+animation callbacks. Neither count establishes physical 16K presentation.
+Local comparison probe: test-results/adigun-city-render-comparison.mjs.
+
+
 Native 16K performance baseline on 9db974b using the static build and visible
 Chrome 158.0.8127.37 on Intel Arc 140T / ANGLE D3D11. A 30.008 s first-person
 dusk walk moved 48.2 m with an exact 15,360 × 8,640 drawing buffer, no WebGL
