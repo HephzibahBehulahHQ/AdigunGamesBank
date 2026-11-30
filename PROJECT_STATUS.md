@@ -2,6 +2,15 @@
 
 ## Adigun City pedestrian transitions
 
+Native dusk testing exposed swapped pocket material and position
+arguments in b60b09a, causing a synchronous shader preparation error.
+Corrected both pocket meshes and added a test that verifies valid
+materials and finite positions for all pedestrian meshes. Chrome on
+Intel Arc 140T / ANGLE D3D11 completed Workshop Service Dispatch at
+15,360 × 8,640 in 22.1 s through shuttle travel, both service stages
+and handover without page errors. All 48 district tests and build passed.
+
+
 The workshop technician has a work jacket collar, contoured zipper
 and chest pocket geometry. Chrome WebGL2 close-up confirmed the collar
 and zipper under existing workshop lighting. The pocket was subtle

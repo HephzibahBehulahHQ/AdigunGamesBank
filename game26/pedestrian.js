@@ -133,8 +133,8 @@ export function makePedestrians(scene) {
       zipper.computeVertexNormals();
       add(root, zipper, trim, [0, 0, 0]);
       const pocket = material('#80612d', { roughness: .96 });
-      add(root, new THREE.BoxGeometry(.093, .073, .009), [-.088, 1.31, .139], pocket);
-      add(root, new THREE.BoxGeometry(.096, .018, .015), [-.088, 1.354, .145], trim);
+      add(root, new THREE.BoxGeometry(.093, .073, .009), pocket, [-.088, 1.31, .139]);
+      add(root, new THREE.BoxGeometry(.096, .018, .015), trim, [-.088, 1.354, .145]);
     }
     const headDetail = new THREE.LOD();
     headDetail.position.y = 1.465;

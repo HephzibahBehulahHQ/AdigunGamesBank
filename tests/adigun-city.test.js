@@ -1,6 +1,19 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { makePedestrians } from '../game26/pedestrian.js';
+import { THREE } from '../shared/three-stage.js';
 import { acceptDistrictContract, advanceClinicDrive, confirmWorkshopStage, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, createDistrictRun, CROSSINGS, DEPOT, DISTRICT, districtCanSprint, districtDeliveryAction, districtShuttleClearance, districtShuttleRoutes, districtFollowDistance, districtTarget, districtWalkingHeight, districtWalkingRoute, driveDistrictVehicle, exploreDistrict, interactInDistrict, moveInDistrict, nearbyContracts, PARK, restoreDistrictContract, restoreWorkshopPanel, SOUTH_OVERLOOK, SOUTH_PLAZA, STATION, STATION_PLATFORM, STATION_RAMP, toggleWorkshopCircuit, workshopLoad, WORKSHOP } from '../game26/engine.js';
+
+test('pedestrian meshes have renderable materials and finite positions', () => {
+  const scene = new THREE.Scene();
+  makePedestrians(scene);
+  scene.traverse(mesh => {
+    if (!mesh.isMesh) return;
+    const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+    for (const surface of materials) assert.equal(surface?.isMaterial, true);
+    assert.ok(mesh.position.toArray().every(Number.isFinite));
+  });
+});
 
 test('street traffic and pedestrians advance while the shuttle owns player movement', () => {
   const run = createDistrictRun(5);
