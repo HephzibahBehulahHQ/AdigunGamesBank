@@ -26,7 +26,12 @@ completed the full contract from park pickup to West Warehouse in
 64.9 s and earned Gold in Chrome/D3D11 at ordinary resolution. It
 used the central crossing, the clinic inspection, both workshop
 service checks and both shuttles. Timing is verified for this one
-run. Silver, expiry and native 16K remain unverified in-browser.
+run. On `12e86f1`, the seeded browser probe
+`node test-results/adigun-city-park-instrument-medals.mjs` verified
+Silver at the warehouse, preservation of the saved best after an
+expired attempt, and restart at the park. The probe used saved
+checkpoints near the end of the timer. Native 16K remains untested
+for this contract.
 
 ## Adigun City cargo animation
 
