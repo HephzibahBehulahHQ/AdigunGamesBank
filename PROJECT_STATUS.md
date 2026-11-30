@@ -567,6 +567,18 @@ original lighting. Sustained native 16K remains open.
 
 ## Adigun City native 16K local light profiling
 
+Native dusk prepares the stable shader layout once per scene and
+holds simulation while preparation is pending in dusk. In Chrome
+158.0.8127.37 on Intel Arc 140T / ANGLE D3D11, Clinic Instrument
+Transfer earned Gold in 30.4 s at 15,360 × 8,640, with 297 GPU
+completions, five instrumented program links and no 500 ms gaps.
+No GL errors or context loss. A separate Chrome fault-injection
+probe delayed preparation by eight seconds and confirmed persistent
+walking movement after switching to daylight during the wait.
+All 47 district tests and static build passed. Sustained native
+16K performance remains unqualified.
+
+
 On 639983b, a loopback-only compileAsync pass warmed the stable native
 dusk scene before pickup in 841 ms. Chrome 158.0.8127.37 on Intel Arc
 140T / ANGLE D3D11 then finished Clinic Instrument Transfer in 30.5 s

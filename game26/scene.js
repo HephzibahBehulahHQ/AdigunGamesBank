@@ -1660,6 +1660,8 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   const lightRange = new THREE.Sphere();
   const localLights = [...streetlights.map(({ light }) => light), ...cars.map(({ headlight }) => headlight),
     shuttle.headlight, workshopLight];
+  let duskPreparationStarted = false;
+  let preparingDusk = false;
   function updateLightVisibility(light) {
     light.getWorldPosition(lightRange.center);
     lightRange.radius = light.distance;
@@ -1863,6 +1865,14 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
         light.visible = true;
       }
       try {
+        if (!duskPreparationStarted) {
+          duskPreparationStarted = true;
+          preparingDusk = true;
+          stage.renderer.compileAsync(scene, camera).catch(() => {}).finally(() => {
+            preparingDusk = false;
+          });
+        }
+        if (preparingDusk) return false;
         stage.render();
       } finally {
         for (const [light, intensity] of muted) {
@@ -1908,7 +1918,8 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   }
   const resize = new ResizeObserver(() => { if (currentRun) draw(currentRun, currentYaw, currentPitch); });
   resize.observe(canvas);
-  return { draw, setLighting, setWorkshopPower, setWalkingCue(cue) { walkingCue = cue; }, dispose() {
+  return { draw, setLighting, setWorkshopPower, get preparingLighting() { return dusk && preparingDusk; },
+    setWalkingCue(cue) { walkingCue = cue; }, dispose() {
     resize.disconnect();
     if (pendingFrame && !gl.isContextLost()) gl.deleteSync(pendingFrame);
     stage.dispose();

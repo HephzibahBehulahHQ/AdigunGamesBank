@@ -1203,10 +1203,11 @@ function frame(time) {
   if (workshopViewDirty && workshopPanel.open) workshopViewDirty = !scene.draw(run, yaw, pitch);
   if (resultViewDirty && result.open) resultViewDirty = !scene.draw(run, yaw, pitch);
   syncStreetSound(time);
+  if (scene.preparingLighting) previousTime = undefined;
   const elapsed = previousTime === undefined ? 0 : (time - previousTime) / 1000;
   previousTime = time;
   const pad = readGamepad();
-  if (!document.hidden && !modalOpen()) {
+  if (!document.hidden && !modalOpen() && !scene.preparingLighting) {
     if (ride) {
       // Keep automatic travel and crossing traffic in sync through long frames.
       const idle = { x: 0, z: 0 };
