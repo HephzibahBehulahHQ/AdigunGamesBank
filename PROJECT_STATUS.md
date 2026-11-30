@@ -1,5 +1,15 @@
 # Adigun Game Bank — current project status
 
+## Adigun City HUD updates
+
+On `a2fc986` plus the HUD change, the walking camera and stamina
+accessibility attributes update only when their values change. Windows
+Chrome observed zero such mutations while sprinting against a pallet
+and confirmed the camera change still updates its pressed state.
+Stamina depletion, recovery, reload and 320 × 568 HUD fit also passed.
+App syntax and static build passed. Frame pacing and spoken output
+were not measured.
+
 ## Adigun City delivery stamina
 
 On `d1bc183` plus the stamina fix, a blocked sprint during an endurance

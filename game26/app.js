@@ -230,8 +230,9 @@ function packingWarning() {
 }
 
 function renderHud() {
-  byId('walk-view').hidden = !scene || Boolean(run.riding);
-  byId('walk-view').setAttribute('aria-pressed', String(Boolean(run.thirdPerson)));
+  const walkView = byId('walk-view');
+  walkView.hidden = !scene || Boolean(run.riding);
+  setHudAttribute(walkView, 'aria-pressed', String(Boolean(run.thirdPerson)));
   const delivering = run.mission === 'deliver';
   const delivery = districtTarget(run);
   const target = delivery ?? run.waypoint;
@@ -244,16 +245,17 @@ function renderHud() {
   }
   byId('clock').hidden = !delivering;
   const packingLow = packingWarning();
-  byId('stamina').classList.toggle('packing-low', packingLow);
-  byId('stamina').hidden = !delivering || !(run.route.endurance || run.route.cargoSprintLimit);
+  const stamina = byId('stamina');
+  stamina.classList.toggle('packing-low', packingLow);
+  stamina.hidden = !delivering || !(run.route.endurance || run.route.cargoSprintLimit);
   if (delivering && run.route.endurance) {
     const percent = Math.round(run.stamina / SPRINT_RESERVE * 100);
     showText('stamina', `⚡ ${percent}%`);
-    byId('stamina').setAttribute('aria-label', `Stamina ${percent}%`);
+    setHudAttribute(stamina, 'aria-label', `Stamina ${percent}%`);
   } else if (delivering && run.route.cargoSprintLimit) {
     const percent = Math.ceil(100 * (1 - run.cargoStress / run.route.cargoSprintLimit));
     showText('stamina', `${packingLow ? '⚠' : '◈'} ${percent}%`);
-    byId('stamina').setAttribute('aria-label', `Packing integrity ${percent}%`);
+    setHudAttribute(stamina, 'aria-label', `Packing integrity ${percent}%`);
   }
   const walkingOnly = !districtCanSprint(run);
   if (sprintButton.disabled !== walkingOnly) {
@@ -300,6 +302,10 @@ function renderHud() {
     showText('distance', `${Math.ceil(distanceBetween(run, cue) + remaining)} m`);
   }
   showClock(run.route.time - run.seconds);
+}
+
+function setHudAttribute(element, attribute, value) {
+  if (element.getAttribute(attribute) !== value) element.setAttribute(attribute, value);
 }
 
 function showClock(remaining) {
