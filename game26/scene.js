@@ -2054,7 +2054,22 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   });
   shuttle.group.visible = false;
   const shuttleLights = new THREE.Group();
-  shuttleLights.add(shuttle.headlight, shuttle.headlight.target);
+  const reverseGlowCanvas = document.createElement('canvas');
+  reverseGlowCanvas.width = reverseGlowCanvas.height = 64;
+  const reverseInk = reverseGlowCanvas.getContext('2d');
+  const reverseGradient = reverseInk.createRadialGradient(32, 32, 0, 32, 32, 32);
+  reverseGradient.addColorStop(0, 'rgba(211, 229, 255, .34)');
+  reverseGradient.addColorStop(.48, 'rgba(211, 229, 255, .17)');
+  reverseGradient.addColorStop(1, 'rgba(211, 229, 255, 0)');
+  reverseInk.fillStyle = reverseGradient;
+  reverseInk.fillRect(0, 0, 64, 64);
+  const reverseGlowMap = new THREE.CanvasTexture(reverseGlowCanvas);
+  reverseGlowMap.colorSpace = THREE.SRGBColorSpace;
+  const reverseGlow = new THREE.Mesh(new THREE.PlaneGeometry(3.7, 2.4).rotateX(-Math.PI / 2),
+    new THREE.MeshBasicMaterial({ map: reverseGlowMap, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+  reverseGlow.position.set(-CAR.halfLength - 1.45, .035, 0);
+  reverseGlow.visible = false;
+  shuttleLights.add(shuttle.headlight, shuttle.headlight.target, reverseGlow);
   scene.add(shuttleLights);
   const walkers = makePedestrians(scene);
   const player = walkers.pop();
@@ -2215,6 +2230,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     cab.visible = Boolean(run.riding && !overhead);
     shuttle.group.visible = Boolean(overhead || parked);
     const reversing = run.driving && run.shuttleSpeed < -.12;
+    reverseGlow.visible = dusk && reversing;
     for (const lamp of reverseLamps) lamp.emissiveIntensity = reversing ? 1.8 : 0;
     if (overhead) {
       const roll = Math.sign(run.shuttleSpeed) * movement / CAR.wheelRadius;
@@ -2481,6 +2497,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     dispatchGlazing.dispose();
     crossingSigns.dispose();
     speedometer.dispose();
+    reverseGlowMap.dispose();
     for (const sign of signs) sign.dispose();
   } };
 }

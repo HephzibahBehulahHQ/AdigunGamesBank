@@ -1,5 +1,14 @@
 # Adigun Game Bank — current project status
 
+## Adigun City reverse lighting
+
+At dusk, reverse lamps now cast a short road glow behind the shuttle
+using a textured ground plane. On `3e0cef2` plus the change,
+`node test-results/adigun-city-west-drive-reverse-glow.mjs` captured
+an inspected overhead frame and completed West Depot in 33.4 s
+at native 16K in Chrome/Arc 140T/Vulkan. All 55 district tests and
+the 230-file static build passed. Sustained 16K pacing remains open.
+
 ## Adigun City 16K driving GPU profile
 
 On `ae1ebc9`, `node test-results/adigun-city-west-drive-fence-d3d11.mjs`
