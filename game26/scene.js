@@ -1971,13 +1971,16 @@ function addSouthPlaza(scene) {
       }
     }
   }
-  const waterNormalMap = new THREE.DataTexture(rippleFrames[0], mapSize, mapSize);
-  waterNormalMap.generateMipmaps = true;
-  waterNormalMap.minFilter = THREE.LinearMipmapLinearFilter;
-  waterNormalMap.magFilter = THREE.LinearFilter;
-  waterNormalMap.needsUpdate = true;
+  const waterNormalMaps = rippleFrames.map(data => {
+    const texture = new THREE.DataTexture(data, mapSize, mapSize);
+    texture.generateMipmaps = true;
+    texture.minFilter = THREE.LinearMipmapLinearFilter;
+    texture.magFilter = THREE.LinearFilter;
+    texture.needsUpdate = true;
+    return texture;
+  });
   const water = new THREE.Mesh(new THREE.CircleGeometry(1.78, 64),
-    material('#547d80', { roughness: .23, metalness: .17, normalMap: waterNormalMap }));
+    material('#547d80', { roughness: .23, metalness: .17, normalMap: waterNormalMaps[0] }));
   water.rotation.x = -Math.PI / 2;
   water.position.y = .52;
   water.receiveShadow = true;
@@ -2033,8 +2036,7 @@ function addSouthPlaza(scene) {
     const nextRippleFrame = spray.visible ? Math.floor(time / 75) % rippleFrameCount : 0;
     if (nextRippleFrame !== rippleFrame) {
       rippleFrame = nextRippleFrame;
-      waterNormalMap.image.data = rippleFrames[rippleFrame];
-      waterNormalMap.needsUpdate = true;
+      water.material.normalMap = waterNormalMaps[rippleFrame];
     }
     if (!spray.visible || time - lastUpdate < 32) return;
     lastUpdate = time;
@@ -2051,7 +2053,7 @@ function addSouthPlaza(scene) {
     }
     spray.instanceMatrix.needsUpdate = true;
   }
-  return { updateFountain, waterNormalMap };
+  return { updateFountain, waterNormalMaps };
 }
 
 export function createDistrictScene(canvas, { start16K = false, qualitySelect, status, workshopPowered = false } = {}) {
@@ -2134,7 +2136,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   addDistrictOutskirts(scene, field);
   const depotSign = addWestCorridor(scene, field);
   addOverlookMeadow(scene);
-  const { updateFountain, waterNormalMap } = addSouthPlaza(scene);
+  const { updateFountain, waterNormalMaps } = addSouthPlaza(scene);
   const facilityLights = [];
   const warehouseApron = warehouseApronTexture();
   const entrances = [];
@@ -2879,7 +2881,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     masonry.dispose();
     windowMap.dispose();
     stationPaving.dispose();
-    waterNormalMap.dispose();
+    waterNormalMaps.forEach(texture => texture.dispose());
     warehouseApron.dispose();
     sparesWaybill.dispose();
     surveyCard.dispose();

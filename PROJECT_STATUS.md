@@ -2,6 +2,12 @@
 
 ## Adigun City fountain animation
 
+On `c50cd46` plus the ripple texture reuse, each phase has its own
+texture so later cycles reuse uploaded data and mipmaps. The native
+16K Chrome probe verified phase selection and the reduced-motion
+reset. All 69 district tests and the static build passed. Sustained
+frame pacing remains unmeasured.
+
 On `befc334` plus ripple animation, nearby water cycles through
 precomputed ripple phases and settles to a static surface in reduced
 motion. The native 16K Chrome probe observed multiple texture updates
