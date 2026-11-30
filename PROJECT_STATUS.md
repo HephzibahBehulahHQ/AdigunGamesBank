@@ -242,10 +242,17 @@ Sustained native 16K gameplay and production-quality art remain open.
 
 ## Adigun City western shuttle corridor
 
+On 6b30475, four alternating fixed dusk depot views measured native
+15,360 × 8,640 on Intel Arc 140T / Chrome ANGLE D3D11. GPU medians
+were 33.9 and 33.0 ms before, and 35.1 and 35.6 ms with the shrubs.
+Matched color-pass counters added one draw and 6,480 triangles.
+No WebGL errors or context loss occurred. This is a fixed view;
+sustained native 16K gameplay remains unverified.
+
 The western verge now has groups of low shrubs with varied shape and
 color, rendered in one instanced mesh outside the playable edge.
 Chrome WebGL2 rendered the depot frontage. All 47 district tests and
-the static build passed. Native 16K timing for the foliage is NOT TESTED.
+the static build passed.
 
 The depot corridor now has a raised sidewalk and grass verge beside
 the shuttle lane. Node verified street, paving and grass classification
