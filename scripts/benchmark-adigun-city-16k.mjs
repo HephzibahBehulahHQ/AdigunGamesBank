@@ -49,6 +49,12 @@ try {
     const gl = element.getContext('webgl2');
     const debug = gl.getExtension('WEBGL_debug_renderer_info');
     globalThis.fenceCompletions = [];
+    globalThis.animationCallbacks = [];
+    function sampleCallback() {
+      globalThis.animationCallbacks.push(performance.now());
+      requestAnimationFrame(sampleCallback);
+    }
+    requestAnimationFrame(sampleCallback);
     const poll = gl.clientWaitSync.bind(gl);
     gl.clientWaitSync = (...args) => {
       const status = poll(...args);
@@ -78,18 +84,25 @@ try {
     assert.equal(await view.getAttribute('aria-pressed'), String(overhead));
     await page.evaluate(() => {
       globalThis.fenceCompletions = [];
+      globalThis.animationCallbacks = [];
       globalThis.measureFrom = performance.now();
     });
     await page.waitForFunction(name => document.querySelector('#delivery-announcement').textContent === `Arrived at ${name}.`,
       destination, { timeout: 40000 });
-    const { samples, seconds } = await page.evaluate(() => ({ samples: globalThis.fenceCompletions,
+    const { samples, callbacks, seconds } = await page.evaluate(() => ({ samples: globalThis.fenceCompletions,
+      callbacks: globalThis.animationCallbacks,
       seconds: (performance.now() - globalThis.measureFrom) / 1000 }));
     assert.ok(samples.length > 1, `Only ${samples.length} fence samples on leg ${leg + 1} over ${seconds.toFixed(2)} s`);
     const gaps = samples.slice(1).map((time, index) => time - samples[index]);
+    const stalls = gaps.flatMap((gap, index) => gap < 250 ? [] : [{
+      gapMs: gap,
+      callbacks: callbacks.filter(time => time > samples[index] && time < samples[index + 1]).length
+    }]);
     allGaps.push(...gaps);
     activeSeconds += seconds;
     completedFrames += samples.length;
-    console.log(JSON.stringify({ leg: leg + 1, destination, overhead, seconds, completedFrames: samples.length, ...summarize(gaps) }));
+    console.log(JSON.stringify({ leg: leg + 1, destination, overhead, seconds, completedFrames: samples.length,
+      ...summarize(gaps), stalls }));
   }
   const health = await canvas.evaluate(element => {
     const gl = element.getContext('webgl2');

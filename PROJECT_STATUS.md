@@ -112,6 +112,17 @@ with sustained native 16K pacing still open.
 
 ## Adigun City native 16K shuttle travel
 
+On `cfef533` plus callback sampling, the checked-in benchmark
+reports independent animation callbacks inside fence gaps of at
+least 250 ms. `node scripts/benchmark-adigun-city-16k.mjs 4`
+finished at 15360 × 8640 in Chrome 158 on Intel Arc 140T / D3D11.
+It recorded 810 completions over 53.9 seconds (15.04/s) at dusk,
+with a p95 gap of 85.7 ms. The first leg had three stalls. Gaps
+of 402, 687 and 269 ms contained one, three and nine callbacks,
+respectively. No WebGL errors or context loss. Callback counts
+help distinguish the observed gap patterns but do not establish
+their causes. Sustained interactive 16K remains unqualified.
+
 On `bf1ab35` plus the benchmark lighting option,
 `node scripts/benchmark-adigun-city-16k.mjs 4 Daylight` completed
 four legs at 15360 × 8640 in Chrome 158 on Intel Arc 140T / D3D11.
