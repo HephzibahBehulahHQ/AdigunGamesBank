@@ -1,5 +1,15 @@
 # Adigun Game Bank — current project status
 
+## Adigun City Park Instrument Recovery verification
+
+On `1025b40`, `node test-results/adigun-city-park-instrument-16k-pacing.mjs`
+completed the full Park Instrument Recovery contract in 65.3 s (Silver)
+at native 16K on Windows Chrome and Intel Arc 140T/D3D11. The walking
+phase had p95 and maximum fence gaps of 56.8 and 555.5 ms; the shuttle
+phase measured 50.2 and 300.2 ms. WebGL checks passed. Linux run
+46533312225 failed City gameplay on `32adef0` and was running the
+catalog stage. Its job log was unavailable. Sustained pacing remains open.
+
 ## Adigun City sprint reset
 
 On `21dc5b9` plus the browser coverage, the endurance test activates
