@@ -2,6 +2,16 @@
 
 ## Adigun City 16K driving GPU profile
 
+On `ae1ebc9`, `node test-results/adigun-city-west-drive-fence-d3d11.mjs`
+completed West Depot in 33.2 s at native 16K on the same Chrome
+158/Arc 140T, with ANGLE D3D11. It submitted 426 frames over 33.10 s.
+Submission median/p95 was 76.1/93.4 ms and maximum was 165 ms.
+Fence readiness was observed after 73.2/89.5 ms median/p95 versus
+108.7/152.5 ms in the preceding Vulkan run. The color GPU median
+was 50.1 ms under D3D11 versus 47.6 ms under Vulkan. These separate
+single runs show a backend-dependent gap but do not isolate its cause.
+No WebGL errors or context loss. Sustained 16K remains unqualified.
+
 On `3119167`, `node test-results/adigun-city-west-drive-fence-timing.mjs`
 completed a 36.4 s dusk route at native 16K on Chrome/Arc 140T/Vulkan.
 CPU submission median/p95 was 3.6/6.5 ms. Each fence poll took at
