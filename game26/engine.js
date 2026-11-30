@@ -171,6 +171,8 @@ const INTERACTION_DISTANCE = 2;
 export const DELIVERY_SECONDS = 42;
 export const SPRINT_RESERVE = 6;
 export const CAR = Object.freeze({ halfLength: 2.15, halfWidth: .92, wheelRadius: .31 });
+const shuttleAxleOffset = CAR.halfLength - CAR.halfWidth;
+const shuttleBodyOffsets = [-shuttleAxleOffset, 0, shuttleAxleOffset];
 const TRAFFIC_EDGE = 77;
 const LOOKAHEAD = 7;
 const QUEUE_SPACING = 2 * CAR.halfLength + .55;
@@ -407,10 +409,9 @@ export function driveDistrictVehicle(run, heading, throttle, steering, brake, se
   const steps = Math.ceil(elapsed / .025);
   const step = elapsed / steps;
   const radius = CAR.halfWidth;
-  const axleOffset = CAR.halfLength - radius;
   run.shuttleBraking = Boolean(brake);
   for (let index = 0; index < steps; index++) {
-    moveInDistrict(run, { x: 0, z: 0 }, step);
+    moveInDistrict(run, { x: 0, z: 0 }, step, heading);
     const grass = districtSurface(run.x, run.z) === 'grass';
     const grip = grass ? .65 : 1;
     const targetSpeed = brake ? 0 : throttle * (throttle < 0 ? 3 : grass ? 5 : 10);
@@ -421,7 +422,7 @@ export function driveDistrictVehicle(run, heading, throttle, steering, brake, se
     const alongX = Math.sin(nextHeading), alongZ = Math.cos(nextHeading);
     const x = run.x + alongX * distance, z = run.z + alongZ * distance;
     // Overlapping front, centre and rear circles follow the visible body.
-    const blocked = [-axleOffset, 0, axleOffset].some(offset => {
+    const blocked = shuttleBodyOffsets.some(offset => {
       const bodyX = x + alongX * offset, bodyZ = z + alongZ * offset;
       return !walkable(bodyX, bodyZ, radius) ||
         run.pedestrians.some(person => Math.hypot(person.x - bodyX, person.z - bodyZ) < radius + WALKER_RADIUS) ||
@@ -599,16 +600,21 @@ export function districtWalkingRoute(start, destination) {
   return [];
 }
 
-function stepPedestrians(run, seconds) {
+function stepPedestrians(run, seconds, shuttleHeading) {
+  const driving = Number.isFinite(shuttleHeading);
+  const alongX = driving ? Math.sin(shuttleHeading) : 0;
+  const alongZ = driving ? Math.cos(shuttleHeading) : 0;
   for (const person of run.pedestrians) {
     const { axis } = person;
     const next = person[axis] + person.direction * person.pace * seconds;
     const x = axis === 'x' ? next : person.x, z = axis === 'z' ? next : person.z;
     const vehicleInPath = axis === 'z' && run.traffic.some(car =>
       Math.abs(car.x - x) < CAR.halfLength + WALKER_RADIUS && Math.abs(car.z - z) < CAR.halfWidth + WALKER_RADIUS);
-    const playerClearance = (run.driving ? CAR.halfLength : RADIUS) + WALKER_RADIUS;
+    const playerInPath = driving ? shuttleBodyOffsets.some(offset =>
+      Math.hypot(x - run.x - alongX * offset, z - run.z - alongZ * offset) < CAR.halfWidth + WALKER_RADIUS)
+      : Math.hypot(x - run.x, z - run.z) < RADIUS + WALKER_RADIUS;
     person.walking = !vehicleInPath && !parkedShuttleOccupies(run.parkedShuttle, x, z, WALKER_RADIUS) &&
-      Math.hypot(x - run.x, z - run.z) >= playerClearance;
+      !playerInPath;
     if (!person.walking) continue;
     const position = Math.max(person.min, Math.min(person.max, next));
     person.distance += Math.abs(position - person[axis]);
@@ -679,7 +685,7 @@ export function districtCanSprint(run) {
   return run.mission !== 'deliver' || !run.route.fragile;
 }
 
-export function moveInDistrict(run, direction, seconds) {
+export function moveInDistrict(run, direction, seconds, shuttleHeading) {
   if (!Number.isFinite(seconds) || seconds <= 0) return;
   const { x, z, sprint } = direction;
   if (![x, z].every(Number.isFinite)) return;
@@ -708,7 +714,7 @@ export function moveInDistrict(run, direction, seconds) {
       if (trackPacking) sprintDistance += Math.hypot(run.x - previousX, run.z - previousZ);
     }
     stepTraffic(run, frameTime / steps);
-    stepPedestrians(run, frameTime / steps);
+    stepPedestrians(run, frameTime / steps, shuttleHeading);
   }
   if (run.mission === 'deliver') {
     run.seconds = Math.min(run.route.time, run.seconds + seconds);

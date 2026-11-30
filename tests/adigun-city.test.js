@@ -146,6 +146,20 @@ test('a pedestrian waits at the parked shuttle and resumes when it moves', () =>
   assert.ok(person.x > -5);
 });
 
+test('pedestrian clearance follows the manual shuttle heading', () => {
+  const stopPosition = heading => {
+    const run = createDistrictRun();
+    exploreDistrict(run);
+    const [person] = run.pedestrians;
+    Object.assign(run, { x: -5, z: person.z, driving: true, riding: true, shuttleSpeed: 0 });
+    for (let frame = 0; frame < 16; frame++) driveDistrictVehicle(run, heading, 0, 0, true, .25);
+    assert.equal(person.walking, false);
+    return person.x;
+  };
+  assert.ok(Math.abs(stopPosition(0) - (-5 - CAR.halfWidth - .3)) < .05);
+  assert.ok(Math.abs(stopPosition(Math.PI / 2) - (-5 - CAR.halfLength - .3)) < .05);
+});
+
 test('manual driving stops at a building and backs away', () => {
   const run = createDistrictRun();
   exploreDistrict(run);

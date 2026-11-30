@@ -9,6 +9,13 @@ Chrome `adigun-city-parked-shuttle-pedestrian.mjs` probe restored a
 parked shuttle, observed a pedestrian waiting, and drove it away to
 verify walking resumed. Native 16K performance was not measured.
 
+On `e83a073` plus the manual-driving follow-up, pedestrian
+clearance uses the same three body offsets as the moving shuttle.
+A regression checks front and side clearance at two headings.
+All 62 district tests and the static build passed. The same Chrome
+probe passed the transition from parked to manual driving. Native
+16K performance was not measured.
+
 ## Adigun City driving trial map
 
 The pause map now shows numbered remaining driving checkpoints,
