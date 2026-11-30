@@ -1490,7 +1490,7 @@ function frame(time) {
   frameRequest = requestAnimationFrame(frame);
 }
 
-function graphicsUnavailable() {
+function graphicsUnavailable(contextLost = false) {
   cancelAnimationFrame(frameRequest);
   pressed.clear();
   releaseMouse();
@@ -1504,14 +1504,18 @@ function graphicsUnavailable() {
   syncShuttleSound();
   syncStreetSound();
   document.querySelector('.controls').hidden = true;
-  if (native16KRequested) {
+  if (contextLost) {
+    showText('graphics-message', 'Graphics connection lost. Progress is saved. The game will resume when graphics recover.');
+  } else if (native16KRequested) {
     showText('graphics-message', 'The native 16K graphics session could not run on this device.');
-    graphicsExitNative.hidden = false;
+  } else {
+    showText('graphics-message', 'This build needs WebGL 2 to render the district.');
   }
+  graphicsExitNative.hidden = !native16KRequested;
   byId('graphics-error').hidden = false;
 }
 
-canvas.addEventListener('stage-lost', graphicsUnavailable);
+canvas.addEventListener('stage-lost', () => graphicsUnavailable(true));
 let graphics;
 try { graphics = JSON.parse(localStorage.getItem(graphicsKey)); } catch {}
 try { deliverySound = localStorage.getItem(audioKey) !== 'off'; } catch {}

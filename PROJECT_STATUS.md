@@ -1,5 +1,16 @@
 # Adigun Game Bank — current project status
 
+## Adigun City graphics recovery messaging
+
+On `1186b02` plus the recovery message change, a lost WebGL context
+shows saved-progress and recovery guidance. Native startup failure
+still offers Exit native 16K. In Chrome D3D11 on Intel Arc 140T,
+`adigun-city-recovery-message.mjs` induced loss during a shuttle ride,
+verified the frozen clock, restored 15360 × 8640 and completed the
+North Station check-in. The native startup failure probe verified
+returning to ordinary resolution with the saved waypoint intact.
+App syntax, all 67 district tests and the static build passed.
+
 ## Adigun City 16K stall diagnostics
 
 On `adc68d5` plus WebGL timing, `node --check` and
