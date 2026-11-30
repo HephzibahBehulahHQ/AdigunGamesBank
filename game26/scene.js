@@ -378,7 +378,10 @@ function dispatchWindowTexture(glazing) {
   return texture;
 }
 
-function storefront(scene, { name, x, z, direction, color, rotation = direction * Math.PI / 2, scale = 1, dispatchGlazing = null, glazing = null }) {
+function storefront(scene, {
+  name, x, z, direction, color, rotation = direction * Math.PI / 2,
+  scale = 1, dispatchGlazing = null, glazing = null, framedDoors = false
+}) {
   const front = new THREE.Group();
   front.position.set(x, 0, z);
   front.rotation.y = rotation;
@@ -390,7 +393,7 @@ function storefront(scene, { name, x, z, direction, color, rotation = direction 
     box(front, [1.85, 1.54, .09], [2.2 * side, 1.53, .056], glazing ? '#8c9ea4' : '#748c94',
       glazing ? { map: dispatchGlazing ?? glazing, roughness: .34 } : {});
     box(front, [.045, 1.54, .035], [2.2 * side, 1.53, .118], '#d2cbbd');
-    if (dispatchGlazing) {
+    if (framedDoors) {
       box(front, [.99, 2.38, .035], [.52 * side, 1.25, .127], '#344b52', { metalness: .25 });
       box(front, [.83, 1.45, .022], [.52 * side, 1.55, .153], '#52717c', { map: glazing, roughness: .27 });
       box(front, [.8, .17, .025], [.52 * side, .28, .153], '#83837a', { metalness: .55 });
@@ -1279,7 +1282,7 @@ function buildNorthStation(scene, block, masonry, streetlights) {
   return storefront(scene, { name: 'NORTH STATION', x, z: block.z1 + .022, rotation: 0, color: '#9bc5c8', scale: 1.05 });
 }
 
-function buildWestWarehouse(scene, block, masonry) {
+function buildWestWarehouse(scene, block, masonry, glazing) {
   const front = block.z1;
   const x = WAREHOUSE.x;
   const walls = box(scene, [20, 5.6, 7], [x, 2.8, front - 3.5], '#978b7c', { map: masonry, roughness: .95 });
@@ -1325,7 +1328,9 @@ function buildWestWarehouse(scene, block, masonry) {
       box(scene, [.07, boxHeight, .017], [centerX + width * strap, .2825 + boxHeight / 2, pallet.z1 - .09], '#424944');
     }
   }
-  return storefront(scene, { name: 'WEST WAREHOUSE', x, z: front + .025, rotation: 0, color: '#baa783' });
+  return storefront(scene, {
+    name: 'WEST WAREHOUSE', x, z: front + .025, rotation: 0, color: '#baa783', glazing, framedDoors: true
+  });
 }
 
 function makeShuttleCab(camera) {
@@ -1764,7 +1769,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
       return;
     }
     if (block.warehouse) {
-      warehouseSign = buildWestWarehouse(scene, block, masonry);
+      warehouseSign = buildWestWarehouse(scene, block, masonry, windowMap);
       return;
     }
     if (block.park) {
@@ -1857,7 +1862,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     storefront(scene, { name: 'WEST DEPOT', x: DISTRICT.blocks[1].x0 - .07, z: DEPOT.z, direction: -1, color: '#dfb067' }),
     storefront(scene, { name: 'EAST WORKSHOP', x: DISTRICT.blocks[4].x1 + .07, z: WORKSHOP.z, direction: 1, color: '#86c5ae' }),
     storefront(scene, { name: 'DISTRICT CLINIC', x: DISTRICT.blocks[2].x1 + .07, z: CLINIC.z, direction: 1, color: '#a8cfed' }),
-    storefront(scene, { name: 'ARCADE DISPATCH', x: arcadeX, z: arcadeZ - 3.43, rotation: 0, color: '#dfb067', scale: .76, dispatchGlazing, glazing: windowMap }),
+    storefront(scene, { name: 'ARCADE DISPATCH', x: arcadeX, z: arcadeZ - 3.43, rotation: 0, color: '#dfb067', scale: .76, dispatchGlazing, glazing: windowMap, framedDoors: true }),
     storefront(scene, { name: 'ARCADE REPAIR', x: 12.5, z: arcadeZ + 3.43, rotation: Math.PI, color: '#8fb5a6', scale: .76, glazing: windowMap })
   ];
   const panelHousing = box(scene, [.14, .72, .49], [62.21, 1.42, WORKSHOP.z - 2], '#414b4e');

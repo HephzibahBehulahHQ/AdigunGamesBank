@@ -15,6 +15,13 @@ tests and the static build passed on 20a7267 plus this change.
 
 ## Adigun City District Spares Transfer
 
+West Warehouse now has framed double doors with glazing, pull handles
+and kick plates. Inspected fixed first-person captures in daylight and
+dusk in Chrome on Intel Arc 140T at 15,360 × 8,640. No WebGL errors
+or context loss. All 53 district tests and the 230-file build passed
+against f7ee98b plus this change. Sustained rendering was not measured.
+
+
 District Spares Transfer now starts facing West Warehouse. Painted bay
 lines mark the two loading doors. Inspected the startup view and a
 separate daylight approach capture in Chrome on Intel Arc 140T.
