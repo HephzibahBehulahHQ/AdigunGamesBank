@@ -2,6 +2,13 @@
 
 ## Adigun City delivery playthrough
 
+On `bcde689` plus the shuttle glazing change, rear-window defogger
+traces were visible in the inspected Clinic chase capture. Scene syntax
+and the 230-file static build passed. Windows Chrome D3D11 completed
+the Clinic trial in 15.8 s at 15,360 × 8,640 with no WebGL or page errors.
+The capture was 960 × 540 and the thin traces appeared stippled at that
+scale. Sustained native 16K pacing was not measured.
+
 On `b8f875b` plus the camera clearance change, stationary follow and
 chase views reuse the static collision sweep result until position,
 heading or range changes. Scene syntax, the static build, and the
