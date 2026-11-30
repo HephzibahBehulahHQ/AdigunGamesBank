@@ -2098,6 +2098,19 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   crossingPost(NORTH_CROSSING.x - 1.85, NORTH_CROSSING.z1 + .55);
   const crossingBeacons = new Map();
   const streetlights = [...arcadeLights, ...facilityLights];
+  const parkLampX = PARK_BEDS[1].x - 3.2, parkLampZ = PARK.z + .35;
+  cylinder(scene, .047, 2.85, [parkLampX, 1.92, parkLampZ], '#37484a', { metalness: .4 });
+  box(scene, [.51, .057, .075], [parkLampX - .23, 3.32, parkLampZ], '#37484a', { metalness: .4 });
+  box(scene, [.32, .083, .24], [parkLampX - .47, 3.31, parkLampZ], '#37484a', { roughness: .73 });
+  const parkLens = box(scene, [.25, .019, .17], [parkLampX - .47, 3.262, parkLampZ], '#d7c5a0',
+    { emissive: '#ffe2b0', emissiveIntensity: 0, roughness: .47 });
+  parkLens.castShadow = false;
+  const parkLight = new THREE.SpotLight('#ffe3be', 54, 10, .77, .65, 2);
+  parkLight.position.set(parkLampX - .47, 3.24, parkLampZ);
+  parkLight.target.position.set(PARK.x, .6, PARK.z - 3);
+  parkLight.visible = false;
+  scene.add(parkLight, parkLight.target);
+  streetlights.push({ light: parkLight, lens: parkLens.material });
   for (const x of CROSSINGS) {
     const lamps = [];
     crossingBeacons.set(x, lamps);

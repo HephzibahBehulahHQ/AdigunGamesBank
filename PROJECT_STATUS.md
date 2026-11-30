@@ -484,6 +484,14 @@ The short runs do not isolate a foliage cost or qualify sustained
 
 ## Adigun City park and depot pedestrians
 
+On `495e97d` plus the park light, a fixture inside the planter
+illuminates the path and the pedestrian's face at dusk. It uses
+the existing dusk controls and native 16K light culling.
+The park and depot probe passed in Chrome D3D11 at 15360 × 8640,
+without WebGL errors or context loss. The park dusk image was
+inspected. All 67 district tests and the static build passed.
+The added light's effect on sustained 16K pacing remains open.
+
 On `bd157c8`, the local `node test-results/adigun-city-pedestrian-rig-16k.mjs`
 probe verified both patrols in Chrome / D3D11 with a 15360 × 8640
 drawing buffer in daylight and dusk. The park dusk and depot
