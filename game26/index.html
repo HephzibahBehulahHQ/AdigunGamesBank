@@ -89,15 +89,15 @@
       <button value="close">Keep driving</button>
     </form>
   </dialog>
-  <dialog id="workshop-panel" aria-labelledby="workshop-panel-title">
+  <dialog id="workshop-panel" aria-labelledby="workshop-panel-title" aria-describedby="workshop-stage">
     <h2 id="workshop-panel-title" tabindex="-1">Workshop control panel</h2>
-    <p id="workshop-stage"></p>
+    <p id="workshop-stage" tabindex="-1"></p>
     <p id="workshop-load" role="status"></p>
     <div id="workshop-circuits" aria-label="Workshop circuits"></div>
     <div id="workshop-actions">
       <button id="workshop-confirm">Confirm stage</button>
       <button id="workshop-reset" hidden>Reset supply</button>
-      <form method="dialog"><button value="close">Return to district</button></form>
+      <form method="dialog"><button id="workshop-return" value="close" aria-describedby="workshop-stage">Return to district</button></form>
     </div>
   </dialog>
   <dialog id="offer" aria-labelledby="offer-title" aria-describedby="offer-brief">

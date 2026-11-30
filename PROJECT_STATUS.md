@@ -2,6 +2,15 @@
 
 ## Adigun City pedestrian transitions
 
+Workshop controls now focus the next instructions after stage one
+and Return to district after stage two. Chrome verified both focus
+changes, Enter closing the panel and canvas focus returning. The
+contract clock stayed paused during service, and the native 16K dusk
+Workshop Service Dispatch finished in 20.7 s on Intel Arc 140T.
+All 48 district tests and the static build passed. Screen-reader
+output is not tested.
+
+
 Native dusk testing exposed swapped pocket material and position
 arguments in b60b09a, causing a synchronous shader preparation error.
 Corrected both pocket meshes and added a test that verifies valid

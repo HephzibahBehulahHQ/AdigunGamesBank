@@ -1196,7 +1196,7 @@ byId('workshop-confirm').addEventListener('click', () => {
   }
   saveWorkshop();
   renderWorkshopPanel();
-  if (panel.step === 2) byId('workshop-panel-title').focus();
+  byId(panel.step === 2 ? 'workshop-return' : 'workshop-stage').focus();
 });
 
 function frame(time) {
