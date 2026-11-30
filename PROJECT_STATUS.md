@@ -11,6 +11,12 @@ steering target. The expiry and retry path was then verified directly.
 All 55 district tests and the 230-file static build passed. Physical
 screen-reader output and sustained 16K pacing remain unverified.
 
+On `61932e6`, `node test-results/adigun-city-west-drive-announcements-finish.mjs`
+completed the full West Depot route in 37.2 s in Chrome/Vulkan.
+It verified the corridor checkpoint announcement, the completion
+message, marker removal, saved best time and retry. The WebGL
+buffer was 15360 × 8640 with no errors or context loss.
+
 ## Adigun City pause input
 
 Held-key repeats no longer reactivate movement after pause clears
