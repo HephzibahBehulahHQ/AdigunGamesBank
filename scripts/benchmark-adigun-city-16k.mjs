@@ -54,6 +54,7 @@ try {
     globalThis.animationCallbacks = [];
     globalThis.longTasks = [];
     globalThis.pageStateChanges = [];
+    globalThis.webglCalls = [];
     new PerformanceObserver(list => {
       for (const { startTime, duration } of list.getEntries()) {
         globalThis.longTasks.push({ startTime, duration });
@@ -71,14 +72,26 @@ try {
     requestAnimationFrame(sampleCallback);
     const poll = gl.clientWaitSync.bind(gl);
     gl.clientWaitSync = (...args) => {
+      const start = performance.now();
       const status = poll(...args);
+      const end = performance.now();
+      globalThis.webglCalls.push({ method: 'clientWaitSync', start, end, status });
       if (status === gl.CONDITION_SATISFIED || status === gl.ALREADY_SIGNALED) {
-        globalThis.fenceCompletions.push(performance.now());
+        globalThis.fenceCompletions.push(end);
       }
       return status;
     };
+    for (const method of ['fenceSync', 'flush']) {
+      const call = gl[method].bind(gl);
+      gl[method] = (...args) => {
+        const start = performance.now();
+        const result = call(...args);
+        globalThis.webglCalls.push({ method, start, end: performance.now() });
+        return result;
+      };
+    }
     return { buffer: [gl.drawingBufferWidth, gl.drawingBufferHeight],
-      renderer: debug && gl.getParameter(debug.UNMASKED_RENDERER_WEBGL) };
+      renderer: debug && gl.getParameter(debug.UNMASKED_RENDERER_WEBGL), fenceTimeoutStatus: gl.TIMEOUT_EXPIRED };
   });
   assert.deepEqual(hardware.buffer, [15360, 8640]);
   assert.match(hardware.renderer ?? '', backend === 'vulkan' ? /Vulkan/i : /D3D11/i);
@@ -105,22 +118,28 @@ try {
       globalThis.animationCallbacks = [];
       globalThis.longTasks = [];
       globalThis.pageStateChanges = [];
+      globalThis.webglCalls = [];
       globalThis.measureFrom = performance.now();
     });
     await page.waitForFunction(name => document.querySelector('#delivery-announcement').textContent === `Arrived at ${name}.`,
       destination, { timeout: 40000 });
-    const { samples, callbacks, longTasks, pageStateChanges, seconds } = await page.evaluate(() => ({ samples: globalThis.fenceCompletions,
+    const { samples, callbacks, longTasks, pageStateChanges, webglCalls, seconds } = await page.evaluate(() => ({ samples: globalThis.fenceCompletions,
       callbacks: globalThis.animationCallbacks,
       longTasks: globalThis.longTasks,
       pageStateChanges: globalThis.pageStateChanges,
+      webglCalls: globalThis.webglCalls,
       seconds: (performance.now() - globalThis.measureFrom) / 1000 }));
     assert.ok(samples.length > 1, `Only ${samples.length} fence samples on leg ${leg + 1} over ${seconds.toFixed(2)} s`);
     const gaps = samples.slice(1).map((time, index) => time - samples[index]);
     const stalls = gaps.flatMap((gap, index) => {
       if (gap < 250) return [];
       const start = samples[index], end = samples[index + 1];
+      const calls = webglCalls.filter(call => call.start >= start && call.end <= end);
       return [{ gapMs: gap,
         callbacks: callbacks.filter(time => time > start && time < end).length,
+        submissions: calls.filter(call => call.method === 'fenceSync').length,
+        fenceTimeouts: calls.filter(call => call.status === hardware.fenceTimeoutStatus).length,
+        slowWebglCalls: calls.filter(call => call.end - call.start >= 10),
         longTasks: longTasks.filter(task => task.startTime < end && task.startTime + task.duration > start),
         pageStateChanges: pageStateChanges.filter(event => event.at > start && event.at < end) }];
     });

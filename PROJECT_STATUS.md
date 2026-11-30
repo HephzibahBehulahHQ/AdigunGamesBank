@@ -2,6 +2,16 @@
 
 ## Adigun City 16K stall diagnostics
 
+On `adc68d5` plus WebGL timing, `node --check` and
+`node scripts/benchmark-adigun-city-16k.mjs 2 Dusk d3d11` passed
+at 15360 × 8640 in Chrome 158 on Intel Arc 140T. Each of four
+stalls contained one fence submission, two to eleven timed-out
+nonblocking polls, and no timed WebGL call lasting 10 ms. The
+longest gap was 4,467 ms and contained three animation callbacks.
+No page or WebGL errors or context loss. The data establishes a
+pending fence alongside sparse callbacks in the longest gap.
+It does not isolate GPU, driver or browser scheduling time.
+
 On `d9ee309` plus the benchmark diagnostics, `node --check` and
 `node scripts/benchmark-adigun-city-16k.mjs 2 Dusk d3d11` passed.
 Chrome 158 on Intel Arc 140T ran at 15360 × 8640 and observed three
