@@ -2,6 +2,14 @@
 
 ## Adigun City shuttle driver view
 
+On `196fc5e` plus the save validation change, trial recovery
+checks the shuttle's front, center and rear against static
+obstacles. A seeded West Depot checkpoint with a clear center
+but a front overlap fell back to free roam in Chrome at native
+16K. A valid final checkpoint still resumed and completed.
+All 67 district tests and the static build passed. The focused
+probe used seeded checkpoints.
+
 On `5d90171` plus the checked-in West Depot browser regression,
 the focused Chrome test passed the map pause, 12-second frame-gap
 and reload assertions. It verified the next checkpoint, overhead

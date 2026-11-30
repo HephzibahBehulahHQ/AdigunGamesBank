@@ -396,6 +396,13 @@ export function validParkedShuttle(parked) {
   return parked && [parked.x, parked.z, parked.yaw].every(Number.isFinite) && walkable(parked.x, parked.z);
 }
 
+export function validDrivingPose(pose) {
+  if (!validParkedShuttle(pose)) return false;
+  const alongX = Math.sin(pose.yaw), alongZ = Math.cos(pose.yaw);
+  return shuttleBodyOffsets.every(offset =>
+    walkable(pose.x + alongX * offset, pose.z + alongZ * offset, CAR.halfWidth));
+}
+
 export function districtFollowDistance(x, z, yaw) {
   const behindX = -Math.sin(yaw), behindZ = -Math.cos(yaw);
   for (let distance = .3; distance < 3.2; distance += .15) {
