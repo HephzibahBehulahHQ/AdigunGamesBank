@@ -1,5 +1,20 @@
 # Adigun Game Bank — current project status
 
+## Adigun City native 16K shuttle travel
+
+On `211ed16`, `node scripts/benchmark-adigun-city-16k.mjs`
+completed all 12 dusk shuttle legs in Chrome 158.0.8127.37 on
+Windows, Intel Arc 140T 16 GB, ANGLE D3D11, at a 15360 × 8640
+WebGL2 drawing buffer. It recorded 1,849 GPU fence completions
+over 178.4 seconds (10.36/s), with median 66.8 ms and p95 88 ms
+between completions. There were 11 gaps of at least 250 ms,
+including five above five seconds. The maximum was 16,629 ms.
+Both camera views experienced these stalls. No WebGL error or
+context loss was detected. This is automatic travel evidence.
+Sustained interactive 16K remains unqualified. Next, correlate
+the long gaps with browser animation callbacks, frame submission,
+and fence polling to locate the stall before tuning scene detail.
+
 ## Adigun City West Depot shrubs
 
 On `d57431e` plus the scene change, depot shrubs use curved leaf
