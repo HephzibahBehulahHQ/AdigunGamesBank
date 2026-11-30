@@ -3,6 +3,18 @@
 
 ## Adigun City West Depot driving trial
 
+Driving trials now mark the active checkpoint's actual radius on
+the road. The result overlay retries the final scene draw if the
+GPU is busy, so the completed marker clears behind the dialog.
+On d4fec45 plus these changes, the local Playwright West Depot
+probe passed in Chrome with Vulkan on Intel Arc 140T. It verified
+both checkpoint markers, a 33.3 s keyboard finish, marker removal,
+retry, and a 15360 × 8640 WebGL drawing buffer with no context
+loss or GL error. `node --test tests/adigun-city.test.js` passed
+all 55 tests. `node scripts/build.mjs` produced 230 files.
+Sustained 16K frame pacing and physical gamepad remain NOT TESTED
+for this candidate. This is a development checkpoint.
+
 Free-roam drivers can start a second timed shuttle trial from
 South Plaza. The route requires both freight-road checkpoints
 in order, then a stopped finish at West Depot. The trial keeps

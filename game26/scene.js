@@ -2006,7 +2006,11 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   const beacon = makeBeacon(scene, DEPOT, '#ffe7a0');
   const waypointPin = new THREE.Mesh(new THREE.OctahedronGeometry(.42),
     new THREE.MeshBasicMaterial({ color: '#ffe7a0' }));
-  scene.add(waypointPin);
+  const checkpointGeometry = new THREE.RingGeometry(.976, 1, 80).rotateX(-Math.PI / 2);
+  const checkpointRing = new THREE.Mesh(checkpointGeometry, new THREE.MeshBasicMaterial({ color: '#99e8ed' }));
+  checkpointRing.visible = false;
+  scene.add(waypointPin, checkpointRing);
+  let lastCheckpoint;
   let walkingCue;
   const cars = ['#8b333d', '#344a6d', '#b6b8af', '#456658', '#66645b'].map(color => avenueCar(scene, color));
   const shuttle = avenueCar(scene, '#4c4676', true);
@@ -2260,9 +2264,24 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
       }
     }
     const waypoint = run.driving ? districtDrivingTarget(run) : run.mission === 'roam' && !run.riding ? run.waypoint : undefined;
+    const checkpoint = run.driving && waypoint?.radius ? waypoint : undefined;
+    checkpointRing.visible = Boolean(checkpoint);
+    if (checkpoint && checkpoint !== lastCheckpoint) {
+      const { x, z, radius } = checkpoint;
+      const positions = checkpointGeometry.getAttribute('position');
+      for (let vertex = 0; vertex < positions.count; vertex++) {
+        const ground = districtWalkingHeight(x + positions.getX(vertex) * radius, z + positions.getZ(vertex) * radius);
+        positions.setY(vertex, ground + .035);
+      }
+      positions.needsUpdate = true;
+      checkpointGeometry.computeBoundingSphere();
+      checkpointRing.position.set(x, 0, z);
+      checkpointRing.scale.set(radius, 1, radius);
+      lastCheckpoint = checkpoint;
+    }
     const target = districtTarget(run) ?? waypoint;
     if (target) beacon.position.set(target.x, districtWalkingHeight(target.x, target.z) + .025, target.z);
-    beacon.visible = Boolean(waypoint) || run.mission === 'collect' || run.mission === 'deliver';
+    beacon.visible = !checkpoint && (Boolean(waypoint) || run.mission === 'collect' || run.mission === 'deliver');
     const pinTarget = !run.riding && beacon.visible && walkingCue ? walkingCue : waypoint;
     waypointPin.visible = Boolean(pinTarget);
     if (pinTarget) {

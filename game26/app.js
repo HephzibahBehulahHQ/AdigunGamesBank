@@ -840,6 +840,7 @@ function updateDrivingTrial(elapsed) {
 }
 
 driveResult.addEventListener('close', () => {
+  resultViewDirty = false;
   const trial = run.drivingTrial;
   if (!trial || !run.driving) return;
   if (driveResult.returnValue === 'retry') {
@@ -1213,7 +1214,7 @@ byId('workshop-confirm').addEventListener('click', () => {
 function frame(time) {
   if (!scene) return;
   if (workshopViewDirty && workshopPanel.open) workshopViewDirty = !scene.draw(run, yaw, pitch);
-  if (resultViewDirty && result.open) resultViewDirty = !scene.draw(run, yaw, pitch);
+  if (resultViewDirty && (result.open || driveResult.open)) resultViewDirty = !scene.draw(run, yaw, pitch);
   syncStreetSound(time);
   if (scene.preparingLighting) previousTime = undefined;
   const elapsed = previousTime === undefined ? 0 : (time - previousTime) / 1000;
@@ -1256,7 +1257,8 @@ function frame(time) {
       showVehicleSpeed();
       showDrivingWaypoint();
       byId('interact').disabled = Math.abs(run.shuttleSpeed) >= .3 || !districtShuttleExit(run, yaw);
-      scene.draw(run, yaw, pitch);
+      const rendered = scene.draw(run, yaw, pitch);
+      if (driveResult.open) resultViewDirty = !rendered;
       syncShuttleSound();
       frameRequest = requestAnimationFrame(frame);
       return;
