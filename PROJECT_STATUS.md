@@ -2,6 +2,14 @@
 
 ## Adigun City shuttle cabin layout updates
 
+On `4abeae4`, `node test-results/adigun-city-native16k-driver-seat-trial.mjs`
+completed and restarted West Depot in Windows Chrome on Intel Arc
+140T/ANGLE Vulkan at 15,360 × 8,640. The run finished in 33.8 s with no
+page or WebGL errors or context loss. The inspected dusk driver-seat
+capture shows all three spokes. Across 308 sampled draws, submission
+gaps had p95/p99 of 127.8/172.4 ms and a 183.5 ms maximum. This measures
+submission pacing for one route. Sustained interactive 16K remains open.
+
 On `d75bcd4` plus the steering-wheel change, the cabin draws its three
 identical spokes as instances of one mesh while retaining their pose
 and shadow flags. Scene syntax, static build and the Windows Chrome
