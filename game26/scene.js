@@ -682,15 +682,21 @@ function addShuttleBody(group, color) {
   carShell(group, [[-1.98, 1.9, 1.99, .61], [-1.74, 1.97, 2.12, .69],
     [.62, 2.01, 2.13, .67], [1.02, 1.94, 2.03, .63]], '#c5c9c2', .4);
   box(group, [.027, .50, 1.36], [-2.026, 1.58, 0], '#222c33', { roughness: .76 });
-  box(group, [.018, .425, 1.27], [-2.045, 1.58, 0], '#2c4657', { roughness: .21, metalness: .22 });
-  const defogger = new THREE.InstancedMesh(new THREE.PlaneGeometry(1.23, .0035),
-    material('#826955', { roughness: .55 }), 8);
-  const rearFacing = new THREE.Matrix4().makeRotationY(-Math.PI / 2);
-  for (let trace = 0; trace < defogger.count; trace++) {
-    defogger.setMatrixAt(trace, rearFacing.setPosition(-2.055, 1.42 + trace * .044, 0));
-  }
-  defogger.receiveShadow = true;
-  group.add(defogger);
+  const glazing = document.createElement('canvas');
+  glazing.width = 256;
+  glazing.height = 128;
+  const glassInk = glazing.getContext('2d');
+  glassInk.fillStyle = '#2c4657';
+  glassInk.fillRect(0, 0, glazing.width, glazing.height);
+  glassInk.fillStyle = '#554a43';
+  // Filter the embedded traces with the glass texture at chase-camera distances.
+  for (let trace = 0; trace < 8; trace++) glassInk.fillRect(4, 18 + trace * 13, 248, 2);
+  const rearGlass = new THREE.CanvasTexture(glazing);
+  rearGlass.colorSpace = THREE.SRGBColorSpace;
+  rearGlass.anisotropy = 4;
+  const rearWindow = box(group, [.018, .425, 1.27], [-2.045, 1.58, 0],
+    '#ffffff', { roughness: .21, metalness: .22, map: rearGlass });
+  rearWindow.material.addEventListener('dispose', () => rearGlass.dispose());
   box(group, [.021, .425, .035], [-2.058, 1.58, 0], '#26333b', { roughness: .58 });
   for (const side of [-1, 1]) {
     const wiper = box(group, [.019, .027, .35], [-2.073, 1.443, side * .24], '#253031', { roughness: .72 });

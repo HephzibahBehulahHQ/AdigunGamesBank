@@ -8,6 +8,10 @@ and the 230-file static build passed. Windows Chrome D3D11 completed
 the Clinic trial in 15.8 s at 15,360 × 8,640 with no WebGL or page errors.
 The capture was 960 × 540 and the thin traces appeared stippled at that
 scale. Sustained native 16K pacing was not measured.
+On `2440513` plus the filtered glass texture, the same chase view
+showed subtler, more continuous traces. The separate trace mesh was
+removed. Scene syntax and static build passed. The native 16K probe
+completed the Clinic trial in 15.7 s without page or WebGL errors.
 
 On `b8f875b` plus the camera clearance change, stationary follow and
 chase views reuse the static collision sweep result until position,
