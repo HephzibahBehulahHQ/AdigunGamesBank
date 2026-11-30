@@ -567,6 +567,17 @@ original lighting. Sustained native 16K remains open.
 
 ## Adigun City native 16K local light profiling
 
+On 639983b, a loopback-only compileAsync pass warmed the stable native
+dusk scene before pickup in 841 ms. Chrome 158.0.8127.37 on Intel Arc
+140T / ANGLE D3D11 then finished Clinic Instrument Transfer in 30.5 s
+for Gold at 15,360 × 8,640. The probe observed 302 GPU completions,
+five program links and no gaps of at least 500 ms. No GL errors or
+context loss occurred. The single run does not establish repeatability.
+Next verify fresh sessions and cover cancellation before integrating
+preparation into the lighting selection flow. Local probe:
+test-results/adigun-city-native16k-single-warmup.mjs.
+
+
 On 7f07b8d, Clinic Instrument Transfer at native 16K dusk finished
 Silver in 34.4 s on Chrome 158.0.8127.37 / Intel Arc 140T / ANGLE D3D11.
 The trace saw 299 GPU fence completions. Three gaps of 525–4000 ms
