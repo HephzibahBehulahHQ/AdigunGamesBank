@@ -2,6 +2,11 @@
 
 ## Adigun City delivery playthrough
 
+The City branch verification now reports its gameplay suite separately
+before the remaining gameplay tests, with its own JSON artifact.
+Playwright discovery verified eight City tests and 79 remaining tests,
+matching the previous 87-test gate. Linux execution of the split is pending.
+
 CI 46492354818 on `6da750c` failed Arcade Dispatch pickup and the West
 Depot clock assertion. The Arcade test now renews held keyboard input
 after long frames can clear it. West Depot reads the clock immediately
