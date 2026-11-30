@@ -1134,10 +1134,12 @@ function renderWorkshopPanel(feedback = '') {
   scene?.setWorkshopCircuits(panel.mask);
   workshopViewDirty = true;
   const done = panel.step === 2;
+  const calibratingCase = run.workshopServicing && run.route.cargo === 'instrument-case';
   showText('workshop-stage', [
     'Energize the exit lights and extractor to purge the test bay. Supply limit is 7 units.',
     'Keep the exit lights on. Shed the extractor and energize the test bench.',
-    'Workshop power restored.'
+    calibratingCase ? 'Instruments calibrated. Check in at the workshop entrance for the clinic shuttle.'
+      : 'Workshop power restored.'
   ][panel.step]);
   showText('workshop-load', panel.tripped ? 'Overload. Reset the supply before continuing.'
     : feedback || `Load ${workshopLoad(panel)} / ${WORKSHOP_LIMIT}`);

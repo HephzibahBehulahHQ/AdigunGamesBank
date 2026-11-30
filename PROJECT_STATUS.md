@@ -2,6 +2,14 @@
 
 ## Adigun City pedestrian transitions
 
+The calibration service panel now confirms the instruments are
+calibrated and directs the player to the workshop entrance for
+the clinic shuttle. Chrome verified the text and Return to district
+focus/description association, then completed the native 16K dusk
+route in 34.3 s. All 49 district tests and static build passed.
+Screen-reader output was not tested.
+
+
 Matched-view first-person captures on 69b8779 showed the left amber
 lens before calibration and the right green lens after calibration.
 Visible Chrome used a 15,360 × 8,640 WebGL buffer on Intel Arc 140T
