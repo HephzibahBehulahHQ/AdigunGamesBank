@@ -6,7 +6,12 @@ On `c50cd46` plus the ripple texture reuse, each phase has its own
 texture so later cycles reuse uploaded data and mipmaps. The native
 16K Chrome probe verified phase selection and the reduced-motion
 reset. All 69 district tests and the static build passed. Sustained
-frame pacing remains unmeasured.
+frame pacing is sampled on `8c3ebb2`: the South Plaza fountain probe
+observed 313 fence completions in 15 seconds at 15360 × 8640 in Chrome
+D3D11, with a 50.3 ms p95 and 116.8 ms maximum gap. Serving the prior
+`c50cd46` scene at the same pose yielded 278 completions, 62.0 ms p95
+and 229.9 ms maximum. Both passed WebGL and page error checks. These
+separate stationary runs do not qualify sustained interactive play.
 
 On `befc334` plus ripple animation, nearby water cycles through
 precomputed ripple phases and settles to a static surface in reduced
