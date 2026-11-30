@@ -2,6 +2,14 @@
 
 ## Adigun City park sensor survey
 
+On `d9b1be7` plus the shelf change, the survey case sits on
+the park sensor station during inspection and after delivery.
+The station sits within the existing planter. Chrome WebGL2
+verified the case position and lamp state before and after
+reload. The inspection screenshot was visually checked. Scene
+syntax, 66 district tests and the static build passed. Native
+16K pacing for this change remains unmeasured.
+
 On `aec48e2` plus the timing fix, a final inspection that finishes
 before the deadline earns delivery even if its frame extends past
 the deadline. The recorded time stops at inspection completion.

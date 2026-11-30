@@ -2089,10 +2089,15 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     }).material);
   const sensorX = PARK_BEDS[0].x + 3.45;
   const sensorZ = PARK.z;
+  const parkSensorShelf = { x: sensorX + .08, y: 1.10, z: sensorZ + .23 };
   cylinder(scene, .24, .09, [sensorX, .56, sensorZ], '#7a8380', { roughness: .81 });
   cylinder(scene, .034, 1.52, [sensorX, 1.36, sensorZ], '#657776', { metalness: .48 });
   box(scene, [.30, .40, .29], [sensorX, 1.35, sensorZ], '#778a86', { roughness: .62 });
   box(scene, [.045, .28, .20], [sensorX + .15, 1.35, sensorZ], '#263b3b', { roughness: .48 });
+  box(scene, [.48, .055, .47], [parkSensorShelf.x, parkSensorShelf.y - .0275, parkSensorShelf.z],
+    '#687c79', { metalness: .36, roughness: .66 });
+  box(scene, [.12, .25, .30], [sensorX, parkSensorShelf.y - .15, sensorZ + .1],
+    '#4f6260', { metalness: .38, roughness: .68 });
   const parkSensorLamp = box(scene, [.012, .073, .14], [sensorX + .18, 1.4, sensorZ], '#354c48', {
     emissive: '#ffc167', emissiveIntensity: 0, roughness: .43
   }).material;
@@ -2435,6 +2440,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
         const stop = servicing ? { x: (bench.x0 + bench.x1) / 2, y: .904, z: (bench.z0 + bench.z1) / 2 - .65 }
           : inspecting && target === STATION ? inspectionShelf
           : inspecting && target === CLINIC ? clinicInspectionShelf
+          : parkInspection && (inspecting || parkPassed) ? parkSensorShelf
           : run.mission === 'delivered' && target === SOUTH_OVERLOOK
             ? { x: surveyBench.x1 - .5, y: .995, z: (surveyBench.z0 + surveyBench.z1) / 2 }
             : target;
