@@ -253,6 +253,7 @@ export function makePedestrians(scene) {
       const shoe = add(ankle, round, shoes, [0, -.018, .052], [.063,.031,.117]);
       legs.push({ hip: leg, knee, ankle, shoe });
       const arm = new THREE.Group();
+      arm.name = side < 0 ? 'left-shoulder' : 'right-shoulder';
       arm.position.set(side * .204, 1.385, 0);
       arm.rotation.z = side * .13;
       upperBody.add(arm);
@@ -267,6 +268,7 @@ export function makePedestrians(scene) {
       arms.push({ shoulder: arm, elbow });
     }
     let strideWeight = 0;
+    let carryWeight = 0;
     let breathPhase = index * 1.9;
     return {
       root,
@@ -274,6 +276,7 @@ export function makePedestrians(scene) {
         const blend = reducedMotion || elapsed === undefined ? 1 : 1 - Math.exp(-16 * elapsed);
         const strideTarget = person.walking && !reducedMotion ? 1 : 0;
         strideWeight += (strideTarget - strideWeight) * blend;
+        carryWeight = person.carrying ? 1 : carryWeight * (1 - blend);
         const breathRate = 1.42 + index * .045;
         if (!reducedMotion) breathPhase = (breathPhase + (elapsed ?? 0) * breathRate) % (Math.PI * 2);
         const breath = reducedMotion ? 0 : (1 - strideWeight) * (.5 - .5 * Math.cos(breathPhase));
@@ -328,8 +331,8 @@ export function makePedestrians(scene) {
           const ground = Math.max(minimumGround, districtWalkingHeight(footX, footZ));
           bodyHeight = Math.max(bodyHeight, ground - sole * height);
           const { shoulder, elbow } = arms[index];
-          shoulder.rotation.x = person.carrying ? -.58 : -stride;
-          elbow.rotation.x = person.carrying ? -.62 : -Math.max(0, stride) * .62;
+          shoulder.rotation.x = THREE.MathUtils.lerp(-stride, -.58, carryWeight);
+          elbow.rotation.x = THREE.MathUtils.lerp(-Math.max(0, stride) * .62, -.62, carryWeight);
         }
         root.position.set(person.x, bodyHeight, person.z);
       }

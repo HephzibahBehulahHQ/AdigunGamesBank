@@ -35,6 +35,18 @@ test('pedestrians shift their torso and compensate for shin pitch while walking'
   assert.equal(torso.scale.z, 1);
 });
 
+test('the player lowers carrying arms gradually after setting cargo down', () => {
+  const player = makePedestrians(new THREE.Scene()).at(-1);
+  const shoulder = player.root.getObjectByName('left-shoulder');
+  const pose = { x: 4, z: 30, yaw: 0, distance: 0, walking: false };
+  player.pose({ ...pose, carrying: true }, false, .016);
+  assert.equal(shoulder.rotation.x, -.58);
+  player.pose(pose, false, .016);
+  assert.ok(shoulder.rotation.x > -.58 && shoulder.rotation.x < 0);
+  player.pose(pose, true, .016);
+  assert.equal(Math.abs(shoulder.rotation.x), 0);
+});
+
 test('the lower rendered shoe contacts pavement and ramps across a stride', () => {
   const [walker] = makePedestrians(new THREE.Scene());
   const shoes = ['left-ankle', 'right-ankle'].map(name => walker.root.getObjectByName(name).children[0]);

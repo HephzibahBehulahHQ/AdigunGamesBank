@@ -1,5 +1,15 @@
 # Adigun Game Bank — current project status
 
+## Adigun City cargo animation
+
+The third-person character now lowers their arms smoothly after
+setting down cargo. Pickup still aligns the hands immediately.
+On `35f7d9e` plus the change, all 56 district tests passed, including
+the release pose and reduced-motion regression, and the static build
+passed. The local `adigun-city-third-person-cargo-current.mjs` Chrome
+probe verified cargo attachment and switching camera views. It did
+not inspect a full drop animation. Native 16K performance remains open.
+
 ## Adigun City pedestrian wardrobe
 
 The second pedestrian now wears a collared, button-front shirt.
