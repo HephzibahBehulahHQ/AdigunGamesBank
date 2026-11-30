@@ -18,6 +18,17 @@ reverse, and that returning the stick to center restored driving.
 All 55 district tests and the 230-file build passed. Physical
 controller testing remains open.
 
+On `0739ff7`, all three `tests/browser/adigun-city.spec.js` cases
+reported pass against the 230-file static build in installed Chrome
+with SwiftShader. They covered the locked playfield, keyboard
+pickup after restart, and the emulated touch workshop after rotation.
+The command used `node node_modules/@playwright/test/cli.js test
+--config=test-results/adigun-city-windows-chrome.config.mjs
+adigun-city.spec.js` with a loopback Node server. The default
+Windows runner could not start its Python server. The fallback
+runner did not return a clean exit or write its JSON report during
+observation. No release qualification is claimed from this run.
+
 ## Adigun City graphics settings
 
 The native 16K switch describes the mode as experimental and
