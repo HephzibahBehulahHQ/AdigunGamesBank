@@ -163,7 +163,12 @@ On `e4eebbb` plus canopy batching, each framed storefront renders
 its brace pair and plate pair as two instanced meshes. Chrome checks
 passed at four approaches, and the Dispatch capture retained both
 braces and canopy shadows. All 68 district tests and the static build
-passed. Native 16K pacing for the batching change is NOT TESTED.
+passed. On `210de2f`, the local native 16K Arcade walk passed by day
+and at dusk on Intel Arc 140T / Chrome D3D11. Median/p95 fence gaps
+were 50.1/66.9 ms by day and 83.5/209.8 ms at dusk. The separate
+unbatched run measured 50.2/66.9 and 100.1/199.2 ms respectively.
+No page or WebGL errors or context loss. These runs show no consistent
+pacing improvement and leave interactive 16K unqualified.
 
 On `90ee4ed` plus the canopy details, framed storefronts have
 diagonal metal braces and mounting plates. All 68 district tests,
