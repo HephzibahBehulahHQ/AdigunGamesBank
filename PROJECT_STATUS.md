@@ -163,7 +163,12 @@ On `90ee4ed` plus the canopy details, framed storefronts have
 diagonal metal braces and mounting plates. All 68 district tests,
 static build and the four-approach Chrome joinery probe passed.
 The Dispatch frame shows the braces above the display windows.
-Native 16K pacing for this addition is NOT TESTED.
+On `ee25faa`, `node test-results/adigun-city-arcade-walk-native16k.mjs`
+completed the Arcade walk by day and at dusk in Chrome on Intel Arc
+140T / D3D11 at 15360 × 8640. The walk covered about 26 m in each
+mode. Observed fence gap p95 was 66.9 ms by day and 199.2 ms at dusk,
+with maximum gaps of 942.1 and 783.4 ms respectively. No page errors,
+WebGL errors or context loss. Interactive native 16K remains open.
 
 On `323448a`, the loopback `adigun-city-arcade-depth-abba.mjs` probe
 compared the native 16K dusk walk with and without the depth prepass.
