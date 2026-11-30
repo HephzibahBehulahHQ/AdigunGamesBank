@@ -567,6 +567,18 @@ original lighting. Sustained native 16K remains open.
 
 ## Adigun City native 16K local light profiling
 
+Native dusk now keeps the point and spot shader counts stable and
+skips attenuation for zero-intensity lights. Four alternating 12 s
+fixed-view trials gave 84.0/84.9 ms GPU medians without the shader guard
+and 76.6/75.7 ms with it at 15,360 × 8,640 on Intel Arc 140T. Integrated
+960 × 540 visual captures matched every pixel against b115a21 for the
+avenue and arcade. The current Chrome 158.0.8127.37 dusk clinic run
+earned Gold in 30.3 s, 269 GPU completions and 11 program links. Four
+gaps exceeded 500 ms, two with no links. No WebGL errors or context
+loss. All 47 district tests and static build passed. Sustained 16K
+and physical presentation remain unverified.
+
+
 On f318a98, a loopback variant kept native dusk light counts fixed
 and skipped attenuation for zero-intensity point and spot lights.
 Clinic Instrument Transfer earned Gold in 30.5 s at 15,360 × 8,640

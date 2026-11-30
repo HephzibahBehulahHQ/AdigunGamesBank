@@ -1658,6 +1658,8 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   const lightFrustum = new THREE.Frustum();
   const viewProjection = new THREE.Matrix4();
   const lightRange = new THREE.Sphere();
+  const localLights = [...streetlights.map(({ light }) => light), ...cars.map(({ headlight }) => headlight),
+    shuttle.headlight, workshopLight];
   function updateLightVisibility(light) {
     light.getWorldPosition(lightRange.center);
     lightRange.radius = light.distance;
@@ -1851,7 +1853,26 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
         nextShadowUpdate = now + 80;
       }
     }
-    stage.render();
+    if (dusk && native16K) {
+      // Retain the shader layout during travel while preserving frustum culling.
+      const muted = [];
+      for (const light of localLights) {
+        if (light.visible) continue;
+        muted.push([light, light.intensity]);
+        light.intensity = 0;
+        light.visible = true;
+      }
+      try {
+        stage.render();
+      } finally {
+        for (const [light, intensity] of muted) {
+          light.visible = false;
+          light.intensity = intensity;
+        }
+      }
+    } else {
+      stage.render();
+    }
     if (native16K) {
       pendingFrame = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
       gl.flush();
@@ -1862,7 +1883,15 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     // Point and spot BRDF contributions are zero when the normal faces away.
     // Keep the later directional light and shadow evaluation intact.
     let directLightIndex = 0;
-    const localLightFragment = THREE.ShaderChunk.lights_fragment_begin.replaceAll(
+    let localLightFragment = THREE.ShaderChunk.lights_fragment_begin;
+    for (const kind of ['Point', 'Spot']) {
+      const light = `${kind.toLowerCase()}Light`;
+      const evaluate = `get${kind}LightInfo( ${light}, geometryPosition, directLight );`;
+      localLightFragment = localLightFragment.replace(evaluate,
+        `if ( any( greaterThan( ${light}.color, vec3( 0.0 ) ) ) ) ${evaluate}
+         else { directLight.visible = false; directLight.color = vec3( 0.0 ); }`);
+    }
+    localLightFragment = localLightFragment.replaceAll(
       'RE_Direct( directLight, geometryPosition',
       call => directLightIndex++ < 2
         ? `if ( directLight.visible && dot( geometryNormal, directLight.direction ) > 0.0 ) ${call}`
