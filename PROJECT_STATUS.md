@@ -8,7 +8,13 @@ and restores the scene's update setting after rendering. On
 probe compared Depot and avenue dusk frames in Chrome/D3D11.
 The 960 × 540 displayed captures had zero changed pixels in both
 comparisons. All 57 district tests and the static build passed.
-CPU savings and sustained 16K pacing were not measured.
+On `00c8452`, `node test-results/adigun-city-native16k-transform-cpu.mjs`
+sampled six seconds per variant at each viewpoint. In Chrome/D3D11
+at native 16K, baseline/candidate color-pass CPU median was
+1.4/1.2 ms at Depot and 3.1/3.2 ms on the avenue. The respective
+p95 comparisons were 2.4/2.9 ms and 5.8/5.6 ms. The two views
+show no consistent CPU gain. Captures still matched pixel for
+pixel. Sustained 16K pacing remains open.
 
 ## Adigun City Park instrument recovery
 
