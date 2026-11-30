@@ -29,6 +29,15 @@ Windows runner could not start its Python server. The fallback
 runner did not return a clean exit or write its JSON report during
 observation. No release qualification is claimed from this run.
 
+On `653484f`, `node scripts/build.mjs` reproduced the same 230-file
+build fingerprint (`a599a33f…`). Running the same specs via
+`node test-results/adigun-city-run-browser-independent.mjs` in
+installed Windows Chrome with SwiftShader and a separately managed
+Node server returned exit 0. The JSON report confirms three passed,
+zero skipped, zero unexpected results and zero runner errors in
+38.0 s. Physical touch, physical controllers, and sustained 16K
+performance remain outside this browser regression result.
+
 ## Adigun City graphics settings
 
 The native 16K switch describes the mode as experimental and
