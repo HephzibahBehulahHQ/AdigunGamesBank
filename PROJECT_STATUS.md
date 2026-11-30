@@ -567,6 +567,13 @@ original lighting. Sustained native 16K remains open.
 
 ## Adigun City native 16K local light profiling
 
+Native dusk now limits the gameplay wait for shader preparation
+to three seconds. Chrome fault injection kept the preparation
+promise pending indefinitely while dusk drawing and persistent
+walking movement resumed. The deadline applies while the browser
+event loop runs. All 47 district tests and the static build passed.
+
+
 Arcade Dispatch now starts and retries facing east along the covered
 passage toward pickup. Fresh contracts use their authored heading,
 while restored runs use the saved camera. Chrome reached pickup with

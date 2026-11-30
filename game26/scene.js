@@ -1700,8 +1700,8 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   const lightRange = new THREE.Sphere();
   const localLights = [...streetlights.map(({ light }) => light), ...cars.map(({ headlight }) => headlight),
     shuttle.headlight, workshopLight];
-  let duskPreparationStarted = false;
-  let preparingDusk = false;
+  let duskPreparationDeadline;
+  const preparingLighting = () => dusk && performance.now() < (duskPreparationDeadline ?? 0);
   function updateLightVisibility(light) {
     light.getWorldPosition(lightRange.center);
     lightRange.radius = light.distance;
@@ -1905,14 +1905,14 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
         light.visible = true;
       }
       try {
-        if (!duskPreparationStarted) {
-          duskPreparationStarted = true;
-          preparingDusk = true;
+        if (duskPreparationDeadline === undefined) {
+          // Continue with normal rendering if the driver never reports readiness.
+          duskPreparationDeadline = performance.now() + 3000;
           stage.renderer.compileAsync(scene, camera).catch(() => {}).finally(() => {
-            preparingDusk = false;
+            duskPreparationDeadline = 0;
           });
         }
-        if (preparingDusk) return false;
+        if (preparingLighting()) return false;
         stage.render();
       } finally {
         for (const [light, intensity] of muted) {
@@ -1967,7 +1967,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   }
   const resize = new ResizeObserver(() => { if (currentRun) draw(currentRun, currentYaw, currentPitch); });
   resize.observe(canvas);
-  return { draw, setLighting, setWorkshopPower, get preparingLighting() { return dusk && preparingDusk; },
+  return { draw, setLighting, setWorkshopPower, get preparingLighting() { return preparingLighting(); },
     setWalkingCue(cue) { walkingCue = cue; }, dispose() {
     resize.disconnect();
     if (pendingFrame && !gl.isContextLost()) gl.deleteSync(pendingFrame);
