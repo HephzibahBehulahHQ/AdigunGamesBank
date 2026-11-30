@@ -2,6 +2,14 @@
 
 ## Adigun City pedestrian transitions
 
+The workshop panel uses a single circuit row on short landscape
+screens. At 568 × 240, Chrome previously reported 76 px of internal
+overflow. After the change, both stages and overload fit without
+page or dialog scrolling at 320 × 568, 568 × 320 and 568 × 240.
+Chrome completed reset and both stages in all three viewports.
+Inspected the 568 × 240 capture. The static build passed.
+
+
 Workshop extractor is now a wall-mounted fan driven by the service
 circuit. Inspected the fan and bench in a Chrome capture at native
 16K. The WebGL probe confirmed the rotor moved only with power and
