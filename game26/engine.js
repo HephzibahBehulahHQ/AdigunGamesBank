@@ -247,7 +247,9 @@ export function createDistrictRun(contract = 0) {
       { x: 27.05, z: -12.8, direction: 1, distance: 0, pace: 1.41, axis: 'z', min: -12.8, max: 12.8 },
       { x: 22, z: -61.5, direction: 1, distance: 0, pace: .94, axis: 'x', min: 20.9, max: 23.8 },
       { x: 63.8, z: -38.83, yaw: .95, direction: 1, distance: 0, pace: 0, axis: 'x', min: 63.8, max: 63.8, lookTowardPlayer: true },
-      { x: 27.05, z: -57.3, direction: 1, distance: 0, pace: 1.26, axis: 'z', min: -57.3, max: -45.5 }
+      { x: 27.05, z: -57.3, direction: 1, distance: 0, pace: 1.26, axis: 'z', min: -57.3, max: -45.5 },
+      { x: PARK.x + 1.5, z: 24, direction: 1, distance: 0, pace: 1.14, axis: 'z', min: 22, max: 38 },
+      { x: (WEST_CORRIDOR_WALK.x0 + WEST_CORRIDOR_WALK.x1) / 2, z: 47, direction: -1, distance: 0, pace: 1.38, axis: 'z', min: 40, max: 51 }
     ],
     traffic: [
       { x: -58, z: -4.2, direction: 1, speed: 8 },

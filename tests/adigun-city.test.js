@@ -372,7 +372,7 @@ test('northern traffic yields at North Station and ignores the avenue crossing',
 
 test('the North Station commuter makes traffic yield and clears the road', () => {
   const run = createDistrictRun();
-  const commuter = run.pedestrians.at(-1);
+  const commuter = run.pedestrians.find(person => person.axis === 'z' && person.min < STATION.z + 5);
   const car = run.traffic.at(-1);
   commuter.z = -53.6;
   Object.assign(car, { x: 19, speed: 5 });
@@ -403,7 +403,7 @@ test('walking directions prefer the nearby North Station crossing', () => {
 
 test('the shuttle waits for a commuter crossing its path and can pass beside one', () => {
   const run = createDistrictRun();
-  const commuter = run.pedestrians.at(-1);
+  const commuter = run.pedestrians.find(person => person.axis === 'z' && person.min < STATION.z + 5);
   Object.assign(run, { x: 23, z: -54 });
   commuter.z = -53.9;
   assert.ok(districtShuttleClearance(run, { x: 26, z: -54 }, 3) < 3);
@@ -610,6 +610,29 @@ test('a street offer appears only at an unlocked pickup during free roam', () =>
   assert.deepEqual(nearbyContracts(run, 3), [3]);
   run.x += 2.1;
   assert.deepEqual(nearbyContracts(run, 3), []);
+});
+
+test('park and depot pedestrians have matching models and patrol clear paths', () => {
+  const run = createDistrictRun();
+  const walkers = makePedestrians(new THREE.Scene());
+  assert.equal(walkers.length, run.pedestrians.length + 1);
+  const patrols = run.pedestrians.slice(-2);
+  const initialDirections = patrols.map(person => person.direction);
+  const reversed = new Set();
+  for (const person of patrols) {
+    assert.ok(districtWalkSegmentClear({ x: person.x, z: person.min }, { x: person.x, z: person.max }));
+  }
+  for (let frame = 0; frame < 56; frame++) {
+    moveInDistrict(run, { x: 0, z: 0 }, .25);
+    patrols.forEach((person, index) => {
+      assert.ok(person.z >= person.min && person.z <= person.max);
+      if (person.direction !== initialDirections[index]) reversed.add(person);
+    });
+  }
+  for (const person of patrols) {
+    assert.ok(person.distance > 10);
+    assert.ok(reversed.has(person));
+  }
 });
 
 test('arcade pedestrians follow their own lanes and yield to the player', () => {

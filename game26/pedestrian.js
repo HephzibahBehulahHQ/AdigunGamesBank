@@ -161,6 +161,8 @@ export function makePedestrians(scene) {
     { skin: '#a77658', top: '#72613d', trousers: '#373b40', height: .99, cut: 1, hair: 3 },
     { skin: '#956349', top: '#9b7531', trousers: '#333b3f', height: 1.02, cut: 2, hair: 1, reflective: true },
     { skin: '#68432f', top: '#57546b', trousers: '#303943', height: 1.01, cut: 0, hair: 0 },
+    { skin: '#a36f53', top: '#536b56', trousers: '#454345', height: .96, cut: 1, hair: 2 },
+    { skin: '#764f3a', top: '#685746', trousers: '#394652', height: 1.05, cut: 2, hair: 0 },
     { skin: '#85533c', top: '#3b545d', trousers: '#30343a', height: 1.02, cut: 1, hair: 1 }
   ].map(({ skin, top, trousers, height, cut, hair, reflective, buttonDown }, index) => {
     const root = new THREE.Group();

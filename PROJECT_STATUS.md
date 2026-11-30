@@ -1,5 +1,15 @@
 # Adigun Game Bank — current project status
 
+## Adigun City park and depot pedestrians
+
+On `86b4b4f` plus this change, two pedestrians now walk the park
+path and west depot pavement. The park route runs to one side so
+the central approach stays clear. The regression test verifies
+model count, collision clearance, route limits and reversals.
+`node --test tests/adigun-city.test.js` passed all 64 tests and
+`node scripts/build.mjs` passed on Windows. Browser inspection and
+16K pacing for this change remain NOT TESTED.
+
 ## Adigun City workshop power sign
 
 The East Workshop exterior now shows BAY OFFLINE or BAY READY
