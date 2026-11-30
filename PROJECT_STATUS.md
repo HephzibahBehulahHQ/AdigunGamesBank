@@ -78,6 +78,14 @@ unverified. Keep scene quality changes separate from that diagnosis.
 
 ## Adigun City West Depot shrubs
 
+On `d7c92f8` plus the material change, the West Depot sidewalk
+has a weathered concrete surface generated from the district's
+existing aggregate texture code. The street keeps its original
+texture parameters. Both Chrome WebGL2 patrols passed, and the
+1280 × 720 depot frame showed the grain, slab seams and curb.
+Scene syntax, 64 district tests and the static build passed.
+Native 16K performance for this change remains NOT TESTED.
+
 On `839c869` plus the curb change, the road-facing edge of
 the West Depot walk has a single instanced course of jointed
 curbstones. The walk's outer dimensions and height are unchanged.

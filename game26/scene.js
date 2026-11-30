@@ -319,7 +319,7 @@ function makeBeacon(scene, destination, color) {
   return marker;
 }
 
-function asphaltMap() {
+function aggregateMap(baseShade = 109) {
   const size = 256;
   const sample = document.createElement('canvas');
   sample.width = sample.height = size;
@@ -344,7 +344,7 @@ function asphaltMap() {
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
       const aggregate = nextGrain();
-      const shade = 109 + 19 * (weathering(x, y) - .5) + 24 * (aggregate - .5) + (aggregate > .965 ? 16 : 0);
+      const shade = baseShade + 19 * (weathering(x, y) - .5) + 24 * (aggregate - .5) + (aggregate > .965 ? 16 : 0);
       pixels.data.set([shade, shade, shade - 2, 255], (y * size + x) * 4);
     }
   }
@@ -1003,7 +1003,10 @@ function addWestCorridor(scene, field) {
   const curbWidth = .17;
   const slabWidth = width - curbWidth;
   const slabX = x - curbWidth / 2;
-  box(scene, [slabWidth, walk.height, length], [slabX, walk.height / 2, z], '#a7a295', { roughness: .92 });
+  const concrete = aggregateMap(217);
+  concrete.repeat.set(slabWidth / 2, length / 2);
+  box(scene, [slabWidth, walk.height, length], [slabX, walk.height / 2, z],
+    '#c5bcaa', { roughness: .92, map: concrete });
   const count = Math.ceil(length / 1.2);
   const course = length / count;
   const curbs = new THREE.InstancedMesh(new THREE.BoxGeometry(curbWidth, walk.height, course - .014),
@@ -1912,7 +1915,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   scene.background = native16K ? null : new THREE.Color('#91aebd');
   scene.fog = new THREE.Fog('#91aebd', 72, 200);
   const { sky, uniforms: skyColors } = districtSky(scene, stage.light);
-  const asphalt = asphaltMap();
+  const asphalt = aggregateMap();
   const field = fieldTexture();
   const masonry = masonryTexture();
   const windowMap = windowTexture();
