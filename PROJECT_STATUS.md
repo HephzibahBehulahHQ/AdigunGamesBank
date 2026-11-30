@@ -242,6 +242,11 @@ Sustained native 16K gameplay and production-quality art remain open.
 
 ## Adigun City western shuttle corridor
 
+The cabin speed display now mirrors the exterior turn indicators.
+Chrome sampled the dashboard pixels and verified that the left arrow
+blinked in sync with the left rear indicator before the depot turn.
+The round trip, all 47 district tests and the static build passed.
+
 On 3a3f9d2, paired 8-second overhead dusk rides from West Depot
 compared both exterior models at 15,360 × 8,640 in Chrome on Intel
 Arc 140T / ANGLE D3D11. Both reached the southern leg near x=-41 m.

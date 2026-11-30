@@ -1196,29 +1196,39 @@ function makeShuttleCab(camera) {
     box(cab, [.046, .047, .012], [.40 + inset, -.454, -.722], '#7bb5b1', { emissive: '#244748', emissiveIntensity: .5 });
   }
   const gauge = document.createElement('canvas');
-  gauge.width = 192;
+  gauge.width = 224;
   gauge.height = 88;
   const ink = gauge.getContext('2d');
   const texture = new THREE.CanvasTexture(gauge);
   texture.colorSpace = THREE.SRGBColorSpace;
-  const display = new THREE.Mesh(new THREE.PlaneGeometry(.29, .133), new THREE.MeshBasicMaterial({ map: texture }));
+  const display = new THREE.Mesh(new THREE.PlaneGeometry(.338, .133), new THREE.MeshBasicMaterial({ map: texture }));
   display.position.set(-.14, -.385, -.79);
   cab.add(display);
-  let shown;
-  function updateSpeed(metresPerSecond) {
+  let shownSpeed, shownSignal;
+  function updateInstruments(metresPerSecond, signal) {
     const speed = Math.round(metresPerSecond * 3.6);
-    if (shown === speed) return;
-    shown = speed;
+    if (shownSpeed === speed && shownSignal === signal) return;
+    shownSpeed = speed;
+    shownSignal = signal;
     ink.fillStyle = '#102629';
     ink.fillRect(0, 0, gauge.width, gauge.height);
     ink.fillStyle = '#b6f1de';
     ink.font = '700 63px monospace';
-    ink.fillText(String(speed).padStart(2, '0'), 13, 65);
+    ink.fillText(String(speed).padStart(2, '0'), 36, 65);
     ink.font = '600 22px system-ui';
-    ink.fillText('km/h', 101, 58);
+    ink.fillText('km/h', 121, 58);
+    for (const side of [-1, 1]) {
+      const x = side < 0 ? 17 : 207;
+      ink.fillStyle = signal === -side ? '#ffd28c' : '#254447';
+      ink.beginPath();
+      ink.moveTo(x + side * 9, 44);
+      ink.lineTo(x - side * 7, 34);
+      ink.lineTo(x - side * 7, 54);
+      ink.fill();
+    }
     texture.needsUpdate = true;
   }
-  return { cab, updateSpeed, texture, wheelPivot };
+  return { cab, updateInstruments, texture, wheelPivot };
 }
 
 function makeCarriedCargo(camera) {
@@ -1446,7 +1456,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   let nextShadowUpdate = 0;
   if (native16K) sunShadow.autoUpdate = false;
   scene.add(camera);
-  const { cab, updateSpeed, texture: speedometer, wheelPivot } = makeShuttleCab(camera);
+  const { cab, updateInstruments, texture: speedometer, wheelPivot } = makeShuttleCab(camera);
   const { crate, straps, timberBox, instrumentCase } = makeCarriedCargo(camera);
   // The camera-centered sky covers every pixel left by opaque geometry.
   // Native 16K can skip clearing the color buffer and still clear depth.
@@ -1715,14 +1725,14 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
       shuttle.headlamp.emissiveIntensity = 0;
       shuttle.tailLamp.emissiveIntensity = .05;
     }
+    const signal = run.riding && !run.driving &&
+      (reducedMotion.matches || poseTime % 900 < 460) ? run.shuttleTurn ?? 0 : 0;
     if (cab.visible) {
-      updateSpeed(Math.abs(run.shuttleSpeed));
+      updateInstruments(Math.abs(run.shuttleSpeed), signal);
       wheelPivot.rotation.z = run.shuttleSteering ?? 0;
     }
-    const signal = run.riding && !run.driving ? run.shuttleTurn : 0;
-    const signalOn = reducedMotion.matches || poseTime % 900 < 460;
-    shuttleIndicators[0].emissiveIntensity = signal > 0 && signalOn ? 2.1 : 0;
-    shuttleIndicators[1].emissiveIntensity = signal < 0 && signalOn ? 2.1 : 0;
+    shuttleIndicators[0].emissiveIntensity = signal > 0 ? 2.1 : 0;
+    shuttleIndicators[1].emissiveIntensity = signal < 0 ? 2.1 : 0;
     const placed = run.mission === 'collect' || run.mission === 'delivered' || inspecting || servicing;
     crate.visible = carrying || placed;
     const cargoParent = placed ? scene : player.root.visible && carrying ? player.root : camera;
