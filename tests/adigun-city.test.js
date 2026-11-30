@@ -147,6 +147,17 @@ test('final survey inspection can be retried after leaving and cannot finish aft
   assert.equal(interactInDistrict(run), false);
 });
 
+test('a final inspection finishing before the deadline wins even when the frame crosses it', () => {
+  const run = createDistrictRun(17);
+  assert.ok(restoreDistrictContract(run, { ...PARK, yaw: 0, stop: 3, seconds: 54.75, inspection: .125 }));
+  moveInDistrict(run, { x: 0, z: 0 }, .5);
+  assert.equal(run.mission, 'delivered');
+  assert.equal(run.seconds, 54.875);
+  assert.ok(restoreDistrictContract(run, { ...PARK, yaw: 0, stop: 3, seconds: 54.75, inspection: .25 }));
+  moveInDistrict(run, { x: 0, z: 0 }, .5);
+  assert.equal(run.mission, 'expired');
+});
+
 test('street traffic and pedestrians advance while the shuttle owns player movement', () => {
   const run = createDistrictRun(5);
   exploreDistrict(run);

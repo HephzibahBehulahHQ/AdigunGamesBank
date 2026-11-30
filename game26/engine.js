@@ -719,7 +719,12 @@ export function moveInDistrict(run, direction, seconds, shuttleHeading) {
     stepPedestrians(run, frameTime / steps, shuttleHeading);
   }
   if (run.mission === 'deliver') {
-    run.seconds = Math.min(run.route.time, run.seconds + seconds);
+    const timeLeft = run.route.time - run.seconds;
+    const finalInspection = run.stop === run.route.stops.length - 1 && run.inspection > 0;
+    const inspectionFinishes = finalInspection && run.inspection <= seconds && run.inspection < timeLeft &&
+      Math.hypot(run.x - districtTarget(run).x, run.z - districtTarget(run).z) <= INTERACTION_DISTANCE;
+    const elapsed = inspectionFinishes ? run.inspection : seconds;
+    run.seconds = Math.min(run.route.time, run.seconds + elapsed);
     if (sprintDistance) {
       run.cargoStress += sprintTime * Math.min(1, sprintDistance / (distance * steps));
       if (run.cargoStress + 1e-8 >= run.route.cargoSprintLimit) {

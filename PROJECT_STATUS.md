@@ -2,6 +2,13 @@
 
 ## Adigun City park sensor survey
 
+On `aec48e2` plus the timing fix, a final inspection that finishes
+before the deadline earns delivery even if its frame extends past
+the deadline. The recorded time stops at inspection completion.
+A tie with the deadline still expires. All 66 district tests and
+the static build passed. Browser timing of this edge case remains
+unverified.
+
 On `4d780cc` plus the district regression, leaving the park
 checkpoint cancels its final inspection, returning allows a full
 retry, and expiry takes precedence over delivery. The test drives
