@@ -2,6 +2,12 @@
 
 ## Adigun City delivery playthrough
 
+On `90bd434` the Windows Chrome waypoint probe also checked two seeded
+overshoots through the real walking clearance query. The current cue
+stayed when the direct path to the next cue crossed the plaza fountain
+and advanced when the next leg was clear. Free-roam waypoint setting,
+clearing and contract acceptance passed at ordinary resolution.
+
 On `7f2c94a` plus the navigation change, a walking cue advances after
 the player passes it when the segment to the next cue is clear. App
 syntax, static build and the Park Sensor Survey browser check passed.
