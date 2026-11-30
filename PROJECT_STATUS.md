@@ -567,6 +567,17 @@ original lighting. Sustained native 16K remains open.
 
 ## Adigun City native 16K local light profiling
 
+On 241c9b2, Chrome 158.0.8127.37 completed eight dusk shuttle legs
+between West Depot and South Plaza at 15,360 × 8,640 on Intel Arc
+140T / ANGLE D3D11. Four cabin and four overhead legs totaled 107.1 s
+of measured ride time after boarding, with 1152 GPU fence completions.
+Per-leg medians were 83.6–99.8 ms and p95s were 111.4–124.8 ms. The
+maximum gap was 167.1 ms, with no gaps of 500 ms or longer, WebGL
+errors or context loss. This measures about 10.8 completed renders
+per second on this route. Full gameplay and physical output remain
+unqualified. Local probe: test-results/adigun-city-native16k-dusk-roundtrips.mjs.
+
+
 Native dusk prepares the stable shader layout once per scene and
 holds simulation while preparation is pending in dusk. In Chrome
 158.0.8127.37 on Intel Arc 140T / ANGLE D3D11, Clinic Instrument
