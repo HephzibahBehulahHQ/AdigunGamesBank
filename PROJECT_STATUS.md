@@ -2,6 +2,12 @@
 
 ## Adigun City delivery playthrough
 
+On `7c9116c` plus the pane tint update, City block windows vary slightly
+in brightness within the existing instanced batches. Scene syntax and
+the 230-file build passed. The north shelter dusk image was inspected
+in Windows Chrome D3D11 with a 15,360 × 8,640 drawing buffer and no
+page errors, WebGL errors or context loss. Pacing was not measured.
+
 CI 46493524870 on `65db124` passed the updated controller check and
 failed the earlier Arcade Dispatch and West Depot recovery tests.
 Run 46498055520 on `487ecce` includes both later test fixes and the

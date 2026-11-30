@@ -134,11 +134,15 @@ function buildBlock(scene, block, index, masonry, glass, occupiedGlass, entrance
     });
   }
   let instance = 0;
+  const paneTint = new THREE.Color();
   const addWindow = floor => {
     frames.setMatrixAt(instance, dummy.matrix);
     const batch = floor > 0 && ((Math.imul(instance + 1, 2654435761) + index * 65537) >>> 27) % 5 === 0
       ? occupied : windows;
-    batch.setMatrixAt(batch.count++, dummy.matrix);
+    const slot = batch.count++;
+    batch.setMatrixAt(slot, dummy.matrix);
+    const shade = .77 + ((instance * 13 + index * 7) % 17) / 70;
+    batch.setColorAt(slot, paneTint.setRGB(shade * .98, shade, shade * 1.02));
     instance++;
   };
   for (let floor = 0; floor < Math.floor(height / 2.8); floor++) {
