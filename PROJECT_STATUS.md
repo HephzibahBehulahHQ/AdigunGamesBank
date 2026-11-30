@@ -1,5 +1,19 @@
 # Adigun Game Bank — current project status
 
+## Adigun City sustained native 16K shuttle check
+
+On `3b996d0`, `node scripts/benchmark-adigun-city-16k.mjs 12 Dusk d3d11`
+completed all 12 shuttle legs with a 15,360 × 8,640 buffer in Windows
+Chrome 158.0.8127.37 on Intel Arc 140T (D3D11). No WebGL errors, context
+loss or page errors. Across 196.7 s of travel and 2,079 fence completions,
+p95/p99 gaps were 116.5/321.2 ms, with 31 gaps of at least 250 ms and a
+9.13 s maximum. Both camera views and both directions stalled. The longest
+gap was passenger view toward Depot, with seven animation callbacks,
+one submission and six fence timeouts. No long task, slow measured WebGL
+call or page state change was recorded in that gap. The trace leaves the
+cause open. Sustained native 16K remains unqualified. Capture compositor
+and GPU timing across both directions before choosing a renderer change.
+
 ## Adigun City delivery playthrough
 
 On `e807c63` plus the West Depot regression, the browser suite checks
