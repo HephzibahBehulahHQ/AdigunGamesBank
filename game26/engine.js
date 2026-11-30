@@ -84,9 +84,14 @@ export function restoreWorkshopPanel(saved) {
 }
 export const CLINIC = Object.freeze({ name: 'Clinic', x: 26, z: -29 });
 export const CLINIC_INSPECTION_SHELF = Object.freeze({ x0: 20.14, x1: 20.82, z0: -27.55, z1: -26.45, y: 1.04 });
-export const CLINIC_DRIVE = Object.freeze({ time: 45, stops: Object.freeze([
+export const CLINIC_DRIVE = Object.freeze({ title: 'Clinic driving trial', key: 'adigun-city-clinic-driving-best', time: 45, stops: Object.freeze([
   Object.freeze({ name: 'South avenue', x: 26, z: 35, radius: 5 }),
   Object.freeze({ ...CLINIC, radius: 4 })
+]) });
+export const DEPOT_DRIVE = Object.freeze({ title: 'West Depot driving trial', key: 'adigun-city-depot-driving-best', time: 48, stops: Object.freeze([
+  Object.freeze({ name: 'South freight road', x: -24, z: 58, radius: 5 }),
+  Object.freeze({ name: 'West corridor turn', x: -66, z: 58, radius: 5 }),
+  Object.freeze({ ...DEPOT, radius: 4 })
 ]) });
 export const PARK = Object.freeze({ name: 'Park', x: 47.5, z: 30.5 });
 const parkBlock = DISTRICT.blocks.find(block => block.park);
@@ -430,22 +435,23 @@ export function driveDistrictVehicle(run, heading, throttle, steering, brake, se
   return heading;
 }
 
-export function advanceClinicDrive(trial, run, elapsed) {
+export function advanceDistrictDrive(trial, run, elapsed) {
   if (trial.result) return;
+  const route = trial.route ?? CLINIC_DRIVE;
   trial.seconds += elapsed;
-  if (trial.seconds >= CLINIC_DRIVE.time) {
+  if (trial.seconds >= route.time) {
     trial.result = 'expired';
     return;
   }
-  const stop = CLINIC_DRIVE.stops[trial.stop];
+  const stop = route.stops[trial.stop];
   if (Math.hypot(run.x - stop.x, run.z - stop.z) > stop.radius) return;
-  if (trial.stop === 0) trial.stop = 1;
+  if (trial.stop < route.stops.length - 1) trial.stop++;
   else if (Math.abs(run.shuttleSpeed) < .3) trial.result = 'complete';
 }
 
 export function districtDrivingTarget(run) {
   const trial = run.drivingTrial;
-  return trial && !trial.result ? CLINIC_DRIVE.stops[trial.stop] : run.waypoint;
+  return trial && !trial.result ? (trial.route ?? CLINIC_DRIVE).stops[trial.stop] : run.waypoint;
 }
 
 export function restoreDistrictRoam(run, checkpoint) {

@@ -1,4 +1,4 @@
-import { acceptDistrictContract, advanceClinicDrive, confirmWorkshopStage, CLINIC_DRIVE, CONTRACTS, createDistrictRun, CROSSINGS, DEPOT, DISTRICT, districtCanSprint, districtDeliveryAction, districtDrivingTarget, districtLandmarkAt, districtShuttleClearance, districtShuttleRoutes, districtShuttleExit, districtSurface, districtTarget, districtWalkingRoute, driveDistrictVehicle, exploreDistrict, inWorkshopBay, interactInDistrict, LANDMARKS, moveInDistrict, nearbyContracts, nearbyLandmark, NORTH_CROSSING, OVERLOOK_PAVING, PARK_BEDS, PLAZA_BORDER_BEDS, PLAZA_FOUNTAIN, PLAZA_PASSAGE, PLAZA_PAVING, PLAZA_PLANTERS, restoreDistrictContract, restoreDistrictRoam, restoreWorkshopPanel, SHUTTLE_ROUTES, SHUTTLE_STOPS, SOUTH_PLAZA, SPRINT_RESERVE, toggleWorkshopCircuit, validParkedShuttle, WEST_CORRIDOR_WALK, WEST_DEPOT_SHELTER, WORKSHOP, WORKSHOP_BAY, WORKSHOP_SERVICE_POINT, WORKSHOP_CIRCUITS, WORKSHOP_LIMIT, workshopLoad } from './engine.js';
+import { acceptDistrictContract, advanceDistrictDrive, confirmWorkshopStage, CLINIC_DRIVE, CONTRACTS, createDistrictRun, CROSSINGS, DEPOT, DEPOT_DRIVE, DISTRICT, districtCanSprint, districtDeliveryAction, districtDrivingTarget, districtLandmarkAt, districtShuttleClearance, districtShuttleRoutes, districtShuttleExit, districtSurface, districtTarget, districtWalkingRoute, driveDistrictVehicle, exploreDistrict, inWorkshopBay, interactInDistrict, LANDMARKS, moveInDistrict, nearbyContracts, nearbyLandmark, NORTH_CROSSING, OVERLOOK_PAVING, PARK_BEDS, PLAZA_BORDER_BEDS, PLAZA_FOUNTAIN, PLAZA_PASSAGE, PLAZA_PAVING, PLAZA_PLANTERS, restoreDistrictContract, restoreDistrictRoam, restoreWorkshopPanel, SHUTTLE_ROUTES, SHUTTLE_STOPS, SOUTH_PLAZA, SPRINT_RESERVE, toggleWorkshopCircuit, validParkedShuttle, WEST_CORRIDOR_WALK, WEST_DEPOT_SHELTER, WORKSHOP, WORKSHOP_BAY, WORKSHOP_SERVICE_POINT, WORKSHOP_CIRCUITS, WORKSHOP_LIMIT, workshopLoad } from './engine.js';
 import { createDistrictScene } from './scene.js';
 
 const byId = id => document.getElementById(id);
@@ -29,7 +29,6 @@ const discoveriesKey = 'adigun-city-discoveries';
 const roamKey = 'adigun-city-roam';
 const runKey = 'adigun-city-active-run';
 const parkingKey = 'adigun-city-parked-shuttle';
-const clinicDriveKey = 'adigun-city-clinic-driving-best';
 const workshopPowerKey = 'adigun-city-workshop-restored';
 const workshopStateKey = 'adigun-city-workshop-service';
 let legacyWorkshopPower = false;
@@ -527,12 +526,12 @@ function nearParkedShuttle() {
   return run.mission === 'roam' && !run.riding && distanceBetween(run, parkedShuttle) <= 3.5;
 }
 
-function startManualShuttle(clinicTrial = false) {
+function startManualShuttle(trialRoute) {
   saveRoam();
   Object.assign(run, { x: parkedShuttle.x, z: parkedShuttle.z, parkedShuttle: undefined, riding: true, driving: true, shuttleSpeed: 0, shuttleSteering: 0 });
-  run.drivingTrial = clinicTrial ? { seconds: 0, stop: 0, start: parkedShuttle } : undefined;
-  byId('clock').hidden = !clinicTrial;
-  if (clinicTrial) showText('clock', `${CLINIC_DRIVE.time} s`);
+  run.drivingTrial = trialRoute ? { route: trialRoute, seconds: 0, stop: 0, start: parkedShuttle } : undefined;
+  byId('clock').hidden = !trialRoute;
+  if (trialRoute) showText('clock', `${trialRoute.time} s`);
   if (run.waypoint?.name === parkedWaypointName) run.waypoint = undefined;
   yaw = parkedShuttle.yaw;
   pitch = 0;
@@ -577,7 +576,8 @@ function interact() {
     byId('offer-contract-choice').hidden = local.length < 2;
     byId('offer-accept').hidden = !local.length;
     byId('offer-drive').hidden = !nearParkedShuttle();
-    byId('offer-drive-trial').hidden = !nearParkedShuttle() || nearbyLandmark(run) !== SOUTH_PLAZA;
+    const trialsAvailable = nearParkedShuttle() && nearbyLandmark(run) === SOUTH_PLAZA;
+    byId('offer-drive-trial').hidden = byId('offer-depot-trial').hidden = !trialsAvailable;
     byId('offer-workshop').hidden = nearbyLandmark(run) !== WORKSHOP;
     byId('offer-rides').replaceChildren(...routes.map(route => {
       const button = document.createElement('button');
@@ -808,22 +808,22 @@ function showDrivingWaypoint() {
 function updateDrivingTrial(elapsed) {
   const trial = run.drivingTrial;
   if (!trial || trial.result) return;
-  advanceClinicDrive(trial, run, elapsed);
+  advanceDistrictDrive(trial, run, elapsed);
   if (!trial.result) {
-    showText('clock', `${Math.ceil(CLINIC_DRIVE.time - trial.seconds)} s`);
+    showText('clock', `${Math.ceil(trial.route.time - trial.seconds)} s`);
     return;
   }
   const complete = trial.result === 'complete';
   let best;
   try {
-    const saved = Number(localStorage.getItem(clinicDriveKey));
+    const saved = Number(localStorage.getItem(trial.route.key));
     if (saved > 0 && Number.isFinite(saved)) best = saved;
     if (complete) {
       best = Math.min(best ?? Infinity, trial.seconds);
-      localStorage.setItem(clinicDriveKey, String(best));
+      localStorage.setItem(trial.route.key, String(best));
     }
   } catch {}
-  const title = complete ? 'Clinic driving trial complete' : 'Clinic driving trial expired';
+  const title = `${trial.route.title} ${complete ? 'complete' : 'expired'}`;
   const time = complete ? `${trial.seconds.toFixed(1)} s` : '';
   showText('clock', time || 'Expired');
   showText('delivery-announcement', `${title}.`);
@@ -845,8 +845,8 @@ driveResult.addEventListener('close', () => {
   if (driveResult.returnValue === 'retry') {
     Object.assign(run, { x: trial.start.x, z: trial.start.z, shuttleSpeed: 0, shuttleSteering: 0, shuttleBraking: false });
     yaw = trial.start.yaw;
-    run.drivingTrial = { start: trial.start, seconds: 0, stop: 0 };
-    showText('clock', `${CLINIC_DRIVE.time} s`);
+    run.drivingTrial = { route: trial.route, start: trial.start, seconds: 0, stop: 0 };
+    showText('clock', `${trial.route.time} s`);
     showDrivingWaypoint();
     scene?.draw(run, yaw, pitch);
   }
@@ -1564,7 +1564,9 @@ offer.addEventListener('close', () => {
   const selected = Number(offerContract.value);
   if (offer.returnValue === 'accept' && nearbyContracts(run, unlocked).includes(selected)) startContract(selected);
   if (offer.returnValue === 'drive' && nearParkedShuttle()) startManualShuttle();
-  if (offer.returnValue === 'clinic-trial' && nearParkedShuttle() && nearbyLandmark(run) === SOUTH_PLAZA) startManualShuttle(true);
+  const trialRoute = offer.returnValue === 'clinic-trial' ? CLINIC_DRIVE
+    : offer.returnValue === 'depot-trial' ? DEPOT_DRIVE : undefined;
+  if (trialRoute && nearParkedShuttle() && nearbyLandmark(run) === SOUTH_PLAZA) startManualShuttle(trialRoute);
   if (offer.returnValue === 'workshop' && nearbyLandmark(run) === WORKSHOP) openFreeWorkshopPanel();
   if (offer.returnValue.startsWith('ride:')) {
     const route = districtShuttleRoutes(run).find(path => path.at(-1).name === offer.returnValue.slice(5));

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { makePedestrians } from '../game26/pedestrian.js';
 import { THREE } from '../shared/three-stage.js';
-import { acceptDistrictContract, advanceClinicDrive, confirmWorkshopStage, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, createDistrictRun, CROSSINGS, DEPOT, DISTRICT, districtCanSprint, districtDeliveryAction, districtShuttleClearance, districtShuttleRoutes, districtFollowDistance, districtTarget, districtWalkingHeight, districtWalkingRoute, driveDistrictVehicle, exploreDistrict, interactInDistrict, moveInDistrict, nearbyContracts, PARK, restoreDistrictContract, restoreWorkshopPanel, SOUTH_OVERLOOK, SOUTH_PLAZA, STATION, STATION_PLATFORM, STATION_RAMP, toggleWorkshopCircuit, workshopLoad, WORKSHOP } from '../game26/engine.js';
+import { acceptDistrictContract, advanceDistrictDrive, confirmWorkshopStage, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, createDistrictRun, CROSSINGS, DEPOT, DEPOT_DRIVE, DISTRICT, districtCanSprint, districtDeliveryAction, districtShuttleClearance, districtShuttleRoutes, districtFollowDistance, districtTarget, districtWalkingHeight, districtWalkingRoute, driveDistrictVehicle, exploreDistrict, interactInDistrict, moveInDistrict, nearbyContracts, PARK, restoreDistrictContract, restoreWorkshopPanel, SOUTH_OVERLOOK, SOUTH_PLAZA, STATION, STATION_PLATFORM, STATION_RAMP, toggleWorkshopCircuit, workshopLoad, WORKSHOP } from '../game26/engine.js';
 
 test('pedestrian meshes have renderable materials and finite positions', () => {
   const scene = new THREE.Scene();
@@ -130,24 +130,37 @@ test('a manual driving stall bounds held input while the trial clock keeps runni
   assert.deepEqual(run, regular);
 
   const trial = { stop: 0, seconds: 43 };
-  advanceClinicDrive(trial, run, 3);
+  advanceDistrictDrive(trial, run, 3);
   assert.equal(trial.seconds, 46);
   assert.equal(trial.result, 'expired');
 });
 
 test('the clinic trial requires its checkpoint and a stopped finish before expiry', () => {
   const trial = { stop: 0, seconds: 0 };
-  advanceClinicDrive(trial, { ...CLINIC, shuttleSpeed: 0 }, 1);
+  advanceDistrictDrive(trial, { ...CLINIC, shuttleSpeed: 0 }, 1);
   assert.equal(trial.stop, 0);
-  advanceClinicDrive(trial, { x: 26, z: 35, shuttleSpeed: 8 }, 3);
+  advanceDistrictDrive(trial, { x: 26, z: 35, shuttleSpeed: 8 }, 3);
   assert.equal(trial.stop, 1);
-  advanceClinicDrive(trial, { ...CLINIC, shuttleSpeed: 8 }, 6);
+  advanceDistrictDrive(trial, { ...CLINIC, shuttleSpeed: 8 }, 6);
   assert.equal(trial.result, undefined);
-  advanceClinicDrive(trial, { ...CLINIC, shuttleSpeed: 0 }, 2);
+  advanceDistrictDrive(trial, { ...CLINIC, shuttleSpeed: 0 }, 2);
   assert.equal(trial.result, 'complete');
   const late = { stop: 1, seconds: 44 };
-  advanceClinicDrive(late, { ...CLINIC, shuttleSpeed: 0 }, 1);
+  advanceDistrictDrive(late, { ...CLINIC, shuttleSpeed: 0 }, 1);
   assert.equal(late.result, 'expired');
+});
+
+test('the depot trial requires both freight checkpoints and a stopped finish', () => {
+  const trial = { route: DEPOT_DRIVE, stop: 0, seconds: 0 };
+  advanceDistrictDrive(trial, DEPOT_DRIVE.stops[1], 1);
+  assert.equal(trial.stop, 0);
+  advanceDistrictDrive(trial, DEPOT_DRIVE.stops[0], 1);
+  advanceDistrictDrive(trial, DEPOT_DRIVE.stops[1], 1);
+  assert.equal(trial.stop, 2);
+  advanceDistrictDrive(trial, { ...DEPOT, shuttleSpeed: -3 }, 1);
+  assert.equal(trial.result, undefined);
+  advanceDistrictDrive(trial, { ...DEPOT, shuttleSpeed: 0 }, 1);
+  assert.equal(trial.result, 'complete');
 });
 
 test('workshop loads trip the supply and require both service stages', () => {

@@ -1,6 +1,18 @@
 # Adigun Game Bank — current project status
 
 
+## Adigun City West Depot driving trial
+
+Free-roam drivers can start a second timed shuttle trial from
+South Plaza. The route requires both freight-road checkpoints
+in order, then a stopped finish at West Depot. The trial keeps
+its own best time and retry state. Chrome completed the West
+Depot run in 33.3 s on keyboard and verified retry. The clinic
+route still completed in 12.4 s and retained its existing best-time
+key. All 55 district tests and the static build passed on 72b4307
+plus the change. Native 16K and physical gamepad were not measured.
+
+
 ## Adigun City Park Sensor Survey
 
 The clinic entrance now has framed glazing and horizontal push
