@@ -34,6 +34,30 @@ test('Adigun City keeps the playfield locked and floating controls reachable', a
   }
 });
 
+test('Arcade Dispatch restarts facing the keyboard route to pickup', async ({ page }) => {
+  await page.setViewportSize({ width: 680, height: 420 });
+  await page.addInitScript(() => localStorage.setItem('adigun-city-contract', '3'));
+  await page.goto('/game26/');
+  const canvas = page.locator('#district');
+  await expect(canvas).toHaveAttribute('data-renderer', 'WebGL2');
+  await page.locator('#help-open').click();
+  await page.getByRole('button', { name: 'Restart selected contract' }).click();
+  await expect(canvas).toBeFocused();
+  await expect(page.locator('#objective')).toHaveText('Arcade');
+
+  const pickup = page.getByRole('button', { name: 'Pick up', exact: true });
+  await page.keyboard.down('Shift');
+  await page.keyboard.down('w');
+  try {
+    await expect(pickup).toBeVisible({ timeout: 15000 });
+  } finally {
+    await page.keyboard.up('w');
+    await page.keyboard.up('Shift');
+  }
+  await page.keyboard.press('f');
+  await expect(page.locator('#objective')).toHaveText('Park');
+});
+
 test.describe('workshop touch controls', () => {
   test.use({ hasTouch: true, viewport: { width: 320, height: 568 } });
 
