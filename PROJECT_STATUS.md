@@ -20,7 +20,11 @@ On `a066448` plus the shared post layout, the Arcade roof supports
 are solid for walking and shuttle movement. Direct engine assertions
 checked blocked and clear neighboring paths for both. The Chrome
 joinery probe, all 67 district tests and static build passed.
-Interactive collision in Chrome and native 16K pacing are NOT TESTED.
+On `a4e373e`, saved-pose Chrome probes verified the shuttle stopped
+at the post with the Obstacle warning, reversed away, and cleared the
+neighboring lane on a separate run. No page errors. The checked-in
+walking regression passed with all 68 district tests. Native 16K
+pacing is NOT TESTED for this change.
 
 On `df3f870` plus the shared paving bounds, the full Arcade floor
 feeds the existing paving surface classification for footsteps and

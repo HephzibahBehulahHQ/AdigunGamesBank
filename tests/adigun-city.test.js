@@ -726,6 +726,11 @@ test('the central crossing pedestrian activates yielding traffic and clears both
   assert.ok(crossed);
 });
 
+test('Arcade posts block the adjacent walking lane while leaving clearance under the roof', () => {
+  assert.equal(districtWalkSegmentClear({ x: -1.5, z: 26.96 }, { x: .5, z: 26.96 }), false);
+  assert.equal(districtWalkSegmentClear({ x: -1.5, z: 27.3 }, { x: .5, z: 27.3 }), true);
+});
+
 test('the arcade shortcut opens under the roof and makes the dispatch deadline reachable', () => {
   const blocked = createDistrictRun(3);
   blocked.z = 24;
