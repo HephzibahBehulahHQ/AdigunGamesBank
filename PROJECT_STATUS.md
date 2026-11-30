@@ -2,6 +2,13 @@
 
 ## Adigun City delivery playthrough
 
+On `8c05d74` plus the Help disclosure change, controls and driving
+instructions start collapsed, leaving the contract and graphics controls
+easier to reach. Windows Chrome passed both collapsed and expanded axe
+audits at 320 × 568, keyboard opening and a simulated gamepad opening
+check. App syntax and the static build passed. Physical device checks
+remain open.
+
 On `3ce59e5`, the declared Node command from `package.json` passed
 350 tests with one skip and no failures on Windows. The City browser
 stage in Linux run 46511411457 had not started at the last poll.

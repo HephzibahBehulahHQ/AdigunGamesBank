@@ -1266,10 +1266,10 @@ function readGamepad(focused) {
     const dialog = [help, result, map, offer, driveResult, workshopPanel, ridePause].find(panel => panel.open);
     if (dialog) {
       if (tapped(1)) (dialog.querySelector('button[value="close"]') ?? dialog.querySelector('button[value="explore"]'))?.click();
-      else if (tapped(0) && dialog.contains(document.activeElement) && document.activeElement.tagName === 'BUTTON') {
+      else if (tapped(0) && dialog.contains(document.activeElement) && document.activeElement.matches('button, summary')) {
         document.activeElement.click();
       } else if (tapped(12) || tapped(13)) {
-        const items = [...dialog.querySelectorAll('button:not([disabled]), select:not([disabled])')]
+        const items = [...dialog.querySelectorAll('button:not([disabled]), select:not([disabled]), summary')]
           .filter(item => item.getClientRects().length);
         const current = items.indexOf(document.activeElement);
         items[current < 0 ? 0 : (current + (tapped(12) ? -1 : 1) + items.length) % items.length]?.focus();

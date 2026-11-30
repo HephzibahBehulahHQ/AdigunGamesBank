@@ -55,6 +55,12 @@ test('Adigun City playfield and help pass automated accessibility checks', async
   await page.getByRole('button', { name: 'Help', exact: true }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await audit(page, testInfo);
+  const controls = page.locator('#help details');
+  await expect(controls).not.toHaveAttribute('open');
+  await controls.locator('summary').focus();
+  await page.keyboard.press('Enter');
+  await expect(controls).toHaveAttribute('open', '');
+  await audit(page, testInfo);
 });
 
 test('catalog light theme passes automated contrast and control checks', async ({ page }, testInfo) => {
