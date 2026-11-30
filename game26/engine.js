@@ -83,6 +83,7 @@ export function restoreWorkshopPanel(saved) {
   return { mask: saved.mask, step: saved.step, tripped: saved.tripped };
 }
 export const CLINIC = Object.freeze({ name: 'Clinic', x: 26, z: -29 });
+export const CLINIC_INSPECTION_SHELF = Object.freeze({ x0: 20.14, x1: 20.82, z0: -27.55, z1: -26.45, y: 1.04 });
 export const CLINIC_DRIVE = Object.freeze({ time: 45, stops: Object.freeze([
   Object.freeze({ name: 'South avenue', x: 26, z: 35, radius: 5 }),
   Object.freeze({ ...CLINIC, radius: 4 })
@@ -126,7 +127,7 @@ export const WAREHOUSE_PALLETS = Object.freeze([
 ].map(Object.freeze));
 const districtSolids = [...DISTRICT.blocks.filter(block => !block.park), ...WAREHOUSE_PALLETS,
   ...PLAZA_PLANTERS, ...PLAZA_BORDER_BEDS, ...WORKSHOP_BAY_SOLIDS, OVERLOOK_SURVEY_BENCH,
-  WEST_DEPOT_SHELTER.wall, WEST_DEPOT_SHELTER.bench,
+  WEST_DEPOT_SHELTER.wall, WEST_DEPOT_SHELTER.bench, CLINIC_INSPECTION_SHELF,
   { x0: OVERLOOK_PAVING.x0, x1: OVERLOOK_PAVING.x1, z0: OVERLOOK_PAVING.z1 - .065, z1: OVERLOOK_PAVING.z1 + .065 }];
 export const LANDMARKS = Object.freeze([DEPOT, CLINIC, WORKSHOP, PARK, ARCADE, STATION, WAREHOUSE, SOUTH_PLAZA, SOUTH_OVERLOOK]);
 

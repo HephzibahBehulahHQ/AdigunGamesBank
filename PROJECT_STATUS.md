@@ -3,6 +3,14 @@
 
 ## Adigun City Park Sensor Survey
 
+Clinic inspections now place the case on a wall-mounted shelf.
+The collision model includes the shelf footprint. Chrome verified
+the case on the shelf during the survey inspection, its location
+after reload, and its return to the player's hands after completion.
+All 54 district tests and the static build passed on 4f98074 plus
+the change. Native 16K performance was not measured.
+
+
 Park Sensor Survey now carries a green equipment case with
 protective ribs and a survey label. Inspected the first-person
 carry view in Chrome and verified the case moves into the world

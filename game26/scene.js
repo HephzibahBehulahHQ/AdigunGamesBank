@@ -1,5 +1,5 @@
 import { THREE, box, cylinder, createStage, fitStudioCamera, material } from '../shared/three-stage.js';
-import { activeCrossing, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, CROSSINGS, DEPOT, DISTRICT, districtDrivingTarget, districtFollowDistance, districtTarget, districtWalkingHeight, LANDMARKS, PARK, PARK_ACCESS, NORTH_CROSSING, OVERLOOK_PAVING, OVERLOOK_SURVEY_BENCH, PARK_BEDS, PLAZA_BORDER_BEDS, PLAZA_FOUNTAIN, PLAZA_PASSAGE, PLAZA_PAVING, PLAZA_PLANTERS, SOUTH_OVERLOOK, SOUTH_PLAZA, SHUTTLE_ROUTES, SHUTTLE_STOPS, STATION, STATION_PLATFORM, STATION_RAMP, WAREHOUSE, WAREHOUSE_PALLETS, WEST_CORRIDOR_VERGE, WEST_CORRIDOR_WALK, WEST_DEPOT_SHELTER, WORKSHOP, WORKSHOP_BAY, WORKSHOP_BAY_SOLIDS } from './engine.js';
+import { activeCrossing, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, CLINIC_INSPECTION_SHELF, CROSSINGS, DEPOT, DISTRICT, districtDrivingTarget, districtFollowDistance, districtTarget, districtWalkingHeight, LANDMARKS, PARK, PARK_ACCESS, NORTH_CROSSING, OVERLOOK_PAVING, OVERLOOK_SURVEY_BENCH, PARK_BEDS, PLAZA_BORDER_BEDS, PLAZA_FOUNTAIN, PLAZA_PASSAGE, PLAZA_PAVING, PLAZA_PLANTERS, SOUTH_OVERLOOK, SOUTH_PLAZA, SHUTTLE_ROUTES, SHUTTLE_STOPS, STATION, STATION_PLATFORM, STATION_RAMP, WAREHOUSE, WAREHOUSE_PALLETS, WEST_CORRIDOR_VERGE, WEST_CORRIDOR_WALK, WEST_DEPOT_SHELTER, WORKSHOP, WORKSHOP_BAY, WORKSHOP_BAY_SOLIDS } from './engine.js';
 import { makePedestrians } from './pedestrian.js';
 
 function masonryTexture() {
@@ -1218,6 +1218,11 @@ function addNorthStreetMarkings(scene) {
 }
 
 const inspectionShelf = { x: STATION.x + 2.3, y: 1.07, z: STATION_PLATFORM.z0 + .25 };
+const clinicInspectionShelf = {
+  x: (CLINIC_INSPECTION_SHELF.x0 + CLINIC_INSPECTION_SHELF.x1) / 2,
+  y: CLINIC_INSPECTION_SHELF.y,
+  z: (CLINIC_INSPECTION_SHELF.z0 + CLINIC_INSPECTION_SHELF.z1) / 2
+};
 
 function buildNorthStation(scene, block, masonry, streetlights) {
   const width = block.x1 - block.x0, depth = block.z1 - block.z0;
@@ -1940,6 +1945,13 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     storefront(scene, { name: 'ARCADE DISPATCH', x: arcadeX, z: arcadeZ - 3.43, rotation: 0, color: '#dfb067', scale: .76, dispatchGlazing, glazing: windowMap, framedDoors: true }),
     storefront(scene, { name: 'ARCADE REPAIR', x: 12.5, z: arcadeZ + 3.43, rotation: Math.PI, color: '#8fb5a6', scale: .76, glazing: windowMap })
   ];
+  const shelf = clinicInspectionShelf;
+  box(scene, [CLINIC_INSPECTION_SHELF.x1 - CLINIC_INSPECTION_SHELF.x0, .075,
+    CLINIC_INSPECTION_SHELF.z1 - CLINIC_INSPECTION_SHELF.z0], [shelf.x, shelf.y - .0375, shelf.z],
+  '#6b8282', { metalness: .39, roughness: .62 });
+  for (const z of [-.37, .37]) {
+    box(scene, [.3, .3, .075], [shelf.x - .14, shelf.y - .20, shelf.z + z], '#495b5b', { metalness: .31 });
+  }
   const panelHousing = box(scene, [.14, .72, .49], [62.21, 1.42, WORKSHOP.z - 2], '#414b4e');
   panelHousing.name = 'workshop-panel-housing';
   const panelLamp = box(scene, [.06, .11, .23], [62.31, 1.57, WORKSHOP.z - 2], '#3b5955', { emissive: '#8effbb' });
@@ -2191,6 +2203,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
         const target = districtTarget(run);
         const stop = servicing ? { x: (bench.x0 + bench.x1) / 2, y: .904, z: (bench.z0 + bench.z1) / 2 - .65 }
           : inspecting && target === STATION ? inspectionShelf
+          : inspecting && target === CLINIC ? clinicInspectionShelf
           : run.mission === 'delivered' && target === SOUTH_OVERLOOK
             ? { x: surveyBench.x1 - .5, y: .995, z: (surveyBench.z0 + surveyBench.z1) / 2 }
             : target;
