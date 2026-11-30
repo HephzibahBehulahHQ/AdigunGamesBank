@@ -264,7 +264,17 @@ sphere enclosing the lit cone. The local Chrome D3D11 probe
 15360 × 8640 at the park and depot without GL errors or context
 loss. Camera turns triggered 31 and 18 extra light rejections,
 respectively, across the sampled frames. This confirms culling,
-with frame-time benefit and sustained 16K pacing still open.
+with sustained 16K pacing still open.
+
+On `77eccc7`, the local spotlight pacing probe alternated the
+old and new scene code in four 15-second park camera sweeps at
+15360 × 8640. Chrome 158 / Intel Arc 140T / D3D11 measured
+median GPU fence gaps of 70.0 / 60.2 / 60.3 / 69.9 ms in
+baseline/current/current/baseline order. The p95 stayed near
+90 ms. Completion counts were 196 / 209 / 212 / 207 and there
+were no 250 ms gaps, WebGL errors or context loss. This supports a
+median improvement in this scene. It does not qualify sustained
+interactive 16K across the district.
 
 On `1a8ed97`, an experimental two-frame submission queue
 completed four dusk legs at 15360 × 8640 on Chrome 158 / Intel
