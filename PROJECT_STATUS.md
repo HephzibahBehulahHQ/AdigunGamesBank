@@ -13,6 +13,14 @@ Syntax, 64 district tests and the static build passed. This
 protects simulation from interruptions. The stall cause and
 sustained native 16K performance remain open.
 
+On `ef0a71f`, `node test-results/adigun-city-driving-frame-gap.mjs`
+also injected a 12-second gap during the West Depot trial while
+reverse input was held. Chrome WebGL2 recorded 0.0094 seconds of
+trial time and 0.014 m of travel between adjacent sampled frames.
+The held input cleared, a fresh keypress moved the shuttle, and
+there were no page errors. This was a synthetic interruption at
+960 × 540. Live native 16K pacing remains open.
+
 On `211ed16`, `node scripts/benchmark-adigun-city-16k.mjs`
 completed all 12 dusk shuttle legs in Chrome 158.0.8127.37 on
 Windows, Intel Arc 140T 16 GB, ANGLE D3D11, at a 15360 × 8640
