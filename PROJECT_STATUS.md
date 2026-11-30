@@ -7,7 +7,11 @@ Brake to stop when the shuttle enters its ring. The Chrome
 `adigun-city-final-brake.mjs` probe resumed a saved West Depot approach,
 observed the cue and completed the trial with the brake input. App
 syntax, all 69 district tests and the static build passed. The full
-route and native 16K pacing were not exercised in this probe.
+route was subsequently verified on `d33d2d3` with the instrumented
+Chrome `adigun-city-west-depot-full-current.mjs` probe. Keyboard input
+cleared all checkpoints from a fresh trial, observed the brake cue,
+finished in 33.6 s, saved the best time and restarted. No page errors.
+This was an ordinary-resolution run with a seeded free-roam position.
 
 ## Adigun City fountain animation
 
