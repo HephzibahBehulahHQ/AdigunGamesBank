@@ -159,6 +159,7 @@ test('an expired delivery can restart without awarding progress', async ({ page 
   });
   await page.goto('/game26/');
   await expect(page.locator('#objective')).toHaveText('Workshop');
+  await expect(page.locator('#clock')).toHaveClass('clock-low');
   const result = page.getByRole('dialog', { name: 'Delivery time expired' });
   await expect(result).toBeVisible({ timeout: 15000 });
   await expect(result.getByRole('button', { name: 'Start clinic relay' })).toBeHidden();

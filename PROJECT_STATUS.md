@@ -2,6 +2,11 @@
 
 ## Adigun City delivery playthrough
 
+On `e7552dd` plus the countdown highlight, the existing timer uses
+amber during the final ten displayed seconds for deliveries and
+driving trials. App syntax, static build and the focused Windows
+Chrome expiry/restart regression passed. Trial styling is untested.
+
 On `05352b0`, five of seven Windows Chrome cases passed. West Depot
 cleared its checkpoint after the assertion timed out. The expiry case
 also exceeded its wait. With a saved approach to the first West Depot

@@ -297,7 +297,13 @@ function renderHud() {
   } else {
     showText('distance', `${Math.ceil(distanceBetween(run, cue) + remaining)} m`);
   }
-  showText('clock', `${Math.ceil(run.route.time - run.seconds)} s`);
+  showClock(run.route.time - run.seconds);
+}
+
+function showClock(remaining) {
+  const seconds = Math.max(0, Math.ceil(remaining));
+  byId('clock').classList.toggle('clock-low', seconds <= 10);
+  showText('clock', `${seconds} s`);
 }
 
 function showText(id, value) {
@@ -623,7 +629,7 @@ function startManualShuttle(trialRoute) {
 function renderManualShuttle() {
   const trial = run.drivingTrial;
   byId('clock').hidden = !trial;
-  if (trial) showText('clock', `${Math.ceil(trial.route.time - trial.seconds)} s`);
+  if (trial) showClock(trial.route.time - trial.seconds);
   labelDrivingControls(true);
   byId('help-open').disabled = true;
   byId('shuttle-view').hidden = false;
@@ -771,7 +777,7 @@ function renderAutomaticRide() {
   byId('bearing').hidden = true;
   byId('distance').hidden = false;
   byId('clock').hidden = run.mission !== 'deliver';
-  showText('clock', `${Math.ceil(run.route.time - run.seconds)} s`);
+  showClock(run.route.time - run.seconds);
   showText('distance', `↦ ${remainingShuttleMetres()} m`);
   showText('objective', `Shuttle to ${rideDestination.name}`);
 }
@@ -941,7 +947,7 @@ function updateDrivingTrial(elapsed) {
         ? `Final checkpoint: ${next}. Stop inside the ring.`
         : `Checkpoint cleared. Next checkpoint: ${next}.`);
     }
-    showText('clock', `${Math.ceil(trial.route.time - trial.seconds)} s`);
+    showClock(trial.route.time - trial.seconds);
     return;
   }
   const complete = trial.result === 'complete';
@@ -957,6 +963,7 @@ function updateDrivingTrial(elapsed) {
   } catch {}
   const title = `${trial.route.title} ${complete ? 'complete' : 'expired'}`;
   const time = complete ? `${trial.seconds.toFixed(1)} s` : '';
+  byId('clock').classList.remove('clock-low');
   showText('clock', time || 'Expired');
   showText('delivery-announcement', `${title}.`);
   showText('drive-result-title', title);
@@ -983,7 +990,7 @@ function restartDrivingTrial() {
   pressed.clear();
   sprint = false;
   sprintButton.setAttribute('aria-pressed', 'false');
-  showText('clock', `${trial.route.time} s`);
+  showClock(trial.route.time);
   showVehicleSpeed();
   showDrivingWaypoint();
   showText('delivery-announcement', `${trial.route.title} restarted. Next checkpoint: ${districtDrivingTarget(run).name}.`);
@@ -1412,7 +1419,7 @@ function frame(time) {
         conclude('Delivery time expired');
       } else {
         if (ride) showText('distance', `↦ ${remainingShuttleMetres()} m`);
-        if (run.mission === 'deliver') showText('clock', `${Math.ceil(run.route.time - run.seconds)} s`);
+        if (run.mission === 'deliver') showClock(run.route.time - run.seconds);
         if (ride && boardingView && time >= nextSave) {
           saveProgress();
           nextSave = time + 2000;
