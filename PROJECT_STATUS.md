@@ -896,6 +896,16 @@ original lighting. Sustained native 16K remains open.
 
 ## Adigun City native 16K local light profiling
 
+On b04eebc, tested assigning depth occluders to a camera layer and
+caching the exclusion list as separate native 16K dusk arcade variants.
+Chrome on Arc 140T measured baseline CPU render submission medians of
+7.5/7.1 ms against 9.0/9.0 ms for the layer. Cached exclusions measured
+7.4/6.0 ms against 6.9/7.6 ms baseline, with full-frame GPU p95 of
+77.5/97.2 ms against 76.8/77.6 ms. The layer matched arcade, avenue
+and depot captures; the cache matched the arcade. Neither produced
+a repeatable improvement. Both variants were reverted.
+
+
 On 2a68061, tested the dusk depth pass in native 16K daylight at the
 arcade. Chrome / Arc 140T timed both passes together where enabled.
 Normal daylight GPU median/p95 was 39.7/42.7 and 39.4/40.8 ms. Adding
