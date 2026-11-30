@@ -9,7 +9,15 @@ the active trial. Chrome WebGL2 verified West Depot reload after
 the first checkpoint, overhead view restored, 0 km/h on resume,
 and a second reload returned to free roam after Exit.
 All 67 district tests, app syntax and the static build passed.
-Clinic resume remains untested.
+Clinic resume was checked separately on `7107a60`. The local
+`node test-results/adigun-city-native16k-clinic-resume.mjs` probe
+drove through South Avenue, reloaded, and resumed at rest about
+0.20 m from the pre-reload sample. It finished the Clinic route
+in 14.3 seconds and wrote only the Clinic best. The active
+checkpoint cleared. Chrome D3D11 reported 15360 × 8640, zero GL
+errors and no context loss. Earlier probe attempts timed out
+before switching to keyboard steering and braking inside the
+final checkpoint approach. Sustained pacing remains unverified.
 
 On `5b501f2`, the local native 16K reload probe completed the
 West Depot trial in 34.6 seconds after reloading during reverse
