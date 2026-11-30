@@ -12,6 +12,15 @@ the test, reloaded during inspection and reached Delivery complete
 without page errors. Full-route browser and native 16K checks for
 this change remain pending.
 
+On `4d64abd`, `node test-results/adigun-city-park-sensor-full-16k.mjs`
+completed the full contract in 39.0 seconds in Chrome / D3D11.
+It picked up at West Warehouse, rode to North Station and the
+Clinic, reloaded during clinic calibration, walked through the
+central crossing and completed the outdoor inspection. WebGL2
+reported 15360 × 8640 with zero GL errors and no context loss
+after completion. No page errors. This run checked playability,
+with sustained native 16K pacing still open.
+
 ## Adigun City native 16K shuttle travel
 
 On `b814028` plus the input timestamp change, interruption
