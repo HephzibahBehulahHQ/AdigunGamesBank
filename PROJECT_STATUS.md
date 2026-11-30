@@ -7,8 +7,13 @@ standing seams on `3678b5e` plus the scene change. Scene syntax and
 the 230-file build passed. The north shelter Chrome D3D11 dusk probe
 verified the native 15,360 × 8,640 drawing buffer with no WebGL or
 page errors. The inspected 960 × 540 screenshot shows the fascia
-silhouette and clear shuttle signage. Roof seams are above the camera
-in this view. Sustained 16K and broader production art remain open.
+silhouette and clear shuttle signage. On `262e9ef`, the loopback
+`node test-results/adigun-city-depot-shelter-roof-16k.mjs` probe used
+an elevated inspection camera in daylight. The 960 × 540 capture
+clearly shows six standing seams across the canopy and a continuous
+front fascia. Chrome D3D11 reported a 15,360 × 8,640 drawing buffer,
+no WebGL errors, no context loss and no page errors. Sustained 16K
+and broader production art remain open.
 
 On `cb6ed79`, `node test-results/adigun-city-south-approach-depth-comparison.mjs`
 and the same command with `--prepass` compared the existing daylight
