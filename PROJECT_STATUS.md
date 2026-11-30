@@ -5,7 +5,12 @@
 On `c61b944` plus station entrance detailing, the station uses the
 shared glazed doors with push bars and framed windows. Inspected the
 approach in Chrome. All 68 district tests and the static build passed.
-Native 16K pacing for this entrance update is NOT TESTED.
+On `7c18cc4`, the local `adigun-city-station-entrance-dusk-16k.mjs`
+probe verified 15360 × 8640 in Chrome D3D11 and captured the doors,
+push bars and station sign under the canopy lighting. The stationary
+five-second sample observed 54 fence completions with a 141.6 ms p95
+gap and 149.9 ms maximum. No page errors or context loss. Sustained
+interactive 16K remains unqualified.
 
 On `bcc3c7b` plus the wardrobe change, the North Station commuter
 wears a canvas shoulder bag with a webbing strap, flap and clasp.
