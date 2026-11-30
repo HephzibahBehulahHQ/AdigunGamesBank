@@ -1036,6 +1036,18 @@ original lighting. Sustained native 16K remains open.
 
 ## Adigun City native 16K local light profiling
 
+On 0a44aa9, a native 16K shuttle trace correlated GPU fence polling,
+render submission, Three program counts and browser long tasks.
+Chrome on Arc 140T/Vulkan recorded 4,156.9 and 2,604.7 ms gaps on
+the first two legs, after 4.1 and 4.4 ms submissions. D3D11 recorded
+a 2,439.9 ms gap after a 3.6 ms submission on leg two. The three
+submissions each had 65 programs before and after and no overlapping
+reported long task. The remaining sampled legs completed without a
+200 ms gap. No GL errors or context loss. The trace does not distinguish
+GPU/driver delay from browser scheduling or delayed fence polling.
+No game code changed in this checkpoint.
+
+
 The light mask now caches the scene's fixed lamp order and checks
 visibility each frame, avoiding a full scene walk and sort. Four
 alternating native 16K Vulkan arcade passes on Intel Arc 140T measured
