@@ -12,6 +12,15 @@ and preserved the trial clock. All 64 district tests, app syntax
 and static build passed. Touch and gamepad interruption recovery
 were not exercised in these probes.
 
+On `dcd7134`, the local Chrome WebGL2 probe
+`node test-results/adigun-city-touch-pad-gap.mjs` exercised held
+touch through Chrome DevTools touch dispatch and a standard-mapped
+gamepad through the browser Gamepad API input path. Across injected
+12-second interruptions, the held touch stopped until a new
+touch, and the held stick stopped until it returned to neutral.
+Both resumed movement after renewed input. No page errors.
+Physical touch and controller hardware remain NOT TESTED.
+
 On `bcab5d3` plus the frame-loop change, a frame gap of one
 second or more pauses simulation for that gap and clears held
 movement and sprint input. Gamepad movement requires neutral
