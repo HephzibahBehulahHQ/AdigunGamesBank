@@ -2,6 +2,14 @@
 
 ## Adigun City delivery playthrough
 
+On `487ecce`, the Windows Chrome D3D11 Park Instrument Recovery dusk
+probe completed the seeded route in 65.3 s (Silver) at 15,360 × 8,640.
+Observed fence-completion gaps were 116.8 ms p95 and 720.3 ms max
+in the district (319 gaps), and 94.4 ms p95 and 267.1 ms max on
+shuttles (439 gaps). The service panel produced two observations.
+No WebGL errors, context loss or page errors. Sustained native 16K
+performance remains open, especially during district travel at dusk.
+
 On `9469520` plus the graphics recovery input fix, losing WebGL clears
 latched sprint and re-arms controller neutral detection. A Windows
 Chrome loopback probe armed sprint, lost WebGL, held a stick and map
