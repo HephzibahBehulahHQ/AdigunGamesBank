@@ -2,6 +2,11 @@
 
 ## Adigun City North Station commuter
 
+On `444b838` plus the ramp texture coordinates, North Station's stone
+pattern continues from the platform down the access ramp. Inspected
+the daytime Chrome approach. All 68 district tests and the static
+build passed. Native 16K pacing for this change is NOT TESTED.
+
 On `0f6beda` plus the platform update, a textured slab replaces the
 separate shallow paver boxes at the same walking height. In the native
 16K dusk capture, the dotted artifacts cleared and stone joints stayed

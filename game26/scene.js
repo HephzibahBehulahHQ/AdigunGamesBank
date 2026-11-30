@@ -1432,7 +1432,7 @@ function buildNorthStation(scene, block, masonry, glazing, platformMap, streetli
   box(scene, [width + .8, .27, depth + .55], [x, 4.21, z], '#454c50', { roughness: .74 }).castShadow = true;
   const platformDepth = STATION_PLATFORM.z1 - STATION_PLATFORM.z0;
   platformMap.repeat.set(width / 2.6, platformDepth / 3.2);
-  box(scene, [width, .135, platformDepth], [x, STATION_PLATFORM.height - .0675, STATION_PLATFORM.z0 + platformDepth / 2],
+  const platform = box(scene, [width, .135, platformDepth], [x, STATION_PLATFORM.height - .0675, STATION_PLATFORM.z0 + platformDepth / 2],
     '#d8d2c7', { map: platformMap, roughness: .95 });
   const ramp = STATION_RAMP;
   const rampGeometry = new THREE.BufferGeometry();
@@ -1442,9 +1442,15 @@ function buildNorthStation(scene, block, masonry, glazing, platformMap, streetli
     ramp.x1, 0, ramp.endZ,
     ramp.x1, STATION_PLATFORM.height, STATION_PLATFORM.z1
   ], 3));
+  const rampLeftU = (ramp.x0 - block.x0) / width;
+  const rampRightU = (ramp.x1 - block.x0) / width;
+  const rampEndV = (STATION_PLATFORM.z1 - ramp.endZ) / platformDepth;
+  rampGeometry.setAttribute('uv', new THREE.Float32BufferAttribute([
+    rampLeftU, 0, rampLeftU, rampEndV, rampRightU, rampEndV, rampRightU, 0
+  ], 2));
   rampGeometry.setIndex([0, 1, 2, 0, 2, 3]);
   rampGeometry.computeVertexNormals();
-  const accessRamp = new THREE.Mesh(rampGeometry, material('#a79c8b', { roughness: .95 }));
+  const accessRamp = new THREE.Mesh(rampGeometry, platform.material);
   accessRamp.receiveShadow = true;
   scene.add(accessRamp);
   for (const [left, right] of [[block.x0, ramp.x0], [ramp.x1, block.x1]]) {
