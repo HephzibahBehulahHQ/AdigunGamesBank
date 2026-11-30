@@ -2,6 +2,12 @@
 
 ## Adigun City warehouse apron wear
 
+On `3559614` plus the cargo label change, both loaded pallets use
+original West Warehouse freight labels. Scene syntax and static build
+passed. The inspected dusk loading-bay capture shows the apron wear
+and label under the warehouse light. Chrome 158 on Intel Arc 140T/D3D11
+reported a 15,360 × 8,640 buffer with no WebGL or page errors.
+
 On `34175a6` plus the apron texture change, warehouse concrete slabs
 have individual tones and tire wear aligned with both loading bays.
 The change uses the existing material and adds no meshes. Scene syntax

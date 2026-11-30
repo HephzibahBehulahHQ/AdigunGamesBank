@@ -1672,6 +1672,28 @@ function buildWestWarehouse(scene, block, masonry, glazing, apron, streetlights)
   shutters.castShadow = shutters.receiveShadow = true;
   bayLines.receiveShadow = true;
   scene.add(shutters, bayLines);
+  const consignment = document.createElement('canvas');
+  consignment.width = 256;
+  consignment.height = 144;
+  const label = consignment.getContext('2d');
+  label.fillStyle = '#e5e0ca';
+  label.fillRect(0, 0, 256, 144);
+  label.fillStyle = '#303630';
+  label.font = 'bold 22px sans-serif';
+  label.fillText('WEST WAREHOUSE', 11, 29);
+  label.font = '16px monospace';
+  label.fillText('FREIGHT  /  ADG-WW', 11, 52);
+  label.fillRect(11, 63, 234, 2);
+  let barcodeX = 12;
+  for (const width of [3, 5, 2, 4, 2, 6, 2, 3, 4, 2, 2, 5, 3, 3, 5, 2, 6, 2, 4, 3, 2, 4, 3]) {
+    label.fillRect(barcodeX, 76, width, 34);
+    barcodeX += width + 3;
+  }
+  label.fillText('INBOUND', 11, 131);
+  const consignmentMap = new THREE.CanvasTexture(consignment);
+  consignmentMap.colorSpace = THREE.SRGBColorSpace;
+  const labelMaterial = material('#ffffff', { map: consignmentMap, roughness: .94 });
+  const labelGeometry = new THREE.PlaneGeometry(.34, .19125);
   for (const [index, pallet] of WAREHOUSE_PALLETS.entries()) {
     const width = pallet.x1 - pallet.x0, depth = pallet.z1 - pallet.z0;
     const centerX = (pallet.x0 + pallet.x1) / 2, centerZ = (pallet.z0 + pallet.z1) / 2;
@@ -1683,6 +1705,10 @@ function buildWestWarehouse(scene, block, masonry, glazing, apron, streetlights)
     }
     const boxHeight = index ? .57 : .82;
     box(scene, [width - .26, boxHeight, depth - .2], [centerX, .2825 + boxHeight / 2, centerZ], '#86785e', { roughness: .93 });
+    const shippingLabel = new THREE.Mesh(labelGeometry, labelMaterial);
+    shippingLabel.position.set(centerX, .2825 + boxHeight * .63, pallet.z1 - .098);
+    shippingLabel.receiveShadow = true;
+    scene.add(shippingLabel);
     for (const strap of [-.3, .3]) {
       box(scene, [.07, .012, depth - .17], [centerX + width * strap, .289 + boxHeight, centerZ], '#424944');
       box(scene, [.07, boxHeight, .017], [centerX + width * strap, .2825 + boxHeight / 2, pallet.z1 - .09], '#424944');
