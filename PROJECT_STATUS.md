@@ -567,6 +567,16 @@ original lighting. Sustained native 16K remains open.
 
 ## Adigun City native 16K local light profiling
 
+Four 12 s fixed-camera passes at (-37, -7.6) facing east on 8425fd7
+used visible Chrome 158.0.8127.37, Intel Arc 140T / ANGLE D3D11 and a
+15,360 × 8,640 buffer. GPU median/p95 in run order: full scene 116.3/139.9
+ms, streetlights suppressed 59.6/71.7 ms, vehicle lights suppressed
+96.3/121.6 ms, full scene 123.1/145.2 ms. Camera stayed fixed, with
+traffic continuing to move. No disjoint queries, GL errors or context
+loss. The diagnostic indicates streetlights are the first target for
+reducing shaded area. Local probe: test-results/adigun-city-native16k-light-groups.mjs.
+
+
 On 0338533, paired roughly 30 s dusk walks on Chrome 158.0.8127.37 with
 Intel Arc 140T / ANGLE D3D11 used a 15,360 × 8,640 drawing buffer. The
 normal scene recorded 74 game GPU fence completions and 78 browser Viz
