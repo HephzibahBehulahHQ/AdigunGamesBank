@@ -1,5 +1,14 @@
 # Adigun Game Bank — current project status
 
+## Adigun City shuttle cabin layout updates
+
+On `595c826` plus the cabin update, the renderer recalculates the
+static driver instruments and steering column only after a viewport
+or driving-mode change. Speed, turn signals and steering still update
+per frame. Scene syntax, static build and the Windows Chrome West
+Depot browser trial passed, including landscape resizing, interruption
+and reload. The focused run took 22.9 s. Pacing gains were not measured.
+
 ## Adigun City HUD updates
 
 On `bc4a4cf`, the static build and all nine Windows Chrome City browser

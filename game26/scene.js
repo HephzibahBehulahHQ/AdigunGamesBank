@@ -2204,6 +2204,9 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     }
   }
   let pendingFrame;
+  let driverViewportWidth;
+  let driverViewportHeight;
+  let cabWasDriving;
   const sunShadow = stage.light.shadow;
   let nextShadowUpdate = 0;
   if (native16K) sunShadow.autoUpdate = false;
@@ -2725,20 +2728,28 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     const signal = run.riding && !run.driving &&
       (reducedMotion.matches || poseTime % 900 < 460) ? run.shuttleTurn ?? 0 : 0;
     if (cab.visible) {
-      cab.position.x = run.driving ? -driverSeatOffset : 0;
-      const narrowDriverView = run.driving && canvas.clientWidth < canvas.clientHeight;
-      cabDisplay.position.x = narrowDriverView ? .16 : -.14;
-      cabDisplay.position.y = narrowDriverView ? -.355 : -.385;
-      cabDisplay.scale.setScalar(narrowDriverView ? .73 : 1);
-      const wheelLift = Math.min(.08, Math.max(0, (540 - canvas.clientHeight) * .08 / 220));
-      wheelPivot.position.y = run.driving ? -.225 + wheelLift : -.42;
-      wheelPivot.position.z = run.driving ? -.91 : -.68;
-      steeringColumn.visible = run.driving;
-      if (run.driving) {
-        const columnRise = wheelPivot.position.y + .51;
-        steeringColumn.position.y = (wheelPivot.position.y - .51) / 2;
-        steeringColumn.scale.y = Math.hypot(columnRise, .13) / .31;
-        steeringColumn.rotation.x = Math.atan2(.13, columnRise);
+      const driving = Boolean(run.driving);
+      const width = driving ? canvas.clientWidth : 0;
+      const height = driving ? canvas.clientHeight : 0;
+      if (driving !== cabWasDriving || width !== driverViewportWidth || height !== driverViewportHeight) {
+        cabWasDriving = driving;
+        driverViewportWidth = width;
+        driverViewportHeight = height;
+        const narrow = driving && width < height;
+        cab.position.x = driving ? -driverSeatOffset : 0;
+        cabDisplay.position.x = narrow ? .16 : -.14;
+        cabDisplay.position.y = narrow ? -.355 : -.385;
+        cabDisplay.scale.setScalar(narrow ? .73 : 1);
+        const wheelLift = Math.min(.08, Math.max(0, (540 - height) * .08 / 220));
+        wheelPivot.position.y = driving ? -.225 + wheelLift : -.42;
+        wheelPivot.position.z = driving ? -.91 : -.68;
+        steeringColumn.visible = driving;
+        if (driving) {
+          const columnRise = wheelPivot.position.y + .51;
+          steeringColumn.position.y = (wheelPivot.position.y - .51) / 2;
+          steeringColumn.scale.y = Math.hypot(columnRise, .13) / .31;
+          steeringColumn.rotation.x = Math.atan2(.13, columnRise);
+        }
       }
       updateInstruments(Math.abs(run.shuttleSpeed), signal);
       wheelPivot.rotation.z = run.shuttleSteering ?? 0;
