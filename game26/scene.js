@@ -1424,27 +1424,16 @@ const clinicInspectionShelf = {
   z: (CLINIC_INSPECTION_SHELF.z0 + CLINIC_INSPECTION_SHELF.z1) / 2
 };
 
-function buildNorthStation(scene, block, masonry, glazing, streetlights) {
+function buildNorthStation(scene, block, masonry, glazing, platformMap, streetlights) {
   const width = block.x1 - block.x0, depth = block.z1 - block.z0;
   const x = (block.x0 + block.x1) / 2, z = (block.z0 + block.z1) / 2;
   const walls = box(scene, [width, 4.15, depth], [x, 2.075, z], '#af9e8b', { map: masonry, roughness: .95 });
   repeatMasonry(walls.geometry, width, 4.15, depth);
   box(scene, [width + .8, .27, depth + .55], [x, 4.21, z], '#454c50', { roughness: .74 }).castShadow = true;
   const platformDepth = STATION_PLATFORM.z1 - STATION_PLATFORM.z0;
-  box(scene, [width, .12, platformDepth], [x, STATION_PLATFORM.height - .075, STATION_PLATFORM.z0 + platformDepth / 2], '#b7ac98', { roughness: .9 }).receiveShadow = true;
-  const paving = new THREE.InstancedMesh(
-    new THREE.BoxGeometry(1.28, .018, .78), material('#a79c8b', { roughness: .95 }), 40
-  );
-  const tile = new THREE.Matrix4();
-  for (let row = 0; row < 4; row++) {
-    const pavingZ = block.z1 + .43 + row * .8;
-    for (let column = 0; column < 10; column++) {
-      const tileX = block.x0 + .65 + column * 1.3;
-      paving.setMatrixAt(row * 10 + column, tile.makeTranslation(tileX, STATION_PLATFORM.height - .009, pavingZ));
-    }
-  }
-  paving.receiveShadow = true;
-  scene.add(paving);
+  platformMap.repeat.set(width / 2.6, platformDepth / 3.2);
+  box(scene, [width, .135, platformDepth], [x, STATION_PLATFORM.height - .0675, STATION_PLATFORM.z0 + platformDepth / 2],
+    '#d8d2c7', { map: platformMap, roughness: .95 });
   const ramp = STATION_RAMP;
   const rampGeometry = new THREE.BufferGeometry();
   rampGeometry.setAttribute('position', new THREE.Float32BufferAttribute([
@@ -2069,6 +2058,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   const field = fieldTexture();
   const masonry = masonryTexture();
   const windowMap = windowTexture();
+  const stationPaving = parkPavingMap();
   const glass = material('#416776', { map: windowMap, metalness: .37, roughness: .38 });
   const occupiedGlass = glass.clone();
   occupiedGlass.emissive.set('#ffb971');
@@ -2091,7 +2081,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   let stationSign, warehouseSign, warehouseEntranceLight;
   DISTRICT.blocks.forEach((block, index) => {
     if (block.station) {
-      stationSign = buildNorthStation(scene, block, masonry, windowMap, facilityLights);
+      stationSign = buildNorthStation(scene, block, masonry, windowMap, stationPaving, facilityLights);
       return;
     }
     if (block.warehouse) {
@@ -2828,6 +2818,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     depotSign.dispose();
     masonry.dispose();
     windowMap.dispose();
+    stationPaving.dispose();
     warehouseApron.dispose();
     sparesWaybill.dispose();
     surveyCard.dispose();

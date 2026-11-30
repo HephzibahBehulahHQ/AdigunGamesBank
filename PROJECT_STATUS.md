@@ -2,6 +2,13 @@
 
 ## Adigun City North Station commuter
 
+On `0f6beda` plus the platform update, a textured slab replaces the
+separate shallow paver boxes at the same walking height. In the native
+16K dusk capture, the dotted artifacts cleared and stone joints stayed
+visible. All 68 district tests, static build and the Chrome D3D11 probe
+passed. The stationary sample recorded 54 fence completions and a
+133.1 ms p95 gap. Interactive 16K remains unqualified.
+
 On `c61b944` plus station entrance detailing, the station uses the
 shared glazed doors with push bars and framed windows. Inspected the
 approach in Chrome. All 68 district tests and the static build passed.
