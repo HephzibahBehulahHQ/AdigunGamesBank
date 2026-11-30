@@ -567,6 +567,17 @@ original lighting. Sustained native 16K remains open.
 
 ## Adigun City native 16K local light profiling
 
+A same-page native 16K dusk replay on 431ea68 retained the renderer
+and its shader programs. Chrome 158.0.8127.37 on Intel Arc 140T / ANGLE
+D3D11 ran Clinic Instrument Transfer twice at 15,360 × 8,640. Replay
+reduced links from 219 to 79 and gaps of at least 500 ms from 15 to 5.
+GPU completions rose from 159 to 272, and the medal improved from
+35.2 s Silver to 30.5 s Gold. The warm run still stalled up to 2.87 s,
+so a single route traversal does not cover every program variant.
+Neither run had GL errors or context loss. Local probe:
+test-results/adigun-city-native16k-instrument-warm-replay.mjs.
+
+
 On 1fd5528, two native dusk Clinic Instrument Transfer diagnostics
 padded visible lights to minimum point/spot counts without excluding
 visible lights. Minimums 4/8 returned Gold in 30.2 s with 45 program
