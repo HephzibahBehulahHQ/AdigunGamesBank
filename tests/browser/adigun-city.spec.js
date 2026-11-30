@@ -46,6 +46,10 @@ test('Arcade Dispatch restarts facing the keyboard route to pickup', async ({ pa
   await expect(page.locator('#objective')).toHaveText('Arcade');
 
   const pickup = page.getByRole('button', { name: 'Pick up', exact: true });
+  // Let the restarted scene finish its first render before holding movement.
+  await page.evaluate(() => new Promise(resolve => {
+    requestAnimationFrame(() => requestAnimationFrame(resolve));
+  }));
   await page.keyboard.down('Shift');
   await page.keyboard.down('w');
   try {
@@ -58,7 +62,7 @@ test('Arcade Dispatch restarts facing the keyboard route to pickup', async ({ pa
   await expect(page.locator('#objective')).toHaveText('Park');
 });
 
-test('West Depot map updates its checkpoint list and pauses the trial', async ({ page }) => {
+test('West Depot map updates checkpoints and the trial survives a frame interruption', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('adigun-city-roam', JSON.stringify({ x: 5, z: 57, yaw: 0 })));
   await page.goto('/game26/');
   const canvas = page.locator('#district');
@@ -86,6 +90,17 @@ test('West Depot map updates its checkpoint list and pauses the trial', async ({
   await map.getByRole('button', { name: 'Close map' }).click();
   await expect(map).toBeHidden();
   await expect(canvas).toBeFocused();
+
+  const secondsBeforeGap = Number.parseInt(await clock.textContent(), 10);
+  await page.evaluate(() => new Promise(resolve => {
+    const requestFrame = window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = callback => requestFrame(time => callback(time + 12000));
+    // Allow an already queued frame and its successor to run.
+    requestFrame(() => requestFrame(() => requestFrame(resolve)));
+  }));
+  const secondsAfterGap = Number.parseInt(await clock.textContent(), 10);
+  expect(secondsBeforeGap - secondsAfterGap).toBeLessThanOrEqual(1);
+  await expect(page.locator('#objective')).toHaveText('West corridor turn');
 });
 
 test.describe('workshop touch controls', () => {

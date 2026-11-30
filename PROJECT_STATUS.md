@@ -21,6 +21,15 @@ The held input cleared, a fresh keypress moved the shuttle, and
 there were no page errors. This was a synthetic interruption at
 960 × 540. Live native 16K pacing remains open.
 
+On `37f9808` plus the browser test update, the checked-in West
+Depot test injected a 12-second animation timestamp jump and
+verified that the checkpoint stayed selected and the HUD clock
+lost at most one displayed second. The initial independent run
+passed West Depot but timed out on Arcade Dispatch pickup. The
+Arcade test now waits for the restarted scene's first render
+before holding movement. All four browser tests passed on rerun
+using `node test-results/adigun-city-run-browser-independent.mjs`.
+
 On `211ed16`, `node scripts/benchmark-adigun-city-16k.mjs`
 completed all 12 dusk shuttle legs in Chrome 158.0.8127.37 on
 Windows, Intel Arc 140T 16 GB, ANGLE D3D11, at a 15360 × 8640
