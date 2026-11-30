@@ -567,6 +567,13 @@ original lighting. Sustained native 16K remains open.
 
 ## Adigun City native 16K local light profiling
 
+The Arcade Dispatch frontage now has framed double doors, inset
+glazing, pull handles, kick plates and window sills. Inspected the
+entrance in Chrome at 960 × 540 daylight and 15,360 × 8,640 dusk.
+The capture tests checked the actual drawing buffer, GL errors and
+context loss. All 47 district tests and the static build passed.
+
+
 Arcade roof slats now use original procedural timber grain mapped
 along their length. Chrome daylight and native 16K dusk captures
 showed longitudinal grain with the existing roof shadows and warm

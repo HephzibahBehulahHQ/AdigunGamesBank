@@ -321,7 +321,7 @@ function asphaltMap() {
   return texture;
 }
 
-function storefront(scene, { name, x, z, direction, color, rotation = direction * Math.PI / 2, scale = 1 }) {
+function storefront(scene, { name, x, z, direction, color, rotation = direction * Math.PI / 2, scale = 1, dispatch = false }) {
   const front = new THREE.Group();
   front.position.set(x, 0, z);
   front.rotation.y = rotation;
@@ -332,6 +332,13 @@ function storefront(scene, { name, x, z, direction, color, rotation = direction 
   for (const side of [-1, 1]) {
     box(front, [1.85, 1.54, .09], [2.2 * side, 1.53, .056], '#748c94');
     box(front, [.045, 1.54, .035], [2.2 * side, 1.53, .118], '#d2cbbd');
+    if (dispatch) {
+      box(front, [.99, 2.38, .035], [.52 * side, 1.25, .127], '#344b52', { metalness: .25 });
+      box(front, [.83, 1.45, .022], [.52 * side, 1.55, .153], '#21424c', { roughness: .27 });
+      box(front, [.8, .17, .025], [.52 * side, .28, .153], '#83837a', { metalness: .55 });
+      box(front, [.062, .36, .089], [.17 * side, 1.14, .184], '#b6a688', { metalness: .65 });
+      box(front, [1.96, .081, .13], [2.2 * side, .75, .113], '#a09a89', { roughness: .72 });
+    }
   }
   const canopy = box(front, [7.05, .17, .7], [0, 2.73, .35], color);
   canopy.castShadow = true;
@@ -1633,7 +1640,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     storefront(scene, { name: 'WEST DEPOT', x: DISTRICT.blocks[1].x0 - .07, z: DEPOT.z, direction: -1, color: '#dfb067' }),
     storefront(scene, { name: 'EAST WORKSHOP', x: DISTRICT.blocks[4].x1 + .07, z: WORKSHOP.z, direction: 1, color: '#86c5ae' }),
     storefront(scene, { name: 'DISTRICT CLINIC', x: DISTRICT.blocks[2].x1 + .07, z: CLINIC.z, direction: 1, color: '#a8cfed' }),
-    storefront(scene, { name: 'ARCADE DISPATCH', x: arcadeX, z: arcadeZ - 3.43, rotation: 0, color: '#dfb067', scale: .76 }),
+    storefront(scene, { name: 'ARCADE DISPATCH', x: arcadeX, z: arcadeZ - 3.43, rotation: 0, color: '#dfb067', scale: .76, dispatch: true }),
     storefront(scene, { name: 'ARCADE REPAIR', x: 12.5, z: arcadeZ + 3.43, rotation: Math.PI, color: '#8fb5a6', scale: .76 })
   ];
   const panelHousing = box(scene, [.14, .72, .49], [62.21, 1.42, WORKSHOP.z - 2], '#414b4e');
