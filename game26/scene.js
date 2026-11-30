@@ -1640,6 +1640,41 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   const { camera, scene } = stage;
   const gl = stage.renderer.getContext();
   const native16K = start16K && gl.drawingBufferWidth === 15360 && gl.drawingBufferHeight === 8640;
+  const depthOnly = native16K ? new THREE.MeshDepthMaterial({ colorWrite: false }) : null;
+  function renderDusk() {
+    const { renderer, scene } = stage;
+    const hidden = [];
+    scene.traverseVisible(object => {
+      if (!object.material) return;
+      const surfaces = Array.isArray(object.material) ? object.material : [object.material];
+      const depthOccluder = object.isMesh && surfaces.every(surface =>
+        (surface.isMeshStandardMaterial || surface.isMeshBasicMaterial) &&
+        !surface.transparent && !surface.alphaTest && !surface.displacementMap &&
+        surface.depthWrite && surface.depthTest && surface.side === THREE.FrontSide);
+      if (depthOccluder) return;
+      hidden.push(object);
+      object.visible = false;
+    });
+    const override = scene.overrideMaterial;
+    const shadows = renderer.shadowMap.enabled;
+    const clearDepth = renderer.autoClearDepth;
+    try {
+      scene.overrideMaterial = depthOnly;
+      renderer.shadowMap.enabled = false;
+      stage.render();
+    } finally {
+      for (const object of hidden) object.visible = true;
+      scene.overrideMaterial = override;
+      renderer.shadowMap.enabled = shadows;
+    }
+    try {
+      // Keep opaque depth for early fragment rejection in the lighting pass.
+      renderer.autoClearDepth = false;
+      stage.render();
+    } finally {
+      renderer.autoClearDepth = clearDepth;
+    }
+  }
   let pendingFrame;
   const sunShadow = stage.light.shadow;
   let nextShadowUpdate = 0;
@@ -2086,7 +2121,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
           }
         }
         if (preparingLighting()) return false;
-        stage.render();
+        renderDusk();
       } finally {
         for (const [light, intensity] of muted) {
           light.visible = false;
@@ -2152,6 +2187,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     depotSign.dispose();
     masonry.dispose();
     windowMap.dispose();
+    depthOnly?.dispose();
     dispatchGlazing.dispose();
     crossingSigns.dispose();
     speedometer.dispose();

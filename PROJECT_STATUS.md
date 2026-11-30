@@ -821,6 +821,19 @@ original lighting. Sustained native 16K remains open.
 
 ## Adigun City native 16K local light profiling
 
+Native 16K dusk now draws opaque depth before the lit pass, keeping
+transparent surfaces and shadow updates in the color pass. The
+prototype measured 77.4/83.7 and 77.8/80.0 ms GPU median/p95 against
+91.7/101.0 and 91.6/93.5 ms baseline on 5339c16 at the dusk arcade
+(Intel Arc 140T, Chrome ANGLE D3D11, exact 15,360 × 8,640). The
+integrated implementation restricts the prepass to standard/basic
+opaque front faces. Captured dusk arcade, avenue and depot matched
+5339c16 at every pixel in each 960 × 540 screenshot of the native
+buffer, with no GL errors or context loss. All 52 district tests and
+the 230-file build passed. Integrated sustained performance has
+not been measured yet.
+
+
 On e23309d, tested medium shader precision on native 16K standard
 materials in four alternating dusk arcade passes. Chrome on Intel
 Arc 140T / ANGLE D3D11 measured baseline GPU median/p95 of 93.9/98.1
