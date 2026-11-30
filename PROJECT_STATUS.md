@@ -7,7 +7,12 @@ mud flaps and metal mounting brackets. The Chrome chase-view capture
 loaded a saved trial and was inspected at 960 × 540. All 67 district
 tests and the static build passed. The separate native 16K reverse
 probe timed out waiting for the initial lamp sample. Native 16K
-verification for this change remains open.
+verification resumed on `86bf3d5` with the saved chase-view probe
+`adigun-city-mudflaps-native16k.mjs`. Chrome 158 / D3D11 verified
+15360 × 8640, lamps on while reversing and off when braking to a
+stop, with no page errors, GL errors or context loss. Inspected the
+960 × 540 capture of the native buffer in motion. This check leaves
+sustained native 16K pacing open.
 
 ## Adigun City Arcade paving junction
 
