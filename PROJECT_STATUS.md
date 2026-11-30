@@ -2,6 +2,12 @@
 
 ## Adigun City fountain animation
 
+On `b39e4a8` plus the fountain normal map, static ripples give
+the water moving-light detail as the viewpoint changes. The native
+16K Chrome close capture showed the ripples and bevels. Spray and
+reduced-motion checks, all 69 district tests and static build passed.
+Sustained frame pacing remains unmeasured for this change.
+
 On `da0e72c` plus the fountain rim detail, bevels catch light along
 the stone edges while retaining the collision radius. All 69 district
 tests and the static build passed. The Chrome D3D11 fountain probe
