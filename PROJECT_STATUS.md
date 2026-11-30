@@ -567,6 +567,18 @@ original lighting. Sustained native 16K remains open.
 
 ## Adigun City native 16K local light profiling
 
+On 1fd5528, two native dusk Clinic Instrument Transfer diagnostics
+padded visible lights to minimum point/spot counts without excluding
+visible lights. Minimums 4/8 returned Gold in 30.2 s with 45 program
+links, three completion gaps of at least 500 ms and ride medians
+of 91.8/99.9 ms. Minimums 5/10 returned Gold in 32.5 s with 37 links,
+three gaps and 100.3/115.8 ms medians. Actual peaks reached six point
+lights and ten spotlights. Both used Chrome 158.0.8127.37 on Intel Arc
+140T / ANGLE D3D11 at 15,360 × 8,640 with no GL errors or context loss.
+The lower minimum kept median cost down relative to full padding but
+still had a gap over three seconds. Both variants were loopback-only.
+
+
 Native dusk Clinic Instrument Transfer diagnostics on 0d3b7d8 used
 Chrome 158.0.8127.37 and Intel Arc 140T / ANGLE D3D11. The earlier
 baseline saw 230 program links and 15 completion gaps of at least
