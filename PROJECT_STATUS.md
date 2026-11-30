@@ -2,6 +2,13 @@
 
 ## Adigun City delivery playthrough
 
+On `9a3f978` plus the carry animation change, torso sway and breathing
+are damped by the carry pose weight so the hands stay aligned with
+root-attached cargo while walking. All 69 City tests and the 230-file
+build passed. Windows Chrome side-view probes passed turning and
+camera switching with the instrument case and timber crate. These
+checks used ordinary resolution and seeded contracts.
+
 On `a209361` plus the carry-pose change, shoulder rotation brings
 the hands against the sides of the timber crate in the inspected
 Windows Chrome front view. The cargo camera flow, all 69 City unit

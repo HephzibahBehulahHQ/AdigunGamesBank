@@ -500,13 +500,15 @@ export function makePedestrians(scene) {
         const breathRate = 1.42 + index * .045;
         if (!reducedMotion) breathPhase = (breathPhase + (elapsed ?? 0) * breathRate) % (Math.PI * 2);
         const breath = reducedMotion ? 0 : (1 - strideWeight) * (.5 - .5 * Math.cos(breathPhase));
-        torso.scale.z = 1 + breath * .028;
+        // The carried case is attached to the root, so keep the grip steady against it.
+        const freeTorso = 1 - carryWeight;
+        torso.scale.z = 1 + breath * .028 * freeTorso;
         const phase = person.distance * 5.4;
         const swing = Math.sin(phase) * .29 * strideWeight;
         const swingSpeed = Math.cos(phase);
-        torso.rotation.x = .035 * strideWeight;
-        torso.rotation.y = -swing * .25 * (1 - carryWeight);
-        torso.rotation.z = swing * .1;
+        torso.rotation.x = .035 * strideWeight * freeTorso;
+        torso.rotation.y = -swing * .25 * freeTorso;
+        torso.rotation.z = swing * .1 * freeTorso;
         headDetail.rotation.x = -torso.rotation.x * .7;
         headDetail.rotation.z = -torso.rotation.z * .7;
         const minimumGround = person.axis === 'x' ? .025 : 0;
