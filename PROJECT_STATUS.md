@@ -1036,6 +1036,17 @@ original lighting. Sustained native 16K remains open.
 
 ## Adigun City native 16K local light profiling
 
+On e458c78, a native 16K Vulkan shuttle trace recorded every fence
+poll. Completion gaps of 667.2, 767.5 and 934.4 ms each contained
+an interval of 634.1–916.2 ms without a poll. Individual poll calls
+took at most 0.1 ms, and no visibility change or overlapping long
+task was reported. This establishes a gap in polling and does not
+tell when the GPU finished. An independent animation-frame and
+timer heartbeat probe on the same four-leg route did not reproduce
+any gap of 200 ms or more, so the cause remains open. Both runs
+completed without GL errors or context loss.
+
+
 On 0a44aa9, a native 16K shuttle trace correlated GPU fence polling,
 render submission, Three program counts and browser long tasks.
 Chrome on Arc 140T/Vulkan recorded 4,156.9 and 2,604.7 ms gaps on
