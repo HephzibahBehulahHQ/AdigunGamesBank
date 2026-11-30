@@ -1036,6 +1036,16 @@ original lighting. Sustained native 16K remains open.
 
 ## Adigun City native 16K local light profiling
 
+Native 16K dusk now skips the point-light loop when the view contains
+no point-light ranges, keeping the same shader layout for both uniform
+states. Four alternating Vulkan depot runs on Intel Arc 140T measured
+47.3/54.4 and 47.3/67.6 ms GPU median/p95 on f018e06 versus 45.8/52.2
+and 45.9/50.1 ms in the prototype. Integrated depot and arcade captures
+matched pixel for pixel at 960 × 540. No GL errors or context loss.
+All 54 district tests and the static build passed. Sustained native
+16K performance remains open.
+
+
 On 236ac42, forced compact/full layout transitions after holding
 the native 16K Vulkan arcade camera fixed. One cold run took
 3,544.1 ms across the first transition. A prototype that pre-warmed

@@ -2037,6 +2037,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   const lightRange = new THREE.Sphere();
   const localLights = [...streetlights.map(({ light }) => light), ...cars.map(({ headlight }) => headlight),
     shuttle.headlight, workshopLight].filter(light => light !== warehouseEntranceLight);
+  const hasVisiblePointLights = { value: true };
   let duskPreparationDeadline;
   let warehouseLayoutWarmed = false;
   const preparingLighting = () => dusk && performance.now() < (duskPreparationDeadline ?? 0);
@@ -2272,6 +2273,8 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     }
     if (dusk && native16K) {
       // Keep shared light slots stable. The isolated warehouse lamp has two layouts.
+      hasVisiblePointLights.value = warehouseEntranceLight.visible ||
+        localLights.some(light => light.isPointLight && light.visible);
       const muted = [];
       for (const light of localLights) {
         if (light.visible) continue;
@@ -2308,6 +2311,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
         }
       }
     } else {
+      hasVisiblePointLights.value = true;
       stage.render();
     }
     if (native16K) {
@@ -2351,8 +2355,16 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
         if ( dot( geometryNormal, directLight.direction ) > 0.0 ) {${directPass}
         }`
     );
+    localLightFragment = localLightFragment.replace(
+      /(#if \( NUM_POINT_LIGHTS > 0 \) && defined\( RE_Direct \))([\s\S]*?#pragma unroll_loop_end)/,
+      (_, start, loop) => `${start}
+        if ( districtHasPointLights ) {${loop}
+        }`
+    );
     function compileLocalLights(shader) {
-      shader.fragmentShader = shader.fragmentShader.replace('#include <lights_fragment_begin>', localLightFragment);
+      shader.uniforms.districtHasPointLights = hasVisiblePointLights;
+      shader.fragmentShader = 'uniform bool districtHasPointLights;\n' +
+        shader.fragmentShader.replace('#include <lights_fragment_begin>', localLightFragment);
     }
     scene.traverse(({ material }) => {
       for (const surface of Array.isArray(material) ? material : [material]) {
