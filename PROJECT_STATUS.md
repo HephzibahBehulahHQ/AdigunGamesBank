@@ -2,6 +2,15 @@
 
 ## Adigun City 16K driving GPU profile
 
+On `3119167`, `node test-results/adigun-city-west-drive-fence-timing.mjs`
+completed a 36.4 s dusk route at native 16K on Chrome/Arc 140T/Vulkan.
+CPU submission median/p95 was 3.6/6.5 ms. Each fence poll took at
+most 0.2 ms. The fence was first observed ready 108.7 ms median and
+152.5 ms p95 after submission. Of 1,493 polls, 1,189 returned timeout.
+The longest submission gap was 3,292.5 ms. The collected GPU timings
+and observed fence delay leave driver queuing and browser scheduling
+unresolved. No GL errors or context loss. No gameplay code changed.
+
 On `abfa5aa`, `node test-results/adigun-city-west-drive-shadow-cost.mjs`
 compared a loopback-only shadow-disabled run against the shipped
 development settings, one native 16K dusk drive per condition on
