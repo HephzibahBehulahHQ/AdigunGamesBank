@@ -1181,8 +1181,27 @@ function addWestCorridor(scene, field) {
   seams.receiveShadow = true;
   scene.add(seams);
   const verge = WEST_CORRIDOR_VERGE;
-  const edge = new THREE.Mesh(fieldPatch(verge.x0, verge.x1, verge.z0, verge.z1, .004),
-    material('#667254', { roughness: 1, map: field }));
+  const vergeGeometry = fieldPatch(verge.x0, verge.x1, verge.z0, verge.z1, .004, 2, 48);
+  const { position: vergePositions, uv: vergeUvs } = vergeGeometry.attributes;
+  const grassTint = new THREE.Color('#667254');
+  const gravelTint = new THREE.Color('#8c826a');
+  const vergeTint = new THREE.Color();
+  const vergeColors = [];
+  for (let index = 0; index < vergePositions.count; index++) {
+    const column = index % 3;
+    const northing = vergePositions.getZ(index);
+    if (column === 1) {
+      const shoulderX = verge.x1 - .62 - Math.sin(northing * .71) * .19;
+      vergePositions.setX(index, shoulderX);
+      vergeUvs.setX(index, shoulderX / 4);
+    }
+    const gravel = column === 2 ? .7 + Math.sin(northing * 1.9) * .14 : 0;
+    vergeTint.copy(grassTint).lerp(gravelTint, gravel);
+    vergeColors.push(vergeTint.r, vergeTint.g, vergeTint.b);
+  }
+  vergeGeometry.setAttribute('color', new THREE.Float32BufferAttribute(vergeColors, 3));
+  const edge = new THREE.Mesh(vergeGeometry,
+    material('#ffffff', { roughness: 1, map: field, vertexColors: true }));
   edge.receiveShadow = true;
   scene.add(edge);
   addGrass(scene, { x0: walk.x0 - 2.2, x1: walk.x0 - .12, z0: walk.z0 + .6, z1: walk.z1 }, .004);

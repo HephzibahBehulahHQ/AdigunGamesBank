@@ -2,6 +2,13 @@
 
 ## Adigun City delivery playthrough
 
+The West Depot verge uses a variable-width gravel-to-grass transition
+along the path, reusing the field texture and the existing verge mesh.
+Scene syntax and the 230-file build passed on `94eafde` plus this change.
+The inspected daylight roof probe showed the shoulder beside the path
+at a native 15,360 × 8,640 buffer with no WebGL or page errors. Sustained
+16K pacing and the broader production art gate remain open.
+
 The West Depot shuttle shelter canopy gained a folded fascia and
 standing seams on `3678b5e` plus the scene change. Scene syntax and
 the 230-file build passed. The north shelter Chrome D3D11 dusk probe
