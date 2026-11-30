@@ -2,6 +2,13 @@
 
 ## Adigun City delivery playthrough
 
+On `1302a84` plus the compact driving layout, the West Depot trial
+HUD occupied 14.5%, 14.3%, 14.8% and 5.3% at 320 × 568, 568 × 320,
+568 × 240 and 960 × 540 respectively, with no overlapping controls.
+The two landscape measurements were previously 15.2% and 15.7%.
+Static build, viewport lock and emulated touch rotation passed in
+Windows Chrome. Physical devices and other driving states remain open.
+
 On `cd89f6f` plus the short-landscape HUD change, the seeded delivery
 overlay occupied 14.4% of a 568 × 240 viewport, down from 19.1%, with
 no overlapping controls. The 320 × 568, 568 × 320 and 960 × 540 sizes
