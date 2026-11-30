@@ -2,6 +2,12 @@
 
 ## Adigun City delivery playthrough
 
+On `9a6f363`, the local `adigun-city-fresh-contract-unlock.mjs`
+Chrome probe started with empty storage, completed Workshop Delivery
+on foot, started Clinic Relay at its designated spawn and picked up
+its cargo. Reload preserved the unlock and active Clinic objective.
+No page errors. This covered the first unlock at ordinary resolution.
+
 On `8f753d3`, the local `adigun-city-workshop-current-reload.mjs`
 Chrome probe completed Workshop Service Dispatch in 21.3 s at
 ordinary resolution. It checked pickup, shuttle reload, the service
