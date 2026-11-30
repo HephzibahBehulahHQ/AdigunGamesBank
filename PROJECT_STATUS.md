@@ -1,5 +1,15 @@
 # Adigun Game Bank — current project status
 
+## Adigun City inspection HUD
+
+The live region names the location when an inspection starts. The
+HUD points to that checkpoint during the timer and resumes street
+routing afterward. On `195de10` plus the change, the Chrome probe
+`node test-results/adigun-city-inspection-status.mjs` verified the
+clinic announcement, reload and completion. All 58 district tests
+and the static build passed. Physical screen-reader output was
+not tested.
+
 ## Adigun City dusk depth pass
 
 Single-material meshes now use the depth eligibility predicate

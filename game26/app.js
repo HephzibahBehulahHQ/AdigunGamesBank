@@ -253,7 +253,7 @@ function renderHud() {
     showText('objective', 'Free roam');
     return;
   }
-  const { to: cue, remaining } = streetCue(target);
+  const { to: cue, remaining } = run.inspection ? { to: target, remaining: 0 } : streetCue(target);
   scene?.setWalkingCue(!run.riding && !run.inspection && cue !== target ? cue : undefined);
   const bearing = yaw - Math.atan2(cue.x - run.x, cue.z - run.z);
   byId('bearing').style.transform = `rotate(${bearing}rad)`;
@@ -608,7 +608,7 @@ function interact() {
   }
   if (!action || !interactInDistrict(run)) return;
   if (!run.inspection) playDeliveryCue(action);
-  if (run.inspection) showText('delivery-announcement', 'Inspection started. Stay near the checkpoint.');
+  if (run.inspection) showText('delivery-announcement', `${districtTarget(run).name} inspection started. Stay near the checkpoint.`);
   else if (run.mission === 'deliver') {
     showText('delivery-announcement', `${action === 'Pick up' ? 'Cargo collected.' : 'Check-in complete.'} Next stop: ${districtTarget(run).name}.`);
   }
