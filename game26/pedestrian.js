@@ -125,6 +125,16 @@ export function makePedestrians(scene) {
     return geometry;
   };
   const jacket = cloth([[.174,.85],[.186,.91],[.163,1.04],[.18,1.25],[.218,1.38],[.171,1.44],[.073,1.47]], .71);
+  const shirt = jacket.clone();
+  const shirtVertices = shirt.getAttribute('position');
+  for (let vertex = 0; vertex < shirtVertices.count; vertex++) {
+    const y = shirtVertices.getY(vertex);
+    if (y < 1.43 || shirtVertices.getZ(vertex) <= 0) continue;
+    const opening = Math.max(0, 1 - Math.abs(shirtVertices.getX(vertex)) / .11);
+    shirtVertices.setY(vertex, y - .075 * opening * ((y - 1.43) / .04));
+  }
+  shirt.computeVertexNormals();
+  const neck = new THREE.CylinderGeometry(.053, .065, .12, 16);
   const trouserSeat = cloth([[.143,.735],[.181,.764],[.193,.799],[.179,.841],[.156,.87]], .74);
   const thigh = cloth([[.067,-.42],[.073,-.34],[.098,-.122],[.095,.054]], 1.04);
   const shin = cloth([[.055,-.352],[.06,-.291],[.064,-.108],[.071,.039]], 1.04);
@@ -169,20 +179,21 @@ export function makePedestrians(scene) {
     torso.add(upperBody);
     root.add(torso);
     add(root, trouserSeat, denim, [0, 0, 0]);
-    add(upperBody, jacket, fabric, [0, 0, 0]);
+    add(upperBody, buttonDown ? shirt : jacket, fabric, [0, 0, 0]);
     if (buttonDown) {
+      add(upperBody, neck, skinTone, [0, 1.457, -.008]);
       const shirtTrim = material('#694b40', { roughness: .94 });
       const buttonSurface = material('#cab49d', { roughness: .72 });
       const buttonGeometry = new THREE.CylinderGeometry(.006, .006, .003, 10).rotateX(Math.PI / 2);
       const collarGeometry = new THREE.BufferGeometry();
       collarGeometry.setAttribute('position', new THREE.Float32BufferAttribute([
-        -.076, 1.464, .054, -.093, 1.42, .155, -.147, 1.434, .118,
-        .076, 1.464, .054, .147, 1.434, .118, .093, 1.42, .155
+        -.061, 1.456, .045, -.043, 1.405, .124, -.13, 1.431, .107,
+        .061, 1.456, .045, .13, 1.431, .107, .043, 1.405, .124
       ], 3));
       collarGeometry.computeVertexNormals();
       shirtTrim.side = THREE.DoubleSide;
       add(upperBody, collarGeometry, shirtTrim, [0, 0, 0]);
-      for (const [y, z] of [[1.02, .124], [1.10, .129], [1.18, .134], [1.26, .14], [1.34, .157], [1.42, .14]]) {
+      for (const [y, z] of [[1.02, .124], [1.10, .129], [1.18, .134], [1.26, .14], [1.34, .157]]) {
         add(upperBody, buttonGeometry, buttonSurface, [0, y, z]);
       }
     }

@@ -9,6 +9,11 @@ an inspected close-up in the arcade with a diagnostic camera.
 All 55 district tests and the static build passed. Native 16K
 performance and natural street-distance readability were not tested.
 
+On `c7453b3` plus the revised neckline, the same probe showed
+the collar below the chin and a visible neck. All 55 tests and the
+230-file static build passed. This was a diagnostic close-up at
+ordinary render resolution.
+
 ## Adigun City West Warehouse drainage
 
 The warehouse facade now has a roof gutter, downspouts, mounting
