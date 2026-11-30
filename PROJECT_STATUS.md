@@ -117,6 +117,11 @@ were not measured.
 
 ## Adigun City delivery stamina
 
+On `91b7cb1`, `node test-results/adigun-city-viewport-runner.mjs`
+passed all ten Windows Chrome City browser cases in 3.2 min, including
+both previously timed-out cases and the Arcade pickup. Linux run
+46529716875 for `91b7cb1` was pending at the last check.
+
 The full Windows Chrome suite on `d0a6ead` passed eight cases; stamina
 clock advancement and graphics recovery controller polling timed out.
 The stamina test now advances controlled frames explicitly, and the
