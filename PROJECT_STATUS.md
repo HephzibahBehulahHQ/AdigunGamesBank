@@ -7,7 +7,11 @@ identifies a building or other obstacle, a pedestrian, or traffic when
 it stops the shuttle. The warning clears when the shuttle backs away.
 All 67 district tests passed, including the building stop and reverse
 regression. `node --check game26/app.js` and `node scripts/build.mjs`
-passed. Browser HUD interaction and native 16K pacing are NOT TESTED.
+passed. On `3dd743b`, `node test-results/adigun-city-obstruction-hud.mjs`
+verified the Obstacle pill, live announcement and reverse speed in
+Chrome 158.0.8127.37 on Windows at 960 × 540 with no page errors.
+This used a saved West Depot trial pose. Pedestrian and traffic HUD
+interaction and sustained native 16K pacing are NOT TESTED.
 
 ## Adigun City rooflines
 
