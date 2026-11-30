@@ -15,6 +15,17 @@ test('pedestrian meshes have renderable materials and finite positions', () => {
   });
 });
 
+test('calibration relay checkpoints carry completed workshop service to the clinic', () => {
+  const run = createDistrictRun(15);
+  assert.equal(run.route.title, 'Clinic calibration relay');
+  const checkpoint = { x: WORKSHOP.x, z: WORKSHOP.z, yaw: 0, seconds: 16, stop: 2 };
+  assert.equal(restoreDistrictContract(run, checkpoint), false);
+  assert.equal(restoreDistrictContract(run, { ...checkpoint, servicePanel: { step: 2, mask: 5, tripped: false } }), true);
+  assert.equal(districtTarget(run), CLINIC);
+  assert.equal(run.servicePanel.step, 2);
+  assert.ok(districtShuttleRoutes(run).some(route => route.at(-1) === CLINIC));
+});
+
 test('street traffic and pedestrians advance while the shuttle owns player movement', () => {
   const run = createDistrictRun(5);
   exploreDistrict(run);

@@ -207,7 +207,11 @@ export const CONTRACTS = Object.freeze([
   { title: 'Clinic instrument transfer', start: { x: DEPOT.x, z: DEPOT.z }, stops: [DEPOT, SOUTH_PLAZA, CLINIC], time: 42,
     fragile: true, cargo: 'instrument-case', inspectionSeconds: 1.5, shuttleLegs: Object.freeze([1, 2]),
     medalTimes: Object.freeze({ gold: 34, silver: 38 }),
-    instructions: 'Collect the fragile instrument case at West Depot. Take the western shuttle to South Plaza and stay at the checkpoint for the case inspection. Transfer to the clinic shuttle and hand over the instruments. The delivery clock runs during both rides and the inspection.' }
+    instructions: 'Collect the fragile instrument case at West Depot. Take the western shuttle to South Plaza and stay at the checkpoint for the case inspection. Transfer to the clinic shuttle and hand over the instruments. The delivery clock runs during both rides and the inspection.' },
+  { title: 'Clinic calibration relay', start: { x: STATION.x, z: STATION.z }, stops: [STATION, WORKSHOP, CLINIC], time: 46,
+    fragile: true, cargo: 'instrument-case', workshopService: true, shuttleLegs: Object.freeze([1, 2]),
+    medalTimes: Object.freeze({ gold: 34, silver: 40 }),
+    instructions: 'Collect the instrument case at North Station and ride to East Workshop. Complete both service checks in the covered bay, then check in at the workshop entrance to board the clinic shuttle. Hand over the calibrated instruments at the clinic.' }
 ].map(route => Object.freeze({ ...route, start: Object.freeze(route.start), stops: Object.freeze(route.stops) })));
 
 export function createDistrictRun(contract = 0) {
@@ -449,6 +453,10 @@ export function restoreDistrictContract(run, checkpoint) {
       checkpoint.seconds < 0 || checkpoint.seconds >= run.route.time ||
       (checkpoint.stop === 0 && checkpoint.seconds !== 0)) return false;
   const inspectionStop = run.route.stops[1];
+  const serviceStop = run.route.workshopService ? run.route.stops.indexOf(WORKSHOP) : -1;
+  const servicePanel = serviceStop >= 0 && checkpoint.stop >= serviceStop
+    ? restoreWorkshopPanel(checkpoint.servicePanel) : undefined;
+  if (servicePanel && checkpoint.stop > serviceStop && servicePanel.step !== 2) return false;
   const inspection = checkpoint.stop === 1 && run.route.inspectionSeconds &&
     Number.isFinite(checkpoint.inspection) && checkpoint.inspection > 0 &&
     checkpoint.inspection <= run.route.inspectionSeconds &&
@@ -458,8 +466,7 @@ export function restoreDistrictContract(run, checkpoint) {
     x: checkpoint.x, z: checkpoint.z, stop: checkpoint.stop, seconds: checkpoint.seconds,
     mission: checkpoint.stop === 0 ? 'collect' : 'deliver',
     inspection,
-    servicePanel: run.route.workshopService && checkpoint.stop === run.route.stops.length - 1
-      ? restoreWorkshopPanel(checkpoint.servicePanel) : undefined,
+    servicePanel,
     cargoStress: Number.isFinite(checkpoint.cargoStress) && checkpoint.cargoStress >= 0 &&
       checkpoint.cargoStress < run.route.cargoSprintLimit ? checkpoint.cargoStress : 0,
     stamina: Number.isFinite(checkpoint.stamina) ? Math.max(0, Math.min(SPRINT_RESERVE, checkpoint.stamina)) : SPRINT_RESERVE

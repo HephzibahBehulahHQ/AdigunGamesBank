@@ -2,6 +2,15 @@
 
 ## Adigun City pedestrian transitions
 
+Adigun City now has 16 authored contracts. Clinic Calibration Relay
+links North Station, a required two-stage workshop service, and a clinic
+handover using two shuttle connections. Checkpoints beyond the workshop
+require completed service. Chrome with the contract unlocked for testing
+completed the native 16K dusk route in 31.4 s on Intel Arc 140T through
+overload, reset, both service stages and handover. All 49 district tests
+and the static build passed. Natural unlock was not tested in this run.
+
+
 District map label placement now uses measured glyph bounds at the
 canvas edges. Chrome verified all landmark labels fit and inspected
 South Plaza and South Overlook as separate, readable labels at
