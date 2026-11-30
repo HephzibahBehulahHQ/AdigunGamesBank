@@ -567,6 +567,15 @@ original lighting. Sustained native 16K remains open.
 
 ## Adigun City native 16K local light profiling
 
+An isolated native dusk clinic run on 054e144 measured the arrival
+handler at 0.8 ms for South Plaza and 0.5 ms for Clinic, including about
+0.1 ms for HUD refresh in each. Chrome on Intel Arc 140T / ANGLE D3D11
+earned Gold in 30.6 s at 15,360 × 8,640, with 345 GPU completions.
+No 500 ms gaps, GL errors or context loss. The previous South Plaza
+stall did not reproduce, so this run does not establish its cause.
+Local probe: test-results/adigun-city-native16k-arrival-tasks.mjs.
+
+
 At abaa86d, Chrome on Intel Arc 140T / ANGLE D3D11 completed the
 native dusk clinic contract in 35.3 s for Silver at 15,360 × 8,640.
 The probe saw 339 GPU completions and no GL errors or context loss.
