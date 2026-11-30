@@ -31,6 +31,14 @@ finish in Chrome/Vulkan at native 16K. All 55 district tests and
 the static build passed. The finish color was checked through scene
 instrumentation, with no separate visual inspection of that frame.
 
+On `89b9bff`, `node test-results/adigun-city-west-drive-finish-visual.mjs`
+captured the amber ring on the road from overhead at dusk, seven
+meters from West Depot. The inspected frame showed the ring arc
+against the asphalt. The lower arc extended below the viewport
+at that approach distance. Chrome/Vulkan finished in 33.4 s at
+native 16K. This verifies the rendered cue, with sustained pacing
+and physical 16K presentation still open.
+
 ## Adigun City pause input
 
 Held-key repeats no longer reactivate movement after pause clears
