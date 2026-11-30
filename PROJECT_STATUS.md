@@ -2,6 +2,11 @@
 
 ## Adigun City North Station commuter
 
+On `c61b944` plus station entrance detailing, the station uses the
+shared glazed doors with push bars and framed windows. Inspected the
+approach in Chrome. All 68 district tests and the static build passed.
+Native 16K pacing for this entrance update is NOT TESTED.
+
 On `bcc3c7b` plus the wardrobe change, the North Station commuter
 wears a canvas shoulder bag with a webbing strap, flap and clasp.
 Inspected the Chrome close capture during the crossing. All 68 district

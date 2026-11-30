@@ -1424,7 +1424,7 @@ const clinicInspectionShelf = {
   z: (CLINIC_INSPECTION_SHELF.z0 + CLINIC_INSPECTION_SHELF.z1) / 2
 };
 
-function buildNorthStation(scene, block, masonry, streetlights) {
+function buildNorthStation(scene, block, masonry, glazing, streetlights) {
   const width = block.x1 - block.x0, depth = block.z1 - block.z0;
   const x = (block.x0 + block.x1) / 2, z = (block.z0 + block.z1) / 2;
   const walls = box(scene, [width, 4.15, depth], [x, 2.075, z], '#af9e8b', { map: masonry, roughness: .95 });
@@ -1484,7 +1484,8 @@ function buildNorthStation(scene, block, masonry, streetlights) {
   for (const offset of [-.31, .31]) {
     box(scene, [.071, .26, .26], [shelf.x + offset, shelf.y - .17, shelf.z - .09], '#4e585b', { metalness: .48 });
   }
-  return storefront(scene, { name: 'NORTH STATION', x, z: block.z1 + .022, rotation: 0, color: '#9bc5c8', scale: 1.05 });
+  return storefront(scene, { name: 'NORTH STATION', x, z: block.z1 + .022, rotation: 0,
+    color: '#9bc5c8', scale: 1.05, glazing, framedDoors: true, pushBars: true });
 }
 
 function warehouseApronTexture() {
@@ -2090,7 +2091,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   let stationSign, warehouseSign, warehouseEntranceLight;
   DISTRICT.blocks.forEach((block, index) => {
     if (block.station) {
-      stationSign = buildNorthStation(scene, block, masonry, facilityLights);
+      stationSign = buildNorthStation(scene, block, masonry, windowMap, facilityLights);
       return;
     }
     if (block.warehouse) {
