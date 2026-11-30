@@ -12,6 +12,13 @@ Depot and completed the delivery in 37.2 s. Retry restored the saved
 eastbound heading after the next checkpoint write. No page errors.
 Native 16K performance was not measured for this change.
 
+On 5d64430, all three Adigun City Playwright checks passed in Chrome
+with SwiftShader in 29.2 s and exit code 0. The viewport, Arcade
+Dispatch keyboard restart and workshop touch checks used the static
+build through a standalone Node preview (the host Python launcher
+could not start). Local command: node test-results/adigun-run-browser-suite.mjs.
+This covers the district browser suite. The full release gate remains open.
+
 
 ## Adigun City pedestrian transitions
 
