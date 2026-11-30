@@ -117,6 +117,13 @@ were not measured.
 
 ## Adigun City delivery stamina
 
+On `98e3cd3` plus the browser regression, the City suite checks that
+the stamina HUD holds steady against a pallet while the contract clock
+ticks, then drains when moving away and recovers after release. The
+focused Windows Chrome run passed in 17.3 s using fixed frame timestamps
+for input. Initial wall-clock and exact-depletion checks were sensitive
+to software-rendering speed. Linux verification is open.
+
 On `d1bc183` plus the stamina fix, a blocked sprint during an endurance
 contract spends stamina only for distance actually traveled. The
 regression holds sprint into a warehouse pallet, then moves away and

@@ -142,6 +142,50 @@ test('graphics recovery clears sprint and ignores held controller input', async 
     .not.toContain('South Plaza');
 });
 
+test('a blocked endurance sprint preserves the stamina shown on the HUD', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('adigun-city-contract', '8');
+    localStorage.setItem('adigun-city-active-run', JSON.stringify({
+      contract: 8, stop: 1, seconds: 10, stamina: 1, x: -50.5, z: -58.27, yaw: 0
+    }));
+  });
+  await page.goto('/game26/');
+  const canvas = page.locator('#district');
+  await expect(canvas).toHaveAttribute('data-renderer', 'WebGL2');
+  await canvas.focus();
+  await page.bringToFront();
+  await page.evaluate(() => new Promise(resolve => {
+    const requestFrame = window.requestAnimationFrame.bind(window);
+    requestFrame(start => {
+      let frameTime = start;
+      window.requestAnimationFrame = callback => requestFrame(() => callback(frameTime += 80));
+      resolve();
+    });
+  }));
+  const meter = page.locator('#stamina');
+  await expect(meter).toBeVisible();
+  const stamina = async () => Number.parseInt((await meter.textContent()).slice(1), 10);
+  await page.keyboard.down('Shift');
+  try {
+    await page.keyboard.down('s');
+    const startingStamina = await stamina();
+    const clock = page.locator('#clock');
+    const startingTime = await clock.textContent();
+    await expect(clock).not.toHaveText(startingTime);
+    expect(await stamina()).toBe(startingStamina);
+    await page.keyboard.up('s');
+
+    await page.keyboard.down('w');
+    await expect.poll(stamina).toBeLessThan(startingStamina);
+  } finally {
+    await page.keyboard.up('s');
+    await page.keyboard.up('w');
+    await page.keyboard.up('Shift');
+  }
+  const depleted = await stamina();
+  await expect.poll(stamina).toBeGreaterThan(depleted);
+});
+
 test('Arcade Dispatch restarts facing the keyboard route to pickup', async ({ page }) => {
   await page.setViewportSize({ width: 640, height: 360 });
   await page.addInitScript(() => localStorage.setItem('adigun-city-contract', '3'));
