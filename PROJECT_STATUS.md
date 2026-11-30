@@ -2,6 +2,11 @@
 
 ## Adigun City Linux failure evidence
 
+On `5f7f621`, `node test-results/adigun-city-viewport-runner.mjs`
+passed all ten Windows Chrome cases in 2.6 min, including Arcade
+pickup with the shared frame helper. Linux exact-candidate checks
+remain open.
+
 The completed log for Linux 46535002771 (`1025b40`) names the old
 stamina clock timeout and Arcade pickup as its two City failures.
 Arcade now uses the same callback-ready frame helper as stamina, so
