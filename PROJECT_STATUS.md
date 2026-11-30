@@ -18,6 +18,13 @@ text sample was 12.2:1 under the same backing assumption. The
 static build passed. Canvas focus and the remaining icon-label
 review were outside this check.
 
+On `aea4473` plus the canvas focus change, the local Chrome
+`adigun-city-canvas-focus.mjs` probe confirmed that Tab shows a
+gold-and-dark viewport edge, pointer hit testing still reaches
+the canvas at that edge, and the ring clears on the next Tab.
+The 230-file static build passed. Physical screen-reader and
+forced-colors checks remain open.
+
 ## Adigun City inspection HUD
 
 The live region names the location when an inspection starts. The
