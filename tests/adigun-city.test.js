@@ -131,6 +131,21 @@ test('street traffic and pedestrians advance while the shuttle owns player movem
   assert.equal(run.seconds, 0);
 });
 
+test('a pedestrian waits at the parked shuttle and resumes when it moves', () => {
+  const run = createDistrictRun();
+  exploreDistrict(run);
+  const [person] = run.pedestrians;
+  run.parkedShuttle = { x: -5, z: person.z, yaw: Math.PI / 2 };
+  move(run, 0, 0, 12);
+  assert.equal(person.walking, false);
+  assert.ok(person.x <= run.parkedShuttle.x - CAR.halfLength - .3);
+
+  run.parkedShuttle = undefined;
+  move(run, 0, 0, 12);
+  assert.equal(person.walking, true);
+  assert.ok(person.x > -5);
+});
+
 test('manual driving stops at a building and backs away', () => {
   const run = createDistrictRun();
   exploreDistrict(run);

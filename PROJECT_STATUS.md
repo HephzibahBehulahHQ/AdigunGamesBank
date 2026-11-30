@@ -1,5 +1,14 @@
 # Adigun Game Bank — current project status
 
+## Adigun City parked shuttle clearance
+
+Pedestrians now wait outside the parked shuttle's rotated footprint
+and resume their walk when it clears. On `bce2797` plus the change,
+all 61 district tests and the 230-file static build passed. The local
+Chrome `adigun-city-parked-shuttle-pedestrian.mjs` probe restored a
+parked shuttle, observed a pedestrian waiting, and drove it away to
+verify walking resumed. Native 16K performance was not measured.
+
 ## Adigun City driving trial map
 
 The pause map now shows numbered remaining driving checkpoints,

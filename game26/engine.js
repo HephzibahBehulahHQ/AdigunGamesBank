@@ -498,13 +498,17 @@ export function restoreDistrictContract(run, checkpoint) {
   return true;
 }
 
+function parkedShuttleOccupies(parkedShuttle, x, z, radius) {
+  if (!parkedShuttle) return false;
+  const dx = x - parkedShuttle.x, dz = z - parkedShuttle.z;
+  const axisX = Math.sin(parkedShuttle.yaw), axisZ = Math.cos(parkedShuttle.yaw);
+  return Math.abs(dx * axisX + dz * axisZ) < CAR.halfLength + radius &&
+    Math.abs(dx * axisZ - dz * axisX) < CAR.halfWidth + radius;
+}
+
 function openAt(x, z, { traffic, pedestrians, parkedShuttle }) {
-  const dx = x - parkedShuttle?.x, dz = z - parkedShuttle?.z;
-  const axisX = Math.sin(parkedShuttle?.yaw), axisZ = Math.cos(parkedShuttle?.yaw);
-  const parkedInPath = parkedShuttle && Math.abs(dx * axisX + dz * axisZ) < CAR.halfLength + RADIUS &&
-    Math.abs(dx * axisZ - dz * axisX) < CAR.halfWidth + RADIUS;
   return walkable(x, z)
-    && !parkedInPath
+    && !parkedShuttleOccupies(parkedShuttle, x, z, RADIUS)
     && !traffic.some(car => Math.abs(car.x - x) < CAR.halfLength + RADIUS && Math.abs(car.z - z) < CAR.halfWidth + RADIUS)
     && !pedestrians.some(person => Math.hypot(person.x - x, person.z - z) < RADIUS + WALKER_RADIUS);
 }
@@ -603,7 +607,8 @@ function stepPedestrians(run, seconds) {
     const vehicleInPath = axis === 'z' && run.traffic.some(car =>
       Math.abs(car.x - x) < CAR.halfLength + WALKER_RADIUS && Math.abs(car.z - z) < CAR.halfWidth + WALKER_RADIUS);
     const playerClearance = (run.driving ? CAR.halfLength : RADIUS) + WALKER_RADIUS;
-    person.walking = !vehicleInPath && Math.hypot(x - run.x, z - run.z) >= playerClearance;
+    person.walking = !vehicleInPath && !parkedShuttleOccupies(run.parkedShuttle, x, z, WALKER_RADIUS) &&
+      Math.hypot(x - run.x, z - run.z) >= playerClearance;
     if (!person.walking) continue;
     const position = Math.max(person.min, Math.min(person.max, next));
     person.distance += Math.abs(position - person[axis]);
