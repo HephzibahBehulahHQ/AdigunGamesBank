@@ -6,7 +6,13 @@ On `b8f875b` plus the camera clearance change, stationary follow and
 chase views reuse the static collision sweep result until position,
 heading or range changes. Scene syntax, the static build, and the
 Windows Chrome walking-camera and shuttle-chase probes passed. Native
-16K pacing gains were not measured by these checks.
+16K pacing gains were not measured by these checks. On `32ddf64`,
+`node test-results/adigun-city-native16k-chase-clinic.mjs` completed
+the Clinic driving trial in 16.1 s at 15,360 × 8,640 in Windows
+Chrome D3D11. The inspected chase capture showed the shuttle and
+the road ahead clearly. Camera switching, separate Clinic best time,
+and WebGL health checks passed with no page errors. This check did
+not measure sustained 16K pacing.
 
 On `856ceef` plus the driving HUD update, repeated frames skip matching
 visibility and exit-button disabled writes. App syntax and the static
