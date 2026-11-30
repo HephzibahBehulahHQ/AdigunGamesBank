@@ -1036,6 +1036,16 @@ original lighting. Sustained native 16K remains open.
 
 ## Adigun City native 16K local light profiling
 
+On 0f937dd, tested removing the unbounded-range fallback from
+the local light rejection check. Four alternating native 16K
+dusk arcade runs on Chrome / Intel Arc 140T measured current
+GPU median/p95 at 94.9/108.6 and 86.2/98.2 ms, versus
+97.8/122.5 and 85.3/98.8 ms with the finite-only check.
+The current shader's run-to-run spread exceeded the change in
+the second pair. Retained the existing shader. No disjoint events,
+GL errors or context loss. No game code changed in this checkpoint.
+
+
 The native 16K shader now rejects out-of-range point and spot lights
 before checking surface orientation. Four alternating eight-second
 dusk arcade runs on Intel Arc 140T measured full-frame GPU median/p95
