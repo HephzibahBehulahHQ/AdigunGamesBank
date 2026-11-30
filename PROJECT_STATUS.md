@@ -9,9 +9,15 @@ handoff and a West Depot delivery. All three legs have an authored
 shuttle connection. Chrome 158.0.8127.37 on Intel Arc 140T / ANGLE D3D11
 completed the dusk contract in 44.0 s (Gold) at 15,360 × 8,640, with no
 page errors, WebGL errors or context loss. The browser probe seeded the
-contract unlock. Ordinary unlock from Clinic Calibration Relay and
-the sprint-wear failure path for this specific contract were not tested
-in that probe. All 52 district tests and the 230-file build passed
+contract unlock.
+
+A follow-up on 80497a2 plus the cargo-label fix seeded only Clinic
+Calibration Relay, completed it in 31.5 s and selected the newly
+unlocked Spares Transfer from the results screen. At native 16K
+dusk, sprinting produced the warning for the spares, then failed
+with Spares damaged. Restart and pickup restored 100% integrity
+and the clinic objective. No uncaught page errors.
+ All 52 district tests and the 230-file build passed
 against ef66eea plus this change. The game remains in development.
 
 ## Adigun City storefront signage

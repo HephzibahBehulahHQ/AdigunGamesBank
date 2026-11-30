@@ -195,7 +195,7 @@ export const CONTRACTS = Object.freeze([
   { title: 'Community supply transfer', start: { x: 5, z: 54 }, stops: [SOUTH_PLAZA, PARK, CLINIC, STATION], time: 43,
     shuttleLegs: Object.freeze([3]), medalTimes: Object.freeze({ gold: 34, silver: 39 }),
     instructions: 'Collect the sealed supply kit at South Plaza. Approach the park from the south, check in at the park and clinic, then deliver to North Station. The clinic shuttle can carry your kit on the last leg.' },
-  { title: 'Porcelain courier', start: { x: 5, z: 54 }, stops: [SOUTH_PLAZA, ARCADE, DEPOT], time: 44, cargoSprintLimit: 6,
+  { title: 'Porcelain courier', start: { x: 5, z: 54 }, stops: [SOUTH_PLAZA, ARCADE, DEPOT], time: 44, cargoSprintLimit: 6, packingCargo: 'porcelain',
     medalTimes: Object.freeze({ gold: 37, silver: 40 }),
     instructions: 'Collect the porcelain at South Plaza. Take the passage to the arcade, then go around the depot block to deliver. Sprinting permanently wears the packing. Walk to preserve it and finish before the timer runs out.' },
   { title: 'Workshop service dispatch', start: { x: -44, z: -53 }, stops: [WAREHOUSE, WORKSHOP], time: 38,
@@ -214,7 +214,7 @@ export const CONTRACTS = Object.freeze([
     instructions: 'Collect the instrument case at North Station and ride to East Workshop. Complete both service checks in the covered bay, then check in at the workshop entrance to board the clinic shuttle. Hand over the calibrated instruments at the clinic.' },
   { title: 'District spares transfer', start: { x: WAREHOUSE.x, z: WAREHOUSE.z },
     stops: [WAREHOUSE, CLINIC, SOUTH_PLAZA, DEPOT], time: 62,
-    cargoSprintLimit: 4, inspectionSeconds: 2, shuttleLegs: Object.freeze([1, 2, 3]),
+    cargoSprintLimit: 4, packingCargo: 'spares', inspectionSeconds: 2, shuttleLegs: Object.freeze([1, 2, 3]),
     medalTimes: Object.freeze({ gold: 50, silver: 56 }),
     instructions: 'Collect the packing-sensitive spares at West Warehouse. Ride to the clinic and stay with the crate while it is inspected. Transfer at South Plaza and take the west shuttle to the depot. Sprinting wears the packing, and the clock runs throughout the transfer.' }
 ].map(route => Object.freeze({ ...route, start: Object.freeze(route.start), stops: Object.freeze(route.stops) })));

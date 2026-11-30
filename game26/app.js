@@ -1273,7 +1273,7 @@ function frame(time) {
     }, elapsed);
     updateFootsteps(Math.hypot(run.x - previousX, run.z - previousZ), elapsed);
     if (!packingWasLow && packingWarning()) {
-      showText('delivery-announcement', 'Packing integrity is low. Walk to protect the porcelain.');
+      showText('delivery-announcement', `Packing integrity is low. Walk to protect the ${run.route.packingCargo}.`);
       playDeliveryCue('Packing low');
       saveProgress();
     }
@@ -1291,7 +1291,10 @@ function frame(time) {
       if (scene.draw(run, yaw, pitch)) lastTrafficDraw = time;
     }
     if (run.mission === 'expired') conclude('Delivery time expired');
-    if (run.mission === 'cargo-damaged') conclude('Porcelain damaged');
+    if (run.mission === 'cargo-damaged') {
+      const cargo = run.route.packingCargo;
+      conclude(`${cargo[0].toUpperCase()}${cargo.slice(1)} damaged`);
+    }
     if (time >= nextSave) {
       saveProgress();
       nextSave = time + 2000;
