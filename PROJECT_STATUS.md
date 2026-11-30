@@ -23,6 +23,14 @@ local probe samples position at the start of the game frame. Its older
 renderer hook stopped exposing position and was replaced before the run.
 Native 16K pacing was not tested.
 
+On `70571ac`, `node test-results/adigun-city-endurance-native.mjs`
+completed Cross-district Supplies in 53.0 s with no page errors, under
+the 54 s Gold threshold. Windows Chrome on Intel Arc 140T/D3D11
+reported a 15,360 × 8,640 buffer. Across 1,180 observed fence
+completions, p95/p99 gaps were 57.0/69.1 ms, the longest gap was
+509.5 ms, and three gaps were at least 250 ms. Sustained native 16K
+performance remains unqualified.
+
 ## Adigun City warehouse apron wear
 
 On `3559614` plus the cargo label change, both loaded pallets use
