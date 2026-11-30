@@ -12,7 +12,10 @@ On `6da750c` plus the masonry texture update, the district block faces
 have subtle color variation across each block. This reuses the existing
 texture and mesh. Scene syntax and static build passed. The Windows
 Chrome avenue capture was inspected at ordinary resolution with no
-page errors. Sustained native 16K and production art remain open.
+page errors. On `65db124`, the Windows Chrome D3D11 West Depot dusk
+probe verified a 15,360 × 8,640 drawing buffer with no WebGL or page
+errors. The inspected 960 × 540 capture showed the varied masonry under
+dusk lighting. Sustained native 16K and production art remain open.
 
 The verification workflow now runs on pushes to `codex/adigun-city`.
 `node scripts/run-browser-gate.mjs gameplay --list` discovered all eight
