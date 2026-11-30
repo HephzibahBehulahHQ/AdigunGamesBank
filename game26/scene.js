@@ -2102,12 +2102,23 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   arcadePaving.repeat.set(18, 4);
   box(scene, [31.4, .08, 7], [arcadeX, -.015, arcadeZ], '#b8b6b0', { map: arcadePaving, roughness: .96 });
   const arcadeLights = [];
-  for (const side of [-1, 1]) {
-    box(scene, [31.1, .28, .38], [arcadeX, 3.1, arcadeZ + side * 3.4], '#535753', { metalness: .28 });
-    for (const entry of [-10.8, -.5, 9.5, 19.8]) {
-      box(scene, [.19, 3.1, .22], [entry, 1.55, arcadeZ + side * 3.42], '#62625c', { metalness: .24 });
+  const supportPositions = [-1, 1];
+  const roofBeams = new THREE.InstancedMesh(new THREE.BoxGeometry(31.1, .28, .38),
+    material('#535753', { metalness: .28 }), supportPositions.length);
+  const postPositions = [-10.8, -.5, 9.5, 19.8];
+  const roofPosts = new THREE.InstancedMesh(new THREE.BoxGeometry(.19, 3.1, .22),
+    material('#62625c', { metalness: .24 }), supportPositions.length * postPositions.length);
+  const supportMatrix = new THREE.Matrix4();
+  for (const [row, side] of supportPositions.entries()) {
+    roofBeams.setMatrixAt(row, supportMatrix.makeTranslation(arcadeX, 3.1, arcadeZ + side * 3.4));
+    for (const [column, x] of postPositions.entries()) {
+      roofPosts.setMatrixAt(row * postPositions.length + column,
+        supportMatrix.makeTranslation(x, 1.55, arcadeZ + side * 3.42));
     }
   }
+  roofBeams.castShadow = roofBeams.receiveShadow = true;
+  roofPosts.castShadow = roofPosts.receiveShadow = true;
+  scene.add(roofBeams, roofPosts);
   const timberMap = arcadeTimberMap();
   const slatGeometry = new THREE.BoxGeometry(.24, .18, 7.12);
   const { position: slatPositions, normal: slatNormals, uv: slatUVs } = slatGeometry.attributes;

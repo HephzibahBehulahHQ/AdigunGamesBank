@@ -2,6 +2,15 @@
 
 ## Adigun City storefront joinery
 
+On `4737f98` plus the Arcade support batching, two instanced meshes
+replace ten individual beam and post meshes. The original dimensions,
+positions, materials and shadow settings are retained. The Chrome
+joinery probe passed and the Dispatch daylight capture was inspected.
+All 67 district tests and the static build passed. The native 16K
+Arcade walk probe passed both modes, with fence gap median/p95 of
+56.5/66.3 ms by daylight and 88.5/154.6 ms at dusk. The separate runs
+show no consistent pacing improvement. Interactive 16K remains open.
+
 On `baf7bb0`, `node test-results/adigun-city-arcade-walk-native16k.mjs`
 walked east from the Arcade entrance for eight seconds per lighting
 mode at 15360 × 8640 in Chrome 158 on Intel Arc 140T / ANGLE D3D11.
