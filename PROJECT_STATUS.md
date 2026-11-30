@@ -2,6 +2,18 @@
 
 ## Adigun City sustained native 16K shuttle check
 
+On `695fdfc`, `node scripts/benchmark-adigun-city-16k.mjs 6 Dusk d3d11 test-results/city-4k-shuttle-trace.json 4k`
+completed six legs at 3,840 × 2,160 on the same Chrome and Arc hardware,
+with no WebGL errors, context loss or page errors. In the 4K and 16K
+trace windows after the first leg marker, excluding gaps crossing a
+leg marker, `Display::FrameDisplayed` gaps had p95 of 58.5 and 75.0 ms
+and maxima of 1.32 and 3.33 s respectively. The 4K run also stalled,
+and long JavaScript tasks coincided with its longest animation callback
+gap. Resolution alone does not explain the observed stalls. Windows
+GPU scheduling remains unmeasured. Linux run 46514845756 still had
+its catalog stage active after the City gameplay step failed, and the
+job log endpoint returned 404.
+
 On `73d2e42`, `node scripts/benchmark-adigun-city-16k.mjs 6 Dusk d3d11 test-results/city-16k-shuttle-trace.json`
 captured all six legs on Windows Chrome 158.0.8127.37 and Intel Arc
 140T/D3D11 at 15,360 × 8,640, with no WebGL errors, context loss or
