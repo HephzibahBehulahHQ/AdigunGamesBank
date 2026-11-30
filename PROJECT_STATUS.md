@@ -78,6 +78,14 @@ unverified. Keep scene quality changes separate from that diagnosis.
 
 ## Adigun City West Depot shrubs
 
+On `259a17d` plus the verge change, West Depot uses the park's
+instanced grass geometry along the sidewalk edge. The roadside
+strip adds close ground detail and keeps the pavement clear.
+The Chrome WebGL2 patrol probe ran both routes without errors.
+The 1280 × 720 depot frame was inspected. Scene syntax, all 64
+district tests and the static build passed. This change's
+native 16K pacing was not measured.
+
 On `42f2b65` plus the batching change, the 36 shrubs share the
 same geometry and material in four spatial batches. The local
 `node test-results/adigun-city-shrub-culling.mjs` Chrome WebGL2

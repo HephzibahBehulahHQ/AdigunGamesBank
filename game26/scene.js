@@ -737,7 +737,7 @@ function plantParkTree(scene, bed, variety) {
   scene.add(leaves);
 }
 
-function addParkGrass(scene, block, pathX, pathZ) {
+function addGrass(scene, block, height, exclude) {
   const blade = new THREE.BufferGeometry();
   blade.setAttribute('position', new THREE.Float32BufferAttribute([
     -.012, 0, 0, .012, 0, 0, -.007, .065, .012, .007, .065, .012, 0, .12, .038
@@ -757,10 +757,9 @@ function addParkGrass(scene, block, pathX, pathZ) {
   for (let row = 0; row < rows; row++) for (let column = 0; column < columns; column++) {
     const x = block.x0 + (column + random()) / 4;
     const z = block.z0 + (row + random()) / 4;
-    if (Math.abs(x - pathX) < 2.4 || Math.abs(z - pathZ) < 1.86 ||
-        PARK_BEDS.some(bed => Math.hypot(x - bed.x, z - bed.z) < bed.radius + .08)) continue;
+    if (exclude?.(x, z)) continue;
     const patch = .5 + .5 * Math.cos(x * 1.3 + Math.sin(z * .83)) * Math.cos(z * .7);
-    transform.position.set(x, .11, z);
+    transform.position.set(x, height, z);
     transform.rotation.y = random() * Math.PI * 2;
     transform.scale.set(1 + random() * .5, .44 + patch * .42 + random() * .55, 1);
     transform.updateMatrix();
@@ -843,7 +842,9 @@ function addPark(scene, block) {
   const approach = new THREE.Mesh(approachGeometry, material('#d3cab8', { roughness: .94 }));
   approach.receiveShadow = true;
   scene.add(approach);
-  addParkGrass(scene, block, x, PARK_ACCESS.crossZ);
+  addGrass(scene, block, .11, (grassX, grassZ) =>
+    Math.abs(grassX - x) < 2.4 || Math.abs(grassZ - PARK_ACCESS.crossZ) < 1.86 ||
+    PARK_BEDS.some(bed => Math.hypot(grassX - bed.x, grassZ - bed.z) < bed.radius + .08));
   for (const [index, bed] of PARK_BEDS.entries()) {
     cylinder(scene, bed.radius, .37, [bed.x, .29, bed.z], '#a69880', { roughness: 1 });
     cylinder(scene, bed.radius - .26, .08, [bed.x, .48, bed.z], '#6c553e', { roughness: 1 });
@@ -1013,6 +1014,7 @@ function addWestCorridor(scene, field) {
     material('#667254', { roughness: 1, map: field }));
   edge.receiveShadow = true;
   scene.add(edge);
+  addGrass(scene, { x0: walk.x0 - 2.2, x1: walk.x0 - .12, z0: walk.z0 + .6, z1: walk.z1 }, .004);
   const depotSign = addDepotShelter(scene);
 
   const foliage = new THREE.BufferGeometry();
