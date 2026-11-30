@@ -182,7 +182,9 @@ export function makePedestrians(scene) {
         const blend = reducedMotion || elapsed === undefined ? 1 : 1 - Math.exp(-16 * elapsed);
         const strideTarget = person.walking && !reducedMotion ? 1 : 0;
         strideWeight += (strideTarget - strideWeight) * blend;
-        const swing = Math.sin(person.distance * 5.4) * .29 * strideWeight;
+        const phase = person.distance * 5.4;
+        const swing = Math.sin(phase) * .29 * strideWeight;
+        const swingSpeed = Math.cos(phase);
         const ground = Math.max(person.axis === 'x' ? .025 : 0, districtWalkingHeight(person.x, person.z));
         const heading = person.yaw ?? (person.axis === 'x' ? person.direction * Math.PI / 2 : person.direction > 0 ? 0 : Math.PI);
         const turn = heading - root.rotation.y;
@@ -201,7 +203,8 @@ export function makePedestrians(scene) {
         for (const [index, { hip, knee, ankle, shoe }] of legs.entries()) {
           const stride = index === 0 ? swing : -swing;
           hip.rotation.x = stride;
-          knee.rotation.x = Math.max(0, -stride) * 1.45;
+          const forwardSwing = index === 0 ? -swingSpeed : swingSpeed;
+          knee.rotation.x = Math.max(0, forwardSwing) * .36 * strideWeight;
           // Counter the shin angle so the sole stays close to level as the foot plants.
           const shinPitch = stride + knee.rotation.x;
           ankle.rotation.x = -shinPitch * .78;

@@ -2,6 +2,15 @@
 
 ## Adigun City pedestrian transitions
 
+Pedestrian knee flex now follows the forward swing phase. In a
+96-step straight-line model sample, the stationary-phase shoe
+center moved 2.8 cm per foot versus 13.9 cm on bdafc6e. The
+existing 24-phase vertical ground-contact check still passed.
+The arcade rendered in Chrome without WebGL errors. All 51
+district tests and static build passed. Turning, animated
+contact on uneven ground and native performance remain untested.
+
+
 Pedestrian body height now follows the lower shoe across the gait
 cycle. A Node test measured the rendered shoe vertices at 24 stride
 phases and found the lowest sole within 2 mm of the modeled walking
