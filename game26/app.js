@@ -1721,16 +1721,18 @@ sprintButton.addEventListener('click', event => {
   sprintButton.setAttribute('aria-pressed', String(sprint));
 });
 function showContractBrief() {
-  const route = CONTRACTS[Number(routeSelect.value)];
+  const selected = Number(routeSelect.value);
+  const route = CONTRACTS[selected];
   const medals = route.medalTimes;
   const goals = medals ? ` Gold in ${medals.gold} seconds, Silver in ${medals.silver} seconds, or Bronze before the deadline.` : '';
   showText('route-help', route.instructions + goals);
+  showText('contract-action', run.mission === 'roam' ? 'Accept selected contract'
+    : selected === contract ? 'Restart selected contract' : 'Switch to selected contract');
 }
 routeSelect.addEventListener('change', showContractBrief);
 byId('help-open').addEventListener('click', () => {
   pressed.clear();
   releaseMouse();
-  showText('contract-action', run.mission === 'roam' ? 'Accept selected contract' : 'Restart selected contract');
   routeSelect.replaceChildren(...CONTRACTS.map(({ title }, index) => {
     const best = bestTimes[index];
     const label = best === null ? title : `${title} · Best ${best.toFixed(1)} s`;

@@ -308,6 +308,13 @@ test('Park Sensor Survey resumes its final inspection and saves the new best', a
   await contracts.selectOption('17');
   await expect(brief).toContainText('Collect the survey sensors at West Warehouse');
   await expect(brief).toContainText('Gold in 46 seconds');
+  await expect(page.getByRole('button', { name: 'Switch to selected contract' })).toBeVisible();
+  await page.getByRole('button', { name: 'Explore without a contract' }).click();
+  await expect(page.locator('#objective')).toHaveText('Free roam');
+  await page.getByRole('button', { name: 'Help', exact: true }).click();
+  await contracts.selectOption('17');
+  await page.getByRole('button', { name: 'Accept selected contract' }).click();
+  await expect(page.locator('#objective')).toHaveText('West Warehouse');
 });
 
 test.describe('workshop touch controls', () => {

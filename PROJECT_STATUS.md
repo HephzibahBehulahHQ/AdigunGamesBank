@@ -2,6 +2,12 @@
 
 ## Adigun City delivery playthrough
 
+On `c6c28ac` plus the contract action labels, Help distinguishes
+accepting, restarting and switching. The Park Sensor Survey Windows
+Chrome flow passed preview and selection, returning to free roam,
+and accepting the survey again at the West Warehouse objective.
+App syntax and static build passed. Physical device checks remain open.
+
 On `0b5e157` plus the Arcade browser harness change, the restart test
 uses fixed animation timestamps during keyboard travel so software
 render stalls do not consume held input. The first 50 ms calibration
