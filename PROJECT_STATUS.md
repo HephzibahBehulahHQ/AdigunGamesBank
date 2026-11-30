@@ -15,7 +15,12 @@ This used a saved West Depot trial pose. On `2bda9b4`, the local
 `Pedestrian` and `Traffic` positioned each blocker in the shuttle's
 path using a browser fixture. Both Chrome runs verified the matching
 pill, live announcement and return to reverse speed with no page
-errors. Natural encounters and sustained native 16K pacing are NOT TESTED.
+errors. On `203edc9`, `node test-results/adigun-city-natural-obstruction-hud.mjs`
+passed with both `Pedestrian` and `Traffic` in Chrome 158.0.8127.37.
+The probe resumed saved shuttle poses near the West Corridor walker
+and avenue traffic. It used normal movement and confirmed the matching
+warnings, live announcements and reverse recovery with no page errors.
+Sustained native 16K pacing remains NOT TESTED by these probes.
 
 ## Adigun City rooflines
 
