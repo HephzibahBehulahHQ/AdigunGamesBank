@@ -8,7 +8,13 @@ other at the central crossing. The candidate cleared the car and let
 the walker advance. All 58 district tests and the static build passed.
 The Chrome `adigun-city-park-instrument-full-current.mjs` probe ran the
 full contract at ordinary resolution in 64.9 s and earned Gold.
-Native 16K pacing was not measured for this change.
+On `ce01747`, the local `adigun-city-park-instrument-16k-dusk-pacing.mjs`
+probe completed the whole route in 66.0 s (Silver) with a 15360 × 8640
+buffer in Chrome/D3D11. The district phase had a 96.7 ms p95
+observed fence-completion gap and a 951.9 ms maximum across 364
+gaps. The shuttle phase had an 84.4 ms p95 and a 599.8 ms maximum
+across 481 gaps. WebGL reported no errors or context loss. Sustained
+16K performance and physical presentation remain unqualified.
 
 ## Adigun City 16K scene transforms
 
