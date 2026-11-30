@@ -10,6 +10,13 @@ order, stop guidance and focus in Chrome/Vulkan with a native 16K
 buffer. The map capture was visually inspected. All 60 district
 tests and the static build passed. Sustained pacing was not measured.
 
+On `4c29eee`, `node test-results/adigun-city-driving-trial-map-progress.mjs`
+verified that clearing South freight road removes it from the
+remaining checklist. The clock stayed unchanged while the map
+was open and keyboard focus returned to the playfield on close.
+The trial finished in 43.2 s and retry passed in Chrome/Vulkan
+with a 15360 × 8640 drawing buffer and no WebGL errors.
+
 ## Adigun City close-range routing
 
 Nearby navigation targets now use a direct cue only when the walkable
