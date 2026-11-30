@@ -2,6 +2,13 @@
 
 ## Adigun City pedestrian transitions
 
+Pedestrian trousers now include a shaped seat joining the moving
+legs to the jacket at the waist. Inspected the silhouette during
+a walk through the arcade in Chrome WebGL2. All 51 district tests
+and the static build passed. Native 16K performance was not
+measured for the added mesh.
+
+
 Pedestrian jackets, shoulders and heads now follow a torso pivot
 with slight forward lean and side-to-side weight shift. The head
 counter-rotates to steady the gaze. Node verified motion, reduced

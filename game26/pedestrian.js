@@ -90,6 +90,7 @@ export function makePedestrians(scene) {
     return geometry;
   };
   const jacket = cloth([[.174,.85],[.186,.91],[.163,1.04],[.18,1.25],[.218,1.38],[.171,1.44],[.073,1.47]], .71);
+  const trouserSeat = cloth([[.143,.735],[.181,.764],[.193,.799],[.179,.841],[.156,.87]], .74);
   const thigh = cloth([[.067,-.42],[.073,-.34],[.098,-.122],[.095,.054]], 1.04);
   const shin = cloth([[.055,-.352],[.06,-.291],[.064,-.108],[.071,.039]], 1.04);
   const upperSleeve = cloth([[.056,-.32],[.07,-.174],[.071,-.034],[.037,.04]], .94);
@@ -127,6 +128,7 @@ export function makePedestrians(scene) {
     upperBody.position.y = -torso.position.y;
     torso.add(upperBody);
     root.add(torso);
+    add(root, trouserSeat, denim, [0, 0, 0]);
     add(upperBody, jacket, fabric, [0, 0, 0]);
     if (reflective) {
       const tape = material('#bcbd9d', { roughness: .64, metalness: .12 });
