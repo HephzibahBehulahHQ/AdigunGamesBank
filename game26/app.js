@@ -52,6 +52,7 @@ function syncWorkshopCircuits() {
   scene?.setWorkshopCircuits(contractService ? (run.servicePanel?.mask ?? 0) : freeWorkshopPanel.mask);
 }
 const graphicsKey = 'adigun-city-graphics';
+const walkingCameraKey = 'adigun-city-walking-camera';
 const audioKey = 'adigun-city-delivery-audio';
 const routeSelect = byId('contract-select');
 const headings = ['south', 'southeast', 'east', 'northeast', 'north', 'northwest', 'west', 'southwest'];
@@ -130,6 +131,7 @@ if (run.mission !== 'roam') {
     }
   } catch {}
 }
+try { run.thirdPerson = localStorage.getItem(walkingCameraKey) === 'third-person'; } catch {}
 const modalOpen = () => help.open || result.open || map.open || offer.open || driveResult.open || workshopPanel.open || ridePause.open;
 
 function saveProgress() {
@@ -783,6 +785,7 @@ function toggleCameraView() {
   } else {
     run.thirdPerson = !run.thirdPerson;
     byId('walk-view').setAttribute('aria-pressed', String(run.thirdPerson));
+    try { localStorage.setItem(walkingCameraKey, run.thirdPerson ? 'third-person' : 'first-person'); } catch {}
   }
   scene.draw(run, yaw, pitch);
 }
@@ -1532,7 +1535,7 @@ byId('help-open').addEventListener('click', () => {
 });
 function restartContract(nextContract) {
   contract = nextContract;
-  run = createDistrictRun(contract);
+  run = Object.assign(createDistrictRun(contract), { thirdPerson: run.thirdPerson });
   syncWorkshopCircuits();
   yaw = run.route.startYaw ?? 0;
   pitch = 0;

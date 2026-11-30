@@ -1,5 +1,15 @@
 # Adigun Game Bank — current project status
 
+## Adigun City walking camera preference
+
+The selected walking camera now persists across reloads, contract
+restarts and native 16K entry or exit. On `c654109` plus the change,
+the local Chrome `adigun-city-walking-camera-preference.mjs` and
+`adigun-city-16k-camera-preference.mjs` probes checked both walking
+views and confirmed third-person selection through the mode switch.
+All 58 district tests and the static build passed. Sustained 16K
+performance remains open.
+
 ## Adigun City accessibility semantics
 
 The delivery HUD and movement controls are now named groups. The
