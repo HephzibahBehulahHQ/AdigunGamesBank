@@ -1,5 +1,5 @@
 import { THREE, box, cylinder, createStage, fitStudioCamera, material } from '../shared/three-stage.js';
-import { activeCrossing, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, CLINIC_INSPECTION_SHELF, CROSSINGS, DEPOT, DISTRICT, districtDrivingTarget, districtFollowDistance, districtTarget, districtWalkingHeight, LANDMARKS, PARK, PARK_ACCESS, NORTH_CROSSING, OVERLOOK_PAVING, OVERLOOK_SURVEY_BENCH, PARK_BEDS, PLAZA_BORDER_BEDS, PLAZA_FOUNTAIN, PLAZA_PASSAGE, PLAZA_PAVING, PLAZA_PLANTERS, SOUTH_OVERLOOK, SOUTH_PLAZA, SHUTTLE_ROUTES, SHUTTLE_STOPS, STATION, STATION_PLATFORM, STATION_RAMP, WAREHOUSE, WAREHOUSE_PALLETS, WEST_CORRIDOR_VERGE, WEST_CORRIDOR_WALK, WEST_DEPOT_SHELTER, WORKSHOP, WORKSHOP_BAY, WORKSHOP_BAY_SOLIDS } from './engine.js';
+import { activeCrossing, ARCADE, ARCADE_PAVING, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, CLINIC_INSPECTION_SHELF, CROSSINGS, DEPOT, DISTRICT, districtDrivingTarget, districtFollowDistance, districtTarget, districtWalkingHeight, LANDMARKS, PARK, PARK_ACCESS, NORTH_CROSSING, OVERLOOK_PAVING, OVERLOOK_SURVEY_BENCH, PARK_BEDS, PLAZA_BORDER_BEDS, PLAZA_FOUNTAIN, PLAZA_PASSAGE, PLAZA_PAVING, PLAZA_PLANTERS, SOUTH_OVERLOOK, SOUTH_PLAZA, SHUTTLE_ROUTES, SHUTTLE_STOPS, STATION, STATION_PLATFORM, STATION_RAMP, WAREHOUSE, WAREHOUSE_PALLETS, WEST_CORRIDOR_VERGE, WEST_CORRIDOR_WALK, WEST_DEPOT_SHELTER, WORKSHOP, WORKSHOP_BAY, WORKSHOP_BAY_SOLIDS } from './engine.js';
 import { makePedestrians } from './pedestrian.js';
 
 function masonryTexture() {
@@ -77,7 +77,6 @@ const masonryStorefronts = [
   { blockIndex: 4, name: 'EAST WORKSHOP', z: WORKSHOP.z, direction: 1, color: '#86c5ae' },
   { blockIndex: 2, name: 'DISTRICT CLINIC', z: CLINIC.z, direction: 1, color: '#a8cfed', pushBars: true }
 ];
-const arcadeHalfDepth = 3.5;
 const arcadeStorefronts = [
   { name: 'ARCADE DISPATCH', x: ARCADE.x, z: ARCADE.z - 3.43, rotation: 0, color: '#dfb067',
     windowLabels: [['PICKUP', 'PARCEL DESK'], ['DELIVERY', 'COURIER SERVICE']] },
@@ -1886,7 +1885,7 @@ function addSouthPlaza(scene) {
   box(scene, [22.1, .065, .13], [SOUTH_OVERLOOK.x, 1.04, overlook.z1], '#42494a', { metalness: .34 });
   addSurveyBench(scene);
   const passage = PLAZA_PASSAGE;
-  const connectorStart = ARCADE.z + arcadeHalfDepth;
+  const connectorStart = ARCADE_PAVING.z1;
   const connector = new THREE.Mesh(new THREE.PlaneGeometry(passage.x1 - passage.x0, passage.z1 - connectorStart),
     material('#8b8375', { roughness: .92 }));
   connector.rotation.x = -Math.PI / 2;
@@ -2102,7 +2101,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   const { x: arcadeX, z: arcadeZ } = ARCADE;
   const arcadePaving = parkPavingMap();
   arcadePaving.repeat.set(18, 4);
-  box(scene, [31.4, .08, arcadeHalfDepth * 2], [arcadeX, -.015, arcadeZ], '#b8b6b0', { map: arcadePaving, roughness: .96 });
+  box(scene, [ARCADE_PAVING.x1 - ARCADE_PAVING.x0, .08, ARCADE_PAVING.z1 - ARCADE_PAVING.z0], [arcadeX, -.015, arcadeZ], '#b8b6b0', { map: arcadePaving, roughness: .96 });
   const arcadeLights = [];
   const supportPositions = [-1, 1];
   const roofBeams = new THREE.InstancedMesh(new THREE.BoxGeometry(31.1, .28, .38),

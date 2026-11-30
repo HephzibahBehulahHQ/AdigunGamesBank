@@ -101,6 +101,9 @@ export const PARK_ACCESS = Object.freeze({
   crossZ: PARK.z - 10, crossHalfWidth: 1.8
 });
 export const ARCADE = Object.freeze({ name: 'Arcade', x: 4.5, z: 30 });
+export const ARCADE_PAVING = Object.freeze({
+  x0: ARCADE.x - 15.7, x1: ARCADE.x + 15.7, z0: ARCADE.z - 3.5, z1: ARCADE.z + 3.5
+});
 export const STATION = Object.freeze({ name: 'North Station', x: 26, z: -60 });
 export const STATION_PLATFORM = Object.freeze({ x0: 20, x1: 33, z0: -63, z1: -59.6, height: .117 });
 export const STATION_RAMP = Object.freeze({ x0: STATION.x - 1.35, x1: STATION.x + 1.35, endZ: -58.2 });
@@ -137,7 +140,7 @@ const districtSolids = [...DISTRICT.blocks.filter(block => !block.park), ...WARE
 export const LANDMARKS = Object.freeze([DEPOT, CLINIC, WORKSHOP, PARK, ARCADE, STATION, WAREHOUSE, SOUTH_PLAZA, SOUTH_OVERLOOK]);
 
 export function districtSurface(x, z) {
-  if ([PLAZA_PAVING, PLAZA_PASSAGE, OVERLOOK_PAVING, WEST_CORRIDOR_WALK].some(area => x >= area.x0 && x <= area.x1 && z >= area.z0 && z <= area.z1)) return 'paving';
+  if ([ARCADE_PAVING, PLAZA_PAVING, PLAZA_PASSAGE, OVERLOOK_PAVING, WEST_CORRIDOR_WALK].some(area => x >= area.x0 && x <= area.x1 && z >= area.z0 && z <= area.z1)) return 'paving';
   const verge = WEST_CORRIDOR_VERGE;
   if (x >= verge.x0 && x <= verge.x1 && z >= verge.z0 && z <= verge.z1) return 'grass';
   const mainPath = x >= PARK_ACCESS.x0 && x <= PARK_ACCESS.x1;

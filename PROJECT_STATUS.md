@@ -2,6 +2,13 @@
 
 ## Adigun City Arcade paving junction
 
+On `df3f870` plus the shared paving bounds, the full Arcade floor
+feeds the existing paving surface classification for footsteps and
+shuttle tire audio. Direct engine assertions passed at both arcade
+ends, the connector and the street boundary. The Chrome Arcade close
+probe, all 67 district tests and static build passed. Audio output
+and sustained native 16K pacing are NOT TESTED for this change.
+
 On `554f48f` plus the junction fix, the plaza connector starts at
 the edge of the covered Arcade. The native 16K Chrome D3D11 dusk
 capture on Intel Arc 140T showed continuous pavers under the roof.
