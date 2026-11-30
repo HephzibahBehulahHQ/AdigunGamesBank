@@ -303,10 +303,16 @@ export function makePedestrians(scene) {
   sleeveGeometry.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sleeveWeights, 4));
   const sleeves = [5, 7].map(shoulderIndex => {
     const geometry = sleeveGeometry.clone();
+    const positions = geometry.getAttribute('position');
+    const inward = shoulderIndex === 5 ? 1 : -1;
     const joints = [];
-    for (let index = 0; index < sleevePositions.count; index++) {
+    for (let index = 0; index < positions.count; index++) {
+      // Ease the crown into the torso while leaving the upper arm and cuff in place.
+      const crown = THREE.MathUtils.smoothstep(positions.getY(index), -.09, .055);
+      positions.setX(index, positions.getX(index) + inward * .029 * crown);
       joints.push(shoulderIndex, shoulderIndex + 1, 0, 0);
     }
+    geometry.computeVertexNormals();
     geometry.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(joints, 4));
     return geometry;
   });

@@ -2,6 +2,12 @@
 
 ## Adigun City delivery playthrough
 
+On `ebcdf97` plus inward sleeve crown shaping, the inspected front
+cargo frame shows a smoother upper silhouette with a visible seam.
+The Chrome cargo probe passed turning and first-person placement,
+all 69 City tests passed, and the 230-file static build passed.
+Native 16K pacing and broader character art acceptance remain open.
+
 On `b4d8018` plus the sleeve profile adjustment, the front cargo
 capture shows a lower shoulder ridge while retaining torso overlap.
 The Windows Chrome loopback probe verified turning with the crate
