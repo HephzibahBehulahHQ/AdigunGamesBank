@@ -2,6 +2,13 @@
 
 ## Adigun City delivery playthrough
 
+On `d69b133`, the native 16K Park Sensor Survey loopback completed
+the full route in 43.6 s and showed its personal best. Windows Chrome
+D3D11 verified the 15,360 × 8,640 buffer without WebGL or page errors.
+The first attempt reached the park but used the old Deliver selector.
+The repeat used Inspect & deliver and verified the inspection timer.
+This run did not measure frame pacing.
+
 On `cb672c7` plus the delivery HUD change, the bearing and distance
 indicators each apply their final visibility once per update. Arrival
 keeps the bearing hidden while an active inspection shows its timer.
