@@ -24,6 +24,13 @@ verified the cue and completed West Depot in 35.5 s in Chrome/Vulkan
 at native 16K. All 55 district tests and the static build passed.
 Physical screen-reader output and sustained 16K pacing remain open.
 
+On `4dfa26f` plus the finish-ring change, the final ring is amber
+while pass-through checkpoints remain cyan. `node test-results/adigun-city-west-drive-final-ring.mjs`
+verified both material colors, the stop cue and a 38.2 s West Depot
+finish in Chrome/Vulkan at native 16K. All 55 district tests and
+the static build passed. The finish color was checked through scene
+instrumentation, with no separate visual inspection of that frame.
+
 ## Adigun City pause input
 
 Held-key repeats no longer reactivate movement after pause clears

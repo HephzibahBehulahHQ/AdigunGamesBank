@@ -2294,6 +2294,8 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     checkpointRing.visible = Boolean(checkpoint);
     if (checkpoint && checkpoint !== lastCheckpoint) {
       const { x, z, radius } = checkpoint;
+      const finalStop = run.drivingTrial?.route?.stops.at(-1);
+      checkpointRing.material.color.set(checkpoint === finalStop ? '#ffd086' : '#99e8ed');
       const positions = checkpointGeometry.getAttribute('position');
       for (let vertex = 0; vertex < positions.count; vertex++) {
         const ground = districtWalkingHeight(x + positions.getX(vertex) * radius, z + positions.getZ(vertex) * radius);
