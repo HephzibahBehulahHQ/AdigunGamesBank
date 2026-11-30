@@ -2,6 +2,11 @@
 
 ## Adigun City delivery playthrough
 
+The verification workflow now runs on pushes to `codex/adigun-city`.
+`node scripts/run-browser-gate.mjs gameplay --list` discovered all eight
+City cases among 87 gameplay tests. The branch workflow result is
+pending. City verification does not trigger a main deployment.
+
 On `25dc5ae` plus the gamepad focus guard, an unfocused window ignores
 controller button actions and requires neutral axes before accepting
 movement again. Windows Chrome passed the simulated focus-loss check
