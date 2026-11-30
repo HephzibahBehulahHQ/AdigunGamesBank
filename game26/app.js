@@ -1517,6 +1517,10 @@ function frame(time) {
 function graphicsUnavailable(contextLost = false) {
   cancelAnimationFrame(frameRequest);
   pressed.clear();
+  sprint = false;
+  sprintButton.setAttribute('aria-pressed', 'false');
+  padNeedsNeutral = true;
+  padHadFocus = false;
   releaseMouse();
   previousTime = undefined;
   saveProgress();

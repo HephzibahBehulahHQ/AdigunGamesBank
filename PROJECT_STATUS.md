@@ -2,6 +2,13 @@
 
 ## Adigun City delivery playthrough
 
+On `9469520` plus the graphics recovery input fix, losing WebGL clears
+latched sprint and re-arms controller neutral detection. A Windows
+Chrome loopback probe armed sprint, lost WebGL, held a stick and map
+button during recovery, then restored WebGL. Sprint stayed off and the
+held controller inputs did not move the player or open the map. The
+probe uses a simulated controller. App syntax and static build passed.
+
 The City branch verification now reports its gameplay suite separately
 before the remaining gameplay tests, with its own JSON artifact.
 Playwright discovery verified eight City tests and 79 remaining tests,
