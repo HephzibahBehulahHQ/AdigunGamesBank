@@ -5,6 +5,8 @@ const byId = id => document.getElementById(id);
 const canvas = byId('district');
 const help = byId('help');
 const nativeRenderMode = byId('native-render-mode');
+const graphicsRecovery = byId('graphics-error');
+graphicsRecovery.addEventListener('cancel', event => event.preventDefault());
 const graphicsExitNative = byId('graphics-exit-native');
 const graphicsRetry = byId('graphics-retry');
 graphicsRetry.addEventListener('click', () => location.reload());
@@ -136,7 +138,7 @@ if (run.mission !== 'roam') {
   } catch {}
 }
 try { run.thirdPerson = localStorage.getItem(walkingCameraKey) === 'third-person'; } catch {}
-const modalOpen = () => help.open || result.open || map.open || offer.open || driveResult.open || workshopPanel.open || ridePause.open;
+const modalOpen = () => graphicsRecovery.open || help.open || result.open || map.open || offer.open || driveResult.open || workshopPanel.open || ridePause.open;
 
 function saveProgress() {
   if (run.mission === 'roam') {
@@ -1514,8 +1516,7 @@ function graphicsUnavailable(contextLost = false) {
     showText('graphics-message', 'This build needs WebGL 2 to render the district.');
   }
   graphicsExitNative.hidden = !native16KRequested;
-  byId('graphics-error').hidden = false;
-  if (!modalOpen()) graphicsRetry.focus();
+  if (!graphicsRecovery.open) graphicsRecovery.showModal();
 }
 
 canvas.addEventListener('stage-lost', () => graphicsUnavailable(true));
@@ -1554,13 +1555,12 @@ function initializeScene() {
     document.querySelector('.controls').hidden = Boolean(ride);
     byId('shuttle-view').hidden = !run.riding;
     pauseRide.hidden = false;
-    const recovery = byId('graphics-error');
-    const focusWasInRecovery = recovery.contains(document.activeElement);
-    recovery.hidden = true;
+    const focusWasInRecovery = graphicsRecovery.contains(document.activeElement);
+    graphicsRecovery.close();
     if (ride) renderAutomaticRide();
     else if (run.driving) renderManualShuttle();
     else if (!run.riding) renderHud();
-    if (focusWasInRecovery) canvas.focus();
+    if (focusWasInRecovery && !modalOpen()) canvas.focus();
     scene.draw(run, yaw, pitch);
     frameRequest = requestAnimationFrame(frame);
   } catch {

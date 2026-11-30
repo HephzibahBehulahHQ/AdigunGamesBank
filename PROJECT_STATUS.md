@@ -2,6 +2,13 @@
 
 ## Adigun City graphics recovery messaging
 
+On `edc6c2c` plus the recovery dialog, `adigun-city-graphics-modal.mjs`
+verified that induced graphics loss opens above the shuttle pause menu,
+focuses Retry and stays open on Escape. Automatic restoration returned
+focus to the pause menu. The player resumed and checked in at North
+Station with the 15360 × 8640 buffer restored and no page errors.
+App syntax and static build passed.
+
 On `06dee1a` plus the focus change, `adigun-city-graphics-focus.mjs`
 verified that induced WebGL loss during a shuttle ride focuses Retry
 graphics and automatic restoration returns focus to the game canvas.

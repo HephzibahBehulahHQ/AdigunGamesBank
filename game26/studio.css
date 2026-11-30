@@ -2,7 +2,7 @@ html, body, #studio { width: 100vw; height: 100vh; margin: 0; padding: 0; overfl
 body { background: #152331; color: #f2f8fa; font: 15px system-ui, sans-serif; }
 #studio { position: fixed; inset: 0; height: 100dvh; isolation: isolate; }
 #district { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; touch-action: none; }
-.hud, .controls, #help-open, #map-open, #pause-ride, #delivery-audio, #graphics-error { position: absolute; z-index: 3; }
+.hud, .controls, #help-open, #map-open, #pause-ride, #delivery-audio { position: absolute; z-index: 3; }
 .hud { top: 16px; left: 16px; max-width: calc(100% - 179px); display: flex; flex-wrap: wrap; gap: 5px; pointer-events: none; }
 .hud > span, button, dialog { color: inherit; background: #122534ef; border: 1px solid #91bacb; }
 .hud > span { padding: 5px 8px; border-radius: 999px; font-size: 13px; }
@@ -82,6 +82,6 @@ dialog::backdrop { background: #06121bd9; }
   #map-summary { min-height: 0; margin: 0; overflow-y: auto; font-size: 13px; }
   #waypoint-controls { display: contents; }
 }
-#graphics-error { top: 30%; inset-inline: 16px; text-align: center; }
+#graphics-error { text-align: center; }
 #studio [hidden] { display: none !important; }
 #studio ~ .gamesbank-bot { top: 65px; bottom: auto; }

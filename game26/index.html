@@ -108,11 +108,11 @@
     <p id="offer-brief"></p>
     <form method="dialog"><button value="accept" id="offer-accept">Accept contract</button><span id="offer-rides"></span><button value="drive" id="offer-drive" hidden>Drive district shuttle</button><button value="clinic-trial" id="offer-drive-trial" hidden>Start clinic driving trial</button><button value="depot-trial" id="offer-depot-trial" hidden>Start West Depot driving trial</button><button value="workshop" id="offer-workshop" hidden>Service workshop panel</button><button value="close">Keep exploring</button></form>
   </dialog>
-  <section id="graphics-error" aria-label="Graphics recovery" hidden>
+  <dialog id="graphics-error" aria-label="Graphics recovery">
     <p id="graphics-message" role="status">This build needs WebGL 2 to render the district.</p>
-    <button id="graphics-retry" type="button">Retry graphics</button>
+    <button id="graphics-retry" type="button" autofocus>Retry graphics</button>
     <button id="graphics-exit-native" type="button" hidden>Exit native 16K</button>
-  </section>
+  </dialog>
 </main>
 </body>
 </html>
