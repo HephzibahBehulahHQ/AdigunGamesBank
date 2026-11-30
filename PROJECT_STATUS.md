@@ -6,6 +6,10 @@ On `4bcad9e`, all nine City browser cases passed in 1.9 minutes in
 the Windows Chrome runner. Linux run 46508827835 on `7f2c94a` failed
 the City gameplay step and was still running the remainder. Job logs
 were unavailable while active. Run 46511411457 on `4bcad9e` was queued.
+The completed 46508827835 job logs identify Arcade Dispatch pickup as
+the sole failure in its City step. That revision used a wall-clock
+poll during movement. The running 46511411457 job uses the later
+fixed-timestamp test, which passed locally on `4bcad9e`.
 
 On `8cd6418` plus the field texture update, gross repetition was
 reduced after the first elevated capture showed excessive contrast.
