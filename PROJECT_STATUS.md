@@ -84,7 +84,12 @@ signs identify the stop from either sidewalk approach. The
 The sign is readable before reaching the existing route board.
 Both browser patrols, scene syntax, 64 district tests and the
 static build passed. North-side visual inspection and native
-16K timing remain NOT TESTED for this change.
+16K timing were pending at that checkpoint. On `5ab692b`, the
+local north approach probe waited for a submitted dusk frame and
+confirmed a 15360 × 8640 WebGL2 buffer in Chrome/D3D11. The
+inspected 960 × 540 browser capture showed the sign readable from
+the north. There were no page errors, GL errors, or context loss.
+Sustained native 16K timing remains unqualified.
 
 On `d7c92f8` plus the material change, the West Depot sidewalk
 has a weathered concrete surface generated from the district's
