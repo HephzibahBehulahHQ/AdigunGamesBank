@@ -11,6 +11,8 @@ Chrome axe audit passed with the playfield and Help dialog at 320 × 568
 with reduced motion. The prior CI accessibility job covered public
 catalog routes. The new test audits City directly in the development
 build. Screen-reader and physical-device checks remain open.
+City checkpoint pushes queue verification behind an active City run,
+so synchronizing development work preserves the running candidate.
 
 On `25dc5ae` plus the gamepad focus guard, an unfocused window ignores
 controller button actions and requires neutral axes before accepting

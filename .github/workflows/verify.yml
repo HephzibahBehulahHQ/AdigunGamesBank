@@ -8,7 +8,8 @@ permissions:
   contents: read
 concurrency:
   group: verify-games-${{ github.ref }}
-  cancel-in-progress: true
+  # City checkpoints can arrive during the longer gameplay gate.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/codex/adigun-city' }}
 jobs:
   verify:
     runs-on: ubuntu-24.04
