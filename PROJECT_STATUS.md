@@ -922,6 +922,18 @@ original lighting. Sustained native 16K remains open.
 
 ## Adigun City native 16K local light profiling
 
+Native 16K dusk now submits the alternate warehouse light layout
+once behind a zero-area scissor before the visible dusk frame, to warm
+the actual draw programs. In two runs per condition with 12 forced
+switches at a fixed arcade pose, Chrome on Arc 140T measured first
+switch GPU completion gaps of 200.2 and 160.1 ms on 4ab4255 versus
+128.8 and 110.0 ms with the warm draw. The warehouse and arcade
+960 × 540 captures of the native buffer matched baseline pixel for
+pixel. No WebGL errors or context loss. All 53 district tests and
+the static build passed. Cold-start duration and other devices are
+unverified for this change.
+
+
 On 729a8d4, held the native 16K dusk arcade camera fixed and forced
 12 warehouse light layout transitions after warmup. Chrome on
 Arc 140T recorded GPU completion gaps with median 99.7 ms, first

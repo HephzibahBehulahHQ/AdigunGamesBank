@@ -1958,7 +1958,29 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   const localLights = [...streetlights.map(({ light }) => light), ...cars.map(({ headlight }) => headlight),
     shuttle.headlight, workshopLight].filter(light => light !== warehouseEntranceLight);
   let duskPreparationDeadline;
+  let warehouseLayoutWarmed = false;
   const preparingLighting = () => dusk && performance.now() < (duskPreparationDeadline ?? 0);
+  function warmAlternateWarehouseLayout() {
+    const { renderer } = stage;
+    const scissor = renderer.getScissor(new THREE.Vector4());
+    const scissorTest = renderer.getScissorTest();
+    const shadowUpdate = sunShadow.needsUpdate;
+    const warehouseVisible = warehouseEntranceLight.visible;
+    try {
+      warehouseEntranceLight.visible = !warehouseVisible;
+      sunShadow.needsUpdate = false;
+      renderer.setScissor(0, 0, 0, 0);
+      renderer.setScissorTest(true);
+      // Submit the alternate programs without writing into the visible buffer.
+      stage.render();
+      warehouseLayoutWarmed = true;
+    } finally {
+      renderer.setScissor(scissor);
+      renderer.setScissorTest(scissorTest);
+      sunShadow.needsUpdate = shadowUpdate;
+      warehouseEntranceLight.visible = warehouseVisible;
+    }
+  }
   function updateLightVisibility(light) {
     light.getWorldPosition(lightRange.center);
     lightRange.radius = light.distance;
@@ -2192,6 +2214,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
           }
         }
         if (preparingLighting()) return false;
+        if (!warehouseLayoutWarmed) warmAlternateWarehouseLayout();
         renderDusk();
       } finally {
         for (const [light, intensity] of muted) {
