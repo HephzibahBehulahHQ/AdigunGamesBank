@@ -139,6 +139,14 @@ This covers the district browser suite. The full release gate remains open.
 
 ## Adigun City pedestrian transitions
 
+Close pedestrian models now include eyes inset behind the existing
+lids, with separate sclera, iris and pupil colors. They use the head
+detail group and follow its gaze. Inspected the technician close-up
+in Chrome at 960 × 540 with no page errors. All 53 district tests
+and the static build passed on 0933489 plus the change. Native
+16K performance was not measured.
+
+
 Pedestrian jackets now have closed, rounded shoulder caps and
 longer sleeve overlap at the elbows. Inspected the workshop
 technician in a 960 × 540 Chrome capture with no page errors.

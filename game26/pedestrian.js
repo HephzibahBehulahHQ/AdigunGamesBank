@@ -73,6 +73,20 @@ export function makePedestrians(scene) {
   const head = headGeometry(headMesh.positions, headMesh.indices);
   const distantHead = distantHeadGeometry();
   const round = new THREE.SphereGeometry(1, 16, 12);
+  const eye = new THREE.SphereGeometry(1, 32, 24).scale(.014, .01, .009);
+  const eyeColor = material('#ffffff', { roughness: .55, vertexColors: true });
+  const eyeVertices = eye.getAttribute('position');
+  const sclera = new THREE.Color('#b7ab99');
+  const iris = new THREE.Color('#584032');
+  const pupil = new THREE.Color('#181311');
+  const eyeColors = [];
+  for (let vertex = 0; vertex < eyeVertices.count; vertex++) {
+    const radius = eyeVertices.getZ(vertex) > 0
+      ? Math.hypot(eyeVertices.getX(vertex), eyeVertices.getY(vertex)) : Infinity;
+    const color = radius < .0019 ? pupil : radius < .0046 ? iris : sclera;
+    eyeColors.push(color.r, color.g, color.b);
+  }
+  eye.setAttribute('color', new THREE.Float32BufferAttribute(eyeColors, 3));
   const palm = round.clone();
   const palmVertices = palm.getAttribute('position');
   for (let vertex = 0; vertex < palmVertices.count; vertex++) {
@@ -166,7 +180,12 @@ export function makePedestrians(scene) {
     }
     const headDetail = new THREE.LOD();
     headDetail.position.y = 1.465;
-    headDetail.addLevel(add(headDetail, head, [faceTone, shortHair], [0, 0, 0]), 0);
+    const closeHead = new THREE.Group();
+    add(closeHead, head, [faceTone, shortHair], [0, 0, 0]);
+    for (const side of [-1, 1]) {
+      add(closeHead, eye, eyeColor, [side * .038, .0965, .0755]).castShadow = false;
+    }
+    headDetail.addLevel(closeHead, 0);
     headDetail.addLevel(add(headDetail, distantHead, [faceTone, shortHair], [0, 0, 0]), 24, .125);
     upperBody.add(headDetail);
     const legs = [], arms = [];
