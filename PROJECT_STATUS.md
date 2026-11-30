@@ -1,5 +1,14 @@
 # Adigun Game Bank — current project status
 
+## Adigun City close-range routing
+
+Nearby navigation targets now use a direct cue only when the walkable
+segment is clear. Around the service bay wall, the cue follows the
+entrance instead. On `547357a` plus the change, the new wall
+regression and all 60 district tests passed. The 230-file build and
+all three Adigun City Chrome browser cases passed through the local
+independent runner. Sustained native 16K performance was not tested.
+
 ## Adigun City 16K canvas visibility profile
 
 On `c190501`, the local `adigun-city-native16k-canvas-opacity.mjs`

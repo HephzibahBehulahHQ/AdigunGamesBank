@@ -525,6 +525,16 @@ function routeGridWalkable(x, z) {
 }
 
 export function districtWalkingRoute(start, destination) {
+  const dx = destination.x - start.x, dz = destination.z - start.z;
+  const directDistance = Math.hypot(dx, dz);
+  if (directDistance <= 2) {
+    const samples = Math.max(1, Math.ceil(directDistance / .15));
+    let clear = true;
+    for (let index = 1; index <= samples && clear; index++) {
+      clear = walkable(start.x + dx * index / samples, start.z + dz * index / samples);
+    }
+    if (clear) return [start, destination];
+  }
   // The offset between the fountain and the planted border needs a
   // finer grid to represent the walkable turn into the terrace.
   const terraceRoute = [start, destination].some(({ x, z }) =>

@@ -255,6 +255,16 @@ test('park instrument recovery requires inspection and service before the wareho
   assert.equal(run.mission, 'delivered');
 });
 
+test('nearby workshop waypoints route around the service bay wall', () => {
+  const outside = { x: 64, z: -35 };
+  const inside = { x: 64, z: -36.45 };
+  const path = districtWalkingRoute(outside, inside);
+  assert.equal(path[0], outside);
+  assert.equal(path.at(-1), inside);
+  assert.ok(path.some(point => point.x >= 66));
+  assert.deepEqual(districtWalkingRoute(inside, { x: 64, z: -37 }), [inside, { x: 64, z: -37 }]);
+});
+
 test('the shuttle fits through the plaza passage using its actual width', () => {
   const run = createDistrictRun();
   exploreDistrict(run);

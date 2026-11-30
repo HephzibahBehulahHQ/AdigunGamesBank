@@ -186,7 +186,6 @@ function distanceFromSegment(point, from, to) {
 }
 
 function streetCue(target) {
-  if (distanceBetween(run, target) <= 2) return { to: target, remaining: 0 };
   if (navigation?.run !== run || navigation.target !== target ||
       distanceFromSegment(run, navigation.from, navigation.to) > 1.25) {
     const origin = { x: run.x, z: run.z };
