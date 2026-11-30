@@ -1453,9 +1453,23 @@ function buildNorthStation(scene, block, masonry, glazing, platformMap, streetli
   const accessRamp = new THREE.Mesh(rampGeometry, platform.material);
   accessRamp.receiveShadow = true;
   scene.add(accessRamp);
-  for (const [left, right] of [[block.x0, ramp.x0], [ramp.x1, block.x1]]) {
-    box(scene, [right - left - .05, .014, .14], [(left + right) / 2, .125, block.z1 + 3.12], '#d8b86a').castShadow = false;
+  const edgeStrips = [[block.x0, ramp.x0], [ramp.x1, block.x1]];
+  const stripZ = STATION_PLATFORM.z1 - .28;
+  const studs = new THREE.InstancedMesh(new THREE.CylinderGeometry(.022, .03, .012, 8),
+    material('#cba24b', { roughness: .86 }), edgeStrips.reduce((count, [left, right]) =>
+      count + Math.floor((right - left) / .15), 0));
+  const studTransform = new THREE.Matrix4();
+  let studIndex = 0;
+  for (const [left, right] of edgeStrips) {
+    box(scene, [right - left - .05, .014, .14], [(left + right) / 2, .125, stripZ], '#d8b86a').castShadow = false;
+    const count = Math.floor((right - left) / .15);
+    for (let index = 0; index < count; index++) {
+      const studX = left + (index + .5) * (right - left) / count;
+      studs.setMatrixAt(studIndex++, studTransform.makeTranslation(studX, .137, stripZ));
+    }
   }
+  studs.receiveShadow = true;
+  scene.add(studs);
   box(scene, [width, .14, 1.1], [x, 2.75, block.z1 + .51], '#454c50', { metalness: .2 }).castShadow = true;
   for (const offset of [-3.1, 0, 3.1]) {
     const lightZ = block.z1 + .66;

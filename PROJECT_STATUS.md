@@ -2,6 +2,12 @@
 
 ## Adigun City North Station commuter
 
+On `1cf8ea4` plus the platform edge detail, a shared instanced row
+of studs marks each side of the ramp opening. The Chrome daylight
+capture shows the raised detail and the clear ramp gap. All 69
+district tests and the static build passed. Native 16K performance
+for the studs is NOT TESTED.
+
 On `8f16149`, `adigun-city-station-walk-native16k.mjs` used normal
 keyboard movement from the street up the station ramp at dusk in
 Chrome on Intel Arc 140T / D3D11. The player covered 6.6 m at
