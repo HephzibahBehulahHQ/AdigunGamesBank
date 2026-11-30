@@ -11,6 +11,16 @@ scene syntax and the static build passed. The bottom controls
 partly overlay the wheel in this capture. Native 16K pacing for
 this change remains unmeasured.
 
+On `6b08a3c`, the local
+`node test-results/adigun-city-native16k-driver-seat-trial.mjs`
+completed West Depot in 33.7 seconds and verified retry. It drove
+from the new cab view, then switched to overhead for the turn and
+arrival. The inspected dusk cab capture used a 15360 × 8640
+drawing buffer in Chrome 158 on Intel Arc 140T / Vulkan. The probe
+logged 298 submissions in 33.65 seconds, p95 gap 144.8 ms and a
+maximum of 832.4 ms. No page or GL errors and no context loss.
+This interactive trial does not qualify sustained 16K pacing.
+
 ## Adigun City walking directions
 
 On `736b29d` plus the arrival HUD change, the walking arrow and
