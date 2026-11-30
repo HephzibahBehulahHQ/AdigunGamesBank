@@ -271,10 +271,18 @@ export const SHUTTLE_STOPS = Object.freeze([...new Set(SHUTTLE_ROUTES.flatMap(ro
 export function districtShuttleRoutes(run) {
   const carrying = run.mission === 'deliver' && run.route.shuttleLegs?.includes(run.stop);
   const origin = carrying ? run.route.stops[run.stop - 1] : undefined;
-  const stop = origin && Math.hypot(run.x - origin.x, run.z - origin.z) <= INTERACTION_DISTANCE ? origin : nearbyLandmark(run);
+  const { wall, bench } = WEST_DEPOT_SHELTER;
+  const atDepotShelter = run.mission === 'roam' &&
+    run.x >= bench.x1 + RADIUS && run.x <= WEST_CORRIDOR_WALK.x1 &&
+    run.z >= wall.z0 && run.z <= wall.z1;
+  const stop = atDepotShelter ? DEPOT
+    : origin && Math.hypot(run.x - origin.x, run.z - origin.z) <= INTERACTION_DISTANCE ? origin : nearbyLandmark(run);
   return SHUTTLE_ROUTES
     .filter(route => route[0] === stop || route.at(-1) === stop)
-    .map(route => route[0] === stop ? route.slice(1) : route.slice(0, -1).reverse())
+    .map(route => {
+      if (atDepotShelter) return route[0] === stop ? route.slice() : route.slice().reverse();
+      return route[0] === stop ? route.slice(1) : route.slice(0, -1).reverse();
+    })
     .filter(route => !carrying || route.at(-1) === run.route.stops[run.stop]);
 }
 

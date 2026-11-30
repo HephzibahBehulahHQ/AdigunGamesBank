@@ -242,6 +242,11 @@ Sustained native 16K gameplay and production-quality art remain open.
 
 ## Adigun City western shuttle corridor
 
+Free-roam riders can now board from the depot shelter and enter the
+shuttle at the curb. Chrome boarded from the shelter, rode to South
+Plaza and returned to the depot. All 47 district tests and the static
+build passed.
+
 The depot stop now has a covered shelter with a bench. The shared
 wall and bench footprints stop pedestrians while the boarding area
 remains reachable. Inspected the shelter in Chrome WebGL2, checked

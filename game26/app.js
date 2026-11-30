@@ -1,4 +1,4 @@
-import { acceptDistrictContract, advanceClinicDrive, confirmWorkshopStage, CLINIC_DRIVE, CONTRACTS, createDistrictRun, CROSSINGS, DISTRICT, districtCanSprint, districtDeliveryAction, districtDrivingTarget, districtLandmarkAt, districtShuttleClearance, districtShuttleRoutes, districtShuttleExit, districtSurface, districtTarget, districtWalkingRoute, driveDistrictVehicle, exploreDistrict, inWorkshopBay, interactInDistrict, LANDMARKS, moveInDistrict, nearbyContracts, nearbyLandmark, NORTH_CROSSING, OVERLOOK_PAVING, PARK_BEDS, PLAZA_BORDER_BEDS, PLAZA_FOUNTAIN, PLAZA_PASSAGE, PLAZA_PAVING, PLAZA_PLANTERS, restoreDistrictContract, restoreDistrictRoam, restoreWorkshopPanel, SHUTTLE_ROUTES, SHUTTLE_STOPS, SOUTH_PLAZA, SPRINT_RESERVE, toggleWorkshopCircuit, validParkedShuttle, WORKSHOP, WORKSHOP_BAY, WORKSHOP_SERVICE_POINT, WORKSHOP_CIRCUITS, WORKSHOP_LIMIT, workshopLoad } from './engine.js';
+import { acceptDistrictContract, advanceClinicDrive, confirmWorkshopStage, CLINIC_DRIVE, CONTRACTS, createDistrictRun, CROSSINGS, DEPOT, DISTRICT, districtCanSprint, districtDeliveryAction, districtDrivingTarget, districtLandmarkAt, districtShuttleClearance, districtShuttleRoutes, districtShuttleExit, districtSurface, districtTarget, districtWalkingRoute, driveDistrictVehicle, exploreDistrict, inWorkshopBay, interactInDistrict, LANDMARKS, moveInDistrict, nearbyContracts, nearbyLandmark, NORTH_CROSSING, OVERLOOK_PAVING, PARK_BEDS, PLAZA_BORDER_BEDS, PLAZA_FOUNTAIN, PLAZA_PASSAGE, PLAZA_PAVING, PLAZA_PLANTERS, restoreDistrictContract, restoreDistrictRoam, restoreWorkshopPanel, SHUTTLE_ROUTES, SHUTTLE_STOPS, SOUTH_PLAZA, SPRINT_RESERVE, toggleWorkshopCircuit, validParkedShuttle, WORKSHOP, WORKSHOP_BAY, WORKSHOP_SERVICE_POINT, WORKSHOP_CIRCUITS, WORKSHOP_LIMIT, workshopLoad } from './engine.js';
 import { createDistrictScene } from './scene.js';
 
 const byId = id => document.getElementById(id);
@@ -557,7 +557,9 @@ function interact() {
     pressed.clear();
     releaseMouse();
     const localContract = CONTRACTS[local.at(-1)];
-    showText('offer-title', routes.length ? (nearbyLandmark(run) ?? run.route.stops[run.stop - 1]).name : localContract.title);
+    const boardingStop = nearbyLandmark(run) ?? run.route.stops[run.stop - 1] ??
+      (routes[0]?.[0] === DEPOT ? DEPOT : undefined);
+    showText('offer-title', routes.length ? boardingStop?.name ?? 'Shuttle stop' : localContract.title);
     showText('offer-brief', localContract?.instructions ?? 'Choose a shuttle destination.');
     offerContract.replaceChildren(...local.map(index => new Option(CONTRACTS[index].title, index)));
     offerContract.value = String(local.at(-1) ?? '');
@@ -1531,6 +1533,11 @@ offer.addEventListener('close', () => {
     ride = route;
     rideDestination = route.at(-1);
     boardingView = { x: run.x, z: run.z, yaw, pitch, seconds: run.seconds };
+    // Shelter boarding places the camera in the shuttle at the curb.
+    if (route[0] === DEPOT) {
+      run.x = DEPOT.x;
+      run.z = DEPOT.z;
+    }
     arrivalPause = .35;
     run.shuttleSpeed = 0;
     run.shuttleSteering = 0;
