@@ -8,6 +8,8 @@ const legs = Number(process.argv[2] ?? 12);
 assert.ok(Number.isInteger(legs) && legs >= 1 && legs <= 100, 'Pass a leg count from 1 through 100');
 const lighting = process.argv[3] ?? 'Dusk';
 assert.ok(['Daylight', 'Dusk'].includes(lighting), 'Pass Daylight or Dusk as the lighting mode');
+const backend = process.argv[4] ?? 'd3d11';
+assert.ok(['d3d11', 'vulkan'].includes(backend), 'Pass d3d11 or vulkan as the ANGLE backend');
 const mime = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json' };
 const root = new URL('../', import.meta.url);
 const server = createServer(async (request, response) => {
@@ -33,7 +35,7 @@ server.listen(0, '127.0.0.1');
 await once(server, 'listening');
 let browser;
 try {
-  browser = await chromium.launch({ channel: 'chrome', headless: false, args: ['--use-angle=d3d11'] });
+  browser = await chromium.launch({ channel: 'chrome', headless: false, args: [`--use-angle=${backend}`] });
   const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -67,8 +69,8 @@ try {
       renderer: debug && gl.getParameter(debug.UNMASKED_RENDERER_WEBGL) };
   });
   assert.deepEqual(hardware.buffer, [15360, 8640]);
-  assert.match(hardware.renderer ?? '', /D3D11/);
-  console.log(JSON.stringify({ chrome: browser.version(), legs, lighting, ...hardware }));
+  assert.match(hardware.renderer ?? '', backend === 'vulkan' ? /Vulkan/i : /D3D11/i);
+  console.log(JSON.stringify({ chrome: browser.version(), legs, lighting, backend, ...hardware }));
 
   const allGaps = [];
   let activeSeconds = 0;

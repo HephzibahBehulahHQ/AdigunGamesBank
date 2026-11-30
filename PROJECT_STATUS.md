@@ -112,6 +112,17 @@ with sustained native 16K pacing still open.
 
 ## Adigun City native 16K shuttle travel
 
+On `31b0beb` plus the backend option,
+`node scripts/benchmark-adigun-city-16k.mjs 4 Dusk vulkan` ran
+four shuttle legs in Chrome 158 / Intel Arc 140T with the verified
+ANGLE Vulkan backend and 15360 × 8640 drawing buffer. It recorded
+865 completions in 53.4 seconds (16.21/s), median 60.8 ms and p95
+69.7 ms. Two gaps exceeded 250 ms and the longest was 666.1 ms.
+No GL errors or context loss. The earlier D3D11 run measured
+15.04/s and 85.7 ms p95. These separate runs are directional
+evidence. D3D11 stays the benchmark default and sustained
+interactive 16K remains unqualified.
+
 On `bcda0c1` plus an experimental shader change, skipping the
 whole spotlight loop when the active spot mask was empty yielded
 806 completions in 53.8 seconds (14.99/s, p95 85.8 ms) on the
