@@ -916,20 +916,25 @@ byId('walk-view').addEventListener('click', toggleCameraView);
 function showVehicleSpeed() {
   const speed = Math.round(Math.abs(run.shuttleSpeed) * 3.6);
   showText('vehicle-speed', run.shuttleObstruction ?? `${run.shuttleSpeed < -.3 ? 'R ' : ''}${speed} km/h`);
-  byId('vehicle-speed').hidden = !run.riding;
+  const speedNode = byId('vehicle-speed');
+  if (speedNode.hidden === run.riding) speedNode.hidden = !run.riding;
 }
 
 function showDrivingWaypoint() {
   const target = districtDrivingTarget(run);
   const trial = run.drivingTrial;
   const distance = target ? distanceBetween(run, target) : Infinity;
-  const brakingZone = target && trial && !trial.result && trial.stop === trial.route.stops.length - 1 && distance <= target.radius;
-  byId('bearing').hidden = byId('distance').hidden = !target || brakingZone;
+  const brakingZone = Boolean(target && trial && !trial.result && trial.stop === trial.route.stops.length - 1 && distance <= target.radius);
+  const bearingNode = byId('bearing');
+  const distanceNode = byId('distance');
+  const hideWaypoint = !target || brakingZone;
+  if (bearingNode.hidden !== hideWaypoint) bearingNode.hidden = hideWaypoint;
+  if (distanceNode.hidden !== hideWaypoint) distanceNode.hidden = hideWaypoint;
   const label = trial?.result === 'complete' ? 'Trial complete' : 'Driving shuttle';
   showText('objective', brakingZone ? 'Brake to stop' : target?.name ?? label);
   if (!target || brakingZone) return;
   const bearing = yaw - Math.atan2(target.x - run.x, target.z - run.z);
-  byId('bearing').style.transform = `rotate(${bearing}rad)`;
+  bearingNode.style.transform = `rotate(${bearing}rad)`;
   showText('distance', `${Math.ceil(distance)} m`);
 }
 
@@ -1443,7 +1448,9 @@ function frame(time) {
       updateDrivingTrial(elapsed);
       showVehicleSpeed();
       showDrivingWaypoint();
-      byId('interact').disabled = Math.abs(run.shuttleSpeed) >= .3 || !districtShuttleExit(run, yaw);
+      const interact = byId('interact');
+      const exitBlocked = Math.abs(run.shuttleSpeed) >= .3 || !districtShuttleExit(run, yaw);
+      if (interact.disabled !== exitBlocked) interact.disabled = exitBlocked;
       const rendered = scene.draw(run, yaw, pitch);
       if (driveResult.open) resultViewDirty = !rendered;
       if (time >= nextSave) {

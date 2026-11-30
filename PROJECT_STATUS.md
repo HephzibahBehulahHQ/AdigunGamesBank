@@ -2,6 +2,13 @@
 
 ## Adigun City delivery playthrough
 
+On `856ceef` plus the driving HUD update, repeated frames skip matching
+visibility and exit-button disabled writes. App syntax and the static
+build passed. The native 16K West Depot probe completed and restarted
+in 33.9 s on Windows Chrome 158 and Arc 140T/D3D11, with zero WebGL or
+page errors. Across 650 submissions, gap p95 was 65.5 ms and max was
+339.9 ms. This run does not establish a timing gain or sustained 16K.
+
 On `9a3f978` plus the carry animation change, torso sway and breathing
 are damped by the carry pose weight so the hands stay aligned with
 root-attached cargo while walking. All 69 City tests and the 230-file
