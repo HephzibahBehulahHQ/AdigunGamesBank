@@ -6,6 +6,9 @@ The City branch verification now reports its gameplay suite separately
 before the remaining gameplay tests, with its own JSON artifact.
 Playwright discovery verified eight City tests and 79 remaining tests,
 matching the previous 87-test gate. Linux execution of the split is pending.
+On `e457bab`, all eight City cases passed in 1.7 minutes in the local
+Windows Chrome runner. The served scene and app matched the checkpoint
+by file hash. GitHub run 46496583721 was queued at the last check.
 
 CI 46492354818 on `6da750c` failed Arcade Dispatch pickup and the West
 Depot clock assertion. The Arcade test now renews held keyboard input
