@@ -228,10 +228,10 @@ export const CONTRACTS = Object.freeze([
     inspections: [0, 1.5, 2.5], medalTimes: Object.freeze({ gold: 43, silver: 48 }),
     instructions: 'Collect the survey sensors at West Warehouse. Register them at North Station and complete the longer calibration check at the clinic. Then take the central crossing on foot and deliver to the park.' },
   { title: 'Park instrument recovery', start: { x: PARK.x, z: PARK.z }, startYaw: Math.PI,
-    stops: [PARK, CLINIC, WORKSHOP, WAREHOUSE], time: 70, cargo: 'instrument-case', fragile: true,
+    stops: [PARK, CLINIC, WORKSHOP, WAREHOUSE], time: 90, cargo: 'instrument-case', fragile: true,
     inspections: [0, 2], workshopService: true, shuttleLegs: Object.freeze([2, 3]),
-    medalTimes: Object.freeze({ gold: 57, silver: 64 }),
-    instructions: 'Collect the instruments at the park and take the crossing on foot to the clinic for inspection. Take the shuttle to East Workshop and service the instruments in the covered bay. Return to the workshop entrance for the West Warehouse shuttle and deliver the case.' }
+    medalTimes: Object.freeze({ gold: 65, silver: 78 }),
+    instructions: 'Collect the instruments at the park. Wait for traffic to yield at the central crossing, then walk to the clinic for inspection. Take the shuttle to East Workshop and service the instruments in the covered bay. Return to the workshop entrance for the West Warehouse shuttle and deliver the case.' }
 ].map(({ inspectionSeconds, inspections = inspectionSeconds ? [0, inspectionSeconds] : [], ...route }) =>
   Object.freeze({ ...route, inspections: Object.freeze(inspections), start: Object.freeze(route.start), stops: Object.freeze(route.stops) })));
 

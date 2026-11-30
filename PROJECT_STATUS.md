@@ -12,6 +12,15 @@ verified a resumed clinic inspection and workshop arrival. A full
 browser run from pickup through warehouse delivery, medal timing,
 and native 16K performance are NOT TESTED.
 
+On `c66d3ba` plus the timing adjustment, the deadline is 90 s,
+with provisional gold and silver targets of 65 s and 78 s. A
+Chrome playthrough paused at the crossing, completed the clinic
+inspection, rode to the workshop and completed both service stages
+with 46 s remaining on return to the entrance. The test harness
+then waited for an obsolete boarding label. Final delivery and
+medal timing still need a complete browser run. All 57 district
+tests and the 230-file static build passed.
+
 ## Adigun City cargo animation
 
 The third-person character now lowers their arms smoothly after
