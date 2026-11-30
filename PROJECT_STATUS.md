@@ -2,6 +2,12 @@
 
 ## Adigun City graphics recovery messaging
 
+On `da0faab` plus the Retry graphics control, Chrome D3D11 on Intel
+Arc 140T recovered an induced loss by reloading at the same URL. The
+`adigun-city-graphics-retry.mjs` probe used emulated touch to activate
+Retry, verified 15360 × 8640 and completed the saved North Station
+shuttle check-in with no page errors. App syntax and static build passed.
+
 On `1186b02` plus the recovery message change, a lost WebGL context
 shows saved-progress and recovery guidance. Native startup failure
 still offers Exit native 16K. In Chrome D3D11 on Intel Arc 140T,

@@ -6,6 +6,7 @@ const canvas = byId('district');
 const help = byId('help');
 const nativeRenderMode = byId('native-render-mode');
 const graphicsExitNative = byId('graphics-exit-native');
+byId('graphics-retry').addEventListener('click', () => location.reload());
 const native16KRequested = new URLSearchParams(location.search).get('render') === '16k';
 const pauseRide = byId('pause-ride');
 const ridePause = byId('ride-pause');
