@@ -242,11 +242,18 @@ Sustained native 16K gameplay and production-quality art remain open.
 
 ## Adigun City western shuttle corridor
 
+On 3a3f9d2, paired 8-second overhead dusk rides from West Depot
+compared both exterior models at 15,360 × 8,640 in Chrome on Intel
+Arc 140T / ANGLE D3D11. Both reached the southern leg near x=-41 m.
+GPU median/p95 was 53.7/78.6 ms before and 52.3/85.5 ms with the
+minibus. No GL errors or context loss occurred. One pair cannot
+establish a performance gain or sustained 16K gameplay.
+
 The shuttle now has a dedicated minibus body, roof, side window
 frames and trim. The existing wheel and collision dimensions remain.
 Inspected the Chrome overhead frame and completed the depot round
 trip while checking brake lamps and wheel roll. All 47 district
-tests and the static build passed. Native 16K timing is NOT TESTED.
+tests and the static build passed.
 
 Automatic shuttles now light their brake lamps during deceleration
 and stops. Overhead wheels use the actual movement delta even when
