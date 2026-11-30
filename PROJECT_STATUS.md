@@ -10,6 +10,12 @@ front-view instrument and survey case probes verified turning, cargo
 visibility and first-person placement in Windows Chrome. Inspected
 frames show the hands meeting both case edges. Both used seeded
 contracts and ordinary resolution. Sustained 16K pacing remains open.
+On `a8b270d`, the loopback side-view probe also checked the timber,
+instrument and survey cargo at ordinary resolution. All three inspected
+frames showed the near hand against the cargo side. Turning and restoring
+first-person placement passed without page errors. The parameterized
+probe initially timed out because the seed argument was omitted, then
+passed after the harness correction.
 
 On `ebcdf97` plus inward sleeve crown shaping, the inspected front
 cargo frame shows a smoother upper silhouette with a visible seam.
