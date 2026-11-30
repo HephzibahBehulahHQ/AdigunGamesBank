@@ -435,6 +435,11 @@ test('the shuttle stops short of a car crossing its route and continues after it
   assert.equal(districtShuttleClearance(run, { x: 26, z: -29 }, 2), 2);
 });
 
+test('walking directions take a clear diagonal along the park path', () => {
+  const start = { x: PARK.x + 1, z: PARK.z - 8 };
+  assert.deepEqual(districtWalkingRoute(start, PARK), [start, PARK]);
+});
+
 test('walking directions prefer the nearby North Station crossing', () => {
   const route = districtWalkingRoute({ x: 28, z: -56 }, { x: 28, z: -46 });
   const crosswalk = route.findIndex((point, index) => point.z > -51.1 && route[index - 1]?.z < -51.1);

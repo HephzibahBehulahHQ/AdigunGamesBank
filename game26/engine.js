@@ -541,7 +541,10 @@ export function districtWalkSegmentClear(start, destination) {
 }
 
 export function districtWalkingRoute(start, destination) {
-  if (Math.hypot(destination.x - start.x, destination.z - start.z) <= 2 &&
+  const lowZ = Math.min(start.z, destination.z), highZ = Math.max(start.z, destination.z);
+  const avoidsAvenue = lowZ >= AVENUE_WALK.roadEdge || highZ <= -AVENUE_WALK.roadEdge;
+  const avoidsNorthLane = highZ < NORTH_CROSSING.z0 || lowZ > NORTH_CROSSING.z1;
+  if ((avoidsAvenue && avoidsNorthLane || Math.hypot(destination.x - start.x, destination.z - start.z) <= 2) &&
       districtWalkSegmentClear(start, destination)) return [start, destination];
   // The offset between the fountain and the planted border needs a
   // finer grid to represent the walkable turn into the terrace.

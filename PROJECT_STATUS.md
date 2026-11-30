@@ -1,5 +1,15 @@
 # Adigun Game Bank — current project status
 
+## Adigun City walking directions
+
+On `5bf9879` plus the navigation change, walking directions take
+a direct line when it is clear and stays outside the central
+avenue and north crossing lanes. The park approach test verifies
+a diagonal without grid turns. Existing marked-crossing and
+obstacle routing tests still pass. All 67 district tests and the
+static build passed. Live browser route following for this change
+remains unverified.
+
 ## Adigun City park sensor survey
 
 On `d9b1be7` plus the shelf change, the survey case sits on
