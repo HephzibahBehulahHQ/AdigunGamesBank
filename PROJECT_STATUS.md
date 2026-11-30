@@ -240,6 +240,14 @@ unverified. Keep scene quality changes separate from that diagnosis.
 
 ## Adigun City West Depot shrubs
 
+On `02c6ad4` plus the entrance change, West Depot has framed
+glazed doors, handles and kick plates. The stop sign moved to the
+side so it no longer obscures the entrance from the boarding
+checkpoint. Chrome WebGL2 / D3D11 rendered the inspected dusk
+view at a 15360 × 8640 buffer without errors or context loss.
+All 67 district tests and the static build passed. Sustained
+performance for this change was not measured.
+
 On `b3a3e79` plus the shelter change, canopy-mounted SHUTTLE
 signs identify the stop from either sidewalk approach. The
 960 × 540 Chrome WebGL2 south approach capture was inspected.
