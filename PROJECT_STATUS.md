@@ -1,5 +1,19 @@
 # Adigun Game Bank — current project status
 
+## Adigun City sustained dusk baseline
+
+On `afef6b2`, `node test-results/adigun-city-native16k-d3d11-sustained.mjs`
+completed 12 dusk shuttle legs in Chrome 158.0.8127.37 on Windows,
+Intel Arc 140T (16 GB) and ANGLE D3D11. The drawing buffer was
+15360 × 8640. Across 164.7 seconds of active rides, 2,397 GPU fence
+completions were observed (14.55/s). Median/p95/p99 gaps were
+67.0/86.2/109.8 ms. Nine gaps reached 250 ms, including a 3,172.2 ms
+gap on the eighth leg in overhead view. No page errors, WebGL errors
+or context loss. The run measured GPU fence observations, with no
+input latency, physical 16K display or frame inspection check. The
+result leaves interactive 16K unqualified. Profile the overhead dusk
+route to separate recurring rendering cost from isolated stalls.
+
 ## Adigun City shuttle obstruction feedback
 
 On `a15d2ea` plus the obstruction feedback, the manual driving HUD
