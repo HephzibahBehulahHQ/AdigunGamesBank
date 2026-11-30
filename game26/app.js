@@ -910,6 +910,8 @@ function openMap() {
   const x = value => view.width / 2 + value * scale;
   const y = value => view.height / 2 + value * scale;
   const waypoint = run.waypoint;
+  const trial = run.drivingTrial;
+  const trialStops = trial && !trial.result ? trial.route.stops.slice(trial.stop) : [];
   const destination = ride ? ride.at(-1) : districtTarget(run) ?? (run.driving ? districtDrivingTarget(run) : waypoint);
   const route = destination && !run.riding ? districtWalkingRoute(run, destination) : [];
   const shuttleLeg = ride ?? (run.mission === 'deliver' ? districtShuttleRoutes(run)[0] : undefined);
@@ -926,6 +928,8 @@ function openMap() {
     ? destination
       ? `Shuttle to ${destination.name} · ${remainingShuttleMetres()} m remaining. ${positionSummary}`
       : `Shuttle is arriving. ${positionSummary}`
+    : trialStops.length
+    ? `Next checkpoint: ${trialStops[0].name}. ${positionSummary} Remaining: ${trialStops.map(stop => stop.name).join(' → ')}. Stop inside the final ring.`
     : destination
     ? `${destination.name} is ${Math.ceil(route.length ? routeLength : directDistance)} m ${route.length ? 'on foot' : 'away'}. ${positionSummary}${route.length ? ' Follow the dashed route to the gold ring.' : ''}`
     : `${positionSummary} There is no active delivery.`;
@@ -1051,7 +1055,15 @@ function openMap() {
       ctx.arc(x(stop.x), y(stop.z), 3.5, 0, Math.PI * 2);
       ctx.fill();
     }
-    if (destination) {
+    for (const [index, stop] of trialStops.entries()) {
+      ctx.strokeStyle = ctx.fillStyle = index === trialStops.length - 1 ? '#ffd086' : '#99e8ed';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(x(stop.x), y(stop.z), stop.radius * scale, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillText(String(trial.stop + index + 1), x(stop.x), y(stop.z) + 5);
+    }
+    if (destination && !trialStops.length) {
       ctx.strokeStyle = '#ffe7a0';
       ctx.lineWidth = 2;
       ctx.beginPath();
@@ -1077,7 +1089,7 @@ function openMap() {
 }
 
 map.addEventListener('close', () => {
-  if (ride) {
+  if (ride || (run.driving && map.returnValue !== 'waypoint')) {
     previousTime = undefined;
     canvas.focus();
     return;

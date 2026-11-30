@@ -1,5 +1,15 @@
 # Adigun Game Bank — current project status
 
+## Adigun City driving trial map
+
+The pause map now shows numbered remaining driving checkpoints,
+their road radii and the amber stopped finish. It returns focus
+to the playfield when closed during a drive. On `eefd0c0` plus the
+change, `adigun-city-driving-trial-map.mjs` verified the West Depot
+order, stop guidance and focus in Chrome/Vulkan with a native 16K
+buffer. The map capture was visually inspected. All 60 district
+tests and the static build passed. Sustained pacing was not measured.
+
 ## Adigun City close-range routing
 
 Nearby navigation targets now use a direct cue only when the walkable
