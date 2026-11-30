@@ -922,6 +922,17 @@ original lighting. Sustained native 16K remains open.
 
 ## Adigun City native 16K local light profiling
 
+On 729a8d4, held the native 16K dusk arcade camera fixed and forced
+12 warehouse light layout transitions after warmup. Chrome on
+Arc 140T recorded GPU completion gaps with median 99.7 ms, first
+transition 177.0 ms and maximum 356.5 ms. Twelve control timestamps
+with a constant shader layout had median 99.4 ms and maximum 118.5 ms.
+The warehouse light range did not reach the sampled arcade surfaces.
+No GL errors or context loss. One run per condition demonstrates
+occasional long gaps in this probe; their repeatability and cause
+remain open. GPU fence polling does not measure displayed frames.
+
+
 The warehouse light now leaves the native dusk shader when its range
 is outside the view. Dusk startup requests both light layouts so each
 can be reused during travel. Chrome on Arc 140T measured arcade GPU
