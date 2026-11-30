@@ -1036,6 +1036,20 @@ original lighting. Sustained native 16K remains open.
 
 ## Adigun City native 16K local light profiling
 
+On 71135c1, Chrome 158.0.8127.37 reported hardware ANGLE D3D11
+and Vulkan 1.4.335 on the same Intel Arc 140T under separate launch
+flags. At the fixed native 16K dusk arcade, two GPU medians were
+83.9 and 82.5 ms on D3D11 versus 73.3 and 73.3 ms on Vulkan.
+The runs were sequential and the second Vulkan sample had fewer
+queries. Inspected matched 960 × 540 captures of the native buffers;
+mean maximum channel difference was 0.305, with some edge pixels
+differing more. Vulkan completed eight dusk shuttle legs at
+15,360 × 8,640 with 1,435 GPU completions in 106.0 s (13.5/s).
+Per-leg p95 was 82.8–103.7 ms; one gap reached 503.6 ms. No GL errors
+or context loss. This is an alternate-backend test on one GPU,
+without a physical 16K display or sustained release qualification.
+
+
 On 0f937dd, tested removing the unbounded-range fallback from
 the local light rejection check. Four alternating native 16K
 dusk arcade runs on Chrome / Intel Arc 140T measured current
