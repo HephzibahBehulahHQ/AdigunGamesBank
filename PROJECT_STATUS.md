@@ -2,6 +2,11 @@
 
 ## Adigun City delivery playthrough
 
+On `e807c63` plus the West Depot regression, the browser suite checks
+that the driving HUD covers at most 15% at 568 × 240 and has no
+overlapping controls before exercising interruption and reload.
+The focused Windows Chrome trial passed in 22.8 s.
+
 On `1302a84` plus the compact driving layout, the West Depot trial
 HUD occupied 14.5%, 14.3%, 14.8% and 5.3% at 320 × 568, 568 × 320,
 568 × 240 and 960 × 540 respectively, with no overlapping controls.

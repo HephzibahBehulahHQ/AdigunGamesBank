@@ -198,6 +198,24 @@ test('West Depot trial survives a frame interruption and reload', async ({ page 
   await canvas.focus();
   await expect(page.locator('#objective')).toHaveText('South freight road');
 
+  const normalViewport = page.viewportSize();
+  await page.setViewportSize({ width: 568, height: 240 });
+  const { coverage, overlap } = await canvas.evaluate(() => {
+    const controls = [...document.querySelectorAll('#studio > button, .controls button, .hud > span')]
+      .filter(element => element.getClientRects().length && getComputedStyle(element).visibility === 'visible')
+      .map(element => element.getBoundingClientRect());
+    const area = controls.reduce((sum, rect) => sum + rect.width * rect.height, 0);
+    return {
+      coverage: area / (innerWidth * innerHeight),
+      overlap: controls.some((first, index) => controls.slice(index + 1).some(second =>
+        first.left < second.right && second.left < first.right &&
+        first.top < second.bottom && second.top < first.bottom))
+    };
+  });
+  expect(overlap).toBe(false);
+  expect(coverage).toBeLessThanOrEqual(.15);
+  await page.setViewportSize(normalViewport);
+
   // A renderer stall deliberately clears held controls. Reapply Reverse
   // if the shuttle still has the first checkpoint after releasing the key.
   const objective = page.locator('#objective');
