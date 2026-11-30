@@ -12,6 +12,13 @@ on physical audio hardware.
 
 ## Adigun City shuttle driver view
 
+On `22f5467` plus the lamp change, the shuttle's high-mounted
+brake light is visible in chase and overhead views. The Chrome
+WebGL2 probe verified the lamp illuminated when braking in
+chase view and cleared on release. The brake capture was inspected.
+All 67 district tests and the static build passed. This was an
+ordinary-resolution check.
+
 On `a4aa8a8` plus the side body change, the shuttle has framed
 side glazing, door joints, a handle and boarding steps.
 The parked South Plaza side frame and chase frame were inspected

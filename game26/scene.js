@@ -2233,6 +2233,10 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   let walkingCue;
   const cars = ['#8b333d', '#344a6d', '#b6b8af', '#456658', '#66645b'].map(color => avenueCar(scene, color));
   const shuttle = avenueCar(scene, '#4c4676', true);
+  box(shuttle.group, [.042, .055, .53], [-2.026, 1.865, 0], '#263039', { roughness: .62 });
+  const highBrakeLamp = box(shuttle.group, [.018, .029, .48], [-2.052, 1.865, 0],
+    '#76212c', { emissive: '#ff2838', emissiveIntensity: 0, roughness: .32 });
+  highBrakeLamp.castShadow = false;
   const shuttleIndicators = [-1, 1].map(side => {
     const lens = box(shuttle.group, [.049, .071, .16], [-CAR.halfLength - .02, .71, side * .73],
       '#a25b28', { emissive: '#ff9b37', emissiveIntensity: 0, roughness: .35 });
@@ -2431,6 +2435,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     const steeringAngle = exterior ? -(run.shuttleSteering ?? 0) * .38 : 0;
     for (const frontWheel of shuttle.frontSteering) frontWheel.rotation.y = steeringAngle;
     const reversing = run.driving && run.shuttleSpeed < -.12;
+    highBrakeLamp.material.emissiveIntensity = exterior && run.shuttleBraking ? 2.2 : 0;
     reverseGlow.visible = dusk && reversing;
     for (const lamp of reverseLamps) lamp.emissiveIntensity = reversing ? 1.8 : 0;
     if (exterior) {
