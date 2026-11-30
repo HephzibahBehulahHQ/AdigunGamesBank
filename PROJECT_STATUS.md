@@ -3,6 +3,14 @@
 
 ## Adigun City District Spares Transfer
 
+Cargo straps now darken and become rougher as packing integrity drops.
+Matched first-person warehouse captures in Chrome on Arc 140T showed
+the normal and worn straps at saved 100% and 20% integrity in dusk
+at 15,360 × 8,640. No GL errors or context loss. All 53 district tests
+and the static build passed against ebd8548 plus this change.
+Sustained performance was not measured.
+
+
 Packing wear now follows the distance actually covered while sprinting.
 Holding sprint against the fountain or during a shuttle ride adds no
 wear. The regression test checks partial distance before the barrier,

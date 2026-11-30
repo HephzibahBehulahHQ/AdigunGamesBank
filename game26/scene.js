@@ -1406,6 +1406,8 @@ function makeCarriedCargo(camera) {
     }
   }
   const straps = [];
+  const protectiveStrapColor = new THREE.Color('#b8822c');
+  const wornStrapColor = new THREE.Color('#a14e3b');
   for (const x of [-.126, .126]) {
     straps.push(box(timberBox, [.025, .006, .29], [x, .13, 0], '#293034').material);
     for (const side of [-1, 1]) {
@@ -1460,7 +1462,15 @@ function makeCarriedCargo(camera) {
     [.022, .008, .02], [(index - .5) * .041, .01, 0], '#4a5952', { emissive, emissiveIntensity: 0 }
   ).material);
   crate.traverse(object => { object.castShadow = false; });
-  return { crate, straps, timberBox, instrumentCase, calibrationTag, calibrationLamps, sparesTrim, sparesWaybill };
+  function updateStraps(route, cargoStress) {
+    const wear = route.cargoSprintLimit ? Math.min(1, cargoStress / route.cargoSprintLimit) : 0;
+    for (const strap of straps) {
+      if (route.fragile || route.cargoSprintLimit) strap.color.copy(protectiveStrapColor).lerp(wornStrapColor, wear);
+      else strap.color.set('#293034');
+      strap.roughness = .65 + wear * .22;
+    }
+  }
+  return { crate, updateStraps, timberBox, instrumentCase, calibrationTag, calibrationLamps, sparesTrim, sparesWaybill };
 }
 
 function addWorkshopBay(scene) {
@@ -1711,7 +1721,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   if (native16K) sunShadow.autoUpdate = false;
   scene.add(camera);
   const { cab, updateInstruments, texture: speedometer, wheelPivot } = makeShuttleCab(camera);
-  const { crate, straps, timberBox, instrumentCase, calibrationTag, calibrationLamps, sparesTrim, sparesWaybill } = makeCarriedCargo(camera);
+  const { crate, updateStraps, timberBox, instrumentCase, calibrationTag, calibrationLamps, sparesTrim, sparesWaybill } = makeCarriedCargo(camera);
   // The camera-centered sky covers every pixel left by opaque geometry.
   // Native 16K can skip clearing the color buffer and still clear depth.
   if (native16K) stage.renderer.autoClearColor = false;
@@ -2047,8 +2057,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
         calibrationLamps[0].emissiveIntensity = calibrated ? 0 : 1.4;
         calibrationLamps[1].emissiveIntensity = calibrated ? 1.4 : 0;
       }
-      const strapColor = run.route.fragile || run.route.cargoSprintLimit ? '#b8822c' : '#293034';
-      if (timberBox.visible) for (const strap of straps) strap.color.set(strapColor);
+      if (timberBox.visible) updateStraps(run.route, run.cargoStress);
     }
     if (carrying) {
       if (reducedMotion.matches) {
