@@ -2,6 +2,16 @@
 
 ## Adigun City native 16K shuttle travel
 
+On `b814028` plus the input timestamp change, interruption
+recovery clears older held keys and touch controls while keeping
+presses from the final 250 ms before rendering resumes. The
+Chrome probe `node test-results/adigun-city-fresh-input.mjs`
+verified a new movement key survives a delayed 1.4-second frame.
+The West Depot 12-second probe still cleared stale reverse input
+and preserved the trial clock. All 64 district tests, app syntax
+and static build passed. Touch and gamepad interruption recovery
+were not exercised in these probes.
+
 On `bcab5d3` plus the frame-loop change, a frame gap of one
 second or more pauses simulation for that gap and clears held
 movement and sprint input. Gamepad movement requires neutral

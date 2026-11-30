@@ -20,7 +20,7 @@ const audioButton = byId('delivery-audio');
 let deliverySound = true;
 const map = byId('district-map');
 const sprintButton = byId('sprint');
-const pressed = new Set();
+const pressed = new Map();
 const keys = new Set(['w', 'a', 's', 'd', 'q', 'e', 'arrowup', 'arrowdown', 'home', 'shift', 'f', 'm']);
 const clampPitch = angle => Math.max(-1.1, Math.min(1.1, angle));
 const contractKey = 'adigun-city-contract';
@@ -1280,7 +1280,10 @@ function frame(time) {
   // A suspended frame gives the player no opportunity to steer or react.
   const elapsed = interrupted ? 0 : frameGap;
   if (interrupted) {
-    pressed.clear();
+    const staleBefore = time - 250;
+    for (const [key, pressedAt] of pressed) {
+      if (pressedAt < staleBefore) pressed.delete(key);
+    }
     sprint = false;
     padNeedsNeutral = true;
   }
@@ -1466,7 +1469,7 @@ addEventListener('keydown', event => {
     if (!event.repeat) openMap();
   } else if (key === 'home') {
     pitch = 0;
-  } else if (!event.repeat) pressed.add(key);
+  } else if (!event.repeat) pressed.set(key, event.timeStamp);
 });
 addEventListener('keyup', event => pressed.delete(event.key.toLowerCase()));
 addEventListener('blur', () => pressed.clear());
@@ -1484,7 +1487,7 @@ for (const button of document.querySelectorAll('[data-move]')) {
   button.addEventListener('pointerdown', event => {
     enableStreetAudio();
     button.setPointerCapture(event.pointerId);
-    pressed.add(key);
+    pressed.set(key, event.timeStamp);
   });
   for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
     button.addEventListener(type, () => pressed.delete(key));
