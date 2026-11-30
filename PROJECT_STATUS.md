@@ -15,6 +15,15 @@ tests and the static build passed on 20a7267 plus this change.
 
 ## Adigun City District Spares Transfer
 
+A canopy fixture now lights the West Warehouse entrance at dusk,
+including the doors and pickup apron. It uses the existing dusk
+lighting toggle and native 16K light culling. Inspected the dusk
+capture in Chrome on Arc 140T at 15,360 × 8,640 with no WebGL errors
+or context loss. All 53 district tests and the static build passed
+against 42919f3 plus the fixture. The added light's sustained GPU
+cost was not measured.
+
+
 The boarding control now reads Shuttle. In Chrome at 320 × 568, each
 boarding button fit the viewport and opened the destination dialog.
 The native 16K dusk Spares Transfer finished with Gold in 44.1 s

@@ -1282,7 +1282,7 @@ function buildNorthStation(scene, block, masonry, streetlights) {
   return storefront(scene, { name: 'NORTH STATION', x, z: block.z1 + .022, rotation: 0, color: '#9bc5c8', scale: 1.05 });
 }
 
-function buildWestWarehouse(scene, block, masonry, glazing) {
+function buildWestWarehouse(scene, block, masonry, glazing, streetlights) {
   const front = block.z1;
   const x = WAREHOUSE.x;
   const walls = box(scene, [20, 5.6, 7], [x, 2.8, front - 3.5], '#978b7c', { map: masonry, roughness: .95 });
@@ -1290,6 +1290,15 @@ function buildWestWarehouse(scene, block, masonry, glazing) {
   box(scene, [20.5, .26, 7.5], [x, 5.57, front - 3.5], '#445259', { roughness: .76 });
   box(scene, [19.4, .08, 5], [x, .029, front + 2.5], '#a6a398', { roughness: .94 });
   box(scene, [17.4, .16, 2.3], [x, 4.42, front + 1.04], '#454e50', { metalness: .31 });
+  box(scene, [.66, .09, .32], [x, 4.29, front + 1], '#495052', { metalness: .38 });
+  const lens = box(scene, [.54, .035, .24], [x, 4.23, front + 1], '#e6d4b7', {
+    emissive: '#ffdaac', emissiveIntensity: 0, roughness: .48
+  });
+  const entranceLight = new THREE.PointLight('#ffdaac', 48, 7, 2);
+  entranceLight.position.set(x, 4.17, front + 1);
+  entranceLight.visible = false;
+  scene.add(entranceLight);
+  streetlights.push({ light: entranceLight, lens: lens.material });
   const shutters = new THREE.InstancedMesh(
     new THREE.BoxGeometry(3.26, .032, .047), material('#788487', { metalness: .36 }), 22
   );
@@ -1760,16 +1769,16 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   const depotSign = addWestCorridor(scene, field);
   addOverlookMeadow(scene);
   const updateFountain = addSouthPlaza(scene);
-  const stationLights = [];
+  const facilityLights = [];
   const entrances = [];
   let stationSign, warehouseSign;
   DISTRICT.blocks.forEach((block, index) => {
     if (block.station) {
-      stationSign = buildNorthStation(scene, block, masonry, stationLights);
+      stationSign = buildNorthStation(scene, block, masonry, facilityLights);
       return;
     }
     if (block.warehouse) {
-      warehouseSign = buildWestWarehouse(scene, block, masonry, windowMap);
+      warehouseSign = buildWestWarehouse(scene, block, masonry, windowMap, facilityLights);
       return;
     }
     if (block.park) {
@@ -1841,7 +1850,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   crossingPost(NORTH_CROSSING.x + 1.85, NORTH_CROSSING.z0 - .85);
   crossingPost(NORTH_CROSSING.x - 1.85, NORTH_CROSSING.z1 + .55);
   const crossingBeacons = new Map();
-  const streetlights = [...arcadeLights, ...stationLights];
+  const streetlights = [...arcadeLights, ...facilityLights];
   for (const x of CROSSINGS) {
     const lamps = [];
     crossingBeacons.set(x, lamps);
