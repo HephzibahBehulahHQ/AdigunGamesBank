@@ -2,6 +2,13 @@
 
 ## Adigun City delivery playthrough
 
+On `e15bbbc` plus the pedestrian update, fuller sleeve caps and inset
+shoulder pivots improve sleeve-to-torso overlap. All 69 City unit tests
+and the 230-file static build passed. The Chrome avenue probe captured
+an ordinary-resolution scene with no page errors. The inspected rear
+view shows a continuous shoulder silhouette in that pose. Front and
+cargo-carry poses and sustained native 16K remain unverified.
+
 The West Depot verge uses a variable-width gravel-to-grass transition
 along the path, reusing the field texture and the existing verge mesh.
 Scene syntax and the 230-file build passed on `94eafde` plus this change.

@@ -292,7 +292,7 @@ export function makePedestrians(scene) {
   const sleeveGeometry = cloth([
     [.042, -.568], [.045, -.55], [.047, -.51], [.052, -.38],
     [.055, -.337], [.058, -.294], [.063, -.252], [.069, -.174], [.073, -.045],
-    [.069, .008], [.054, .039], [.034, .057], [0, .065]
+    [.072, .008], [.063, .034], [.046, .055], [.024, .067], [0, .071]
   ], .94);
   const sleevePositions = sleeveGeometry.getAttribute('position');
   const sleeveWeights = [];
@@ -447,7 +447,7 @@ export function makePedestrians(scene) {
       legs.push({ hip: leg, knee, ankle, shoe });
       const arm = new THREE.Bone();
       arm.name = side < 0 ? 'left-shoulder' : 'right-shoulder';
-      arm.position.set(side * .204, 1.385, 0);
+      arm.position.set(side * .195, 1.385, 0);
       arm.rotation.z = side * .13;
       upperBody.add(arm);
       const elbow = new THREE.Bone();
