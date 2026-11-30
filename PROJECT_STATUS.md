@@ -2,6 +2,14 @@
 
 ## Adigun City delivery playthrough
 
+On `5a99276`, the Windows Chrome native 16K Clinic Calibration Relay
+probe completed both shuttle legs, calibration and handover in 33.6 s
+on Arc 140T/D3D11, with no page errors. The first run reached Workshop
+but used the old Stop selector. The repeat used Shuttle and showed the
+personal best. Frame pacing was not measured. Linux CI 46501034809
+passed on the earlier `d69b133` candidate. The `5a99276` run 46505171333
+was queued behind 46503834700 at the last check.
+
 On `c3deb09` plus the walking collision update, pedestrians and
 players use rounded clearance at vehicle corners. All 72 City unit
 tests and the static build passed. A Windows Chrome probe verified
