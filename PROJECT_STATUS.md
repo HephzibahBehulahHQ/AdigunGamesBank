@@ -2,6 +2,14 @@
 
 ## Adigun City delivery playthrough
 
+The West Depot shuttle shelter canopy gained a folded fascia and
+standing seams on `3678b5e` plus the scene change. Scene syntax and
+the 230-file build passed. The north shelter Chrome D3D11 dusk probe
+verified the native 15,360 × 8,640 drawing buffer with no WebGL or
+page errors. The inspected 960 × 540 screenshot shows the fascia
+silhouette and clear shuttle signage. Roof seams are above the camera
+in this view. Sustained 16K and broader production art remain open.
+
 On `cb6ed79`, `node test-results/adigun-city-south-approach-depth-comparison.mjs`
 and the same command with `--prepass` compared the existing daylight
 single pass with the dusk depth prepass reused in daylight. On Windows

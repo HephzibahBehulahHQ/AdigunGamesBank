@@ -1058,8 +1058,18 @@ function addDepotShelter(scene) {
   for (const z of [wall.z0 + .09, middleZ, wall.z1 - .09]) {
     box(scene, [.18, 2.35, .16], [wallX, base + 1.175, z], steel, { metalness: .45 });
   }
-  box(scene, [roof.x1 - roof.x0, .13, roof.z1 - roof.z0],
-    [(roof.x0 + roof.x1) / 2, base + 2.35, middleZ], steel, { metalness: .32 });
+  const roofX = (roof.x0 + roof.x1) / 2;
+  const roofWidth = roof.x1 - roof.x0, roofLength = roof.z1 - roof.z0;
+  box(scene, [roofWidth, .13, roofLength],
+    [roofX, base + 2.35, middleZ], steel, { metalness: .32 });
+  // Folded fascia caps the exposed sheet edge, with standing seams across the canopy.
+  box(scene, [.045, .15, roofLength - .008], [roof.x1 - .02, base + 2.35, middleZ],
+    '#637475', { metalness: .46, roughness: .45 });
+  for (let seam = 1; seam < 7; seam++) {
+    box(scene, [roofWidth - .08, .018, .027],
+      [roofX, base + 2.415, roof.z0 + seam * roofLength / 7], '#5b6b6c',
+      { metalness: .42, roughness: .53 });
+  }
   const benchX = (bench.x0 + bench.x1) / 2;
   const seatWidth = (bench.x1 - bench.x0) / 5;
   const seatLength = bench.z1 - bench.z0;
@@ -1128,7 +1138,6 @@ function addDepotShelter(scene) {
   stopTexture.anisotropy = 4;
   const stopFace = new THREE.MeshBasicMaterial({ map: stopTexture });
   const stopGeometry = new THREE.PlaneGeometry(.96, .24);
-  const roofX = (roof.x0 + roof.x1) / 2;
   for (const [endZ, direction] of [[roof.z0, -1], [roof.z1, 1]]) {
     const signY = base + 2.19;
     box(scene, [1, .28, .045], [roofX, signY, endZ], steel, { metalness: .32 });
