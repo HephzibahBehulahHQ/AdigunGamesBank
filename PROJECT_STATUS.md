@@ -82,6 +82,14 @@ App syntax, all 67 district tests and the static build passed.
 
 ## Adigun City 16K stall diagnostics
 
+On `0d98206`, a loopback Arcade midpoint probe compared the existing
+8.5 m lamp range with a 7.5 m range at native 16K dusk on Chrome /
+Intel Arc 140T / D3D11. Median/p95 fence gaps were 100.0/166.8 ms
+at 8.5 m and 99.9/160.2 ms at 7.5 m. Both eight-second samples had
+long stalls and no rendering errors. Captures showed darker light
+overlap with the shorter range. The comparison showed no reliable
+gain, so the game retains the existing lighting.
+
 On `adc68d5` plus WebGL timing, `node --check` and
 `node scripts/benchmark-adigun-city-16k.mjs 2 Dusk d3d11` passed
 at 15360 × 8640 in Chrome 158 on Intel Arc 140T. Each of four
