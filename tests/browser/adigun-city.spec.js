@@ -129,6 +129,12 @@ test('Park Sensor Survey resumes its final inspection and saves the new best', a
   expect(records[0]).toBe(10);
   expect(records[17]).toMatchObject({ version: 2, seconds: expect.any(Number) });
   expect(records[17].seconds).toBeGreaterThan(44);
+
+  await page.reload();
+  await page.getByRole('button', { name: 'Help', exact: true }).click();
+  const contracts = page.getByLabel('Contract', { exact: true });
+  await expect(contracts).toHaveValue('18');
+  await expect(contracts.locator('option[value="18"]')).toBeEnabled();
 });
 
 test.describe('workshop touch controls', () => {

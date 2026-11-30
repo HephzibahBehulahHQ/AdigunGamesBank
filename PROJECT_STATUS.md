@@ -23,6 +23,13 @@ one direct park approach at ordinary resolution.
 
 ## Adigun City park sensor survey
 
+On `4bb85a7` plus the progression assertions, the focused
+Chrome test verified completing Park Sensor Survey unlocks Park
+Instrument Recovery. After a fresh reload, Help showed the newly
+unlocked contract selected and enabled. The inspection and record
+assertions also passed. This covered forward progression and
+reload, with no additional replay exercised.
+
 On `d9b1be7` plus the shelf change, the survey case sits on
 the park sensor station during inspection and after delivery.
 The station sits within the existing planter. Chrome WebGL2
