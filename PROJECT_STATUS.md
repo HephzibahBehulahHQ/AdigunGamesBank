@@ -8,6 +8,12 @@ root-attached cargo while walking. All 69 City tests and the 230-file
 build passed. Windows Chrome side-view probes passed turning and
 camera switching with the instrument case and timber crate. These
 checks used ordinary resolution and seeded contracts.
+On `de0b6ba`, the ordinary-resolution Windows Chrome full-route probe
+`node test-results/adigun-city-park-instrument-full-current.mjs` finished
+Park Instrument Recovery in 65.0 s displayed time, earned Silver,
+and showed the personal best without page errors. The carry regression
+also checks that the torso stays steady while walking with cargo. All
+69 City unit tests passed with that assertion.
 
 On `a209361` plus the carry-pose change, shoulder rotation brings
 the hands against the sides of the timber crate in the inspected

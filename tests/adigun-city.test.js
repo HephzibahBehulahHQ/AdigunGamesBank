@@ -59,9 +59,16 @@ test('pedestrian blinks are staggered and disabled by reduced motion', () => {
 test('the player lowers carrying arms gradually after setting cargo down', () => {
   const player = makePedestrians(new THREE.Scene()).at(-1);
   const shoulder = player.root.getObjectByName('left-shoulder');
-  const pose = { x: 4, z: 30, yaw: 0, distance: 0, walking: false };
+  const torso = player.root.getObjectByName('torso-pivot');
+  const pose = { x: 4, z: 30, yaw: 0, distance: Math.PI / 10.8, walking: false };
   player.pose({ ...pose, carrying: true }, false, .016);
   assert.equal(shoulder.rotation.x, -.58);
+  assert.equal(torso.scale.z, 1);
+  player.pose({ ...pose, walking: true, carrying: true }, false, .25);
+  assert.equal(shoulder.rotation.x, -.58);
+  assert.equal(torso.rotation.x, 0);
+  assert.equal(Math.abs(torso.rotation.z), 0);
+  assert.equal(torso.scale.z, 1);
   player.pose(pose, false, .016);
   assert.ok(shoulder.rotation.x > -.58 && shoulder.rotation.x < 0);
   player.pose(pose, true, .016);
