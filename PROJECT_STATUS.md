@@ -139,6 +139,13 @@ This covers the district browser suite. The full release gate remains open.
 
 ## Adigun City pedestrian transitions
 
+Pedestrians now have tapered palms and separate mirrored thumb
+geometry, attached to the forearm rig. Inspected the hand silhouettes
+on the workshop technician in Chrome at 960 × 540. No page errors.
+All 53 district tests and the static build passed on 4f540ef plus
+the change. Native 16K performance was not measured.
+
+
 Pedestrian trousers now include a shaped seat joining the moving
 legs to the jacket at the waist. Inspected the silhouette during
 a walk through the arcade in Chrome WebGL2. All 51 district tests

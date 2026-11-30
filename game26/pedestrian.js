@@ -73,6 +73,14 @@ export function makePedestrians(scene) {
   const head = headGeometry(headMesh.positions, headMesh.indices);
   const distantHead = distantHeadGeometry();
   const round = new THREE.SphereGeometry(1, 16, 12);
+  const palm = round.clone();
+  const palmVertices = palm.getAttribute('position');
+  for (let vertex = 0; vertex < palmVertices.count; vertex++) {
+    const height = palmVertices.getY(vertex);
+    palmVertices.setX(vertex, palmVertices.getX(vertex) * (1 - .23 * Math.abs(height)));
+    palmVertices.setZ(vertex, palmVertices.getZ(vertex) + .27 * Math.max(0, -height) ** 2);
+  }
+  palm.computeVertexNormals();
   const shoes = material('#342e2c', { roughness: .83 });
   const cloth = (points, depth) => {
     const geometry = new THREE.LatheGeometry(points.map(point => new THREE.Vector2(...point)), 22).scale(1, 1, depth);
@@ -181,7 +189,9 @@ export function makePedestrians(scene) {
       elbow.position.y = -.29;
       arm.add(elbow);
       add(elbow, lowerSleeve, fabric, [0, 0, 0]);
-      add(elbow, round, skinTone, [0, -.287, .013], [.036,.065,.029]);
+      add(elbow, palm, skinTone, [0, -.294, .008], [.034, .055, .022]);
+      const thumb = add(elbow, round, skinTone, [-side * .022, -.283, .025], [.014, .029, .013]);
+      thumb.rotation.z = -side * .36;
       arms.push({ shoulder: arm, elbow });
     }
     let strideWeight = 0;
