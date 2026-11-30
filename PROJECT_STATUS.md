@@ -39,6 +39,14 @@ at that approach distance. Chrome/Vulkan finished in 33.4 s at
 native 16K. This verifies the rendered cue, with sustained pacing
 and physical 16K presentation still open.
 
+On `dcbc337` plus the overhead camera change, reversing shifts
+the framing up to five meters toward the road behind the shuttle.
+The same visual probe showed the finish ring within the viewport
+at seven meters, with a small portion occluded by the depot shelter.
+Chrome/Vulkan completed the route in 34.3 s at native 16K. All 55
+district tests and the 230-file static build passed. Portrait
+framing and sustained 16K performance remain unverified here.
+
 ## Adigun City pause input
 
 Held-key repeats no longer reactivate movement after pause clears

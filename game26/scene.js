@@ -2325,7 +2325,8 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     });
     run.pedestrians.forEach((person, index) => walkers[index].pose(person, reducedMotion.matches, poseElapsed, run.riding ? undefined : run));
     const groundHeight = run.riding ? 0 : districtWalkingHeight(run.x, run.z);
-    if (overhead) camera.position.set(run.x - 5 * Math.sin(yaw), 16, run.z - 5 * Math.cos(yaw));
+    const reverseLead = overhead && run.driving ? Math.min(5, Math.max(0, -run.shuttleSpeed) * 1.7) : 0;
+    if (overhead) camera.position.set(run.x - (5 + reverseLead) * Math.sin(yaw), 16, run.z - (5 + reverseLead) * Math.cos(yaw));
     else if (player.root.visible) camera.position.set(run.x - follow * Math.sin(yaw), groundHeight + 2.45, run.z - follow * Math.cos(yaw));
     else camera.position.set(run.x, groundHeight + (run.riding ? 1.91 : 1.66), run.z);
     if (pinTarget) {
@@ -2336,7 +2337,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     sky.position.copy(camera.position);
     const lookHeight = run.riding ? -.08 : Math.tan(pitch) - .08;
     const focusHeight = overhead ? .7 : player.root.visible ? groundHeight + 1.35 + lookHeight : camera.position.y + lookHeight;
-    camera.lookAt(run.x + Math.sin(yaw), focusHeight, run.z + Math.cos(yaw));
+    camera.lookAt(run.x + (1 - reverseLead) * Math.sin(yaw), focusHeight, run.z + (1 - reverseLead) * Math.cos(yaw));
     fitStudioCamera(camera, canvas, { verticalFov: 61, minimumAspect: .85 });
     // Native 16K benefits from rejecting lights before shading. At ordinary
     // resolutions a stable light count avoids rebuilding shaders during travel.
