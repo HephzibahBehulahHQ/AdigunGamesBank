@@ -9,7 +9,12 @@ inspected daylight frame with Chrome 158, Intel Arc 140T and
 ANGLE D3D11. The drawing buffer was 15360 × 8640 with no WebGL
 errors or context loss. `node --test tests/adigun-city.test.js`
 passed all 55 tests and `node scripts/build.mjs` built 230 files.
-Dusk visuals and sustained 16K pacing were not tested for this change.
+Each bay also carries a numbered plate. On `d7869c2` plus that
+change, `node test-results/adigun-city-warehouse-bays-dusk.mjs`
+showed both labels and the new shutters in an inspected dusk frame.
+Chrome 158 on Arc 140T/Vulkan verified a 15360 × 8640 drawing
+buffer without GL errors or context loss. All 55 district tests and
+the 230-file build passed again. Sustained 16K pacing remains open.
 
 ## Adigun City West Depot driving trial
 

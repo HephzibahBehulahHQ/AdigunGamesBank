@@ -1344,6 +1344,26 @@ function buildWestWarehouse(scene, block, masonry, glazing, apron, streetlights)
   let lineIndex = 0;
   for (const side of [-1, 1]) {
     const bay = x + side * 6.1;
+    const plate = document.createElement('canvas');
+    plate.width = 256;
+    plate.height = 64;
+    const plateInk = plate.getContext('2d');
+    plateInk.fillStyle = '#303d41';
+    plateInk.fillRect(0, 0, 256, 64);
+    plateInk.strokeStyle = '#a5aba0';
+    plateInk.lineWidth = 3;
+    plateInk.strokeRect(4, 4, 248, 56);
+    plateInk.fillStyle = '#ddd4b5';
+    plateInk.font = 'bold 37px sans-serif';
+    plateInk.textAlign = 'center';
+    plateInk.textBaseline = 'middle';
+    plateInk.fillText(side < 0 ? 'BAY 01' : 'BAY 02', 128, 34);
+    const plateMap = new THREE.CanvasTexture(plate);
+    plateMap.colorSpace = THREE.SRGBColorSpace;
+    const baySign = new THREE.Mesh(new THREE.PlaneGeometry(1.48, .37),
+      new THREE.MeshBasicMaterial({ map: plateMap }));
+    baySign.position.set(bay, 3.72, front + .04);
+    scene.add(baySign);
     box(scene, [3.35, 3.3, .06], [bay, 1.7, front + .038], '#424c51');
     for (const edge of [-1, 1]) {
       bayLines.setMatrixAt(lineIndex++, slatTransform.makeTranslation(bay + edge * 1.56, .071, front + 1.56));
