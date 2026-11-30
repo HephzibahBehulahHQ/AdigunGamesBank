@@ -2,6 +2,13 @@
 
 ## Adigun City delivery playthrough
 
+On `2436b54`, the loopback native 16K dusk prepass experiment omitted
+meshes with geometry bounds below 0.75 m from the depth-only pass.
+The full experimental route timed out during the park approach. A
+short Park comparison reported fence-gap median/p95 of 83.3/139.2 ms
+with the current renderer and 100.0/155.0 ms with the cutoff. Both
+short captures passed WebGL health checks. No renderer change shipped.
+
 On `487ecce`, the Windows Chrome D3D11 Park Instrument Recovery dusk
 probe completed the seeded route in 65.3 s (Silver) at 15,360 × 8,640.
 Observed fence-completion gaps were 116.8 ms p95 and 720.3 ms max
