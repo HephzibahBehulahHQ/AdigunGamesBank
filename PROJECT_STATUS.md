@@ -112,6 +112,15 @@ with sustained native 16K pacing still open.
 
 ## Adigun City native 16K shuttle travel
 
+On `bcda0c1` plus an experimental shader change, skipping the
+whole spotlight loop when the active spot mask was empty yielded
+806 completions in 53.8 seconds (14.99/s, p95 85.8 ms) on the
+four-leg dusk benchmark in Chrome 158 / Intel Arc 140T / D3D11
+at 15360 × 8640. The prior run yielded 15.04/s and 85.7 ms p95.
+The experiment had four gaps of at least 250 ms and no GL errors
+or context loss. This comparison showed no clear gain, so the
+experimental shader change was removed from the candidate.
+
 On `cfef533` plus callback sampling, the checked-in benchmark
 reports independent animation callbacks inside fence gaps of at
 least 250 ms. `node scripts/benchmark-adigun-city-16k.mjs 4`
