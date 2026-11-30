@@ -385,11 +385,33 @@ function storefront(scene, { name, x, z, direction, color, rotation = direction 
   const ctx = label.getContext('2d');
   ctx.fillStyle = color;
   ctx.fillRect(0, 0, label.width, label.height);
+  const enamelLight = ctx.createLinearGradient(0, 0, 0, label.height);
+  enamelLight.addColorStop(0, 'rgba(255, 249, 232, .26)');
+  enamelLight.addColorStop(.35, 'rgba(255, 249, 232, .04)');
+  enamelLight.addColorStop(1, 'rgba(28, 29, 29, .19)');
+  ctx.fillStyle = enamelLight;
+  ctx.fillRect(0, 0, label.width, label.height);
+  ctx.strokeStyle = '#393b36';
+  ctx.lineWidth = 12;
+  ctx.strokeRect(8, 8, label.width - 16, label.height - 16);
+  ctx.strokeStyle = 'rgba(255, 244, 212, .52)';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(21, 21, label.width - 42, label.height - 42);
   ctx.fillStyle = '#101d24';
-  ctx.font = 'bold 160px system-ui';
+  ctx.font = 'bold 150px system-ui';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(name, label.width / 2, label.height / 2);
+  ctx.fillText(name, label.width / 2, label.height / 2, label.width - 180);
+  for (const fastenerX of [51, label.width - 51]) {
+    for (const fastenerY of [51, label.height - 51]) {
+      ctx.fillStyle = '#454742';
+      ctx.beginPath();
+      ctx.arc(fastenerX, fastenerY, 9, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#b2ada0';
+      ctx.fillRect(fastenerX - 5, fastenerY - 2, 10, 3);
+    }
+  }
   const texture = new THREE.CanvasTexture(label);
   texture.colorSpace = THREE.SRGBColorSpace;
   const sign = new THREE.Mesh(new THREE.PlaneGeometry(6.7, 1),

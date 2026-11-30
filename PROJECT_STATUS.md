@@ -1,5 +1,16 @@
 # Adigun Game Bank — current project status
 
+## Adigun City storefront signage
+
+Storefront signs now use shaded enamel, a rim and recessed fastener
+details in the existing texture. Inspected Arcade Dispatch in Chrome
+WebGL2 at 960 × 540 with zero GL errors or context loss. The 52 district
+tests and 230-file static build passed against 72f6ccf plus this change.
+The older keyboard frontage route probe failed to converge on its
+pickup waypoint. The fixed-pose capture verifies the art only.
+Native 16K performance was not measured for this change.
+
+
 ## Adigun City pedestrian transitions
 
 Pedestrian trousers now include a shaped seat joining the moving
