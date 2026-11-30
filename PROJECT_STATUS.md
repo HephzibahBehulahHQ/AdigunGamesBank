@@ -868,6 +868,15 @@ original lighting. Sustained native 16K remains open.
 
 ## Adigun City native 16K local light profiling
 
+On 2a68061, tested the dusk depth pass in native 16K daylight at the
+arcade. Chrome / Arc 140T timed both passes together where enabled.
+Normal daylight GPU median/p95 was 39.7/42.7 and 39.4/40.8 ms. Adding
+the depth pass measured 42.2/43.2 and 42.2/43.3 ms. The final baseline
+returned 45 GPU queries versus 141–146 in other passes, so its tail
+estimate is weaker. No GL errors, disjoint queries or context loss.
+Kept the depth pass exclusive to dusk.
+
+
 On 2824a77, a native 16K dusk arcade diagnostic tested excluding meshes
 with geometry radius below 1.25 m from the depth pass. A single GPU
 timer query covered both depth and color passes. Chrome on Intel Arc
