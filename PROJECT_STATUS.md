@@ -812,6 +812,17 @@ original lighting. Sustained native 16K remains open.
 
 ## Adigun City native 16K local light profiling
 
+On c01ca75, fixed dusk avenue and depot captures of the native
+15,360 × 8,640 buffer matched 6cc1027 pixel for pixel at captured
+960 × 540 in Chrome. A separate eight-leg dusk shuttle run in
+Chrome 158.0.8127.37 on Intel Arc 140T / ANGLE D3D11 completed
+1,300 GPU fences across 107.4 measured seconds (12.1 completions/s).
+Median gap per leg was 76.6–87.1 ms and p95 was 87.6–108.4 ms.
+There were no gaps of 500 ms or more, page errors, GL errors, or
+context losses. This measures completed GPU work in two camera
+modes, with sustained native 16K release qualification still open.
+
+
 At the dusk arcade, the point and spot shader now uses the existing
 normal rejection before normalizing the light vector and skips the
 second normal check. Four alternating eight-second passes in Chrome
