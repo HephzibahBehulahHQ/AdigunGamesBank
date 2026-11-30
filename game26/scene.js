@@ -1575,6 +1575,12 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   let walkingCue;
   const cars = ['#8b333d', '#344a6d', '#b6b8af', '#456658', '#66645b'].map(color => avenueCar(scene, color));
   const shuttle = avenueCar(scene, '#4c4676');
+  const shuttleIndicators = [-1, 1].map(side => {
+    const lens = box(shuttle.group, [.049, .071, .16], [-CAR.halfLength - .02, .71, side * .73],
+      '#a25b28', { emissive: '#ff9b37', emissiveIntensity: 0, roughness: .35 });
+    lens.castShadow = false;
+    return lens.material;
+  });
   shuttle.group.visible = false;
   const shuttleLights = new THREE.Group();
   shuttleLights.add(shuttle.headlight, shuttle.headlight.target);
@@ -1689,6 +1695,10 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
       updateSpeed(Math.abs(run.shuttleSpeed));
       wheelPivot.rotation.z = run.shuttleSteering ?? 0;
     }
+    const signal = run.riding && !run.driving ? run.shuttleTurn : 0;
+    const signalOn = reducedMotion.matches || poseTime % 900 < 460;
+    shuttleIndicators[0].emissiveIntensity = signal > 0 && signalOn ? 2.1 : 0;
+    shuttleIndicators[1].emissiveIntensity = signal < 0 && signalOn ? 2.1 : 0;
     const placed = run.mission === 'collect' || run.mission === 'delivered' || inspecting || servicing;
     crate.visible = carrying || placed;
     const cargoParent = placed ? scene : player.root.visible && carrying ? player.root : camera;

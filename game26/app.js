@@ -665,12 +665,17 @@ function stepShuttle(seconds) {
   const elapsed = Math.min(seconds, .25);
   let distance = Infinity;
   const wasMoving = ride.length > 0;
+  run.shuttleTurn = 0;
   if (!instant && wasMoving) {
     const next = ride[0];
     const following = ride[1];
     const segmentLength = distanceBetween(run, next);
     const straight = following && Math.abs((next.x - run.x) * (following.z - next.z)
       - (next.z - run.z) * (following.x - next.x)) < .01;
+    if (following && !straight && segmentLength < 16) {
+      const aheadX = next.x - run.x, aheadZ = next.z - run.z;
+      run.shuttleTurn = Math.sign(aheadZ * (following.x - next.x) - aheadX * (following.z - next.z));
+    }
     const exitSpeed = following ? (straight ? 10 : 4) : 0;
     const desiredSpeed = Math.min(10, Math.sqrt(exitSpeed ** 2 + 9 * segmentLength));
     const speed = run.shuttleSpeed;
@@ -694,6 +699,7 @@ function stepShuttle(seconds) {
       run.z += (next.z - run.z) * distance / length;
       const difference = heading - yaw;
       const turn = Math.atan2(Math.sin(difference), Math.cos(difference));
+      if (!run.shuttleTurn && Math.abs(turn) > .27) run.shuttleTurn = Math.sign(turn);
       run.shuttleSteering = Math.max(-1, Math.min(1, turn * 1.2));
       yaw += turn * (1 - Math.exp(-8 * seconds));
       return;
@@ -724,6 +730,7 @@ function finishShuttle() {
   run.riding = run.driving = false;
   run.drivingTrial = undefined;
   run.shuttleBraking = false;
+  run.shuttleTurn = 0;
   byId('vehicle-speed').hidden = true;
   syncShuttleSound();
   boardingView = undefined;

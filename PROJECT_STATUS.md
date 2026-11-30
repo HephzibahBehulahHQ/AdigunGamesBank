@@ -242,6 +242,11 @@ Sustained native 16K gameplay and production-quality art remain open.
 
 ## Adigun City western shuttle corridor
 
+Automatic shuttles now show a rear amber turn indicator approaching
+a corner and clear it when straight. Chrome verified the correct side,
+blink and clear on the Depot–South Plaza route, then finished the return
+trip. All 47 district tests and the static build passed.
+
 On d1ddbfb, visible Chrome on Intel Arc 140T / ANGLE D3D11
 completed Clinic Instrument Transfer at 15,360 × 8,640 in 30.9 s
 for Gold. The loopback probe observed 417 GPU completion intervals
