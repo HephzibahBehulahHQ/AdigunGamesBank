@@ -303,6 +303,7 @@ function showText(id, value) {
 
 let deliveryAudio;
 let shuttleAudio;
+let shuttleRoadBuffer;
 let fountainAudio, fountainBuffer;
 const trafficAudio = new Map();
 let roadNoiseBuffer;
@@ -364,6 +365,7 @@ function syncShuttleSound() {
   if (!run.riding || !deliverySound || document.hidden || modalOpen() || !scene || reducedMotion.matches) {
     if (shuttleAudio) {
       shuttleAudio.motor.stop();
+      shuttleAudio.road.stop();
       shuttleAudio = undefined;
     }
     return;
@@ -383,12 +385,37 @@ function syncShuttleSound() {
       motor.connect(filter).connect(gain).connect(context.destination);
       motor.onended = () => { motor.disconnect(); filter.disconnect(); gain.disconnect(); };
       motor.start();
-      shuttleAudio = { motor, gain };
+      if (!shuttleRoadBuffer) {
+        shuttleRoadBuffer = context.createBuffer(1, context.sampleRate, context.sampleRate);
+        const samples = shuttleRoadBuffer.getChannelData(0);
+        let seed = 7213;
+        for (let index = 0; index < samples.length; index++) {
+          seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+          samples[index] = seed / 2147483648 - 1;
+        }
+      }
+      const road = context.createBufferSource();
+      const roadFilter = context.createBiquadFilter();
+      const roadGain = context.createGain();
+      road.buffer = shuttleRoadBuffer;
+      road.loop = true;
+      roadFilter.type = 'lowpass';
+      roadGain.gain.value = 0;
+      road.connect(roadFilter).connect(roadGain).connect(context.destination);
+      road.onended = () => { road.disconnect(); roadFilter.disconnect(); roadGain.disconnect(); };
+      road.start();
+      shuttleAudio = { motor, gain, road, roadFilter, roadGain };
       if (context.state !== 'running') context.resume().catch(() => {});
     }
     const speed = Math.abs(run.shuttleSpeed);
     shuttleAudio.motor.frequency.setTargetAtTime(34 + speed * 4.6, context.currentTime, .12);
     shuttleAudio.gain.gain.setTargetAtTime(.014 + speed * .002, context.currentTime, .12);
+    const surface = districtSurface(run.x, run.z);
+    const roughGround = surface === 'grass';
+    shuttleAudio.roadFilter.frequency.setTargetAtTime(roughGround ? 420 : surface === 'paving' ? 1050 : 780,
+      context.currentTime, .12);
+    shuttleAudio.roadGain.gain.setTargetAtTime(Math.min(1, speed / 10) * (roughGround ? .085 : .043),
+      context.currentTime, .12);
   } catch {}
 }
 

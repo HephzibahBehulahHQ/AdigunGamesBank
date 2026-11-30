@@ -1,5 +1,15 @@
 # Adigun Game Bank — current project status
 
+## Adigun City shuttle road audio
+
+On `3028fa3` plus the audio change, the shuttle blends its
+motor sound with a speed-sensitive tire layer. Grass, paving
+and street use different filter settings. The Chrome Web Audio
+probe verified silence at rest, rising gain during reverse, and
+node shutdown when muted. All 67 district tests, syntax and the
+static build passed. Surface transitions were not auditioned
+on physical audio hardware.
+
 ## Adigun City shuttle driver view
 
 On `196fc5e` plus the save validation change, trial recovery
