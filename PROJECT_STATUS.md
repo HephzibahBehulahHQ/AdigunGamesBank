@@ -2,6 +2,12 @@
 
 ## Adigun City delivery playthrough
 
+Run 46506577288 on `0b5e157` finished green across the repository.
+Run 46508827835 on the later `7f2c94a` street-offer candidate passed
+accessibility and was running City gameplay. Run 46509963048 on the
+walking cue candidate `90bd434` was queued. The game remains on its
+development branch while the production art and native 16K gates are open.
+
 On `90bd434` the Windows Chrome waypoint probe also checked two seeded
 overshoots through the real walking clearance query. The current cue
 stayed when the direct path to the next cue crossed the plaza fountain
