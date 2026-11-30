@@ -8,6 +8,15 @@ passed. The inspected dusk loading-bay capture shows the apron wear
 and label under the warehouse light. Chrome 158 on Intel Arc 140T/D3D11
 reported a 15,360 × 8,640 buffer with no WebGL or page errors.
 
+On `1b62b96`, the Windows Chrome Warehouse Inventory probes reached
+pickup on foot and reached the Workshop objective via the North
+Station shuttle and check-in. Neither probe verified handover. The
+result dialog opened during a later map-based movement attempt
+(toward North Station on foot, toward Workshop after the shuttle).
+The probe did not capture the result text, so the exact failure
+reason remains open. Use the current route guidance and capture the
+result state on the next timed run.
+
 On `34175a6` plus the apron texture change, warehouse concrete slabs
 have individual tones and tire wear aligned with both loading bays.
 The change uses the existing material and adds no meshes. Scene syntax
