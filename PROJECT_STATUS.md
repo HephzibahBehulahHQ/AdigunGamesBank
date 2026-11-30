@@ -17,6 +17,12 @@ was open and keyboard focus returned to the playfield on close.
 The trial finished in 43.2 s and retry passed in Chrome/Vulkan
 with a 15360 × 8640 drawing buffer and no WebGL errors.
 
+On `f016f9a` plus the tracked browser regression, the independent
+Windows Chrome/SwiftShader runner passed all four Adigun City
+browser cases against the 230-file build. The new West Depot case
+covered reverse to the first checkpoint, the updated map list,
+clock pause and focus restoration. It ran at ordinary resolution.
+
 ## Adigun City close-range routing
 
 Nearby navigation targets now use a direct cue only when the walkable

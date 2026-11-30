@@ -58,6 +58,36 @@ test('Arcade Dispatch restarts facing the keyboard route to pickup', async ({ pa
   await expect(page.locator('#objective')).toHaveText('Park');
 });
 
+test('West Depot map updates its checkpoint list and pauses the trial', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('adigun-city-roam', JSON.stringify({ x: 5, z: 57, yaw: 0 })));
+  await page.goto('/game26/');
+  const canvas = page.locator('#district');
+  await expect(canvas).toHaveAttribute('data-renderer', 'WebGL2');
+  await page.getByRole('button', { name: 'Shuttle', exact: true }).click();
+  await page.getByRole('button', { name: 'Start West Depot driving trial', exact: true }).click();
+  await expect(canvas).toBeFocused();
+  await expect(page.locator('#objective')).toHaveText('South freight road');
+
+  await page.keyboard.down('s');
+  try {
+    await expect(page.locator('#objective')).toHaveText('West corridor turn', { timeout: 22000 });
+  } finally {
+    await page.keyboard.up('s');
+  }
+
+  await page.getByRole('button', { name: 'District map', exact: true }).click();
+  const map = page.getByRole('dialog', { name: 'District map' });
+  await expect(map.locator('#map-summary')).toContainText('Remaining: West corridor turn → Depot');
+  await expect(map.locator('#map-summary')).not.toContainText('South freight road');
+  const clock = page.locator('#clock');
+  const pausedTime = await clock.textContent();
+  await page.waitForTimeout(1200);
+  await expect(clock).toHaveText(pausedTime);
+  await map.getByRole('button', { name: 'Close map' }).click();
+  await expect(map).toBeHidden();
+  await expect(canvas).toBeFocused();
+});
+
 test.describe('workshop touch controls', () => {
   test.use({ hasTouch: true, viewport: { width: 320, height: 568 } });
 
