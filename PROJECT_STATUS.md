@@ -2,6 +2,12 @@
 
 ## Adigun City delivery playthrough
 
+On `73a675b`, `adigun-city-clinic-unlock-full.mjs` repeated the fresh
+save flow and continued Clinic Relay after reload. Chrome completed
+the Clinic check-in and Depot handover in 53.9 s, saved the best time,
+and verified Park Service unlocked. No page errors. This run used
+ordinary resolution and normal keyboard and map controls.
+
 On `9a6f363`, the local `adigun-city-fresh-contract-unlock.mjs`
 Chrome probe started with empty storage, completed Workshop Delivery
 on foot, started Clinic Relay at its designated spawn and picked up
