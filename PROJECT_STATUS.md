@@ -567,6 +567,16 @@ original lighting. Sustained native 16K remains open.
 
 ## Adigun City native 16K local light profiling
 
+An instrumented dusk Clinic Instrument Transfer on 33bb31b returned
+Gold in 32.9 s at 15,360 × 8,640 in Chrome 158.0.8127.37 on Intel Arc
+140T / ANGLE D3D11. All 15 GPU completion gaps of at least 500 ms
+contained 9–16 WebGL program link calls. The longest gap was 3.066 s.
+Individual link calls returned quickly and their timing does not isolate
+driver compilation from queued GPU work. No GL errors or context loss
+occurred. Next isolate which light count changes trigger the bursts.
+Local probe: test-results/adigun-city-native16k-instrument-stalls.mjs.
+
+
 Automatic rides now advance shuttle, traffic and contract clock together
 in substeps through long frame gaps. Chrome injected a 2.5 s gap and
 observed 10 m of movement from the Depot, then completed the round trip.
