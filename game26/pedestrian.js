@@ -257,9 +257,17 @@ export function makePedestrians(scene) {
   const shoeColors = [];
   for (let vertex = 0; vertex < shoeVertices.count; vertex++) {
     const height = shoeVertices.getY(vertex);
-    const color = height < -.3 ? outsole : height < 0 ? welt : shoeVertices.getZ(vertex) > .65 ? toeCap : leather;
+    const length = shoeVertices.getZ(vertex);
+    const width = shoeVertices.getX(vertex);
+    const heel = Math.max(0, -length);
+    const toe = Math.max(0, length);
+    // Narrow the heel and round out the toe box while preserving the tread profile.
+    shoeVertices.setXYZ(vertex, width * (1 - .24 * heel + .12 * toe),
+      height > 0 ? height * (1 - .28 * toe) : height, length);
+    const color = height < -.37 ? outsole : height < -.08 ? welt : length > .65 ? toeCap : leather;
     shoeColors.push(color.r, color.g, color.b);
   }
+  shoeGeometry.computeVertexNormals();
   shoeGeometry.setAttribute('color', new THREE.Float32BufferAttribute(shoeColors, 3));
   const cloth = (points, depth) => {
     const geometry = new THREE.LatheGeometry(points.map(point => new THREE.Vector2(...point)), 22).scale(1, 1, depth);

@@ -1,5 +1,15 @@
 # Adigun Game Bank — current project status
 
+## Adigun City pedestrian footwear
+
+On `aafbbce` plus the footwear change, pedestrians have a narrower
+heel, fuller toe box and distinct outsole and welt colors. An initial
+sole shape failed the walking contact regression and was removed.
+All 74 City tests, including ramp and pavement contact, and the static
+build passed. The Windows Chrome D3D11 Park and Depot rig probe passed
+at 15,360 × 8,640 in daylight and dusk. The Park daylight frame was
+inspected. Production character art and sustained pacing remain open.
+
 ## Adigun City shuttle cabin layout updates
 
 On `dd6a04f` plus the steering-wheel material, the rim has original
