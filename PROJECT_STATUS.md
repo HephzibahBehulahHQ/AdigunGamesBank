@@ -18,6 +18,11 @@ on the shelf and the character's arms lowered, with a foreground
 post partly obscuring the player. Inspection reload and completion
 also passed in Chrome at ordinary resolution.
 
+On `b099c00` plus the sign placement change, the same clinic
+probe showed the shuttle sign beside the approach and a clear
+third-person view of the player and shelf. Inspection reload and
+completion, all 56 district tests and the static build passed.
+
 ## Adigun City pedestrian wardrobe
 
 The second pedestrian now wears a collared, button-front shirt.

@@ -509,7 +509,8 @@ function addShuttleSigns(scene) {
   const face = new THREE.MeshBasicMaterial({ map: texture });
   for (const stop of SHUTTLE_STOPS) {
     const x = stop.x + (stop === WORKSHOP ? -1.75 : 1.75);
-    const z = stop.z + (stop === WORKSHOP ? 1.75 : 0);
+    // Leave the clinic entrance sightline clear for the following camera.
+    const z = stop.z + (stop === WORKSHOP || stop === CLINIC ? 1.75 : 0);
     const ground = districtWalkingHeight(x, z);
     cylinder(scene, .045, 1.95, [x, ground + .975, z], '#66727a');
     box(scene, [1.3, .49, .05], [x, ground + 2.18, z], '#30283c');
