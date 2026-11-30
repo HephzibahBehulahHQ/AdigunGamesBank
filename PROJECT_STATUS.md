@@ -37,6 +37,14 @@ All eight gaps at or above 250 ms were on South Plaza-bound legs
 3, 5, 7 and 9. The longest was 17.72 s. The result reproduces
 intermittent stalls missed by the earlier clean 12-leg probe.
 
+On `6ff423c`, `node test-results/adigun-city-south-plaza-stall-trace.mjs 8`
+added route pose and callback delay to the D3D11 fence trace.
+All eight dusk legs passed at native 16K with no WebGL errors.
+Across 107.7 s and 1,550 completions, p95 was 95.2 ms and the
+maximum gap was 127.4 ms. The 250 ms stall trigger never fired.
+The clean run leaves the location and cause of the intermittent
+South Plaza stalls unverified. No game code changed.
+
 On `64c78f2`, `node test-results/adigun-city-native16k-d3d11-sustained.mjs`
 completed 12 consecutive dusk shuttle legs in one Chrome session
 on Arc 140T/D3D11. The 15360 × 8640 run logged 2,401 observed GPU
