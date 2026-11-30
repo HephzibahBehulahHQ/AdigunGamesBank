@@ -12,6 +12,13 @@ Chrome `adigun-city-west-depot-full-current.mjs` probe. Keyboard input
 cleared all checkpoints from a fresh trial, observed the brake cue,
 finished in 33.6 s, saved the best time and restarted. No page errors.
 This was an ordinary-resolution run with a seeded free-roam position.
+On `1cbe105`, the local full native 16K probe first timed out on the
+freight road, then completed in daylight on a fresh Chrome D3D11 run
+on Intel Arc 140T. The 15360 × 8640 trial finished in 34.0 s with the
+brake cue, saved best time and restart verified. Across 522 render
+submissions, gap p95/p99 was 91.8/257.5 ms and the maximum was 401.3 ms.
+No page or WebGL errors or context loss. Submission timings do not
+establish sustained interactive 16K qualification.
 
 ## Adigun City fountain animation
 
