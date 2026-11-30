@@ -590,6 +590,13 @@ original lighting. Sustained native 16K remains open.
 
 ## Adigun City native 16K local light profiling
 
+A synchronous native dusk shader preparation exception now falls
+back to normal rendering, matching the existing rejected-promise
+behavior. Chrome fault injection threw synchronously and verified
+dusk movement saved without page errors. All 48 district tests and
+the static build passed.
+
+
 An isolated native dusk clinic run on 054e144 measured the arrival
 handler at 0.8 ms for South Plaza and 0.5 ms for Clinic, including about
 0.1 ms for HUD refresh in each. Chrome on Intel Arc 140T / ANGLE D3D11

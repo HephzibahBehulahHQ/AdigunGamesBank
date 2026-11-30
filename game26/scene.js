@@ -1908,9 +1908,13 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
         if (duskPreparationDeadline === undefined) {
           // Continue with normal rendering if the driver never reports readiness.
           duskPreparationDeadline = performance.now() + 3000;
-          stage.renderer.compileAsync(scene, camera).catch(() => {}).finally(() => {
+          try {
+            stage.renderer.compileAsync(scene, camera).catch(() => {}).finally(() => {
+              duskPreparationDeadline = 0;
+            });
+          } catch {
             duskPreparationDeadline = 0;
-          });
+          }
         }
         if (preparingLighting()) return false;
         stage.render();
