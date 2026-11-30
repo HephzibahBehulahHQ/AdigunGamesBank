@@ -6,8 +6,13 @@ On `45d9a91` plus the roof detail, the masonry blocks have
 varied parapet heights and a shared instanced batch for the
 metal caps. Both Chrome patrols ran without page errors. The
 park-facing street capture was inspected, and all 67 district
-tests and the static build passed. A roof-level visual pass and
-native 16K pacing remain untested for this change.
+tests and the static build passed. On `7a96563`, the local
+`node test-results/adigun-city-native16k-roof-caps.mjs` probe
+completed the Station-to-Workshop shuttle ride in Chrome D3D11
+at 15360 × 8640. A second run raised the diagnostic overhead
+camera to 32 m to expose the roof edge and corner in the inspected
+frame. Both runs reported zero page or GL errors and no context
+loss. Sustained native 16K pacing remains untested for this detail.
 
 ## Adigun City shuttle road audio
 
