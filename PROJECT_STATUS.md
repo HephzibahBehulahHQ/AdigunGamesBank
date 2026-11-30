@@ -6,7 +6,10 @@ On `05352b0`, five of seven Windows Chrome cases passed. West Depot
 cleared its checkpoint after the assertion timed out. The expiry case
 also exceeded its wait. With a saved approach to the first West Depot
 checkpoint and a longer expiry wait, both targeted cases passed.
-The full seven-case suite still needs rerunning with these test changes.
+On `b4764c4`, the static build and all seven cases passed in the
+independent Windows Chrome runner in 1.8 minutes. It includes both
+recovery cases, emulated touch, and keyboard and viewport checks.
+This development run does not qualify sustained 16K or release art.
 
 On `b40e9dc`, the new Adigun City browser regression seeded Workshop
 Delivery just before expiry. Windows Chrome verified the expiry dialog,
