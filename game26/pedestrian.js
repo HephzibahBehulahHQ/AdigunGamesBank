@@ -2,6 +2,34 @@ import { THREE, material } from '../shared/three-stage.js';
 import headMesh from './character-head.json' with { type: 'json' };
 import { districtWalkingHeight } from './engine.js';
 
+function makeFabricWeave() {
+  const size = 64, yarnWidth = 8;
+  const pixels = new Uint8Array(size * size * 4);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const warpOnTop = (Math.floor(x / yarnWidth) + Math.floor(y / yarnWidth)) % 2 === 0;
+      const acrossYarn = (warpOnTop ? x : y) % yarnWidth;
+      const alongYarn = (warpOnTop ? y : x) % yarnWidth;
+      const crown = Math.sin((acrossYarn + .5) / yarnWidth * Math.PI);
+      const shade = Math.round(223 + crown * 23 + 3 * Math.cos(alongYarn * Math.PI / 4));
+      const index = (y * size + x) * 4;
+      pixels.set([shade, shade, shade, 255], index);
+    }
+  }
+  const texture = new THREE.DataTexture(pixels, size, size);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  texture.repeat.set(16, 12);
+  texture.magFilter = THREE.LinearFilter;
+  texture.minFilter = THREE.LinearMipmapLinearFilter;
+  texture.generateMipmaps = true;
+  texture.anisotropy = 4;
+  texture.needsUpdate = true;
+  return texture;
+}
+
+const fabricWeave = makeFabricWeave();
+
 function headGeometry(positions, indices, { hairlineOffset, jawWidth, chinDepth }) {
   const head = new THREE.BufferGeometry();
   const profile = new Float32Array(positions.length);
@@ -259,7 +287,7 @@ export function makePedestrians(scene) {
     root.scale.setScalar(height);
     scene.add(root);
     const skinTone = material(skin, { roughness: .9 });
-    const fabric = material(top, { roughness: .99, vertexColors: true });
+    const fabric = material(top, { roughness: .94, metalness: 0, vertexColors: true, map: fabricWeave });
     const denim = material(trousers, { roughness: .97, vertexColors: true });
     const torso = new THREE.Group();
     torso.name = 'torso-pivot';

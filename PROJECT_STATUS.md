@@ -484,6 +484,13 @@ The short runs do not isolate a foliage cost or qualify sustained
 
 ## Adigun City park and depot pedestrians
 
+On `a806381` plus the fabric change, jackets and sleeves
+share an original mipmapped weave texture and use a nonmetallic
+fabric material. The Chrome WebGL2 walking capture showed a
+subtle weave. Both patrols, all 67 district tests and the
+static build passed. Native 16K timing and production realism
+for this material remain open.
+
 On `495e97d` plus the park light, a fixture inside the planter
 illuminates the path and the pedestrian's face at dusk. It uses
 the existing dusk controls and native 16K light culling.
