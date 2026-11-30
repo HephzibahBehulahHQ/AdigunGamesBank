@@ -154,31 +154,34 @@ test('Arcade Dispatch restarts facing the keyboard route to pickup', async ({ pa
   await expect(page.locator('#objective')).toHaveText('Arcade');
 
   const pickup = page.getByRole('button', { name: 'Pick up', exact: true });
-  // Let the restarted scene finish its first render before holding movement.
+  // Step the game loop explicitly so render speed cannot overrun the pickup.
   await page.evaluate(() => new Promise(resolve => {
     const requestFrame = window.requestAnimationFrame.bind(window);
     requestFrame(start => {
-      // Exercise keyboard travel independently of pauses in software rendering.
       let frameTime = start;
-      window.requestAnimationFrame = callback => requestFrame(() => callback(frameTime += 80));
+      let nextFrame;
+      window.requestAnimationFrame = callback => { nextFrame = callback; };
+      window.stepCityFrame = () => {
+        const callback = nextFrame;
+        nextFrame = undefined;
+        callback?.(frameTime += 80);
+      };
       resolve();
     });
   }));
-  await expect.poll(async () => {
-    if (await pickup.isVisible()) return true;
-    await page.keyboard.down('Shift');
-    await page.keyboard.down('w');
-    try {
-      await pickup.waitFor({ timeout: 700 }).catch(error => {
-        if (error.name !== 'TimeoutError') throw error;
-      });
-    } finally {
-      await page.keyboard.up('w');
-      await page.keyboard.up('Shift');
+  await page.keyboard.down('Shift');
+  await page.keyboard.down('w');
+  try {
+    for (let frame = 0; frame < 150 && !await pickup.isVisible(); frame++) {
+      await page.evaluate(() => window.stepCityFrame());
     }
-    return pickup.isVisible();
-  }, { timeout: 25000, intervals: [100] }).toBe(true);
+  } finally {
+    await page.keyboard.up('w');
+    await page.keyboard.up('Shift');
+  }
+  await expect(pickup).toBeVisible();
   await page.keyboard.press('f');
+  await page.evaluate(() => window.stepCityFrame());
   await expect(page.locator('#objective')).toHaveText('Park');
 });
 
