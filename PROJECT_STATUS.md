@@ -2,6 +2,12 @@
 
 ## Adigun City graphics recovery messaging
 
+On `06dee1a` plus the focus change, `adigun-city-graphics-focus.mjs`
+verified that induced WebGL loss during a shuttle ride focuses Retry
+graphics and automatic restoration returns focus to the game canvas.
+Chrome D3D11 restored 15360 × 8640 and the North Station check-in
+completed with no page errors. App syntax and static build passed.
+
 On `da0faab` plus the Retry graphics control, Chrome D3D11 on Intel
 Arc 140T recovered an induced loss by reloading at the same URL. The
 `adigun-city-graphics-retry.mjs` probe used emulated touch to activate

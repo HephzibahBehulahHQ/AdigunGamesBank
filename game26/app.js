@@ -6,7 +6,8 @@ const canvas = byId('district');
 const help = byId('help');
 const nativeRenderMode = byId('native-render-mode');
 const graphicsExitNative = byId('graphics-exit-native');
-byId('graphics-retry').addEventListener('click', () => location.reload());
+const graphicsRetry = byId('graphics-retry');
+graphicsRetry.addEventListener('click', () => location.reload());
 const native16KRequested = new URLSearchParams(location.search).get('render') === '16k';
 const pauseRide = byId('pause-ride');
 const ridePause = byId('ride-pause');
@@ -1514,6 +1515,7 @@ function graphicsUnavailable(contextLost = false) {
   }
   graphicsExitNative.hidden = !native16KRequested;
   byId('graphics-error').hidden = false;
+  if (!modalOpen()) graphicsRetry.focus();
 }
 
 canvas.addEventListener('stage-lost', () => graphicsUnavailable(true));
@@ -1552,10 +1554,13 @@ function initializeScene() {
     document.querySelector('.controls').hidden = Boolean(ride);
     byId('shuttle-view').hidden = !run.riding;
     pauseRide.hidden = false;
-    byId('graphics-error').hidden = true;
+    const recovery = byId('graphics-error');
+    const focusWasInRecovery = recovery.contains(document.activeElement);
+    recovery.hidden = true;
     if (ride) renderAutomaticRide();
     else if (run.driving) renderManualShuttle();
     else if (!run.riding) renderHud();
+    if (focusWasInRecovery) canvas.focus();
     scene.draw(run, yaw, pitch);
     frameRequest = requestAnimationFrame(frame);
   } catch {
