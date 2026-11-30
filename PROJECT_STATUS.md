@@ -6,6 +6,11 @@ The verification workflow now runs on pushes to `codex/adigun-city`.
 `node scripts/run-browser-gate.mjs gameplay --list` discovered all eight
 City cases among 87 gameplay tests. The branch workflow result is
 pending. City verification does not trigger a main deployment.
+On `73e70d3` plus the City accessibility test, the targeted Windows
+Chrome axe audit passed with the playfield and Help dialog at 320 × 568
+with reduced motion. The prior CI accessibility job covered public
+catalog routes. The new test audits City directly in the development
+build. Screen-reader and physical-device checks remain open.
 
 On `25dc5ae` plus the gamepad focus guard, an unfocused window ignores
 controller button actions and requires neutral axes before accepting

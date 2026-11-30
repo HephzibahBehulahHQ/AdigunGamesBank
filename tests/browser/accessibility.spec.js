@@ -46,6 +46,17 @@ for (const route of routes) {
   });
 }
 
+test('Adigun City playfield and help pass automated accessibility checks', async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/game26/');
+  await expect(page.locator('#district')).toHaveAttribute('data-renderer', 'WebGL2');
+  await audit(page, testInfo);
+  await page.getByRole('button', { name: 'Help', exact: true }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await audit(page, testInfo);
+});
+
 test('catalog light theme passes automated contrast and control checks', async ({ page }, testInfo) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Switch to light theme' }).click();
