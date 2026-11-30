@@ -2,6 +2,13 @@
 
 ## Adigun City pedestrian neck geometry
 
+On `9983982`, the full declared Node suite passed 351 tests (one skip)
+and `node scripts/check-release.mjs` validated the 24-entry catalog,
+local links, policy pin, artwork and JavaScript syntax. Linux run
+46528601182 passed on `98e3cd3`; 46531040325 was active on `f956f2b`,
+and 46531644209 was pending on `9983982`. These checks do not qualify
+City for release.
+
 On `f956f2b` plus the collar fit change, the integrated neck tapers
 under the jaw and widens at the collar. The button-down close-up passed
 Chrome WebGL checks at 15,360 × 8,640. The inspected frame shows a
