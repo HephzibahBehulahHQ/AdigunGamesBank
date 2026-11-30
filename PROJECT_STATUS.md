@@ -1,5 +1,16 @@
 # Adigun Game Bank — current project status
 
+## Adigun City 16K stall diagnostics
+
+On `d9ee309` plus the benchmark diagnostics, `node --check` and
+`node scripts/benchmark-adigun-city-16k.mjs 2 Dusk d3d11` passed.
+Chrome 158 on Intel Arc 140T ran at 15360 × 8640 and observed three
+fence gaps of 1,814.8, 1,796.1 and 495.0 ms. Each included animation
+callbacks but no observed overlapping Long Tasks or page-state changes.
+The local 18-second Arcade walk showed the same pattern in one 271 ms
+gap. No page errors, WebGL errors or context loss. These browser-side
+measurements cannot distinguish GPU work, driver waits or scheduling.
+
 ## Adigun City storefront joinery
 
 On `323448a`, the loopback `adigun-city-arcade-depth-abba.mjs` probe

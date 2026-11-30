@@ -52,6 +52,18 @@ try {
     const debug = gl.getExtension('WEBGL_debug_renderer_info');
     globalThis.fenceCompletions = [];
     globalThis.animationCallbacks = [];
+    globalThis.longTasks = [];
+    globalThis.pageStateChanges = [];
+    new PerformanceObserver(list => {
+      for (const { startTime, duration } of list.getEntries()) {
+        globalThis.longTasks.push({ startTime, duration });
+      }
+    }).observe({ type: 'longtask' });
+    for (const type of ['focus', 'blur', 'visibilitychange']) {
+      globalThis.addEventListener(type, () => {
+        globalThis.pageStateChanges.push({ type, at: performance.now(), hidden: document.hidden });
+      }, true);
+    }
     function sampleCallback() {
       globalThis.animationCallbacks.push(performance.now());
       requestAnimationFrame(sampleCallback);
@@ -91,19 +103,27 @@ try {
     await page.evaluate(() => {
       globalThis.fenceCompletions = [];
       globalThis.animationCallbacks = [];
+      globalThis.longTasks = [];
+      globalThis.pageStateChanges = [];
       globalThis.measureFrom = performance.now();
     });
     await page.waitForFunction(name => document.querySelector('#delivery-announcement').textContent === `Arrived at ${name}.`,
       destination, { timeout: 40000 });
-    const { samples, callbacks, seconds } = await page.evaluate(() => ({ samples: globalThis.fenceCompletions,
+    const { samples, callbacks, longTasks, pageStateChanges, seconds } = await page.evaluate(() => ({ samples: globalThis.fenceCompletions,
       callbacks: globalThis.animationCallbacks,
+      longTasks: globalThis.longTasks,
+      pageStateChanges: globalThis.pageStateChanges,
       seconds: (performance.now() - globalThis.measureFrom) / 1000 }));
     assert.ok(samples.length > 1, `Only ${samples.length} fence samples on leg ${leg + 1} over ${seconds.toFixed(2)} s`);
     const gaps = samples.slice(1).map((time, index) => time - samples[index]);
-    const stalls = gaps.flatMap((gap, index) => gap < 250 ? [] : [{
-      gapMs: gap,
-      callbacks: callbacks.filter(time => time > samples[index] && time < samples[index + 1]).length
-    }]);
+    const stalls = gaps.flatMap((gap, index) => {
+      if (gap < 250) return [];
+      const start = samples[index], end = samples[index + 1];
+      return [{ gapMs: gap,
+        callbacks: callbacks.filter(time => time > start && time < end).length,
+        longTasks: longTasks.filter(task => task.startTime < end && task.startTime + task.duration > start),
+        pageStateChanges: pageStateChanges.filter(event => event.at > start && event.at < end) }];
+    });
     allGaps.push(...gaps);
     const cameraSamples = viewSamples[overhead ? 'overhead' : 'passenger'];
     cameraSamples.gaps.push(...gaps);
