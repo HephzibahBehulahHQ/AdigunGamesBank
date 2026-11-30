@@ -2,6 +2,13 @@
 
 ## Adigun City North Station commuter
 
+On `8f16149`, `adigun-city-station-walk-native16k.mjs` used normal
+keyboard movement from the street up the station ramp at dusk in
+Chrome on Intel Arc 140T / D3D11. The player covered 6.6 m at
+15360 × 8640. The short run observed 14 GPU fence completions,
+with a 116.6 ms median and 218.5 ms maximum gap. No page or WebGL
+errors or context loss. Sustained interactive 16K remains open.
+
 On `f8e8898` plus the surface update, North Station's ramp and platform
 use paving footstep audio. The local `adigun-city-station-footsteps.mjs`
 Chrome probe walked from the street to the platform and recorded the
