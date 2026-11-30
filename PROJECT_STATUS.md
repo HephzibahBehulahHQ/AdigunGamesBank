@@ -68,6 +68,16 @@ view therefore skips nine shrubs in its main pass. This measures
 culling, with no timing claim. Both browser patrols, 64 district
 tests, scene syntax and the static build passed.
 
+On `96cc7a0`, the local `node test-results/adigun-city-depot-batches-16k.mjs`
+compared the original single batch from `42f2b65` with the spatial
+batches in a fixed dusk depot view at 15360 × 8640. Four 15-second
+windows on Chrome 158 / Intel Arc 140T / D3D11 alternated in
+baseline/current/current/baseline order. GPU fence completions were
+198 / 207 / 206 / 206 and median gaps were 70.1 / 70.1 / 70.1 /
+70.0 ms. There were no gaps of 250 ms or more, WebGL errors, or
+context losses. The comparison found no clear pacing gain in this
+view. Sustained interactive 16K remains unqualified.
+
 On `d57431e` plus the scene change, depot shrubs use curved leaf
 meshes with varied orientation and color in one instanced batch.
 Existing placement and pedestrian routes are preserved. The
