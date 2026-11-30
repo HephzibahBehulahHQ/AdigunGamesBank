@@ -20,8 +20,18 @@ including the doors and pickup apron. It uses the existing dusk
 lighting toggle and native 16K light culling. Inspected the dusk
 capture in Chrome on Arc 140T at 15,360 × 8,640 with no WebGL errors
 or context loss. All 53 district tests and the static build passed
-against 42919f3 plus the fixture. The added light's sustained GPU
-cost was not measured.
+against 42919f3 plus the fixture.
+
+Four alternating native 16K dusk passes per location compared ec0b7d9
+with 42919f3 in Chrome on Intel Arc 140T. Full-frame GPU median/p95
+at the entrance was 67.0/69.7 and 68.0/71.9 ms without the fixture
+versus 74.0/76.0 and 74.9/76.0 ms with it. At the arcade the same
+comparison was 75.3/79.8 and 74.5/75.6 ms versus 78.0/82.6 and
+77.4/78.5 ms. The first location argument did not change the camera
+and was counted as the arcade run. The corrected warehouse run
+asserted the saved pose. No disjoint events, GL errors or context loss.
+Both measurements were short fixed-view runs; sustained cost and a
+way to avoid the offscreen shader slot remain open.
 
 
 The boarding control now reads Shuttle. In Chrome at 320 × 568, each
