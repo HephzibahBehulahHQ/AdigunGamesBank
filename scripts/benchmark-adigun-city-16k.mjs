@@ -11,6 +11,8 @@ assert.ok(['Daylight', 'Dusk'].includes(lighting), 'Pass Daylight or Dusk as the
 const backend = process.argv[4] ?? 'd3d11';
 assert.ok(['d3d11', 'vulkan'].includes(backend), 'Pass d3d11 or vulkan as the ANGLE backend');
 const tracePath = process.argv[5];
+const resolution = process.argv[6] ?? '16k';
+assert.ok(['4k', '16k'].includes(resolution), 'Pass 4k or 16k as the render mode');
 const mime = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json' };
 const root = new URL('../', import.meta.url);
 const server = createServer(async (request, response) => {
@@ -41,11 +43,12 @@ try {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.addInitScript(() => localStorage.setItem('adigun-city-roam', JSON.stringify({ x: -66, z: 31, yaw: 0 })));
-  await page.goto(`http://127.0.0.1:${server.address().port}/game26/?render=16k`);
+  await page.goto(`http://127.0.0.1:${server.address().port}/game26/${resolution === '16k' ? '?render=16k' : ''}`);
   const canvas = page.locator('#district[data-renderer="WebGL2"]');
   await canvas.waitFor();
   await page.getByRole('button', { name: 'Help', exact: true }).click();
   await page.getByLabel('Lighting').selectOption({ label: lighting });
+  if (resolution === '4k') await page.locator('#quality').selectOption('4k');
   await page.keyboard.press('Escape');
   await page.waitForTimeout(2000);
   const hardware = await canvas.evaluate((element, recordTrace) => {
@@ -68,6 +71,7 @@ try {
     }
     function sampleCallback() {
       globalThis.animationCallbacks.push(performance.now());
+      if (recordTrace) performance.mark('City animation callback');
       requestAnimationFrame(sampleCallback);
     }
     requestAnimationFrame(sampleCallback);
@@ -95,9 +99,10 @@ try {
     return { buffer: [gl.drawingBufferWidth, gl.drawingBufferHeight],
       renderer: debug && gl.getParameter(debug.UNMASKED_RENDERER_WEBGL), fenceTimeoutStatus: gl.TIMEOUT_EXPIRED };
   }, Boolean(tracePath));
-  assert.deepEqual(hardware.buffer, [15360, 8640]);
+  assert.deepEqual(hardware.buffer, resolution === '16k' ? [15360, 8640] : [3840, 2160]);
   assert.match(hardware.renderer ?? '', backend === 'vulkan' ? /Vulkan/i : /D3D11/i);
-  console.log(JSON.stringify({ chrome: browser.version(), legs, lighting, backend, ...hardware }));
+  console.log(JSON.stringify({ chrome: browser.version(), legs, lighting, backend,
+    sampleKind: resolution === '16k' ? 'fence completions' : 'animation callbacks', ...hardware }));
 
   const trace = tracePath && await browser.newBrowserCDPSession();
   const traceEvents = [];
@@ -138,13 +143,13 @@ try {
     }, trace && `City leg ${leg + 1} ${destination} ${overhead ? 'overhead' : 'passenger'}`);
     await page.waitForFunction(name => document.querySelector('#delivery-announcement').textContent === `Arrived at ${name}.`,
       destination, { timeout: 40000 });
-    const { samples, callbacks, longTasks, pageStateChanges, webglCalls, seconds } = await page.evaluate(() => ({ samples: globalThis.fenceCompletions,
+    const { samples, callbacks, longTasks, pageStateChanges, webglCalls, seconds } = await page.evaluate(native => ({ samples: native ? globalThis.fenceCompletions : globalThis.animationCallbacks,
       callbacks: globalThis.animationCallbacks,
       longTasks: globalThis.longTasks,
       pageStateChanges: globalThis.pageStateChanges,
       webglCalls: globalThis.webglCalls,
-      seconds: (performance.now() - globalThis.measureFrom) / 1000 }));
-    assert.ok(samples.length > 1, `Only ${samples.length} fence samples on leg ${leg + 1} over ${seconds.toFixed(2)} s`);
+      seconds: (performance.now() - globalThis.measureFrom) / 1000 }), resolution === '16k');
+    assert.ok(samples.length > 1, `Only ${samples.length} timing samples on leg ${leg + 1} over ${seconds.toFixed(2)} s`);
     const gaps = samples.slice(1).map((time, index) => time - samples[index]);
     const stalls = gaps.flatMap((gap, index) => {
       if (gap < 250) return [];
@@ -165,7 +170,7 @@ try {
     cameraSamples.frames += samples.length;
     activeSeconds += seconds;
     completedFrames += samples.length;
-    console.log(JSON.stringify({ leg: leg + 1, destination, overhead, seconds, completedFrames: samples.length,
+    console.log(JSON.stringify({ leg: leg + 1, destination, overhead, seconds, samples: samples.length,
       ...summarize(gaps), stalls }));
   }
   if (trace) {
@@ -183,10 +188,10 @@ try {
   assert.deepEqual(errors, []);
   for (const [view, { gaps, seconds, frames }] of Object.entries(viewSamples)) {
     if (!frames) continue;
-    console.log(JSON.stringify({ view, activeSeconds: seconds, completedFrames: frames,
-      completionsPerSecond: frames / seconds, ...summarize(gaps) }));
+    console.log(JSON.stringify({ view, activeSeconds: seconds, samples: frames,
+      samplesPerSecond: frames / seconds, ...summarize(gaps) }));
   }
-  console.log(JSON.stringify({ activeSeconds, completedFrames, completionsPerSecond: completedFrames / activeSeconds, ...summarize(allGaps) }));
+  console.log(JSON.stringify({ activeSeconds, samples: completedFrames, samplesPerSecond: completedFrames / activeSeconds, ...summarize(allGaps) }));
 } finally {
   try {
     await browser?.close();
