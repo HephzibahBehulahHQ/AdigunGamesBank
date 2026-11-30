@@ -2,6 +2,12 @@
 
 ## Adigun City shuttle cabin layout updates
 
+On `dd6a04f` plus the steering-wheel material, the rim has original
+procedural grip grain and a stitched seam. The inspected daylight
+driver-seat capture was made at ordinary resolution. Scene syntax,
+static build and the Windows Chrome West Depot trial passed (23.6 s).
+Native 16K pacing for this material remains unmeasured.
+
 On `4abeae4`, `node test-results/adigun-city-native16k-driver-seat-trial.mjs`
 completed and restarted West Depot in Windows Chrome on Intel Arc
 140T/ANGLE Vulkan at 15,360 × 8,640. The run finished in 33.8 s with no

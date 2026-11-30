@@ -1739,8 +1739,26 @@ function makeShuttleCab(camera) {
   const steeringColumn = cylinder(cab, .036, .31, [driverSeatOffset, -.365, -.976],
     '#323c3c', { roughness: .75 });
   steeringColumn.rotation.x = .42;
+  const grip = document.createElement('canvas');
+  grip.width = 512;
+  grip.height = 64;
+  const gripInk = grip.getContext('2d');
+  const grain = gripInk.createImageData(grip.width, grip.height);
+  let seed = 169;
+  for (let offset = 0; offset < grain.data.length; offset += 4) {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    const tone = 117 + (seed >>> 28) * 2;
+    grain.data.set([tone, tone - 3, tone - 5, 255], offset);
+  }
+  gripInk.putImageData(grain, 0, 0);
+  gripInk.fillStyle = '#54504c';
+  gripInk.fillRect(0, 16, grip.width, 2);
+  gripInk.fillStyle = '#ada399';
+  for (let x = 1; x < grip.width; x += 8) gripInk.fillRect(x, 15, 3, 1);
+  const gripTexture = new THREE.CanvasTexture(grip);
+  gripTexture.colorSpace = THREE.SRGBColorSpace;
   const wheel = new THREE.Mesh(new THREE.TorusGeometry(.16, .023, 8, 24),
-    new THREE.MeshStandardMaterial({ color: '#25292a', roughness: .78 }));
+    new THREE.MeshStandardMaterial({ color: '#444849', map: gripTexture, roughness: .83 }));
   wheelPivot.add(wheel);
   const spokes = new THREE.InstancedMesh(new THREE.BoxGeometry(.132, .027, .027), material('#343a3c'), 3);
   const placement = new THREE.Matrix4();
@@ -1750,7 +1768,8 @@ function makeShuttleCab(camera) {
   });
   spokes.castShadow = spokes.receiveShadow = true;
   wheelPivot.add(spokes);
-  const hub = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), wheel.material);
+  const hub = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10),
+    new THREE.MeshStandardMaterial({ color: '#25292a', roughness: .78 }));
   hub.scale.set(.063, .045, .029);
   hub.position.z = .012;
   wheelPivot.add(hub);
@@ -1790,7 +1809,7 @@ function makeShuttleCab(camera) {
     }
     texture.needsUpdate = true;
   }
-  return { cab, updateInstruments, texture, display, wheelPivot, steeringColumn, driverSeatOffset };
+  return { cab, updateInstruments, texture, gripTexture, display, wheelPivot, steeringColumn, driverSeatOffset };
 }
 
 function makeCarriedCargo(camera) {
@@ -2215,7 +2234,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   let nextShadowUpdate = 0;
   if (native16K) sunShadow.autoUpdate = false;
   scene.add(camera);
-  const { cab, updateInstruments, texture: speedometer, display: cabDisplay, wheelPivot, steeringColumn, driverSeatOffset } = makeShuttleCab(camera);
+  const { cab, updateInstruments, texture: speedometer, gripTexture, display: cabDisplay, wheelPivot, steeringColumn, driverSeatOffset } = makeShuttleCab(camera);
   const { crate, updateStraps, timberBox, instrumentCase, updateInstrumentCase,
     calibrationTag, calibrationLamps, sparesTrim, sparesWaybill, surveyCard } = makeCarriedCargo(camera);
   // The camera-centered sky covers every pixel left by opaque geometry.
@@ -3025,6 +3044,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     arcadeGlazing.forEach(texture => texture.dispose());
     crossingSigns.dispose();
     speedometer.dispose();
+    gripTexture.dispose();
     bayStatusMap.dispose();
     reverseGlowMap.dispose();
     for (const sign of signs) sign.dispose();
