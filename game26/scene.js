@@ -252,14 +252,27 @@ function addAvenueSidewalks(scene) {
   const { roadEdge, outerEdge, height, rampStart, rampHalfWidth } = AVENUE_WALK;
   const sections = [-edge, ...CROSSINGS.flatMap(x => [x - rampHalfWidth, x + rampHalfWidth]), edge];
   const concrete = new THREE.MeshStandardMaterial({ color: '#a9a494', roughness: .92, side: THREE.DoubleSide });
+  const jointPositions = [];
+  for (let x = -edge + 2; x < edge; x += 2) {
+    if (CROSSINGS.every(crossing => Math.abs(crossing - x) > rampHalfWidth + .08)) jointPositions.push(x);
+  }
+  const jointLength = outerEdge - roadEdge - .24;
+  const sidewalkJoints = new THREE.InstancedMesh(new THREE.PlaneGeometry(.032, jointLength),
+    material('#817b6e', { roughness: .96 }), jointPositions.length * 2);
   const tactilePads = new THREE.InstancedMesh(new THREE.BoxGeometry(1.52, .012, .57),
     material('#b89447', { roughness: .96 }), CROSSINGS.length * 2);
   const tactileStuds = new THREE.InstancedMesh(new THREE.CylinderGeometry(.028, .036, .014, 7),
     material('#c7a65a', { roughness: .92 }), CROSSINGS.length * 2 * 9 * 3);
   const tilePose = new THREE.Object3D();
   const slope = Math.atan2(height - rampStart, outerEdge - roadEdge);
-  let padIndex = 0, studIndex = 0;
+  let jointIndex = 0, padIndex = 0, studIndex = 0;
   for (const side of [-1, 1]) {
+    tilePose.rotation.x = -Math.PI / 2;
+    for (const x of jointPositions) {
+      tilePose.position.set(x, height + .0015, side * ((roadEdge + outerEdge) / 2 + .08));
+      tilePose.updateMatrix();
+      sidewalkJoints.setMatrixAt(jointIndex++, tilePose.matrix);
+    }
     for (let index = 0; index < sections.length; index += 2) {
       const from = sections[index], to = sections[index + 1];
       const center = (from + to) / 2;
@@ -293,8 +306,8 @@ function addAvenueSidewalks(scene) {
       }
     }
   }
-  tactilePads.receiveShadow = tactileStuds.receiveShadow = true;
-  scene.add(tactilePads, tactileStuds);
+  sidewalkJoints.receiveShadow = tactilePads.receiveShadow = tactileStuds.receiveShadow = true;
+  scene.add(sidewalkJoints, tactilePads, tactileStuds);
 }
 
 function makeBeacon(scene, destination, color) {

@@ -792,6 +792,14 @@ original lighting. Sustained native 16K remains open.
 
 ## Adigun City native 16K local light profiling
 
+Avenue sidewalks now show concrete expansion joints in an
+instanced batch with gaps at the curb ramps. Inspected the
+daylight sidewalk capture and verified the same view rendered
+at native 16K dusk without WebGL errors or context loss. All 51
+district tests and the static build passed. Native performance
+overhead remains unmeasured.
+
+
 The six avenue curb ramps now have slope-aligned tactile paving.
 The pads and studs use two instanced batches. Chrome verified the
 central crossing in daylight and native 16K dusk, with no GL errors
