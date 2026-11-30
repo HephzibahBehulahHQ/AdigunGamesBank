@@ -161,8 +161,8 @@ export function makePedestrians(scene) {
       ankle.name = side < 0 ? 'left-ankle' : 'right-ankle';
       ankle.position.y = -.35;
       knee.add(ankle);
-      add(ankle, round, shoes, [0, -.018, .052], [.063,.031,.117]);
-      legs.push({ hip: leg, knee, ankle });
+      const shoe = add(ankle, round, shoes, [0, -.018, .052], [.063,.031,.117]);
+      legs.push({ hip: leg, knee, ankle, shoe });
       const arm = new THREE.Group();
       arm.position.set(side * .204, 1.385, 0);
       arm.rotation.z = side * .13;
@@ -184,7 +184,6 @@ export function makePedestrians(scene) {
         strideWeight += (strideTarget - strideWeight) * blend;
         const swing = Math.sin(person.distance * 5.4) * .29 * strideWeight;
         const ground = Math.max(person.axis === 'x' ? .025 : 0, districtWalkingHeight(person.x, person.z));
-        root.position.set(person.x, ground + Math.abs(swing) * .07, person.z);
         const heading = person.yaw ?? (person.axis === 'x' ? person.direction * Math.PI / 2 : person.direction > 0 ? 0 : Math.PI);
         const turn = heading - root.rotation.y;
         root.rotation.y += Math.atan2(Math.sin(turn), Math.cos(turn)) * blend;
@@ -198,16 +197,25 @@ export function makePedestrians(scene) {
           }
         }
         headDetail.rotation.y += (glance - headDetail.rotation.y) * blend;
-        for (const [index, { hip, knee, ankle }] of legs.entries()) {
+        let lowestSole = Infinity;
+        for (const [index, { hip, knee, ankle, shoe }] of legs.entries()) {
           const stride = index === 0 ? swing : -swing;
           hip.rotation.x = stride;
           knee.rotation.x = Math.max(0, -stride) * 1.45;
           // Counter the shin angle so the sole stays close to level as the foot plants.
-          ankle.rotation.x = -(stride + knee.rotation.x) * .78;
+          const shinPitch = stride + knee.rotation.x;
+          ankle.rotation.x = -shinPitch * .78;
+          const footPitch = shinPitch + ankle.rotation.x;
+          const cosine = Math.cos(footPitch), sine = Math.sin(footPitch);
+          const shoeCenter = hip.position.y + knee.position.y * Math.cos(stride) + ankle.position.y * Math.cos(shinPitch)
+            + shoe.position.y * cosine - shoe.position.z * sine;
+          const sole = shoeCenter - Math.hypot(shoe.scale.y * cosine, shoe.scale.z * sine);
+          lowestSole = Math.min(lowestSole, sole);
           const { shoulder, elbow } = arms[index];
           shoulder.rotation.x = person.carrying ? -.58 : -stride;
           elbow.rotation.x = person.carrying ? -.62 : -Math.max(0, stride) * .62;
         }
+        root.position.set(person.x, ground - lowestSole * height, person.z);
       }
     };
   });

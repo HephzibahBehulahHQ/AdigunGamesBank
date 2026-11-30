@@ -27,6 +27,28 @@ test('pedestrian ankles compensate for the shin pitch and settle in reduced moti
   assert.equal(Math.abs(ankle.rotation.x), 0);
 });
 
+test('the lower rendered shoe stays on the walking surface across a stride', () => {
+  const [walker] = makePedestrians(new THREE.Scene());
+  const person = { x: 4, z: 30, yaw: 0, axis: 'x', distance: 0, walking: true };
+  const ground = Math.max(.025, districtWalkingHeight(person.x, person.z));
+  const shoes = ['left-ankle', 'right-ankle'].map(name => walker.root.getObjectByName(name).children[0]);
+  const vertex = new THREE.Vector3();
+  for (let sample = 0; sample < 24; sample++) {
+    person.distance = sample * Math.PI * 2 / (24 * 5.4);
+    walker.pose(person, false);
+    walker.root.updateMatrixWorld(true);
+    let contact = Infinity;
+    for (const shoe of shoes) {
+      const positions = shoe.geometry.getAttribute('position');
+      for (let index = 0; index < positions.count; index++) {
+        vertex.fromBufferAttribute(positions, index).applyMatrix4(shoe.matrixWorld);
+        contact = Math.min(contact, vertex.y);
+      }
+    }
+    assert.ok(contact >= ground - 1e-7 && contact <= ground + .002);
+  }
+});
+
 test('calibration relay checkpoints carry completed workshop service to the clinic', () => {
   const run = createDistrictRun(15);
   assert.equal(run.route.title, 'Clinic calibration relay');

@@ -2,6 +2,15 @@
 
 ## Adigun City pedestrian transitions
 
+Pedestrian body height now follows the lower shoe across the gait
+cycle. A Node test measured the rendered shoe vertices at 24 stride
+phases and found the lowest sole within 2 mm of the modeled walking
+surface. Chrome rendered the arcade without WebGL errors. All 51
+district tests and the static build passed. This verifies vertical
+contact for the sampled pose cycle, with horizontal foot slip and
+native 16K performance still untested.
+
+
 Pedestrian shoes now pivot at the ankle to reduce the sole pitch
 caused by the swinging shin. Node verified compensation and a
 neutral reduced-motion pose. The covered arcade rendered in Chrome
