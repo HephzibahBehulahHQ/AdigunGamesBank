@@ -792,6 +792,15 @@ original lighting. Sustained native 16K remains open.
 
 ## Adigun City native 16K local light profiling
 
+A new regression test compares a three-second manual driving frame
+with 250 ms of held steering and throttle. Both produce the same
+vehicle state, while the timed clinic trial still counts all three
+seconds. Chrome native 16K dusk drove, steered, braked and parked
+without GL errors after waiting for the overhead view control.
+The first probe sent its view shortcut before boarding was ready.
+All 52 district tests and static build passed.
+
+
 The district shuttle now has rear reverse lamps driven by actual
 backward speed in manual driving. Chrome native 16K dusk verified
 that both lamps activated while reversing, then cleared after

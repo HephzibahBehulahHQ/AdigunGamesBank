@@ -95,6 +95,22 @@ test('manual driving stops at a building and backs away', () => {
   assert.ok(heading > Math.PI);
 });
 
+test('a manual driving stall bounds held input while the trial clock keeps running', () => {
+  const run = createDistrictRun();
+  exploreDistrict(run);
+  Object.assign(run, { x: 2.6, z: 53, riding: true, shuttleSpeed: 0 });
+  const regular = structuredClone(run);
+  const stalledHeading = driveDistrictVehicle(run, Math.PI, 1, .2, false, 3);
+  const regularHeading = driveDistrictVehicle(regular, Math.PI, 1, .2, false, .25);
+  assert.equal(stalledHeading, regularHeading);
+  assert.deepEqual(run, regular);
+
+  const trial = { stop: 0, seconds: 43 };
+  advanceClinicDrive(trial, run, 3);
+  assert.equal(trial.seconds, 46);
+  assert.equal(trial.result, 'expired');
+});
+
 test('the clinic trial requires its checkpoint and a stopped finish before expiry', () => {
   const trial = { stop: 0, seconds: 0 };
   advanceClinicDrive(trial, { ...CLINIC, shuttleSpeed: 0 }, 1);

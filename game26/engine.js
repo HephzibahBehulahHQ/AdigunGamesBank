@@ -380,6 +380,7 @@ export function districtFollowDistance(x, z, yaw) {
 }
 
 export function driveDistrictVehicle(run, heading, throttle, steering, brake, seconds) {
+  // Held input cannot steer the shuttle through an entire browser stall.
   const elapsed = Math.min(.25, Math.max(0, seconds));
   if (!elapsed) return heading;
   const steps = Math.ceil(elapsed / .025);
