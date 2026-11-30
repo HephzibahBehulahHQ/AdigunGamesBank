@@ -2,6 +2,15 @@
 
 ## Adigun City delivery playthrough
 
+On `f59dc9d`, paired loopback south-approach drives on Windows Chrome
+158 and Arc 140T/D3D11 compared the 3840 × 2160 and 15,360 × 8,640
+graphics paths. Each covered roughly 9.7 s with healthy WebGL buffers.
+Submission gap p95 was 14.4 ms at 4K (865 logged draws) and 63.1 ms
+at native 16K (181 draws). GPU median was 8.6 ms at 4K and 38.2–42.1 ms
+at native 16K. The modes use different antialiasing and submission
+paths, so this measures mode cost together. It does not isolate pixel
+cost or establish sustained performance over the full district.
+
 CI 46490054717 on `73e70d3` passed seven City browser cases but
 timed out waiting for the controller test's movement confirmation.
 The follow-up starts just beyond the landmark boundary, uses a smaller
