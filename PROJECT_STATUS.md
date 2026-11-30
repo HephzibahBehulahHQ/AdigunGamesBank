@@ -2,6 +2,14 @@
 
 ## Adigun City Linux failure evidence
 
+On `74e84b6`, the full Windows Chrome suite passed eight of ten;
+stamina clock advancement and the resumed Park inspection timed out.
+The controlled frame helper now waits for an actual game callback and
+fails if the game stops scheduling frames. Park inspection now uses
+the same helper after reload. Stamina, expiry and Park then passed
+together in Windows Chrome (58.7 s). Full-suite and Linux checks on
+the fix remain open.
+
 The completed Linux log for 46533312225 (`32adef0`) names the older
 stamina clock timeout as the only City failure. On `ec85ede`, Windows
 Chrome passed nine of ten City cases, including stamina, but the

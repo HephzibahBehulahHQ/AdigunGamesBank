@@ -6,15 +6,18 @@ async function controlCityFrames(page) {
     requestFrame(start => {
       let frameTime = start;
       let nextFrame;
-      window.requestAnimationFrame = callback => { nextFrame = callback; };
+      window.requestAnimationFrame = callback => {
+        nextFrame = callback;
+        resolve();
+      };
       window.advanceCityFrames = count => {
         for (let frame = 0; frame < count; frame++) {
           const callback = nextFrame;
+          if (!callback) throw new Error('City did not schedule its next frame');
           nextFrame = undefined;
-          callback?.(frameTime += 80);
+          callback(frameTime += 80);
         }
       };
-      resolve();
     });
   }));
   return count => page.evaluate(frames => window.advanceCityFrames(frames), count);
@@ -407,7 +410,9 @@ test('Park Sensor Survey resumes its final inspection and saves the new best', a
   await page.reload();
   await expect(timer).toBeVisible();
   await expect(page.locator('#objective')).toHaveText('Park');
-  await expect(page.getByText('Delivery complete', { exact: true })).toBeVisible({ timeout: 15000 });
+  const advance = await controlCityFrames(page);
+  await advance(39);
+  await expect(page.getByText('Delivery complete', { exact: true })).toBeVisible();
   const records = await page.evaluate(() => JSON.parse(localStorage.getItem('adigun-city-best-times')));
   expect(records[0]).toBe(10);
   expect(records[17]).toMatchObject({ version: 2, seconds: expect.any(Number) });
