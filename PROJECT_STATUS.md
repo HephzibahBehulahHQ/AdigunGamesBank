@@ -2,6 +2,12 @@
 
 ## Adigun City delivery playthrough
 
+CI 46490054717 on `73e70d3` passed seven City browser cases but
+timed out waiting for the controller test's movement confirmation.
+The follow-up starts just beyond the landmark boundary, uses a smaller
+viewport and waits for controller polls after refocus. The focused
+Windows Chrome run passed in 10.5 s. Linux CI confirmation is pending.
+
 On `6da750c` plus the masonry texture update, the district block faces
 have subtle color variation across each block. This reuses the existing
 texture and mesh. Scene syntax and static build passed. The Windows

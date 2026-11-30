@@ -1,8 +1,9 @@
 import { expect, test } from '@playwright/test';
 
 test('controller input waits for focus and neutral sticks', async ({ page }) => {
+  await page.setViewportSize({ width: 640, height: 360 });
   await page.addInitScript(() => {
-    localStorage.setItem('adigun-city-roam', JSON.stringify({ x: 5, z: 51, yaw: 0 }));
+    localStorage.setItem('adigun-city-roam', JSON.stringify({ x: 5, z: 55.8, yaw: 0 }));
     window.testPad = { mapping: 'standard', axes: [0, 0, 0, 0],
       buttons: Array.from({ length: 17 }, () => ({ pressed: false })) };
     window.testPadPolls = 0;
@@ -27,8 +28,11 @@ test('controller input waits for focus and neutral sticks', async ({ page }) => 
   await expect(map).toBeHidden();
   expect(await discoveries()).not.toContain('South Plaza');
 
-  await page.evaluate(() => { window.testFocus = true; });
-  await page.waitForTimeout(1200);
+  const beforeFocus = await page.evaluate(() => {
+    window.testFocus = true;
+    return window.testPadPolls;
+  });
+  await expect.poll(() => page.evaluate(() => window.testPadPolls)).toBeGreaterThan(beforeFocus + 2);
   await expect(map).toBeHidden();
   expect(await discoveries()).not.toContain('South Plaza');
 
