@@ -32,6 +32,12 @@ reached the Workshop with 8 s displayed. This run did not measure
 sustained frame pacing. Linux run 46519853894 was running the unit
 suite on `1b62b96` at the last check.
 
+On `04164e1`, `node test-results/adigun-city-warehouse-persistence.mjs`
+repeated the native 16K handover in 24.8 s with no page errors. After
+reload, the contract selector showed the saved 24.8 s best and the
+next contract was enabled. Linux run 46519853894 had passed the unit
+suite and was checking gateway controls, with City gameplay pending.
+
 On `34175a6` plus the apron texture change, warehouse concrete slabs
 have individual tones and tire wear aligned with both loading bays.
 The change uses the existing material and adds no meshes. Scene syntax
