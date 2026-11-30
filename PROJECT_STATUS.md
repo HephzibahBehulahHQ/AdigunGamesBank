@@ -2,6 +2,16 @@
 
 ## Adigun City sustained dusk baseline
 
+On `349bac9`, the loopback `adigun-city-dusk-asphalt-specular.mjs`
+probe removed the asphalt material's direct specular BRDF term.
+At 15360 × 8640 in Chrome 158 / Intel Arc 140T / D3D11, the four
+color-pass medians were 50.5, 35.1, 46.4 and 49.5 ms, versus
+45.0, 32.7, 43.6 and 42.7 ms in the earlier split-profile baseline.
+All rides completed without page or WebGL errors or context loss.
+This separate-run comparison showed no speedup. The original
+asphalt shader remains in the game. Prioritize district art or
+larger rendering changes over further asphalt material substitutions.
+
 On `72384f6`, the local `adigun-city-dusk-spot-distance.mjs` probe
 tested reusing spotlight distance for normalization and attenuation.
 Across four identical dusk routes at 15360 × 8640 on Chrome 158 /
