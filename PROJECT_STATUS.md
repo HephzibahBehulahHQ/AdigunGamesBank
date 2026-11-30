@@ -2,6 +2,15 @@
 
 ## Adigun City pedestrian transitions
 
+On 794525a, four alternating native 16K dusk arcade probes switched
+only the pedestrian source between bc2007f and current. Visible
+Chrome on Intel Arc 140T / ANGLE D3D11 measured GPU medians of
+95.8/93.8 ms for baseline and 93.9/93.9 ms for updated gait. All
+passes used 15,360 × 8,640 without GL errors or context loss.
+Samples ranged from 25 to 69 per pass, so tail timing and sustained
+performance remain open. Local probe: test-results/adigun-city-native16k-gait-profile.mjs.
+
+
 Pedestrian contact now samples district height below each shoe
 instead of only below the character center. Node measured rendered
 foot vertices at 24 stride phases each on arcade pavement and
