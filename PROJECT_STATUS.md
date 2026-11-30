@@ -2,6 +2,12 @@
 
 ## Adigun City delivery playthrough
 
+Run 46498055520 on `487ecce` passed the dedicated Linux City gameplay
+step, covering nine cases including controller refocus, both graphics
+recovery flows, Arcade pickup and West Depot interruption and reload.
+The remaining catalog gameplay step was running. Run 46499966888 on
+`022d67a` was queued for the newer glazing candidate.
+
 On `7c9116c` plus the pane tint update, City block windows vary slightly
 in brightness within the existing instanced batches. Scene syntax and
 the 230-file build passed. The north shelter dusk image was inspected
