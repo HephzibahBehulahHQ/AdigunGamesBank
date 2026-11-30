@@ -484,6 +484,14 @@ The short runs do not isolate a foliage cost or qualify sustained
 
 ## Adigun City park and depot pedestrians
 
+On `98255a1` plus the head closure, the two open boundaries
+at the cropped neck base are capped before shading. A topology
+check found zero open edges on the near head. The Chrome side
+capture was inspected and the background no longer shows through
+the underside. The jaw still has a visible edge. Both patrols,
+67 district tests and the static build passed. Production
+character quality remains open.
+
 On `a806381` plus the fabric change, jackets and sleeves
 share an original mipmapped weave texture and use a nonmetallic
 fabric material. The Chrome WebGL2 walking capture showed a

@@ -1,5 +1,5 @@
 import { THREE, material } from '../shared/three-stage.js';
-import headMesh from './character-head.json' with { type: 'json' };
+import sourceHead from './character-head.json' with { type: 'json' };
 import { districtWalkingHeight } from './engine.js';
 
 function makeFabricWeave() {
@@ -29,6 +29,42 @@ function makeFabricWeave() {
 }
 
 const fabricWeave = makeFabricWeave();
+
+function closeHeadBase(source) {
+  const positions = source.positions.slice(), indices = source.indices.slice();
+  const boundary = new Map();
+  for (let index = 0; index < indices.length; index += 3) {
+    for (let edge = 0; edge < 3; edge++) {
+      const a = indices[index + edge], b = indices[index + (edge + 1) % 3];
+      const key = a < b ? a + ',' + b : b + ',' + a;
+      if (boundary.has(key)) boundary.delete(key);
+      else boundary.set(key, [a, b]);
+    }
+  }
+  const next = new Map(boundary.values());
+  while (next.size) {
+    const start = next.keys().next().value;
+    const loop = [];
+    let vertex = start;
+    while (next.has(vertex)) {
+      loop.push(vertex);
+      const following = next.get(vertex);
+      next.delete(vertex);
+      vertex = following;
+    }
+    // The source head was cropped at the neck. Keep other openings intact.
+    if (vertex !== start || loop.length < 3 || loop.some(index => positions[index * 3 + 1] > .016)) continue;
+    const center = positions.length / 3;
+    const mean = axis => loop.reduce((sum, index) => sum + positions[index * 3 + axis], 0) / loop.length;
+    positions.push(mean(0), -.003, mean(2));
+    for (let edge = 0; edge < loop.length; edge++) {
+      indices.push(loop[(edge + 1) % loop.length], loop[edge], center);
+    }
+  }
+  return { positions, indices };
+}
+
+const headMesh = closeHeadBase(sourceHead);
 
 function headGeometry(positions, indices, { hairlineOffset, jawWidth, chinDepth }) {
   const head = new THREE.BufferGeometry();
