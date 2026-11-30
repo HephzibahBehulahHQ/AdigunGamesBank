@@ -934,7 +934,13 @@ All 53 district tests and the static build passed.
 On bf24ed2, an instrumented native 16K dusk Spares Transfer used
 both layouts while completing all three shuttle legs in 44.1 s
 (Gold) in Chrome on Arc 140T. No page errors, WebGL errors or context
-loss. Frame pacing around the layout transitions was not measured.
+loss. On 3605419, native 16K Chrome GPU fence polling showed gaps of
+145.4 and 332.2 ms across the two live layout switches in one Gold run
+(44.2 s). A control run held the shader slot constant and recorded
+386.6 and 66.4 ms across the equivalent lamp state changes (44.0 s).
+The two runs include route and camera changes, so they do not isolate
+the cause of the long frames. No page errors, WebGL errors or context
+loss. This measures GPU completions rather than displayed frames.
 
 
 The native 16K standard-material shader now skips the directional
