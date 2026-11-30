@@ -2,6 +2,14 @@
 
 ## Adigun City storefront joinery
 
+On `f4c14e7` plus the Arcade glazing change, the existing window
+texture provides a low emissive contribution to keep the lettering
+readable in dusk shade. Inspected both Arcade storefronts before
+and after in Chrome WebGL2 at 960 × 540 using `adigun-city-joinery-dusk.mjs`.
+All four storefront approaches loaded with no page errors. All 67
+district tests and `node scripts/build.mjs` passed. Native 16K performance
+and the revised glazing in daylight are NOT TESTED.
+
 On `a02189f` plus the Arcade Repair art, the shop has paired glazed
 doors, metal casing and dedicated Service and Parts lettering.
 The Chrome WebGL2 joinery probe completed all four approaches without

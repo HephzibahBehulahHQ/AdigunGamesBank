@@ -439,7 +439,10 @@ function storefront(scene, {
   }
   for (const side of [-1, 1]) {
     box(front, [1.85, 1.54, .09], [2.2 * side, 1.53, .056], glazing ? '#8c9ea4' : '#748c94',
-      glazing ? { map: displayGlazing ?? glazing, roughness: .34 } : {});
+      displayGlazing ? {
+        map: displayGlazing, roughness: .34,
+        emissive: '#fff3d9', emissiveMap: displayGlazing, emissiveIntensity: .24
+      } : glazing ? { map: glazing, roughness: .34 } : {});
     box(front, [.045, 1.54, .035], [2.2 * side, 1.53, .118], '#d2cbbd');
     if (framedDoors) {
       box(front, [.085, 2.33, .15], [1.095 * side, 1.33, .137], '#59676a', { metalness: .42 });
