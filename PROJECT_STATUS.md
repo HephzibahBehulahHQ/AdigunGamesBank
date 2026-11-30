@@ -5,7 +5,11 @@
 The City camera refreshes its viewport fit at setup, resize and on
 graphics quality changes. Normal draws skip the repeated canvas layout
 reads. Scene syntax and the 230-file static build passed on `d3160b4`
-plus the camera change. Windows Chrome browser verification is pending.
+plus the camera change, checkpointed in `13a093a`. All seven Windows
+Chrome cases passed in 1.3 minutes via
+`node test-results/adigun-city-viewport-runner.mjs`, including viewport
+resize and touch rotation. Native 16K pacing and quality-switch framing
+were not measured by that suite.
 
 On `2783b20`, the loopback West Depot GPU timer probe tested 125 ms
 between daylight shadow refresh opportunities instead of 80 ms.
