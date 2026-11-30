@@ -1,5 +1,18 @@
 # Adigun Game Bank — current project status
 
+## Adigun City 16K driving GPU profile
+
+On `8fc7784`, `node test-results/adigun-city-west-drive-pass-timing.mjs`
+completed West Depot at dusk in 33.3 s on Chrome 158 and Arc
+140T/ANGLE Vulkan 1.4.335 with a 15360 × 8640 buffer. The
+instrumented run returned 332 GPU samples per pass and zero
+disjoint events. Median/p95 was 14.7/45.5 ms for depth and
+47.5/61.2 ms for the color pass, which also includes shadow
+refresh when due. Submission gaps were 92.7 ms median and
+155.4 ms p95 across 333 gaps. This single mixed-camera run
+points to the color pass as the larger median cost. Physical
+presentation and sustained 16K qualification remain open.
+
 ## Adigun City driving trial restart
 
 Active driving trials can restart from the pause menu. The shared
