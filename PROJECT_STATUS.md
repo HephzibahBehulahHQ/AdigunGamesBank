@@ -139,6 +139,16 @@ This covers the district browser suite. The full release gate remains open.
 
 ## Adigun City pedestrian transitions
 
+On 4d3a99d, swapped only the pedestrian module with 4f540ef in
+two fixed native 16K dusk views. Each used four alternating
+eight-second runs in Chrome 158.0.8127.37 on Intel Arc 140T.
+Arcade GPU medians were 74.7/73.8 ms before and 73.9/74.1 ms
+after the character changes. At the close technician pose,
+medians were 64.4/64.5 ms before and 64.9/64.9 ms after.
+Each GPU query covered depth and color. No disjoint events,
+GL errors or context loss. Sustained gameplay was not measured.
+
+
 The technician's eyes now turn separately from the head. The eye
 turn is limited so the irises stay within the lids. Chrome verified
 the turn from a close side angle, neutral eyes under reduced motion,
