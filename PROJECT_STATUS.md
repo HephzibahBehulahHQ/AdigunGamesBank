@@ -2,6 +2,15 @@
 
 ## Adigun City pedestrian transitions
 
+At cb7818e, Chrome at 15,360 × 8,640 dusk on Intel Arc 140T
+completed Clinic Instrument Transfer in 29.7 s with only that
+contract initially unlocked. Its result saved the new unlock and
+started Clinic Calibration Relay through the Next button. The
+relay reached clinic handover in 34.9 s after both shuttle legs
+and both workshop stages. No page errors. Full catalog progression
+and sustained native 16K remain open.
+
+
 Adigun City now has 16 authored contracts. Clinic Calibration Relay
 links North Station, a required two-stage workshop service, and a clinic
 handover using two shuttle connections. Checkpoints beyond the workshop
