@@ -567,6 +567,15 @@ original lighting. Sustained native 16K remains open.
 
 ## Adigun City native 16K local light profiling
 
+The arcade now has textured stone pavers using the district paving
+texture with an arcade-specific scale and tint. Inspected Chrome
+captures at 960 × 540 daylight and 15,360 × 8,640 dusk, showing the
+pavers under slat shadows and warm lamp pools. A separate eight-second
+native dusk pass on Intel Arc 140T / ANGLE D3D11 measured 93.5 ms GPU
+median and 98.0 ms p95, within the earlier 92.7–94.9 ms median range.
+No GL errors or context loss. All 47 district tests and build passed.
+
+
 Four alternating native arcade dusk passes on 8d65e96 compared
 full local shading to a diffuse-only approximation on the floor
 and roof. Chrome on Intel Arc 140T / ANGLE D3D11 at 15,360 × 8,640

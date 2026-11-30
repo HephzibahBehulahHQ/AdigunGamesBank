@@ -1533,7 +1533,9 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   addRooftopEquipment(scene);
   addWorkshopBay(scene);
   const { x: arcadeX, z: arcadeZ } = ARCADE;
-  box(scene, [31.4, .08, 7], [arcadeX, -.015, arcadeZ], '#8c8679', { roughness: .96 });
+  const arcadePaving = parkPavingMap();
+  arcadePaving.repeat.set(18, 4);
+  box(scene, [31.4, .08, 7], [arcadeX, -.015, arcadeZ], '#b8b6b0', { map: arcadePaving, roughness: .96 });
   const arcadeLights = [];
   for (const side of [-1, 1]) {
     box(scene, [31.1, .28, .38], [arcadeX, 3.1, arcadeZ + side * 3.4], '#535753', { metalness: .28 });
@@ -1933,6 +1935,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     if (pendingFrame && !gl.isContextLost()) gl.deleteSync(pendingFrame);
     stage.dispose();
     asphalt.dispose();
+    arcadePaving.dispose();
     field.dispose();
     depotSign.dispose();
     masonry.dispose();
