@@ -484,6 +484,15 @@ The short runs do not isolate a foliage cost or qualify sustained
 
 ## Adigun City park and depot pedestrians
 
+On `186566d` plus the character rig change, one connected,
+skinned trouser mesh replaces the separate seat, thigh and shin
+meshes. Shared crotch vertices and hip and knee weights keep
+the garment connected during the gait. Both Chrome WebGL2 patrol
+captures were inspected at 1280 × 720 and no longer showed the
+hard join around the seat. All 67 district tests and the static
+build passed. Production character art and the skinning cost
+at native 16K remain open.
+
 On `0164b49` plus the garment profile changes, the jacket hem
 overlaps the trouser waist and the hip and thigh outlines taper
 more gradually. The Chrome WebGL2 patrol probe passed and both

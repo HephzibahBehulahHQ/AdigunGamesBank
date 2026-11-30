@@ -74,6 +74,69 @@ function distantHeadMesh() {
   return { positions, indices };
 }
 
+function makeTrouserGeometry() {
+  const segments = 20, half = segments / 2;
+  const positions = [], colors = [], indices = [], joints = [], weights = [];
+  const junction = [], waistEnds = [];
+  function vertex(x, y, z, first = 0, second = 0, blend = 0) {
+    const index = positions.length / 3;
+    const shade = .87 + .055 * Math.cos(x * 43 + y * 9) + .035 * Math.sin(z * 56 + y * 21);
+    positions.push(x, y, z);
+    colors.push(shade, shade, shade);
+    joints.push(first, second, 0, 0);
+    weights.push(1 - blend, blend, 0, 0);
+    return index;
+  }
+  function connect(lower, upper, side, count = segments) {
+    for (let edge = 0; edge < count; edge++) {
+      const next = (edge + 1) % segments;
+      const a = lower[edge], b = lower[next], c = upper[edge], d = upper[next];
+      if (side > 0) indices.push(a, b, c, b, d, c);
+      else indices.push(a, c, b, b, c, d);
+    }
+  }
+  for (const side of [-1, 1]) {
+    const hip = side < 0 ? 1 : 3;
+    let previous;
+    for (const [height, width, depth, kneeWeight] of [
+      [.047,.054,.056,1], [.12,.059,.061,1], [.27,.065,.072,1],
+      [.35,.067,.073,.8], [.415,.071,.077,.44], [.485,.073,.082,0],
+      [.57,.083,.092,0], [.64,.089,.101,0], [.71,.094,.112,0]
+    ]) {
+      const row = Array.from({ length: segments }, (_, index) => {
+        const angle = index / segments * Math.PI * 2;
+        return vertex(side * (.101 + width * Math.sin(angle)), height, depth * Math.cos(angle),
+          hip, kneeWeight ? hip + 1 : 0, kneeWeight || Math.max(0, (height - .64) * 4));
+      });
+      if (previous) connect(previous, row, side);
+      previous = row;
+    }
+    // Both legs share their inner arc. Only the outer arcs extend to the waist.
+    const seam = Array.from({ length: segments }, (_, index) => {
+      const angle = index / segments * Math.PI * 2;
+      const shared = index === 0 || index >= half;
+      const point = () => vertex(shared ? 0 : side * .174 * Math.sin(angle),
+        .805 + Math.min(0, Math.sin(angle)) * .092, .124 * Math.cos(angle));
+      return shared ? (junction[index] ??= point()) : point();
+    });
+    connect(previous, seam, side);
+    const waist = Array.from({ length: half + 1 }, (_, index) => {
+      const angle = index / half * Math.PI;
+      const point = () => vertex(side * .157 * Math.sin(angle), .874, .112 * Math.cos(angle));
+      return index === 0 || index === half ? (waistEnds[index] ??= point()) : point();
+    });
+    connect(seam, waist, side, half);
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  geometry.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(joints, 4));
+  geometry.setAttribute('skinWeight', new THREE.Float32BufferAttribute(weights, 4));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
 export function makePedestrians(scene) {
   const distant = distantHeadMesh();
   const heads = [
@@ -135,9 +198,7 @@ export function makePedestrians(scene) {
   }
   shirt.computeVertexNormals();
   const neck = new THREE.CylinderGeometry(.053, .065, .12, 16);
-  const trouserSeat = cloth([[.12,.727],[.154,.753],[.173,.788],[.174,.823],[.156,.87]], .73);
-  const thigh = cloth([[.067,-.42],[.073,-.34],[.09,-.166],[.098,-.07],[.096,.008],[.087,.054]], 1.13);
-  const shin = cloth([[.055,-.352],[.06,-.291],[.064,-.108],[.071,.039]], 1.04);
+  const trousersGeometry = makeTrouserGeometry();
   const upperSleeve = cloth([
     [.054, -.33], [.063, -.268], [.069, -.174], [.073, -.045],
     [.069, .008], [.054, .039], [.034, .057], [0, .065]
@@ -180,7 +241,6 @@ export function makePedestrians(scene) {
     upperBody.position.y = -torso.position.y;
     torso.add(upperBody);
     root.add(torso);
-    add(root, trouserSeat, denim, [0, 0, 0]);
     add(upperBody, buttonDown ? shirt : jacket, fabric, [0, 0, 0]);
     if (buttonDown) {
       add(upperBody, neck, skinTone, [0, 1.457, -.008]);
@@ -255,14 +315,12 @@ export function makePedestrians(scene) {
     upperBody.add(headDetail);
     const legs = [], arms = [];
     for (const side of [-1, 1]) {
-      const leg = new THREE.Group();
+      const leg = new THREE.Bone();
       leg.position.set(side * .101, .789, 0);
       root.add(leg);
-      add(leg, thigh, denim, [0, 0, 0]);
-      const knee = new THREE.Group();
+      const knee = new THREE.Bone();
       knee.position.y = -.39;
       leg.add(knee);
-      add(knee, shin, denim, [0, 0, 0]);
       const ankle = new THREE.Group();
       ankle.name = side < 0 ? 'left-ankle' : 'right-ankle';
       ankle.position.y = -.35;
@@ -284,6 +342,15 @@ export function makePedestrians(scene) {
       thumb.rotation.z = -side * .36;
       arms.push({ shoulder: arm, elbow });
     }
+    const pelvis = new THREE.Bone();
+    root.add(pelvis);
+    const trousersMesh = new THREE.SkinnedMesh(trousersGeometry, denim);
+    trousersMesh.name = 'trousers';
+    trousersMesh.castShadow = trousersMesh.receiveShadow = true;
+    trousersMesh.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, .44, 0), .62);
+    root.add(trousersMesh);
+    root.updateMatrixWorld(true);
+    trousersMesh.bind(new THREE.Skeleton([pelvis, ...legs.flatMap(({ hip, knee }) => [hip, knee])]));
     let strideWeight = 0;
     let carryWeight = 0;
     let breathPhase = index * 1.9;
