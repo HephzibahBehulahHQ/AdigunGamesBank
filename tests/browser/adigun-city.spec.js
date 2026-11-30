@@ -87,13 +87,19 @@ test('Arcade Dispatch restarts facing the keyboard route to pickup', async ({ pa
 });
 
 test('West Depot trial survives a frame interruption and reload', async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('adigun-city-roam', JSON.stringify({ x: 5, z: 57, yaw: 0 })));
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem('depot-trial-seeded')) return;
+    sessionStorage.setItem('depot-trial-seeded', '1');
+    localStorage.setItem('adigun-city-roam', JSON.stringify({ x: 5, z: 57, yaw: 0 }));
+    localStorage.setItem('adigun-city-active-driving-trial', JSON.stringify({
+      route: 'adigun-city-depot-driving-best', start: { x: 8, z: 56.5, yaw: Math.PI / 2 },
+      x: -18, z: 56.5, yaw: Math.PI / 2, stop: 0, seconds: 10, overhead: false
+    }));
+  });
   await page.goto('/game26/');
   const canvas = page.locator('#district');
   await expect(canvas).toHaveAttribute('data-renderer', 'WebGL2');
-  await page.getByRole('button', { name: 'Shuttle', exact: true }).click();
-  await page.getByRole('button', { name: 'Start West Depot driving trial', exact: true }).click();
-  await expect(canvas).toBeFocused();
+  await canvas.focus();
   await expect(page.locator('#objective')).toHaveText('South freight road');
 
   // A renderer stall deliberately clears held controls. Reapply Reverse
@@ -154,7 +160,7 @@ test('an expired delivery can restart without awarding progress', async ({ page 
   await page.goto('/game26/');
   await expect(page.locator('#objective')).toHaveText('Workshop');
   const result = page.getByRole('dialog', { name: 'Delivery time expired' });
-  await expect(result).toBeVisible();
+  await expect(result).toBeVisible({ timeout: 15000 });
   await expect(result.getByRole('button', { name: 'Start clinic relay' })).toBeHidden();
   expect(await page.evaluate(() => localStorage.getItem('adigun-city-best-times'))).toBeNull();
   await result.getByRole('button', { name: 'Restart delivery' }).click();

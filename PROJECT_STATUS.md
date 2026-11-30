@@ -2,6 +2,12 @@
 
 ## Adigun City delivery playthrough
 
+On `05352b0`, five of seven Windows Chrome cases passed. West Depot
+cleared its checkpoint after the assertion timed out. The expiry case
+also exceeded its wait. With a saved approach to the first West Depot
+checkpoint and a longer expiry wait, both targeted cases passed.
+The full seven-case suite still needs rerunning with these test changes.
+
 On `b40e9dc`, the new Adigun City browser regression seeded Workshop
 Delivery just before expiry. Windows Chrome verified the expiry dialog,
 no best time or next-contract award, and a return to the Depot pickup
