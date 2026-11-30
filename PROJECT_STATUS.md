@@ -2,6 +2,11 @@
 
 ## Adigun City delivery playthrough
 
+On `4bcad9e`, all nine City browser cases passed in 1.9 minutes in
+the Windows Chrome runner. Linux run 46508827835 on `7f2c94a` failed
+the City gameplay step and was still running the remainder. Job logs
+were unavailable while active. Run 46511411457 on `4bcad9e` was queued.
+
 On `8cd6418` plus the field texture update, gross repetition was
 reduced after the first elevated capture showed excessive contrast.
 The final texture adds finer grain and softer dry patches to the
