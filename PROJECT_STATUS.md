@@ -2,6 +2,14 @@
 
 ## Adigun City delivery playthrough
 
+On `5027778` plus the traffic update, cars use shuttle heading to
+determine lane overlap while retaining the existing following gap.
+The regression checks angled and parallel parked shuttles. All 71 City
+unit tests and the static build passed. Windows Chrome D3D11 completed
+the Clinic trial in 16.0 s at native 16K. An earlier experimental
+following-gap adjustment stopped at a crossing and was removed.
+The passing run did not measure sustained pacing.
+
 On `e3edfaf` plus the driving collision update, the shuttle clears
 traffic corners only when the round body sample misses the car's
 rectangle. A regression checks both clearance and overlap. All 70

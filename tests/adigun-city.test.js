@@ -15,6 +15,18 @@ test('shuttle clears a traffic corner but stops when its body overlaps', () => {
   }
 });
 
+test('traffic yields to a shuttle angled across the lane', () => {
+  for (const [yaw, expectsYield] of [[0, true], [Math.PI / 2, false]]) {
+    const run = createDistrictRun();
+    const car = { ...run.traffic[0], x: 0, z: -4.2, direction: 1, speed: 8 };
+    Object.assign(run, { mission: 'roam', x: 5, z: 57, pedestrians: [], traffic: [car],
+      parkedShuttle: { x: 4, z: -2, yaw } });
+    moveInDistrict(run, { x: 0, z: 0 }, .1);
+    assert.equal(car.braking, expectsYield);
+    assert.equal(car.speed < 8, expectsYield);
+  }
+});
+
 test('pedestrian meshes have renderable materials and finite positions', () => {
   const scene = new THREE.Scene();
   const walkers = makePedestrians(scene);

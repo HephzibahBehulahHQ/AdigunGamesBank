@@ -661,13 +661,17 @@ export function activeCrossing(run) {
     : undefined;
 }
 
-function stepTraffic(run, seconds) {
+function stepTraffic(run, seconds, shuttleHeading) {
   const people = run.riding ? run.pedestrians : [run, ...run.pedestrians];
   const priorityCrossings = people.map(activeCrossing).filter(x => x !== undefined);
   const north = NORTH_CROSSING;
   const northWaiting = people.some(person =>
     Math.abs(person.x - north.x) <= AVENUE_WALK.rampHalfWidth &&
     person.z >= north.z0 - .6 && person.z <= north.z1 + .6);
+  const shuttle = run.driving ? run : run.parkedShuttle;
+  const heading = run.driving ? shuttleHeading : shuttle?.yaw;
+  const shuttleHalfAcross = Number.isFinite(heading)
+    ? CAR.halfWidth + shuttleAxleOffset * Math.abs(Math.cos(heading)) : CAR.halfLength;
   const trafficTargets = run.traffic.map(car => {
     const laneCrossings = car.z === north.laneZ ? (northWaiting ? [north.x] : []) : priorityCrossings;
     let nearest = Infinity;
@@ -680,8 +684,7 @@ function stepTraffic(run, seconds) {
         leaderSpeed = other.speed;
       }
     }
-    const shuttle = run.driving ? run : run.parkedShuttle;
-    if (shuttle && Math.abs(car.z - shuttle.z) < CAR.halfLength + CAR.halfWidth) {
+    if (shuttle && Math.abs(car.z - shuttle.z) < shuttleHalfAcross + CAR.halfWidth) {
       const shuttleGap = (shuttle.x - car.x) * car.direction;
       if (shuttleGap >= 0 && shuttleGap < nearest) {
         nearest = shuttleGap;
@@ -745,7 +748,7 @@ export function moveInDistrict(run, direction, seconds, shuttleHeading) {
       if (openAt(run.x, nextZ, run)) run.z = nextZ;
       if (trackPacking) sprintDistance += Math.hypot(run.x - previousX, run.z - previousZ);
     }
-    stepTraffic(run, frameTime / steps);
+    stepTraffic(run, frameTime / steps, shuttleHeading);
     stepPedestrians(run, frameTime / steps, shuttleHeading);
   }
   if (run.mission === 'deliver') {
