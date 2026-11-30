@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { makePedestrians } from '../game26/pedestrian.js';
 import { THREE } from '../shared/three-stage.js';
-import { acceptDistrictContract, advanceDistrictDrive, confirmWorkshopStage, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, createDistrictRun, CROSSINGS, DEPOT, DEPOT_DRIVE, DISTRICT, districtCanSprint, districtDeliveryAction, districtShuttleClearance, districtShuttleRoutes, districtFollowDistance, districtTarget, districtWalkingHeight, districtWalkingRoute, districtWalkSegmentClear, driveDistrictVehicle, exploreDistrict, interactInDistrict, moveInDistrict, nearbyContracts, PARK, restoreDistrictContract, restoreWorkshopPanel, SOUTH_OVERLOOK, SOUTH_PLAZA, STATION, STATION_PLATFORM, STATION_RAMP, toggleWorkshopCircuit, WAREHOUSE, workshopLoad, WORKSHOP } from '../game26/engine.js';
+import { acceptDistrictContract, advanceDistrictDrive, confirmWorkshopStage, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, createDistrictRun, CROSSINGS, DEPOT, DEPOT_DRIVE, DISTRICT, districtCanSprint, districtDeliveryAction, districtShuttleClearance, districtShuttleRoutes, districtFollowDistance, districtSurface, districtTarget, districtWalkingHeight, districtWalkingRoute, districtWalkSegmentClear, driveDistrictVehicle, exploreDistrict, interactInDistrict, moveInDistrict, nearbyContracts, PARK, restoreDistrictContract, restoreWorkshopPanel, SOUTH_OVERLOOK, SOUTH_PLAZA, STATION, STATION_PLATFORM, STATION_RAMP, toggleWorkshopCircuit, WAREHOUSE, workshopLoad, WORKSHOP } from '../game26/engine.js';
 
 test('pedestrian meshes have renderable materials and finite positions', () => {
   const scene = new THREE.Scene();
@@ -524,6 +524,15 @@ test('North Station boarding is on a raised platform beside the level street', (
   assert.equal(districtWalkingHeight(STATION_RAMP.x1 + .05, midpoint), 0);
   assert.equal(districtWalkingHeight(STATION_PLATFORM.x1 + .05, STATION.z), 0);
   assert.equal(districtWalkingHeight(26, 10), avenueWalkingHeight(26, 10));
+});
+
+test('North Station paving ends at the platform and ramp edges', () => {
+  const rampMidpoint = (STATION_PLATFORM.z1 + STATION_RAMP.endZ) / 2;
+  assert.equal(districtSurface(STATION.x, STATION.z), 'paving');
+  assert.equal(districtSurface(STATION.x, rampMidpoint), 'paving');
+  assert.equal(districtSurface(STATION.x, STATION_RAMP.endZ + .05), 'street');
+  assert.equal(districtSurface(STATION_RAMP.x1 + .05, rampMidpoint), 'street');
+  assert.equal(districtSurface(STATION_PLATFORM.x1 + .05, STATION.z), 'street');
 });
 
 test('northbound glassware requires inspection and can expire at the register', () => {
