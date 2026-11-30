@@ -1,5 +1,14 @@
 # Adigun Game Bank — current project status
 
+## Adigun City Linux failure evidence
+
+On `d4aefcf` plus the verification workflow change, a failed City
+gameplay step uploads its Playwright JSON report before the remaining
+catalog checks. This addresses the delay while the combined job was
+active and its logs returned 404. The workflow parsed locally and the
+report path and step placement were checked. GitHub execution of the
+new failure path remains unverified.
+
 ## Adigun City accessibility checks
 
 On `4f4c551`, Windows Chrome axe checks for WCAG 2.0 and 2.1 A/AA
