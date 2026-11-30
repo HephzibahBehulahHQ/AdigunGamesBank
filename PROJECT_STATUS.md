@@ -2,6 +2,14 @@
 
 ## Adigun City pedestrian transitions
 
+The Exit lights circuit now controls a fixture above the service
+bay entrance. A Chrome native 16K probe verified the fixture went
+off on overload and came back on with the circuit after reset.
+Workshop Service Dispatch completed in 20.7 s on Intel Arc 140T
+through both stages. All 48 district tests and static build passed.
+The probe inspected rendered material state rather than frame pixels.
+
+
 Workshop indicator lamps now switch to the matching contract or
 free-roam state when the active run changes. Chrome at 15,360 × 8,640
 on Intel Arc 140T completed service dispatch in 20.6 s, then verified

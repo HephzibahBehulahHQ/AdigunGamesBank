@@ -1656,8 +1656,14 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     lamp.name = `workshop-circuit-lamp-${index}`;
     return lamp.material;
   });
+  const exitLampX = WORKSHOP_BAY.x1 - .09;
+  box(scene, [.14, .13, .68], [exitLampX, 2.96, bayZ], '#374342', { metalness: .36 });
+  const exitLens = box(scene, [.031, .074, .55], [exitLampX + .074, 2.96, bayZ], '#69847b', {
+    emissive: '#a3ffe0', emissiveIntensity: 0, roughness: .48
+  });
   const setWorkshopCircuits = mask => {
     for (const [index, lamp] of circuitLamps.entries()) lamp.emissiveIntensity = mask & (1 << index) ? 1.35 : 0;
+    exitLens.material.emissiveIntensity = mask & 1 ? 1.2 : 0;
   };
   const workLamp = box(scene, [.17, .12, 1.4], [62.27, 2.95, WORKSHOP.z], '#6b7167', { emissive: '#fff2ba' });
   const workshopLight = new THREE.SpotLight('#ffdfa9', 31, 5.8, .62, .7, 2);
