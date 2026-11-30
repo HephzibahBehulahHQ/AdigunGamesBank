@@ -14,6 +14,10 @@ button opening the map on refocus. The other seven cases passed.
 The follow-up suppresses button edges on the first focused poll and
 extends the regression to observe poll progress. App syntax, the
 230-file build and the focused Windows Chrome regression passed.
+On `5c92533`, `node scripts/build.mjs` and all eight cases in the
+Windows Chrome City suite (`node test-results/adigun-city-viewport-runner.mjs`)
+passed. The suite took 1.6 minutes and included the controller refocus,
+viewport, touch, graphics recovery and mission recovery checks.
 
 On `bcde689` plus the shuttle glazing change, rear-window defogger
 traces were visible in the inspected Clinic chase capture. Scene syntax
