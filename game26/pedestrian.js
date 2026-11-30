@@ -292,7 +292,7 @@ export function makePedestrians(scene) {
   const sleeveGeometry = cloth([
     [.042, -.568], [.045, -.55], [.047, -.51], [.052, -.38],
     [.055, -.337], [.058, -.294], [.063, -.252], [.069, -.174], [.073, -.045],
-    [.072, .008], [.063, .034], [.046, .055], [.024, .067], [0, .071]
+    [.072, .008], [.063, .027], [.046, .041], [.024, .051], [0, .055]
   ], .94);
   const sleevePositions = sleeveGeometry.getAttribute('position');
   const sleeveWeights = [];

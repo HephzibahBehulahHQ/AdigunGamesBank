@@ -2,6 +2,14 @@
 
 ## Adigun City delivery playthrough
 
+On `b4d8018` plus the sleeve profile adjustment, the front cargo
+capture shows a lower shoulder ridge while retaining torso overlap.
+The Windows Chrome loopback probe verified turning with the crate
+and switching back to its first-person placement without page errors.
+All 69 City unit tests and the 230-file build passed. This capture
+uses an inspection camera at ordinary resolution. The visible sleeve
+seam still needs work for release art.
+
 On `e15bbbc` plus the pedestrian update, fuller sleeve caps and inset
 shoulder pivots improve sleeve-to-torso overlap. All 69 City unit tests
 and the 230-file static build passed. The Chrome avenue probe captured
