@@ -2,6 +2,13 @@
 
 ## Adigun City shuttle route selection
 
+On `32adef0`, a Node comparison against `32586a9` found identical
+results in 5,094,781 route queries across a half-metre district grid,
+including free roam and all contract stops. A warmed free-roam route
+microbenchmark over 532,900 queries per sample measured medians of
+478.2 ms before and 268.2 ms after across five paired samples. This
+measures route lookup only. Browser pacing remains unmeasured.
+
 On `32586a9` plus the route selection change, HUD queries outside a
 shuttle stop skip the route scan, and cargo checks copy only eligible
 routes. All 74 City unit tests and the static build passed. Windows
