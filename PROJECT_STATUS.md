@@ -23,7 +23,11 @@ On `aea4473` plus the canvas focus change, the local Chrome
 gold-and-dark viewport edge, pointer hit testing still reaches
 the canvas at that edge, and the ring clears on the next Tab.
 The 230-file static build passed. Physical screen-reader and
-forced-colors checks remain open.
+forced-colors OS checks remain open. On `a8851cc` plus the
+forced-colors fix, `node test-results/adigun-city-forced-colors.mjs`
+verified both focus bands in Chrome's emulated mode. The fallback
+previously drew only black over the unchanged WebGL scene. Pointer
+hit testing and Tab exit still passed, as did the static build.
 
 ## Adigun City inspection HUD
 
