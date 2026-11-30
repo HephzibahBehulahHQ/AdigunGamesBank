@@ -24,6 +24,16 @@ switch and does not measure physical display presentation. Native
 16K performance remains unqualified. Physical gamepad is NOT
 TESTED. This is a development checkpoint.
 
+On `ac85133`, `node test-results/adigun-city-native16k-west-drive-shadow-pacing.mjs`
+compared a loopback-only 160 ms sun-shadow refresh interval with
+the existing 80 ms interval, one dusk drive per setting on Chrome
+158 and Arc 140T/Vulkan. Both completed at native 16K without
+WebGL errors. Submission gap median/p95 was 120.4/157.0 ms at
+160 ms and 116.0/155.5 ms at 80 ms. Both had three gaps over
+250 ms. The respective maxima were 1423.9 and 622.6 ms. The
+comparison gives no reason to trade more current shadows for the
+longer interval. Kept 80 ms. No game code changed.
+
 Free-roam drivers can start a second timed shuttle trial from
 South Plaza. The route requires both freight-road checkpoints
 in order, then a stopped finish at West Depot. The trial keeps
