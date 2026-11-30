@@ -1036,6 +1036,19 @@ original lighting. Sustained native 16K remains open.
 
 ## Adigun City native 16K local light profiling
 
+On 236ac42, forced compact/full layout transitions after holding
+the native 16K Vulkan arcade camera fixed. One cold run took
+3,544.1 ms across the first transition. A prototype that pre-warmed
+both full warehouse variants in offscreen draws reduced that gap to
+108.3 ms; all 12 warm switch gaps were at or below 108.5 ms.
+The first switch occurred 10.2 s after navigation with warmup versus
+3.8 s without it, including the same twelve-completion sampling wait.
+This does not isolate exact startup latency, but shows the live
+compile cost can move before play. No GL errors or context loss.
+Compact lighting remains experimental because its loading and
+live-travel trade-offs need a repeatable improvement.
+
+
 On 00ada45, a loopback prototype padded the visible local lights
 to four point slots and nine spot slots where possible, retaining
 the full layout as a fallback. At native 16K Vulkan, matched arcade,
