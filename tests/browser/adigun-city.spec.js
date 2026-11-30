@@ -135,7 +135,9 @@ test('graphics recovery clears sprint and ignores held controller input', async 
     return window.testPadPolls;
   });
   await expect(recovery).toBeHidden();
-  await expect.poll(() => page.evaluate(() => window.testPadPolls)).toBeGreaterThan(beforeRestore + 2);
+  await page.bringToFront();
+  await expect.poll(() => page.evaluate(() => document.hasFocus() && !document.hidden)).toBe(true);
+  await expect.poll(() => page.evaluate(() => window.testPadPolls), { timeout: 15000 }).toBeGreaterThan(beforeRestore + 2);
   await expect(sprint).toHaveAttribute('aria-pressed', 'false');
   await expect(page.locator('#district-map')).toBeHidden();
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('adigun-city-discoveries') ?? '[]')))
@@ -154,14 +156,25 @@ test('a blocked endurance sprint preserves the stamina shown on the HUD', async 
   await expect(canvas).toHaveAttribute('data-renderer', 'WebGL2');
   await canvas.focus();
   await page.bringToFront();
+  await expect.poll(() => page.evaluate(() => document.hasFocus() && !document.hidden)).toBe(true);
   await page.evaluate(() => new Promise(resolve => {
     const requestFrame = window.requestAnimationFrame.bind(window);
     requestFrame(start => {
       let frameTime = start;
-      window.requestAnimationFrame = callback => requestFrame(() => callback(frameTime += 80));
+      let nextFrame;
+      window.requestAnimationFrame = callback => { nextFrame = callback; };
+      window.advanceStaminaFrames = count => {
+        for (let frame = 0; frame < count; frame++) {
+          const callback = nextFrame;
+          nextFrame = undefined;
+          callback?.(frameTime += 80);
+        }
+      };
       resolve();
     });
   }));
+  const advance = count => page.evaluate(frames => window.advanceStaminaFrames(frames), count);
+  await advance(1);
   const meter = page.locator('#stamina');
   await expect(meter).toBeVisible();
   const stamina = async () => Number.parseInt((await meter.textContent()).slice(1), 10);
@@ -171,11 +184,13 @@ test('a blocked endurance sprint preserves the stamina shown on the HUD', async 
     const startingStamina = await stamina();
     const clock = page.locator('#clock');
     const startingTime = await clock.textContent();
+    await advance(14);
     await expect(clock).not.toHaveText(startingTime);
     expect(await stamina()).toBe(startingStamina);
     await page.keyboard.up('s');
 
     await page.keyboard.down('w');
+    await advance(5);
     await expect.poll(stamina).toBeLessThan(startingStamina);
   } finally {
     await page.keyboard.up('s');
@@ -183,6 +198,7 @@ test('a blocked endurance sprint preserves the stamina shown on the HUD', async 
     await page.keyboard.up('Shift');
   }
   const depleted = await stamina();
+  await advance(5);
   await expect.poll(stamina).toBeGreaterThan(depleted);
 });
 

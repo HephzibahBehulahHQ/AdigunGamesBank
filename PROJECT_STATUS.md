@@ -117,6 +117,13 @@ were not measured.
 
 ## Adigun City delivery stamina
 
+The full Windows Chrome suite on `d0a6ead` passed eight cases; stamina
+clock advancement and graphics recovery controller polling timed out.
+The stamina test now advances controlled frames explicitly, and the
+recovery test confirms page focus and allows more time for controller
+polling. Both corrected cases passed together in 28.1 s on Windows
+Chrome. The full suite and Linux still need checks on this candidate.
+
 On `98e3cd3` plus the browser regression, the City suite checks that
 the stamina HUD holds steady against a pallet while the contract clock
 ticks, then drains when moving away and recovers after release. The
