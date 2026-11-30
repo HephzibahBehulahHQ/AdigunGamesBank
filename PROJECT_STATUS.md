@@ -484,6 +484,13 @@ The short runs do not isolate a foliage cost or qualify sustained
 
 ## Adigun City park and depot pedestrians
 
+On `7c772e6` plus the neck and collar change, the jacket
+profiles show a short neck above a shaped neckline. The existing
+button-down profile retains its collar fit. Both Chrome WebGL2
+patrols passed, and the 1280 × 720 side frame was inspected.
+All 67 district tests and the static build passed. Production
+character quality and native 16K pacing remain open.
+
 On `61c3ea6` plus the head material change, pedestrian
 hairlines blend into the skin through vertex color at both head
 detail levels. Each head uses a single material instead of a

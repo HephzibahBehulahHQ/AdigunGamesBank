@@ -210,6 +210,7 @@ export function makePedestrians(scene) {
   }
   shirt.computeVertexNormals();
   const neck = new THREE.CylinderGeometry(.053, .065, .12, 16);
+  const collar = cloth([[.075, 1.463], [.074, 1.475], [.07, 1.482], [.062, 1.482]], .78);
   const trousersGeometry = makeTrouserGeometry();
   const sleeveGeometry = cloth([
     [.042, -.568], [.045, -.55], [.047, -.51], [.052, -.38],
@@ -268,8 +269,9 @@ export function makePedestrians(scene) {
     torso.add(upperBody);
     root.add(torso);
     add(upperBody, buttonDown ? shirt : jacket, fabric, [0, 0, 0]);
+    add(upperBody, neck, skinTone, [0, buttonDown ? 1.457 : 1.475, -.008]);
+    if (!buttonDown && !reflective) add(upperBody, collar, fabric, [0, 0, 0]);
     if (buttonDown) {
-      add(upperBody, neck, skinTone, [0, 1.457, -.008]);
       const shirtTrim = material('#694b40', { roughness: .94 });
       const buttonSurface = material('#cab49d', { roughness: .72 });
       const buttonGeometry = new THREE.CylinderGeometry(.006, .006, .003, 10).rotateX(Math.PI / 2);
@@ -307,7 +309,7 @@ export function makePedestrians(scene) {
       add(upperBody, new THREE.BoxGeometry(.096, .018, .015), trim, [-.088, 1.354, .145]);
     }
     const headDetail = new THREE.LOD();
-    headDetail.position.y = 1.465;
+    headDetail.position.y = buttonDown ? 1.465 : 1.496;
     const closeHead = new THREE.Group();
     const hairTone = hairTones[hair];
     add(closeHead, tintHead(heads[cut].close, skinTone.color, hairTone), faceSurface, [0, 0, 0]);
