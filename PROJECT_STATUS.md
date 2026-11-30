@@ -139,6 +139,14 @@ This covers the district browser suite. The full release gate remains open.
 
 ## Adigun City pedestrian transitions
 
+The three pedestrian head profiles now vary in jaw width and chin
+depth at both detail levels. Node measured distinct jaw widths and
+verified that vertices at or above the eye region remained aligned.
+Inspected the technician in Chrome. All 53 district tests and the
+static build passed on 0da3142 plus this change. Native 16K performance
+was not measured for this change.
+
+
 The pedestrian roster now uses three hairlines and four hair tones.
 Node verified three distinct geometry groups at both head detail
 levels and four assigned material tones. Inspected the workshop

@@ -2,9 +2,9 @@ import { THREE, material } from '../shared/three-stage.js';
 import headMesh from './character-head.json' with { type: 'json' };
 import { districtWalkingHeight } from './engine.js';
 
-function headGeometry(positions, indices, hairlineOffset) {
+function headGeometry(positions, indices, { hairlineOffset, jawWidth, chinDepth }) {
   const head = new THREE.BufferGeometry();
-  head.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  const profile = new Float32Array(positions.length);
   const colors = [];
   for (let index = 0; index < positions.length; index += 3) {
     const x = Math.abs(positions[index]), y = positions[index + 1], z = positions[index + 2];
@@ -13,6 +13,10 @@ function headGeometry(positions, indices, hairlineOffset) {
     const ear = THREE.MathUtils.smoothstep(x, .075, .102);
     const cheek = Math.exp(-((x - .05) ** 2 / .00055 + (y - .104) ** 2 / .0006 + (z - .078) ** 2 / .0014));
     const jaw = 1 - THREE.MathUtils.smoothstep(y, .025, .085);
+    const lowerFace = jaw * THREE.MathUtils.smoothstep(y, -.006, .022);
+    profile[index] = positions[index] * (1 + lowerFace * jawWidth);
+    profile[index + 1] = y;
+    profile[index + 2] = z + lowerFace * chinDepth * THREE.MathUtils.smoothstep(z, .045, .1);
     const warmth = Math.min(1, ear * .55 + cheek * .65);
     const lip = Math.exp(-((x / .028) ** 4 + ((y - .034) / .009) ** 2 + ((z - .107) / .017) ** 2));
     const browHeight = .128 + .006 * Math.exp(-((x - .037) ** 2 / .00019));
@@ -22,6 +26,7 @@ function headGeometry(positions, indices, hairlineOffset) {
       (1 - warmth * .16 - jaw * .08 - lip * .2) * shade,
       (1 - warmth * .14 - jaw * .08 - lip * .14) * shade);
   }
+  head.setAttribute('position', new THREE.Float32BufferAttribute(profile, 3));
   head.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
   const face = [], scalp = [];
   for (let index = 0; index < indices.length; index += 3) {
@@ -71,9 +76,13 @@ function distantHeadMesh() {
 
 export function makePedestrians(scene) {
   const distant = distantHeadMesh();
-  const heads = [-.009, 0, .012].map(offset => ({
-    close: headGeometry(headMesh.positions, headMesh.indices, offset),
-    distant: headGeometry(distant.positions, distant.indices, offset)
+  const heads = [
+    { hairlineOffset: -.009, jawWidth: .12, chinDepth: .003 },
+    { hairlineOffset: 0, jawWidth: -.1, chinDepth: -.004 },
+    { hairlineOffset: .012, jawWidth: .035, chinDepth: .001 }
+  ].map(profile => ({
+    close: headGeometry(headMesh.positions, headMesh.indices, profile),
+    distant: headGeometry(distant.positions, distant.indices, profile)
   }));
   const round = new THREE.SphereGeometry(1, 16, 12);
   const eye = new THREE.SphereGeometry(1, 32, 24);
