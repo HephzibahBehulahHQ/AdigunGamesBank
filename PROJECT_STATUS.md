@@ -2,6 +2,12 @@
 
 ## Adigun City delivery playthrough
 
+CI 46493524870 on `65db124` passed the updated controller check and
+failed the earlier Arcade Dispatch and West Depot recovery tests.
+Run 46498055520 on `487ecce` includes both later test fixes and the
+graphics recovery regression. Its dedicated City gameplay step
+started at 19:49:18 UTC, after the gateway checks passed.
+
 On `2436b54`, the loopback native 16K dusk prepass experiment omitted
 meshes with geometry bounds below 0.75 m from the depth-only pass.
 The full experimental route timed out during the park approach. A
