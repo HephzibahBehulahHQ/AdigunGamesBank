@@ -2,6 +2,15 @@
 
 ## Adigun City shuttle cabin layout updates
 
+On `a1f0d37`, `node scripts/benchmark-adigun-city-16k.mjs 12 Dusk vulkan`
+completed all 12 shuttle legs with the same Chrome, GPU and native
+buffer as the four-leg Vulkan run. Across 159.5 s and 2,458 fence
+completions (15.4/s), p95/p99 gaps were 75.7/92.4 ms. All three gaps
+of at least 250 ms occurred in passenger view toward Depot on leg 10.
+The longest was 847.5 ms. No WebGL errors, context loss or page errors.
+This verifies sustained automated travel at native 16K on this setup.
+Interactive pacing and general 16K qualification remain open.
+
 On `f4d0ce8`, `node scripts/benchmark-adigun-city-16k.mjs 4 Dusk vulkan`
 completed the same four shuttle legs at 15,360 × 8,640 in Chrome
 158.0.8127.37 on Intel Arc 140T with ANGLE Vulkan 1.4.335. Across 817
