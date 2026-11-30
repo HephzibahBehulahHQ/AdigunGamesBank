@@ -106,7 +106,8 @@ export const WEST_CORRIDOR_WALK = Object.freeze({ x0: -70.7, x1: -68.3, z0: AVEN
 export const WEST_CORRIDOR_VERGE = Object.freeze({ x0: -112, x1: WEST_CORRIDOR_WALK.x0, z0: WEST_CORRIDOR_WALK.z0, z1: 67 });
 export const WEST_DEPOT_SHELTER = Object.freeze({
   wall: Object.freeze({ x0: -70.55, x1: -70.37, z0: 29, z1: 32.8 }),
-  bench: Object.freeze({ x0: -70.37, x1: -69.8, z0: 29.58, z1: 32.22 })
+  bench: Object.freeze({ x0: -70.37, x1: -69.8, z0: 29.58, z1: 32.22 }),
+  roof: Object.freeze({ x0: -70.55, x1: -68.83, z0: 28.88, z1: 32.92 })
 });
 export const OVERLOOK_SURVEY_BENCH = Object.freeze({ x0: 6.1, x1: 8.05, z0: 69.9, z1: 70.65 });
 export const PLAZA_PAVING = Object.freeze({ x0: -6, x1: 16, z0: 52, z1: 65 });

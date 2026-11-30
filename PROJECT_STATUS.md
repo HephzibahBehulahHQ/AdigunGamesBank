@@ -242,6 +242,10 @@ Sustained native 16K gameplay and production-quality art remain open.
 
 ## Adigun City western shuttle corridor
 
+The district map now draws the depot shelter roof and western sidewalk
+from the same dimensions as the 3D scene. Chrome verified both map
+pixels. All 47 district tests and the static build passed.
+
 The cabin speed display now mirrors the exterior turn indicators.
 Chrome sampled the dashboard pixels and verified that the left arrow
 blinked in sync with the left rear indicator before the depot turn.

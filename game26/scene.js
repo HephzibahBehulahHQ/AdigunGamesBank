@@ -813,7 +813,7 @@ function addDistrictOutskirts(scene, field) {
 }
 
 function addDepotShelter(scene) {
-  const { wall, bench } = WEST_DEPOT_SHELTER;
+  const { wall, bench, roof } = WEST_DEPOT_SHELTER;
   const base = WEST_CORRIDOR_WALK.height;
   const wallX = (wall.x0 + wall.x1) / 2;
   const middleZ = (wall.z0 + wall.z1) / 2;
@@ -824,7 +824,8 @@ function addDepotShelter(scene) {
   for (const z of [wall.z0 + .09, middleZ, wall.z1 - .09]) {
     box(scene, [.18, 2.35, .16], [wallX, base + 1.175, z], steel, { metalness: .45 });
   }
-  box(scene, [1.72, .13, length + .24], [wall.x0 + .86, base + 2.35, middleZ], steel, { metalness: .32 });
+  box(scene, [roof.x1 - roof.x0, .13, roof.z1 - roof.z0],
+    [(roof.x0 + roof.x1) / 2, base + 2.35, middleZ], steel, { metalness: .32 });
   const benchX = (bench.x0 + bench.x1) / 2;
   box(scene, [bench.x1 - bench.x0, .09, bench.z1 - bench.z0], [benchX, base + .46, middleZ],
     '#ac8c6b', { roughness: .84 });

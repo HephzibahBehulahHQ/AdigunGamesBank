@@ -1,4 +1,4 @@
-import { acceptDistrictContract, advanceClinicDrive, confirmWorkshopStage, CLINIC_DRIVE, CONTRACTS, createDistrictRun, CROSSINGS, DEPOT, DISTRICT, districtCanSprint, districtDeliveryAction, districtDrivingTarget, districtLandmarkAt, districtShuttleClearance, districtShuttleRoutes, districtShuttleExit, districtSurface, districtTarget, districtWalkingRoute, driveDistrictVehicle, exploreDistrict, inWorkshopBay, interactInDistrict, LANDMARKS, moveInDistrict, nearbyContracts, nearbyLandmark, NORTH_CROSSING, OVERLOOK_PAVING, PARK_BEDS, PLAZA_BORDER_BEDS, PLAZA_FOUNTAIN, PLAZA_PASSAGE, PLAZA_PAVING, PLAZA_PLANTERS, restoreDistrictContract, restoreDistrictRoam, restoreWorkshopPanel, SHUTTLE_ROUTES, SHUTTLE_STOPS, SOUTH_PLAZA, SPRINT_RESERVE, toggleWorkshopCircuit, validParkedShuttle, WORKSHOP, WORKSHOP_BAY, WORKSHOP_SERVICE_POINT, WORKSHOP_CIRCUITS, WORKSHOP_LIMIT, workshopLoad } from './engine.js';
+import { acceptDistrictContract, advanceClinicDrive, confirmWorkshopStage, CLINIC_DRIVE, CONTRACTS, createDistrictRun, CROSSINGS, DEPOT, DISTRICT, districtCanSprint, districtDeliveryAction, districtDrivingTarget, districtLandmarkAt, districtShuttleClearance, districtShuttleRoutes, districtShuttleExit, districtSurface, districtTarget, districtWalkingRoute, driveDistrictVehicle, exploreDistrict, inWorkshopBay, interactInDistrict, LANDMARKS, moveInDistrict, nearbyContracts, nearbyLandmark, NORTH_CROSSING, OVERLOOK_PAVING, PARK_BEDS, PLAZA_BORDER_BEDS, PLAZA_FOUNTAIN, PLAZA_PASSAGE, PLAZA_PAVING, PLAZA_PLANTERS, restoreDistrictContract, restoreDistrictRoam, restoreWorkshopPanel, SHUTTLE_ROUTES, SHUTTLE_STOPS, SOUTH_PLAZA, SPRINT_RESERVE, toggleWorkshopCircuit, validParkedShuttle, WEST_CORRIDOR_WALK, WEST_DEPOT_SHELTER, WORKSHOP, WORKSHOP_BAY, WORKSHOP_SERVICE_POINT, WORKSHOP_CIRCUITS, WORKSHOP_LIMIT, workshopLoad } from './engine.js';
 import { createDistrictScene } from './scene.js';
 
 const byId = id => document.getElementById(id);
@@ -893,9 +893,12 @@ function openMap() {
       ctx.fillRect(x(block.x0), y(block.z0), (block.x1 - block.x0) * scale, (block.z1 - block.z0) * scale);
     }
     ctx.fillStyle = '#696355';
-    for (const area of [PLAZA_PAVING, PLAZA_PASSAGE, OVERLOOK_PAVING]) {
+    for (const area of [PLAZA_PAVING, PLAZA_PASSAGE, OVERLOOK_PAVING, WEST_CORRIDOR_WALK]) {
       ctx.fillRect(x(area.x0), y(area.z0), (area.x1 - area.x0) * scale, (area.z1 - area.z0) * scale);
     }
+    const shelter = WEST_DEPOT_SHELTER.roof;
+    ctx.fillStyle = '#ab9fc0';
+    ctx.fillRect(x(shelter.x0), y(shelter.z0), (shelter.x1 - shelter.x0) * scale, (shelter.z1 - shelter.z0) * scale);
     const bay = WORKSHOP_BAY;
     ctx.fillStyle = workshopPowered ? '#8fddb0' : '#e0a779';
     ctx.fillRect(x(bay.x0), y(bay.z0), (bay.x1 - bay.x0) * scale, (bay.z1 - bay.z0) * scale);
