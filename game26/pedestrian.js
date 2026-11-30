@@ -326,11 +326,11 @@ export function makePedestrians(scene) {
     { skin: '#80543b', top: '#394c67', trousers: '#49403a', height: 1, cut: 2, hair: 0 },
     { skin: '#a77658', top: '#72613d', trousers: '#373b40', height: .99, cut: 1, hair: 3 },
     { skin: '#956349', top: '#9b7531', trousers: '#333b3f', height: 1.02, cut: 2, hair: 1, reflective: true },
-    { skin: '#68432f', top: '#57546b', trousers: '#303943', height: 1.01, cut: 0, hair: 0 },
+    { skin: '#68432f', top: '#57546b', trousers: '#303943', height: 1.01, cut: 0, hair: 0, commuterBag: true },
     { skin: '#a36f53', top: '#536b56', trousers: '#454345', height: .96, cut: 1, hair: 2 },
     { skin: '#764f3a', top: '#685746', trousers: '#394652', height: 1.05, cut: 2, hair: 0 },
     { skin: '#85533c', top: '#3b545d', trousers: '#30343a', height: 1.02, cut: 1, hair: 1 }
-  ].map(({ skin, top, trousers, height, cut, hair, reflective, buttonDown }, index) => {
+  ].map(({ skin, top, trousers, height, cut, hair, reflective, buttonDown, commuterBag }, index) => {
     const root = new THREE.Group();
     root.name = `district-pedestrian-${index + 1}`;
     root.scale.setScalar(height);
@@ -348,6 +348,19 @@ export function makePedestrians(scene) {
     add(upperBody, buttonDown ? shirt : jacket, fabric, [0, 0, 0]);
     add(upperBody, neck, skinTone, [0, buttonDown ? 1.457 : 1.475, -.008]);
     if (!buttonDown && !reflective) add(upperBody, collar, fabric, [0, 0, 0]);
+    if (commuterBag) {
+      const canvas = material('#665341', { roughness: .96 });
+      const strap = material('#342d28', { roughness: .85 });
+      const webbing = new THREE.BoxGeometry(.034, .54, .013);
+      for (const depth of [-.153, .153]) {
+        add(upperBody, webbing, strap, [.012, 1.226, depth]).rotation.z = .57;
+      }
+      add(upperBody, new THREE.BoxGeometry(.035, .014, .30), strap, [-.13, 1.454, 0]);
+      add(upperBody, new THREE.BoxGeometry(.25, .21, .093), canvas, [.128, 1.005, .145]);
+      add(upperBody, new THREE.BoxGeometry(.252, .093, .016), strap, [.128, 1.068, .193]);
+      add(upperBody, new THREE.BoxGeometry(.046, .052, .018), material('#82755b', { metalness: .45 }),
+        [.128, 1.041, .198]);
+    }
     if (buttonDown) {
       const shirtTrim = material('#694b40', { roughness: .94 });
       const buttonSurface = material('#cab49d', { roughness: .72 });

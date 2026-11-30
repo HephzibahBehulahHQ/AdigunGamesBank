@@ -1,5 +1,13 @@
 # Adigun Game Bank — current project status
 
+## Adigun City North Station commuter
+
+On `bcc3c7b` plus the wardrobe change, the North Station commuter
+wears a canvas shoulder bag with a webbing strap, flap and clasp.
+Inspected the Chrome close capture during the crossing. All 68 district
+tests and static build passed. Native 16K pacing for this addition is
+NOT TESTED.
+
 ## Adigun City shuttle exterior
 
 On `9ea333d` plus the rear-wheel detail, the shuttle has rubber
