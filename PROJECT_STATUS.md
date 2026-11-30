@@ -484,6 +484,14 @@ The short runs do not isolate a foliage cost or qualify sustained
 
 ## Adigun City park and depot pedestrians
 
+On `61c3ea6` plus the head material change, pedestrian
+hairlines blend into the skin through vertex color at both head
+detail levels. Each head uses a single material instead of a
+face and scalp split. The Chrome WebGL2 side capture showed a
+softer hairline, and both patrols, all 67 district tests and the
+static build passed. This remains stylized character art.
+Native 16K timing for the change remains unmeasured.
+
 On `47d8a90` plus the rig consolidation, each pedestrian's
 trousers and sleeves share one nine-bone skeleton. The district
 test verifies all three garments use the same skeleton. Both

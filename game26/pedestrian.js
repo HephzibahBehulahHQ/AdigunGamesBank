@@ -5,7 +5,7 @@ import { districtWalkingHeight } from './engine.js';
 function headGeometry(positions, indices, { hairlineOffset, jawWidth, chinDepth }) {
   const head = new THREE.BufferGeometry();
   const profile = new Float32Array(positions.length);
-  const colors = [];
+  const colors = [], hairBlend = [];
   for (let index = 0; index < positions.length; index += 3) {
     const x = Math.abs(positions[index]), y = positions[index + 1], z = positions[index + 2];
     // Soft color variation shared by both meshes so the face stays
@@ -25,22 +25,34 @@ function headGeometry(positions, indices, { hairlineOffset, jawWidth, chinDepth 
     colors.push((1 - jaw * .07 - lip * .05) * shade,
       (1 - warmth * .16 - jaw * .08 - lip * .2) * shade,
       (1 - warmth * .14 - jaw * .08 - lip * .14) * shade);
+    const hairline = .149 + .37 * z + hairlineOffset + .002 * Math.sin(x * 174 + z * 63);
+    hairBlend.push(THREE.MathUtils.smoothstep(y - hairline, -.009, .009));
   }
   head.setAttribute('position', new THREE.Float32BufferAttribute(profile, 3));
   head.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-  const face = [], scalp = [];
-  for (let index = 0; index < indices.length; index += 3) {
-    const triangle = indices.slice(index, index + 3);
-    const centerY = triangle.reduce((sum, vertex) => sum + positions[vertex * 3 + 1], 0) / 3;
-    const centerZ = triangle.reduce((sum, vertex) => sum + positions[vertex * 3 + 2], 0) / 3;
-    const hairline = .149 + .37 * centerZ + hairlineOffset;
-    (centerY > hairline ? scalp : face).push(...triangle);
-  }
-  head.setIndex([...face, ...scalp]);
-  head.addGroup(0, face.length, 0);
-  head.addGroup(face.length, scalp.length, 1);
+  head.setIndex(indices);
   head.computeVertexNormals();
-  return head;
+  return { head, hairBlend };
+}
+
+function tintHead({ head, hairBlend }, skin, hair) {
+  const geometry = new THREE.BufferGeometry();
+  const { position, normal, color } = head.attributes;
+  geometry.setAttribute('position', position);
+  geometry.setAttribute('normal', normal);
+  geometry.setIndex(head.index);
+  const pigment = new THREE.Color();
+  const hairPigment = new THREE.Color();
+  const colors = [];
+  for (let index = 0; index < position.count; index++) {
+    pigment.setRGB(skin.r * color.getX(index), skin.g * color.getY(index), skin.b * color.getZ(index));
+    const grain = .92 + .07 * Math.sin(position.getX(index) * 325 + position.getZ(index) * 182);
+    hairPigment.copy(hair).multiplyScalar(grain);
+    pigment.lerp(hairPigment, hairBlend[index]);
+    colors.push(pigment.r, pigment.g, pigment.b);
+  }
+  geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  return geometry;
 }
 
 function distantHeadMesh() {
@@ -220,7 +232,8 @@ export function makePedestrians(scene) {
     geometry.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(joints, 4));
     return geometry;
   });
-  const hairTones = ['#322620', '#1d1715', '#4b372c', '#5f5850'].map(color => material(color, { roughness: .96 }));
+  const hairTones = ['#322620', '#1d1715', '#4b372c', '#5f5850'].map(color => new THREE.Color(color));
+  const faceSurface = material('#ffffff', { roughness: .89, vertexColors: true });
   const add = (parent, geometry, surface, position, dimensions) => {
     const part = new THREE.Mesh(geometry, surface);
     part.position.fromArray(position);
@@ -245,7 +258,6 @@ export function makePedestrians(scene) {
     root.scale.setScalar(height);
     scene.add(root);
     const skinTone = material(skin, { roughness: .9 });
-    const faceTone = material(skin, { roughness: .86, vertexColors: true });
     const fabric = material(top, { roughness: .99, vertexColors: true });
     const denim = material(trousers, { roughness: .97, vertexColors: true });
     const torso = new THREE.Group();
@@ -297,8 +309,8 @@ export function makePedestrians(scene) {
     const headDetail = new THREE.LOD();
     headDetail.position.y = 1.465;
     const closeHead = new THREE.Group();
-    const faceMaterials = [faceTone, hairTones[hair]];
-    add(closeHead, heads[cut].close, faceMaterials, [0, 0, 0]);
+    const hairTone = hairTones[hair];
+    add(closeHead, tintHead(heads[cut].close, skinTone.color, hairTone), faceSurface, [0, 0, 0]);
     const eyes = [-1, 1].map(side => {
       const socket = new THREE.Group();
       socket.position.set(side * .038, .0965, .0755);
@@ -325,7 +337,7 @@ export function makePedestrians(scene) {
       }
     }
     headDetail.addLevel(closeHead, 0);
-    headDetail.addLevel(add(headDetail, heads[cut].distant, faceMaterials, [0, 0, 0]), 24, .125);
+    headDetail.addLevel(add(headDetail, tintHead(heads[cut].distant, skinTone.color, hairTone), faceSurface, [0, 0, 0]), 24, .125);
     upperBody.add(headDetail);
     const legs = [], arms = [];
     for (const side of [-1, 1]) {
