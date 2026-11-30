@@ -9,7 +9,17 @@ Existing placement and pedestrian routes are preserved. The
 individual leaves and irregular edges. Both browser patrols ran
 without page errors. The scene syntax check, 64 district tests
 and static build passed. The added geometry's effect on sustained
-16K performance remains NOT TESTED.
+16K performance was subsequently sampled in a fixed depot view.
+On `14ff407`, the local
+`node test-results/adigun-city-depot-shrubs-16k.mjs` probe ran four
+10-second dusk windows in Chrome 158 on Intel Arc 140T / D3D11 at
+15360 × 8640, alternating the scene from `d57431e` and the current
+scene in baseline/current/current/baseline order. Fence completion
+counts were 119 / 80 / 126 / 130. Median gaps were 79.3 / 80.0 /
+80.0 / 79.4 ms. One current run had a 338.9 ms gap and fewer
+completions. All four runs had zero GL errors and no context loss.
+The short runs do not isolate a foliage cost or qualify sustained
+16K play. Longer interactive measurements remain open.
 
 ## Adigun City park and depot pedestrians
 
