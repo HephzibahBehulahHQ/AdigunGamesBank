@@ -48,6 +48,10 @@ function saveWorkshop() {
   try { localStorage.setItem(workshopStateKey, JSON.stringify({ powered: workshopPowered, panel: freeWorkshopPanel })); } catch {}
   if (panel !== freeWorkshopPanel) saveProgress();
 }
+function syncWorkshopCircuits() {
+  const contractService = run.mission !== 'roam' && run.route.workshopService;
+  scene?.setWorkshopCircuits(contractService ? (run.servicePanel?.mask ?? 0) : freeWorkshopPanel.mask);
+}
 const graphicsKey = 'adigun-city-graphics';
 const audioKey = 'adigun-city-delivery-audio';
 const routeSelect = byId('contract-select');
@@ -1341,7 +1345,7 @@ function initializeScene() {
       status: byId('render-status')
     });
     scene.setLighting(lighting.value);
-    scene.setWorkshopCircuits((run.servicePanel ?? freeWorkshopPanel).mask);
+    syncWorkshopCircuits();
     if (!quality.disabled && ['1080', '4k'].includes(graphics?.quality)) {
       quality.value = graphics.quality;
       quality.dispatchEvent(new Event('change'));
@@ -1490,6 +1494,7 @@ byId('help-open').addEventListener('click', () => {
 function restartContract(nextContract) {
   contract = nextContract;
   run = createDistrictRun(contract);
+  syncWorkshopCircuits();
   yaw = run.route.startYaw ?? 0;
   pitch = 0;
   sprint = false;
@@ -1503,6 +1508,7 @@ function enterFreeRoam() {
   pressed.clear();
   try { localStorage.removeItem(runKey); } catch {}
   exploreDistrict(run);
+  syncWorkshopCircuits();
   run.parkedShuttle = parkedShuttle;
   saveRoam();
   renderHud();
@@ -1516,6 +1522,7 @@ function startContract(nextContract) {
     return;
   }
   contract = nextContract;
+  syncWorkshopCircuits();
   saveProgress();
   renderHud();
   scene?.draw(run, yaw, pitch);

@@ -2,6 +2,13 @@
 
 ## Adigun City pedestrian transitions
 
+Workshop indicator lamps now switch to the matching contract or
+free-roam state when the active run changes. Chrome at 15,360 × 8,640
+on Intel Arc 140T completed service dispatch in 20.6 s, then verified
+restart cleared the contract lamps and free roam restored its own
+saved exit-light state. All 48 district tests and build passed.
+
+
 Four in-world workshop indicator lamps now reflect the service
 panel circuits. Panel updates request a redraw while the contract
 clock is paused, and scene initialization applies the saved mask.
