@@ -929,6 +929,17 @@ original lighting. Sustained native 16K remains open.
 
 ## Adigun City native 16K local light profiling
 
+The native 16K local-light shader checks one channel for muted lamps
+when all authored light colors have a positive red component. It
+uses the RGB check for other palettes. At the dusk arcade in Chrome
+on Intel Arc 140T, full-frame GPU median/p95 was 75.4/86.6 and
+74.8/75.8 ms on 2fcd35c versus 73.9/75.1 and 73.8/74.5 ms in the
+prototype. The integrated warehouse and arcade captures matched
+baseline pixel for pixel at 960 × 540 from a 15,360 × 8,640 buffer.
+No GL errors or context loss. All 53 district tests and the static
+build passed. Sustained performance was not measured for this change.
+
+
 Native 16K dusk now submits the alternate warehouse light layout
 once behind a zero-area scissor before the visible dusk frame, to warm
 the actual draw programs. In two runs per condition with 12 forced

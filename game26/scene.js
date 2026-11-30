@@ -2259,15 +2259,18 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   }
   if (native16K) {
     // Standard materials receive no direct light when the normal faces away.
+    const redMarksActive = [...localLights, warehouseEntranceLight].every(({ color }) => color.r > 0);
     let directLightIndex = 0;
     let localLightFragment = THREE.ShaderChunk.lights_fragment_begin;
     for (const kind of ['Point', 'Spot']) {
       const light = `${kind.toLowerCase()}Light`;
       const evaluate = `get${kind}LightInfo( ${light}, geometryPosition, directLight );`;
+      const active = redMarksActive ? `${light}.color.r > 0.0`
+        : `any( greaterThan( ${light}.color, vec3( 0.0 ) ) )`;
       localLightFragment = localLightFragment.replace(evaluate,
         `{
           vec3 lightDelta = ${light}.position - geometryPosition;
-          if ( any( greaterThan( ${light}.color, vec3( 0.0 ) ) )
+          if ( ${active}
             && dot( geometryNormal, lightDelta ) > 0.0
             && ( ${light}.distance <= 0.0 || dot( lightDelta, lightDelta ) < ${light}.distance * ${light}.distance ) ) {
             ${evaluate}
