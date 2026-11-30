@@ -2,6 +2,13 @@
 
 ## Adigun City walking directions
 
+On `736b29d` plus the arrival HUD change, the walking arrow and
+distance clear as soon as the checkpoint action is available.
+The landmark and action remain visible. The inspection countdown
+reappears when the player begins the handoff. The direct park
+Chrome WebGL2 probe verified both hidden navigation indicators
+and completed the inspection. App syntax and static build passed.
+
 On `5bf9879` plus the navigation change, walking directions take
 a direct line when it is clear and stays outside the central
 avenue and north crossing lanes. The park approach test verifies

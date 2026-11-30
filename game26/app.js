@@ -258,10 +258,13 @@ function renderHud() {
     showText('objective', 'Free roam');
     return;
   }
-  const { to: cue, remaining } = run.inspection ? { to: target, remaining: 0 } : streetCue(target);
-  scene?.setWalkingCue(!run.riding && !run.inspection && cue !== target ? cue : undefined);
+  const arrived = Boolean(deliveryAction) || Boolean(run.inspection);
+  if (arrived) navigation = undefined;
+  const { to: cue, remaining } = arrived ? { to: target, remaining: 0 } : streetCue(target);
+  scene?.setWalkingCue(!run.riding && cue !== target ? cue : undefined);
   const bearing = yaw - Math.atan2(cue.x - run.x, cue.z - run.z);
   byId('bearing').style.transform = `rotate(${bearing}rad)`;
+  byId('bearing').hidden = arrived;
   showText('objective', target.name);
   if (run.inspection) {
     const seconds = (Math.ceil(run.inspection * 10) / 10).toFixed(1);
@@ -272,6 +275,8 @@ function renderHud() {
       distance.setAttribute('role', 'timer');
       distance.setAttribute('aria-label', 'Inspection remaining');
     }
+  } else if (arrived) {
+    distance.hidden = true;
   } else {
     showText('distance', `${Math.ceil(distanceBetween(run, cue) + remaining)} m`);
   }
