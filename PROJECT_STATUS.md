@@ -2,6 +2,13 @@
 
 ## Adigun City delivery playthrough
 
+On `cd89f6f` plus the short-landscape HUD change, the seeded delivery
+overlay occupied 14.4% of a 568 × 240 viewport, down from 19.1%, with
+no overlapping controls. The 320 × 568, 568 × 320 and 960 × 540 sizes
+measured 13.6%, 14.3% and 5%. The static build and Windows Chrome
+viewport and Workshop touch-rotation tests passed. Physical touch
+testing and other gameplay states remain open for this coverage check.
+
 On `8c05d74` plus the Help disclosure change, controls and driving
 instructions start collapsed, leaving the contract and graphics controls
 easier to reach. Windows Chrome passed both collapsed and expanded axe
