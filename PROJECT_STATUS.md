@@ -2,6 +2,16 @@
 
 ## Adigun City sustained dusk baseline
 
+On `fe6adab`, `node test-results/adigun-city-dusk-shadow-color.mjs 4 Dusk d3d11`
+split GPU queries around the Three.js shadow-map render in Chrome 158
+on Intel Arc 140T at 15360 × 8640. Per-leg shadow medians were
+0.53–0.58 ms, compared with 32.7–45.0 ms for color and 12.3–15.3 ms
+for depth. Shadow timings include frames that reuse the map. All
+four rides completed with no page or WebGL errors, no context loss,
+and no fence gap at or above 250 ms. Prioritize color shading for
+recurring cost. The run does not explain intermittent stalls or
+qualify native 16K gameplay.
+
 On `a049c97`, the loopback-only GPU timer probe
 `node test-results/adigun-city-dusk-gpu-passes.mjs 4 Dusk d3d11`
 completed at 15360 × 8640 on Chrome 158 / Intel Arc 140T / D3D11.
