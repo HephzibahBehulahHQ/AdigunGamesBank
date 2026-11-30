@@ -9,6 +9,13 @@ regression and all 60 district tests passed. The 230-file build and
 all three Adigun City Chrome browser cases passed through the local
 independent runner. Sustained native 16K performance was not tested.
 
+On `08ea540` plus the follow-up, walking guidance keeps the current
+corner cue until the direct segment to the next cue clears nearby
+solids. The workshop regression covers obstructed and clear segments.
+All 60 district tests and the static build passed. The initial Chrome
+run caught a missing module import. After correction all three
+browser cases passed in 29.8 s on the independent Windows runner.
+
 ## Adigun City 16K canvas visibility profile
 
 On `c190501`, the local `adigun-city-native16k-canvas-opacity.mjs`

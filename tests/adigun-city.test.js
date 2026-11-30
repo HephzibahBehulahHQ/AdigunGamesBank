@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { makePedestrians } from '../game26/pedestrian.js';
 import { THREE } from '../shared/three-stage.js';
-import { acceptDistrictContract, advanceDistrictDrive, confirmWorkshopStage, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, createDistrictRun, CROSSINGS, DEPOT, DEPOT_DRIVE, DISTRICT, districtCanSprint, districtDeliveryAction, districtShuttleClearance, districtShuttleRoutes, districtFollowDistance, districtTarget, districtWalkingHeight, districtWalkingRoute, driveDistrictVehicle, exploreDistrict, interactInDistrict, moveInDistrict, nearbyContracts, PARK, restoreDistrictContract, restoreWorkshopPanel, SOUTH_OVERLOOK, SOUTH_PLAZA, STATION, STATION_PLATFORM, STATION_RAMP, toggleWorkshopCircuit, WAREHOUSE, workshopLoad, WORKSHOP } from '../game26/engine.js';
+import { acceptDistrictContract, advanceDistrictDrive, confirmWorkshopStage, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, createDistrictRun, CROSSINGS, DEPOT, DEPOT_DRIVE, DISTRICT, districtCanSprint, districtDeliveryAction, districtShuttleClearance, districtShuttleRoutes, districtFollowDistance, districtTarget, districtWalkingHeight, districtWalkingRoute, districtWalkSegmentClear, driveDistrictVehicle, exploreDistrict, interactInDistrict, moveInDistrict, nearbyContracts, PARK, restoreDistrictContract, restoreWorkshopPanel, SOUTH_OVERLOOK, SOUTH_PLAZA, STATION, STATION_PLATFORM, STATION_RAMP, toggleWorkshopCircuit, WAREHOUSE, workshopLoad, WORKSHOP } from '../game26/engine.js';
 
 test('pedestrian meshes have renderable materials and finite positions', () => {
   const scene = new THREE.Scene();
@@ -258,6 +258,9 @@ test('park instrument recovery requires inspection and service before the wareho
 test('nearby workshop waypoints route around the service bay wall', () => {
   const outside = { x: 64, z: -35 };
   const inside = { x: 64, z: -36.45 };
+  assert.equal(districtWalkSegmentClear(outside, inside), false);
+  assert.equal(districtWalkSegmentClear({ x: 66, z: -36 }, { x: 64, z: -38 }), false);
+  assert.equal(districtWalkSegmentClear({ x: 66, z: -38 }, { x: 64, z: -38 }), true);
   const path = districtWalkingRoute(outside, inside);
   assert.equal(path[0], outside);
   assert.equal(path.at(-1), inside);
