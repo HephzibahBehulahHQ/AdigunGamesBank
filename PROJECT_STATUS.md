@@ -1,5 +1,14 @@
 # Adigun Game Bank — current project status
 
+## Adigun City workshop worker
+
+The workshop worker now has original framed safety glasses with
+translucent lenses on the close-range head model. On `56d672d`
+plus the change, `adigun-city-workshop-pedestrian-glasses.mjs`
+captured an inspected Chrome close-up at ordinary resolution.
+All 58 district tests and the static build passed. The capture
+used a diagnostic camera. Native 16K performance was not measured.
+
 ## Adigun City walking camera preference
 
 The selected walking camera now persists across reloads, contract

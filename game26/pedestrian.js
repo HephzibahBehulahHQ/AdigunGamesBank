@@ -233,6 +233,21 @@ export function makePedestrians(scene) {
       globe.castShadow = false;
       return globe;
     });
+    if (reflective) {
+      const frame = material('#344244', { roughness: .5 });
+      const lens = material('#c3eef4', { transparent: true, opacity: .12, depthWrite: false, roughness: .24 });
+      const rim = new THREE.TorusGeometry(.027, .0027, 6, 22).scale(1, .72, 1);
+      const pane = new THREE.CircleGeometry(.026, 22).scale(1, .72, 1);
+      const temple = new THREE.BoxGeometry(.006, .006, .073);
+      const bridge = new THREE.BoxGeometry(.026, .005, .005);
+      add(closeHead, bridge, frame, [0, .103, .092]).castShadow = false;
+      for (const side of [-1, 1]) {
+        const eyeX = side * .038;
+        add(closeHead, rim, frame, [eyeX, .0965, .092]).castShadow = false;
+        add(closeHead, pane, lens, [eyeX, .0965, .091]).castShadow = false;
+        add(closeHead, temple, frame, [side * .067, .101, .057]).castShadow = false;
+      }
+    }
     headDetail.addLevel(closeHead, 0);
     headDetail.addLevel(add(headDetail, heads[cut].distant, faceMaterials, [0, 0, 0]), 24, .125);
     upperBody.add(headDetail);
