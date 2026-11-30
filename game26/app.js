@@ -1274,11 +1274,19 @@ function frame(time) {
   if (resultViewDirty && (result.open || driveResult.open)) resultViewDirty = !scene.draw(run, yaw, pitch);
   syncStreetSound(time);
   if (scene.preparingLighting) previousTime = undefined;
-  const elapsed = previousTime === undefined ? 0 : (time - previousTime) / 1000;
+  const frameGap = previousTime === undefined ? 0 : (time - previousTime) / 1000;
   previousTime = time;
+  const interrupted = frameGap >= 1;
+  // A suspended frame gives the player no opportunity to steer or react.
+  const elapsed = interrupted ? 0 : frameGap;
+  if (interrupted) {
+    pressed.clear();
+    sprint = false;
+    padNeedsNeutral = true;
+  }
   const inputPaused = document.hidden || modalOpen() || scene.preparingLighting;
   let pad = readGamepad();
-  if (inputPaused || modalOpen()) padNeedsNeutral = true;
+  if (inputPaused || interrupted) padNeedsNeutral = true;
   else if (padNeedsNeutral && !pad?.axes.slice(0, 4).some(axis => stick(axis)) && !pad?.buttons[10]?.pressed) padNeedsNeutral = false;
   if (padNeedsNeutral) pad = undefined;
   if (!document.hidden && !modalOpen() && !scene.preparingLighting) {

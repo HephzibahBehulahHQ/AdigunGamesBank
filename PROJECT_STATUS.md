@@ -2,6 +2,17 @@
 
 ## Adigun City native 16K shuttle travel
 
+On `bcab5d3` plus the frame-loop change, a frame gap of one
+second or more pauses simulation for that gap and clears held
+movement and sprint input. Gamepad movement requires neutral
+before resuming. The Chrome WebGL2 probe
+`node test-results/adigun-city-frame-gap.mjs` injected a 12-second
+gap during keyboard movement and verified no position jump,
+stale input cleared, and movement resumed on a fresh keypress.
+Syntax, 64 district tests and the static build passed. This
+protects simulation from interruptions. The stall cause and
+sustained native 16K performance remain open.
+
 On `211ed16`, `node scripts/benchmark-adigun-city-16k.mjs`
 completed all 12 dusk shuttle legs in Chrome 158.0.8127.37 on
 Windows, Intel Arc 140T 16 GB, ANGLE D3D11, at a 15360 × 8640
