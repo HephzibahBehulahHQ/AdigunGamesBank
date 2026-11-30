@@ -2104,7 +2104,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     localLightFragment = localLightFragment.replaceAll(
       'RE_Direct( directLight, geometryPosition',
       call => directLightIndex++ < 2
-        ? `if ( directLight.visible && dot( geometryNormal, directLight.direction ) > 0.0 ) ${call}`
+        ? `if ( directLight.visible ) ${call}`
         : call
     );
     function compileLocalLights(shader) {

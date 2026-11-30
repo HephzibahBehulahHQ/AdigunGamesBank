@@ -811,6 +811,18 @@ also needs to address other lit surfaces. The scene retains its
 original lighting. Sustained native 16K remains open.
 
 ## Adigun City native 16K local light profiling
+
+At the dusk arcade, the point and spot shader now uses the existing
+normal rejection before normalizing the light vector and skips the
+second normal check. Four alternating eight-second passes in Chrome
+on Arc 140T / ANGLE D3D11 at 15,360 × 8,640 measured GPU median/p95
+94.1/97.2 and 93.9/99.3 ms on 6cc1027, and 91.5/92.9 and 91.6/94.3 ms
+with the change. All passes yielded 72–74 samples without disjoint
+events, GL errors or context loss. Matched 960 × 540 browser captures
+of the native buffer differed by zero pixels at that pose. All 52
+district tests and 230-file build passed. Sustained 16K gameplay and
+parity across other viewpoints remain open.
+
 - Dusk arcade attenuation comparison against `d172a19`: four alternating eight-second GPU timer passes in Chrome on Intel Arc 140T (ANGLE D3D11), exact 15,360 × 8,640 drawing buffer. At the same arcade pose, current shader GPU median/p95 was 96.3/101.5 ms and 94.0/98.3 ms. The diagnostic squared-distance inverse-square shader measured 131.7/133.8 ms and 131.6/134.7 ms. Each pass returned 53–72 GPU samples, with zero disjoint events, WebGL errors or context losses. Rejected the diagnostic shader. Native 16K release qualification remains open.
 
 
