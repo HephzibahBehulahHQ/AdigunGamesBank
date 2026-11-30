@@ -636,7 +636,8 @@ function stepTraffic(run, seconds) {
     }
     const yielding = people.some(person => {
       const ahead = (person.x - car.x) * car.direction;
-      return Math.abs(car.z - person.z) < CAR.halfWidth + RADIUS && ahead > 0 && ahead < LOOKAHEAD;
+      const radius = person === run ? RADIUS : WALKER_RADIUS;
+      return Math.abs(car.z - person.z) < CAR.halfWidth + radius && ahead > 0 && ahead < LOOKAHEAD;
     }) || laneCrossings.some(x => {
       const ahead = (x - car.x) * car.direction;
       return ahead > CAR.halfLength + AVENUE_WALK.rampHalfWidth && ahead < 10;

@@ -819,6 +819,18 @@ test('a car already entering a crossing clears it when the pedestrian waits at t
   }
 });
 
+test('a car clears a crossing when a pedestrian is waiting just outside its lane', () => {
+  const run = createDistrictRun();
+  const car = run.traffic[0];
+  const walker = run.pedestrians[2];
+  Object.assign(run, { x: 26, z: 10 });
+  Object.assign(car, { x: 25, speed: 0 });
+  Object.assign(walker, { z: -2.94, direction: -1 });
+  move(run, 0, 0, 12);
+  assert.ok(car.x > walker.x + CAR.halfLength);
+  assert.ok(walker.z < -3);
+});
+
 test('a following car leaves a physical gap behind a stationary crossing queue', () => {
   const run = createDistrictRun();
   run.pedestrians = [];

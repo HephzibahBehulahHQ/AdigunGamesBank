@@ -1,5 +1,15 @@
 # Adigun Game Bank — current project status
 
+## Adigun City crossing clearance
+
+Traffic now uses the same pedestrian radius as pedestrian collision
+checks. On `5d01132`, a fixture left a car and walker waiting on each
+other at the central crossing. The candidate cleared the car and let
+the walker advance. All 58 district tests and the static build passed.
+The Chrome `adigun-city-park-instrument-full-current.mjs` probe ran the
+full contract at ordinary resolution in 64.9 s and earned Gold.
+Native 16K pacing was not measured for this change.
+
 ## Adigun City 16K scene transforms
 
 The dusk color pass reuses world transforms from the depth pass
