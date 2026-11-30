@@ -6,7 +6,12 @@ On `fac42f4`, the independent Windows Chrome browser suite passed four
 of five existing Adigun City cases. West Depot did not advance from
 South freight road while Reverse was held and failed again in isolation.
 The new checked-in pause/recovery focus regression passed in the same
-runner. The West Depot keyboard-path failure remains open.
+runner. On `16a5479` plus the West Depot test change, the isolated
+Chrome case passed in 34.3 s. The test now releases and reapplies
+Reverse until checkpoint advancement, matching the existing rule
+that stale input is cleared after a long frame. It still verifies
+the simulated interruption, map pause and reload. This does not
+prove that a long frame caused each earlier failure.
 
 On `edc6c2c` plus the recovery dialog, `adigun-city-graphics-modal.mjs`
 verified that induced graphics loss opens above the shuttle pause menu,

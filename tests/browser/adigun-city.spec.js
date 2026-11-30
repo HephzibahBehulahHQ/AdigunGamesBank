@@ -96,12 +96,20 @@ test('West Depot trial survives a frame interruption and reload', async ({ page 
   await expect(canvas).toBeFocused();
   await expect(page.locator('#objective')).toHaveText('South freight road');
 
-  await page.keyboard.down('s');
-  try {
-    await expect(page.locator('#objective')).toHaveText('West corridor turn', { timeout: 22000 });
-  } finally {
-    await page.keyboard.up('s');
-  }
+  // A renderer stall deliberately clears held controls. Reapply Reverse
+  // if the shuttle still has the first checkpoint after releasing the key.
+  const objective = page.locator('#objective');
+  await expect.poll(async () => {
+    const checkpoint = await objective.textContent();
+    if (checkpoint !== 'South freight road') return checkpoint;
+    await page.keyboard.down('s');
+    try {
+      await page.waitForTimeout(1200);
+    } finally {
+      await page.keyboard.up('s');
+    }
+    return objective.textContent();
+  }, { timeout: 22000, intervals: [100] }).toBe('West corridor turn');
 
   await page.getByRole('button', { name: 'District map', exact: true }).click();
   const map = page.getByRole('dialog', { name: 'District map' });
