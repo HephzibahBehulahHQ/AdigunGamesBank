@@ -1,5 +1,17 @@
 # Adigun Game Bank — current project status
 
+## Adigun City park sensor survey
+
+On `de13b67` plus the delivery change, Park Sensor Survey now
+ends with a three-second outdoor sensor inspection. Its deadline
+and medal thresholds include the added test time. The engine
+restores an active final inspection and completes the delivery
+when it finishes. All 64 district tests passed. The local Chrome
+WebGL2 final-inspection probe resumed a saved final stop, started
+the test, reloaded during inspection and reached Delivery complete
+without page errors. Full-route browser and native 16K checks for
+this change remain pending.
+
 ## Adigun City native 16K shuttle travel
 
 On `b814028` plus the input timestamp change, interruption

@@ -1367,6 +1367,11 @@ function frame(time) {
     if (forward || right || turn || tilt || time - lastTrafficDraw >= 33) {
       if (scene.draw(run, yaw, pitch)) lastTrafficDraw = time;
     }
+    if (run.mission === 'delivered') {
+      playDeliveryCue('Deliver');
+      resultViewDirty = !scene.draw(run, yaw, pitch);
+      conclude('Delivery complete');
+    }
     if (run.mission === 'expired') conclude('Delivery time expired');
     if (run.mission === 'cargo-damaged') {
       const cargo = run.route.packingCargo;

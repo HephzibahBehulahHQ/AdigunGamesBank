@@ -115,6 +115,16 @@ test('the survey restores each inspection against its own stop and duration', ()
   assert.equal(run.inspection, 2);
   moveInDistrict(run, { x: 0, z: 0 }, 2);
   assert.equal(districtTarget(run), PARK);
+
+  const atPark = { ...PARK, yaw: 0, stop: 3, seconds: 42 };
+  assert.ok(restoreDistrictContract(run, atPark));
+  assert.ok(interactInDistrict(run));
+  assert.equal(run.inspection, 3);
+  assert.equal(run.mission, 'deliver');
+  assert.ok(restoreDistrictContract(run, { ...atPark, inspection: 1 }));
+  moveInDistrict(run, { x: 0, z: 0 }, 1);
+  assert.equal(run.mission, 'delivered');
+  assert.equal(run.stop, 3);
 });
 
 test('street traffic and pedestrians advance while the shuttle owns player movement', () => {
