@@ -211,7 +211,12 @@ export const CONTRACTS = Object.freeze([
   { title: 'Clinic calibration relay', start: { x: STATION.x, z: STATION.z }, stops: [STATION, WORKSHOP, CLINIC], time: 46,
     fragile: true, cargo: 'instrument-case', workshopService: true, shuttleLegs: Object.freeze([1, 2]),
     medalTimes: Object.freeze({ gold: 34, silver: 40 }),
-    instructions: 'Collect the instrument case at North Station and ride to East Workshop. Complete both service checks in the covered bay, then check in at the workshop entrance to board the clinic shuttle. Hand over the calibrated instruments at the clinic.' }
+    instructions: 'Collect the instrument case at North Station and ride to East Workshop. Complete both service checks in the covered bay, then check in at the workshop entrance to board the clinic shuttle. Hand over the calibrated instruments at the clinic.' },
+  { title: 'District spares transfer', start: { x: WAREHOUSE.x, z: WAREHOUSE.z },
+    stops: [WAREHOUSE, CLINIC, SOUTH_PLAZA, DEPOT], time: 62,
+    cargoSprintLimit: 4, inspectionSeconds: 2, shuttleLegs: Object.freeze([1, 2, 3]),
+    medalTimes: Object.freeze({ gold: 50, silver: 56 }),
+    instructions: 'Collect the packing-sensitive spares at West Warehouse. Ride to the clinic and stay with the crate while it is inspected. Transfer at South Plaza and take the west shuttle to the depot. Sprinting wears the packing, and the clock runs throughout the transfer.' }
 ].map(route => Object.freeze({ ...route, start: Object.freeze(route.start), stops: Object.freeze(route.stops) })));
 
 export function createDistrictRun(contract = 0) {

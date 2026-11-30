@@ -1,5 +1,19 @@
 # Adigun Game Bank — current project status
 
+
+## Adigun City District Spares Transfer
+
+The seventeenth authored contract takes packing-sensitive cargo from
+West Warehouse through a timed inspection at the clinic, a South Plaza
+handoff and a West Depot delivery. All three legs have an authored
+shuttle connection. Chrome 158.0.8127.37 on Intel Arc 140T / ANGLE D3D11
+completed the dusk contract in 44.0 s (Gold) at 15,360 × 8,640, with no
+page errors, WebGL errors or context loss. The browser probe seeded the
+contract unlock. Ordinary unlock from Clinic Calibration Relay and
+the sprint-wear failure path for this specific contract were not tested
+in that probe. All 52 district tests and the 230-file build passed
+against ef66eea plus this change. The game remains in development.
+
 ## Adigun City storefront signage
 
 Arcade Dispatch now has parcel pickup and courier lettering painted
