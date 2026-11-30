@@ -139,6 +139,13 @@ This covers the district browser suite. The full release gate remains open.
 
 ## Adigun City pedestrian transitions
 
+Pedestrian jackets now have closed, rounded shoulder caps and
+longer sleeve overlap at the elbows. Inspected the workshop
+technician in a 960 × 540 Chrome capture with no page errors.
+All 53 district tests and the static build passed on 9e1381e plus
+this change. Native 16K performance was not measured.
+
+
 Pedestrians now have tapered palms and separate mirrored thumb
 geometry, attached to the forearm rig. Inspected the hand silhouettes
 on the workshop technician in Chrome at 960 × 540. No page errors.

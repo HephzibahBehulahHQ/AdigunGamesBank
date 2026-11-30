@@ -101,8 +101,13 @@ export function makePedestrians(scene) {
   const trouserSeat = cloth([[.143,.735],[.181,.764],[.193,.799],[.179,.841],[.156,.87]], .74);
   const thigh = cloth([[.067,-.42],[.073,-.34],[.098,-.122],[.095,.054]], 1.04);
   const shin = cloth([[.055,-.352],[.06,-.291],[.064,-.108],[.071,.039]], 1.04);
-  const upperSleeve = cloth([[.056,-.32],[.07,-.174],[.071,-.034],[.037,.04]], .94);
-  const lowerSleeve = cloth([[.044,-.27],[.047,-.22],[.055,-.045],[.058,.036]], .94);
+  const upperSleeve = cloth([
+    [.054, -.33], [.063, -.268], [.069, -.174], [.073, -.045],
+    [.069, .008], [.054, .039], [.034, .057], [0, .065]
+  ], .94);
+  const lowerSleeve = cloth([
+    [.042, -.278], [.045, -.26], [.047, -.22], [.052, -.09], [.056, -.04], [.058, .037]
+  ], .94);
   const shortHair = material('#322620', { roughness: .96 });
   const add = (parent, geometry, surface, position, dimensions) => {
     const part = new THREE.Mesh(geometry, surface);
