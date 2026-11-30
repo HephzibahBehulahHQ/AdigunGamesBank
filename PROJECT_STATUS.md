@@ -567,6 +567,17 @@ original lighting. Sustained native 16K remains open.
 
 ## Adigun City native 16K local light profiling
 
+On 0338533, paired roughly 30 s dusk walks on Chrome 158.0.8127.37 with
+Intel Arc 140T / ANGLE D3D11 used a 15,360 × 8,640 drawing buffer. The
+normal scene recorded 74 game GPU fence completions and 78 browser Viz
+display events. A loopback-only variant suppressing point lights and
+spotlights recorded 416 completions and 430 display events. The runs
+started at the same pose and covered 51.3 and 102.3 m respectively,
+so this comparison does not isolate per-frame costs on identical views.
+No WebGL errors or context loss occurred. Local probe:
+test-results/adigun-city-sustained-light-comparison.mjs.
+
+
 A fixed dusk view at district coordinates (-37, -7.6), facing east,
 was measured four times for 12 seconds at 15,360 × 8,640 on f3d8e8e.
 Visible Chrome on Intel Arc 140T / ANGLE D3D11 alternated the existing
