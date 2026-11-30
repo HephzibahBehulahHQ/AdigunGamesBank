@@ -212,7 +212,7 @@ export const CONTRACTS = Object.freeze([
     fragile: true, cargo: 'instrument-case', workshopService: true, shuttleLegs: Object.freeze([1, 2]),
     medalTimes: Object.freeze({ gold: 34, silver: 40 }),
     instructions: 'Collect the instrument case at North Station and ride to East Workshop. Complete both service checks in the covered bay, then check in at the workshop entrance to board the clinic shuttle. Hand over the calibrated instruments at the clinic.' },
-  { title: 'District spares transfer', start: { x: WAREHOUSE.x, z: WAREHOUSE.z },
+  { title: 'District spares transfer', start: { x: WAREHOUSE.x, z: WAREHOUSE.z }, startYaw: Math.PI,
     stops: [WAREHOUSE, CLINIC, SOUTH_PLAZA, DEPOT], time: 62,
     cargoSprintLimit: 4, packingCargo: 'spares', inspectionSeconds: 2, shuttleLegs: Object.freeze([1, 2, 3]),
     medalTimes: Object.freeze({ gold: 50, silver: 56 }),

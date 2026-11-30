@@ -1292,16 +1292,23 @@ function buildWestWarehouse(scene, block, masonry) {
   );
   const slatTransform = new THREE.Matrix4();
   let slatIndex = 0;
+  const bayLines = new THREE.InstancedMesh(new THREE.BoxGeometry(.065, .003, 1.45),
+    material('#ad8844', { roughness: .95 }), 4);
+  let lineIndex = 0;
   for (const side of [-1, 1]) {
     const bay = x + side * 6.1;
     box(scene, [3.35, 3.3, .06], [bay, 1.7, front + .038], '#424c51');
+    for (const edge of [-1, 1]) {
+      bayLines.setMatrixAt(lineIndex++, slatTransform.makeTranslation(bay + edge * 1.56, .071, front + 1.56));
+    }
     for (let slat = 0; slat < 11; slat++) {
       shutters.setMatrixAt(slatIndex++, slatTransform.makeTranslation(bay, .19 + slat * .30, front + .077));
     }
     box(scene, [.13, 4.4, .13], [bay + side * 1.8, 2.2, front + 1.93], '#555c58', { metalness: .32 });
   }
   shutters.castShadow = shutters.receiveShadow = true;
-  scene.add(shutters);
+  bayLines.receiveShadow = true;
+  scene.add(shutters, bayLines);
   for (const [index, pallet] of WAREHOUSE_PALLETS.entries()) {
     const width = pallet.x1 - pallet.x0, depth = pallet.z1 - pallet.z0;
     const centerX = (pallet.x0 + pallet.x1) / 2, centerZ = (pallet.z0 + pallet.z1) / 2;

@@ -15,6 +15,15 @@ tests and the static build passed on 20a7267 plus this change.
 
 ## Adigun City District Spares Transfer
 
+District Spares Transfer now starts facing West Warehouse. Painted bay
+lines mark the two loading doors. Inspected the startup view and a
+separate daylight approach capture in Chrome on Intel Arc 140T.
+The native 16K dusk route confirmed the new heading in the save and
+earned Gold in 43.9 s with no page errors, WebGL errors or context loss.
+All 53 district tests and the static build passed on 20c07ad plus
+this change. Sustained performance was not measured.
+
+
 Cargo straps now darken and become rougher as packing integrity drops.
 Matched first-person warehouse captures in Chrome on Arc 140T showed
 the normal and worn straps at saved 100% and 20% integrity in dusk
