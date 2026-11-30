@@ -248,8 +248,10 @@ function renderHud() {
   const canDrive = nearParkedShuttle();
   const canService = inWorkshopBay(run);
   const deliveryAction = districtDeliveryAction(run);
+  const deliveryLabel = deliveryAction === 'Deliver' && run.route.inspections[run.stop]
+    ? 'Inspect & deliver' : deliveryAction;
   byId('interact').hidden = !deliveryAction && !localOffer && !localRide && !canDrive && !canService;
-  showText('interact', localRide ? 'Shuttle' : localOffer ? 'Contract' : canDrive ? 'Drive' : canService ? 'Service panel' : deliveryAction || 'Interact');
+  showText('interact', localRide ? 'Shuttle' : localOffer ? 'Contract' : canDrive ? 'Drive' : canService ? 'Service panel' : deliveryLabel || 'Interact');
   if (!target) {
     navigation = undefined;
     scene?.setWalkingCue(undefined);

@@ -2,6 +2,13 @@
 
 ## Adigun City park sensor survey
 
+On `cf7c375` plus the interaction label change, the final
+handoff reads Inspect & deliver when it starts an inspection.
+The Chrome WebGL2 probe selected that button, verified the amber
+indicator, reloaded during the inspection and reached the green
+indicator and Delivery complete. App syntax and static build
+passed. This check used a saved final checkpoint.
+
 On `a7af91b` plus the scene change, a sensor station sits
 inside the planter beside the park checkpoint. Its indicator
 shows amber during inspection and green on completion. The local
