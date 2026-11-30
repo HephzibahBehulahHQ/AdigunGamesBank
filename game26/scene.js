@@ -1322,8 +1322,15 @@ function makeCarriedCargo(camera) {
   }
   box(instrumentCase, [.17, .023, .019], [0, .004, .176], '#1f2a2e', { roughness: .88 });
   box(instrumentCase, [.1, .002, .052], [0, .125, .02], '#e1c985', { roughness: .93 });
+  const calibrationTag = new THREE.Group();
+  calibrationTag.position.set(.142, .128, .037);
+  instrumentCase.add(calibrationTag);
+  box(calibrationTag, [.088, .015, .05], [0, 0, 0], '#242b2b', { roughness: .74 });
+  const calibrationLamps = ['#ffbf62', '#8affbd'].map((emissive, index) => box(calibrationTag,
+    [.022, .008, .02], [(index - .5) * .041, .01, 0], '#4a5952', { emissive, emissiveIntensity: 0 }
+  ).material);
   crate.traverse(object => { object.castShadow = false; });
-  return { crate, straps, timberBox, instrumentCase };
+  return { crate, straps, timberBox, instrumentCase, calibrationTag, calibrationLamps };
 }
 
 function addWorkshopBay(scene) {
@@ -1539,7 +1546,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   if (native16K) sunShadow.autoUpdate = false;
   scene.add(camera);
   const { cab, updateInstruments, texture: speedometer, wheelPivot } = makeShuttleCab(camera);
-  const { crate, straps, timberBox, instrumentCase } = makeCarriedCargo(camera);
+  const { crate, straps, timberBox, instrumentCase, calibrationTag, calibrationLamps } = makeCarriedCargo(camera);
   // The camera-centered sky covers every pixel left by opaque geometry.
   // Native 16K can skip clearing the color buffer and still clear depth.
   if (native16K) stage.renderer.autoClearColor = false;
@@ -1859,6 +1866,12 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     if (crate.visible) {
       instrumentCase.visible = run.route.cargo === 'instrument-case';
       timberBox.visible = !instrumentCase.visible;
+      calibrationTag.visible = instrumentCase.visible && Boolean(run.route.workshopService);
+      if (calibrationTag.visible) {
+        const calibrated = run.servicePanel?.step === 2;
+        calibrationLamps[0].emissiveIntensity = calibrated ? 0 : 1.4;
+        calibrationLamps[1].emissiveIntensity = calibrated ? 1.4 : 0;
+      }
       const strapColor = run.route.fragile || run.route.cargoSprintLimit ? '#b8822c' : '#293034';
       if (timberBox.visible) for (const strap of straps) strap.color.set(strapColor);
     }

@@ -2,6 +2,14 @@
 
 ## Adigun City pedestrian transitions
 
+Clinic Calibration Relay now shows pending and completed calibration
+on the instrument case. Chrome native 16K verified the rendered lamp
+state at pickup, after service, and after reloading the clinic ride.
+The route finished in 31.9 s on Intel Arc 140T without page errors.
+All 49 district tests and the static build passed. The probe inspected
+material state and did not compare captured frame pixels.
+
+
 At 7eed9aa, a Chrome native 16K probe reloaded during the second
 Clinic Calibration Relay shuttle leg. Completed workshop checks
 and the Clinic-bound ride survived the reload, and the handover
