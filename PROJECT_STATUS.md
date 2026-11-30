@@ -240,6 +240,13 @@ unverified. Keep scene quality changes separate from that diagnosis.
 
 ## Adigun City West Depot shrubs
 
+On `90a4bb1` plus the route board change, West Depot displays
+its shuttle route as a two-stop diagram sourced from the actual
+route data. The Chrome WebGL2 boarding-point screenshot was
+inspected and the same probe verified Ride to South Plaza was
+offered. All 67 district tests and the static build passed.
+Native 16K timing for this change remains unmeasured.
+
 On `5648502` plus the shelter bench change, the West Depot
 seat has timber slats, steel rails, legs and mounting plates.
 The south approach frame was inspected in Chrome WebGL2 at

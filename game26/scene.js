@@ -990,12 +990,26 @@ function addDepotShelter(scene) {
   const ink = label.getContext('2d');
   ink.fillStyle = '#392d54';
   ink.fillRect(0, 0, label.width, label.height);
+  const destination = SHUTTLE_ROUTES.find(route => route[0] === DEPOT).at(-1);
+  ink.strokeStyle = '#cbb8ef';
+  ink.lineWidth = 4;
+  ink.beginPath();
+  ink.moveTo(40, 60);
+  ink.lineTo(40, 135);
+  ink.stroke();
+  for (const y of [60, 135]) {
+    ink.beginPath();
+    ink.arc(40, y, 10, 0, Math.PI * 2);
+    ink.fillStyle = '#392d54';
+    ink.fill();
+    ink.stroke();
+  }
   ink.fillStyle = '#ede2ff';
-  ink.fillRect(23, 103, 466, 2);
-  ink.font = '650 47px system-ui';
-  ink.fillText('West Depot', 23, 78);
-  ink.font = '500 32px system-ui';
-  ink.fillText('South Plaza', 23, 155);
+  ink.textBaseline = 'middle';
+  ink.font = '600 37px system-ui';
+  ink.fillText(DEPOT.name, 68, 61);
+  ink.font = '700 46px system-ui';
+  ink.fillText(destination.name, 68, 137);
   const texture = new THREE.CanvasTexture(label);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 4;
