@@ -2,6 +2,15 @@
 
 ## Adigun City delivery playthrough
 
+On `cb6ed79`, `node test-results/adigun-city-south-approach-depth-comparison.mjs`
+and the same command with `--prepass` compared the existing daylight
+single pass with the dusk depth prepass reused in daylight. On Windows
+Chrome 158 and Arc 140T/D3D11 at 15,360 × 8,640, the cached-shadow GPU
+median rose from 39.2 to 41.6 ms and submission gap p95 rose from 63.8
+to 101.6 ms. Both roughly 9.7 s loops passed the buffer and WebGL checks.
+This was one pass per condition on the south approach only. The daylight
+pipeline stays single-pass. No production render code changed.
+
 On `db3f177`, the loopback `adigun-city-south-approach-shadow-pass.mjs`
 isolated GPU timing for 87 daylight shadow-map refreshes while driving
 the south approach at native 16K on Windows Chrome 158 and Arc 140T
