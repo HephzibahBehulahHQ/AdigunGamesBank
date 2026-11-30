@@ -216,8 +216,13 @@ export const CONTRACTS = Object.freeze([
     stops: [WAREHOUSE, CLINIC, SOUTH_PLAZA, DEPOT], time: 62,
     cargoSprintLimit: 4, packingCargo: 'spares', inspectionSeconds: 2, shuttleLegs: Object.freeze([1, 2, 3]),
     medalTimes: Object.freeze({ gold: 50, silver: 56 }),
-    instructions: 'Collect the packing-sensitive spares at West Warehouse. Ride to the clinic and stay with the crate while it is inspected. Transfer at South Plaza and take the west shuttle to the depot. Sprinting wears the packing, and the clock runs throughout the transfer.' }
-].map(route => Object.freeze({ ...route, start: Object.freeze(route.start), stops: Object.freeze(route.stops) })));
+    instructions: 'Collect the packing-sensitive spares at West Warehouse. Ride to the clinic and stay with the crate while it is inspected. Transfer at South Plaza and take the west shuttle to the depot. Sprinting wears the packing, and the clock runs throughout the transfer.' },
+  { title: 'Park sensor survey', start: { x: WAREHOUSE.x, z: WAREHOUSE.z }, startYaw: Math.PI,
+    stops: [WAREHOUSE, STATION, CLINIC, PARK], time: 52, shuttleLegs: Object.freeze([1, 2]),
+    inspections: [0, 1.5, 2.5], medalTimes: Object.freeze({ gold: 43, silver: 48 }),
+    instructions: 'Collect the survey sensors at West Warehouse. Register them at North Station and complete the longer calibration check at the clinic. Then take the central crossing on foot and deliver to the park.' }
+].map(({ inspectionSeconds, inspections = inspectionSeconds ? [0, inspectionSeconds] : [], ...route }) =>
+  Object.freeze({ ...route, inspections: Object.freeze(inspections), start: Object.freeze(route.start), stops: Object.freeze(route.stops) })));
 
 export function createDistrictRun(contract = 0) {
   const route = CONTRACTS[contract] ?? CONTRACTS[0];
@@ -458,14 +463,15 @@ export function restoreDistrictContract(run, checkpoint) {
       checkpoint.stop < 0 || checkpoint.stop >= run.route.stops.length ||
       checkpoint.seconds < 0 || checkpoint.seconds >= run.route.time ||
       (checkpoint.stop === 0 && checkpoint.seconds !== 0)) return false;
-  const inspectionStop = run.route.stops[1];
+  const inspectionStop = run.route.stops[checkpoint.stop];
+  const inspectionSeconds = run.route.inspections[checkpoint.stop];
   const serviceStop = run.route.workshopService ? run.route.stops.indexOf(WORKSHOP) : -1;
   const servicePanel = serviceStop >= 0 && checkpoint.stop >= serviceStop
     ? restoreWorkshopPanel(checkpoint.servicePanel) : undefined;
   if (servicePanel && checkpoint.stop > serviceStop && servicePanel.step !== 2) return false;
-  const inspection = checkpoint.stop === 1 && run.route.inspectionSeconds &&
+  const inspection = inspectionSeconds &&
     Number.isFinite(checkpoint.inspection) && checkpoint.inspection > 0 &&
-    checkpoint.inspection <= run.route.inspectionSeconds &&
+    checkpoint.inspection <= inspectionSeconds &&
     Math.hypot(checkpoint.x - inspectionStop.x, checkpoint.z - inspectionStop.z) <= INTERACTION_DISTANCE
     ? checkpoint.inspection : 0;
   Object.assign(run, {
@@ -711,8 +717,9 @@ export function districtDeliveryAction(run) {
 export function interactInDistrict(run) {
   const action = districtDeliveryAction(run);
   if (!action || action === 'Service panel') return false;
-  if (action === 'Check in' && run.stop === 1 && run.route.inspectionSeconds) {
-    run.inspection = run.route.inspectionSeconds;
+  const inspectionSeconds = run.route.inspections[run.stop];
+  if (action === 'Check in' && inspectionSeconds) {
+    run.inspection = inspectionSeconds;
     return true;
   }
   if (action === 'Deliver') run.mission = 'delivered';

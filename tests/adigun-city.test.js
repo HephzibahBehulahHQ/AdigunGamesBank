@@ -72,6 +72,26 @@ test('calibration relay checkpoints carry completed workshop service to the clin
   assert.ok(districtShuttleRoutes(run).some(route => route.at(-1) === CLINIC));
 });
 
+test('the survey restores each inspection against its own stop and duration', () => {
+  const run = createDistrictRun(17);
+  const atStation = { ...STATION, yaw: 0, stop: 1, seconds: 12 };
+  assert.ok(restoreDistrictContract(run, atStation));
+  assert.ok(interactInDistrict(run));
+  assert.equal(run.inspection, 1.5);
+  moveInDistrict(run, { x: 0, z: 0 }, 1.5);
+  assert.equal(districtTarget(run), CLINIC);
+
+  const atClinic = { ...CLINIC, yaw: 0, stop: 2, seconds: 20 };
+  assert.ok(restoreDistrictContract(run, { ...atClinic, inspection: 2.75 }));
+  assert.equal(run.inspection, 0);
+  assert.ok(interactInDistrict(run));
+  assert.equal(run.inspection, 2.5);
+  assert.ok(restoreDistrictContract(run, { ...atClinic, inspection: 2 }));
+  assert.equal(run.inspection, 2);
+  moveInDistrict(run, { x: 0, z: 0 }, 2);
+  assert.equal(districtTarget(run), PARK);
+});
+
 test('street traffic and pedestrians advance while the shuttle owns player movement', () => {
   const run = createDistrictRun(5);
   exploreDistrict(run);

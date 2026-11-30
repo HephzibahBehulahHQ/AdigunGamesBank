@@ -1,6 +1,18 @@
 # Adigun Game Bank — current project status
 
 
+## Adigun City Park Sensor Survey
+
+The eighteenth authored contract adds two timed inspections to one
+route, with a 1.5 s North Station check and a 2.5 s clinic calibration.
+Inspection progress and reload validation now use the active stop.
+All 54 district tests and the static build passed on 1cd2d10 plus
+the change. A Chrome run with the contract unlocked rode both
+shuttles, resumed the clinic inspection after reload and delivered
+at the park in 36.1 s. The authored unlock from District Spares
+Transfer and native 16K performance for this route were untested.
+
+
 ## Adigun City inspection HUD
 
 The inspection timer now fills its existing HUD pill as the check
@@ -3135,7 +3147,7 @@ Policy remains **HB-AI-ENGINEERING-001 v2.0**, `d42d4e04ac6ab77ebafa1d4fccb724a4
 Adigun City remains the selected game. Keep developing the original
 human characters and district environments toward production art,
 then verify sustained native 16K performance on named hardware.
-The 16 authored contracts alone do not complete the level scope.
+The 18 authored contracts alone do not complete the level scope.
 A public release still requires representative end-to-end gameplay,
 accessibility and device checks against the exact candidate.
 

@@ -261,7 +261,7 @@ function renderHud() {
   showText('objective', run.inspection ? 'Inspecting…' : target.name);
   if (run.inspection) {
     const seconds = (Math.ceil(run.inspection * 10) / 10).toFixed(1);
-    const progress = Math.round(100 * (1 - run.inspection / run.route.inspectionSeconds));
+    const progress = Math.round(100 * (1 - run.inspection / run.route.inspections[run.stop]));
     distance.style.setProperty('--inspection-progress', `${progress}%`);
     showText('distance', `◈ ${seconds} s`);
     if (distance.getAttribute('role') !== 'timer') {
