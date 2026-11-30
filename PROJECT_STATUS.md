@@ -2,6 +2,18 @@
 
 ## Adigun City sustained dusk baseline
 
+On `a049c97`, the loopback-only GPU timer probe
+`node test-results/adigun-city-dusk-gpu-passes.mjs 4 Dusk d3d11`
+completed at 15360 × 8640 on Chrome 158 / Intel Arc 140T / D3D11.
+Passenger depth-pass medians were 11.7 ms on both legs. Overhead
+depth medians were 15.1 and 14.9 ms. The combined color and shadow
+pass dominated both views, with medians of 32.9–44.8 ms. Four
+fence gaps reached 250 ms across 775 completions in 53.9 seconds.
+The longest was 910.7 ms with six animation callbacks. These GPU
+queries measure two render passes and do not identify stall causes
+or separate shadow from color cost. No page or WebGL errors or
+context loss. Profile shadow work separately before changing lighting.
+
 On `6631a01` plus per-view benchmark summaries,
 `node scripts/benchmark-adigun-city-16k.mjs 4 Dusk d3d11` passed
 on the same Chrome/Arc hardware at 15360 × 8640. The passenger
