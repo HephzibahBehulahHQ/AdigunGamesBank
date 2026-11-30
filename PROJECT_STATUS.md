@@ -242,6 +242,16 @@ Sustained native 16K gameplay and production-quality art remain open.
 
 ## Adigun City western shuttle corridor
 
+Native 16K performance baseline on 9db974b using the static build and visible
+Chrome 158.0.8127.37 on Intel Arc 140T / ANGLE D3D11. A 30.008 s first-person
+dusk walk moved 48.2 m with an exact 15,360 × 8,640 drawing buffer, no WebGL
+errors and no context loss. Chrome recorded 1,329 animation callbacks but
+only 78 Viz Display::FrameDisplayed trace events spanning 30.000 s. Those
+events cover browser-wide composition and cannot identify distinct game
+frames or physical output. Sustained performance remains unqualified. The
+loopback probe is test-results/adigun-city-native16k-compositor.mjs (local).
+
+
 Completed automatic shuttle rides now announce the stop and play a two-note
 arrival chime through the existing audio setting. Chrome WebGL2 verified
 both announcements and exactly four scheduled tones on the Depot and South
