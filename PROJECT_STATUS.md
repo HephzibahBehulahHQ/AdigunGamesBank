@@ -567,6 +567,15 @@ original lighting. Sustained native 16K remains open.
 
 ## Adigun City native 16K local light profiling
 
+Visual comparison of 2d76883 and c6f3e36 in visible Chrome on Intel Arc
+140T used the exact 15,360 × 8,640 buffer with fixed traffic and reduced
+motion. Inspected the 960 × 540 browser captures from the east-facing
+avenue and the lit arcade. Avenue captures matched all 518,400 pixels.
+The arcade changed two pixels by at most one RGB channel level. These
+are browser captures of the native render, with full-buffer pixel
+parity and physical presentation still untested.
+
+
 Native 16K standard materials skip point and spot BRDF evaluation when
 the local light is invisible or on the back side of the shaded normal.
 Four fixed-camera dusk passes on 2d76883 in Chrome 158.0.8127.37 on Intel
