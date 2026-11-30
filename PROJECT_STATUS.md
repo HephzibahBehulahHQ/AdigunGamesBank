@@ -3,6 +3,15 @@
 
 ## Adigun City Park Sensor Survey
 
+Park Sensor Survey now carries a green equipment case with
+protective ribs and a survey label. Inspected the first-person
+carry view in Chrome and verified the case moves into the world
+for both inspections, including a reload at the clinic. The route
+finished in 36.0 s. All 54 district tests and the static build
+passed on 4b37129 plus this change. Native 16K performance for
+the new case was not measured.
+
+
 The eighteenth authored contract adds two timed inspections to one
 route, with a 1.5 s North Station check and a 2.5 s clinic calibration.
 Inspection progress and reload validation now use the active stop.

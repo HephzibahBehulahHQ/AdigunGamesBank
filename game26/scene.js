@@ -1441,6 +1441,7 @@ function makeCarriedCargo(camera) {
   camera.add(crate);
   const timberBox = new THREE.Group();
   const instrumentCase = new THREE.Group();
+  instrumentCase.name = 'instrument-case';
   crate.add(timberBox, instrumentCase);
   instrumentCase.visible = false;
   const timber = ['#705038', '#79573c', '#865e40', '#765236'];
@@ -1494,13 +1495,40 @@ function makeCarriedCargo(camera) {
   sparesTrim.add(label);
   box(instrumentCase, [.43, .18, .29], [0, -.036, 0], '#233e47', { roughness: .74 });
   box(instrumentCase, [.44, .018, .3], [0, .052, 0], '#18272b', { roughness: .83 });
-  box(instrumentCase, [.425, .064, .282], [0, .092, 0], '#457887', { roughness: .62 });
+  const caseLid = box(instrumentCase, [.425, .064, .282], [0, .092, 0], '#457887', { roughness: .62 });
   for (const side of [-1, 1]) {
     box(instrumentCase, [.045, .046, .022], [side * .145, .051, .151], '#bfc3b9', { metalness: .65 });
     box(instrumentCase, [.018, .022, .042], [side * .075, .004, .15], '#253236', { metalness: .25 });
   }
   box(instrumentCase, [.17, .023, .019], [0, .004, .176], '#1f2a2e', { roughness: .88 });
-  box(instrumentCase, [.1, .002, .052], [0, .125, .02], '#e1c985', { roughness: .93 });
+  const instrumentLabel = box(instrumentCase, [.1, .002, .052], [0, .125, .02], '#e1c985', { roughness: .93 });
+  const surveyTrim = new THREE.Group();
+  surveyTrim.name = 'survey-case-trim';
+  surveyTrim.visible = false;
+  instrumentCase.add(surveyTrim);
+  for (const x of [-.165, .165]) {
+    box(surveyTrim, [.036, .012, .26], [x, .126, 0], '#303c38', { roughness: .87 });
+  }
+  const sensorCard = document.createElement('canvas');
+  sensorCard.width = 256;
+  sensorCard.height = 128;
+  const cardInk = sensorCard.getContext('2d');
+  cardInk.fillStyle = '#c7d0b9';
+  cardInk.fillRect(0, 0, 256, 128);
+  cardInk.fillStyle = '#263f37';
+  cardInk.font = 'bold 28px system-ui';
+  cardInk.fillText('PARK SENSORS', 14, 38);
+  cardInk.fillRect(14, 53, 228, 3);
+  cardInk.font = 'bold 22px system-ui';
+  cardInk.fillText('SURVEY EQUIPMENT', 14, 87);
+  cardInk.fillText('CASE 18', 14, 115);
+  const surveyCard = new THREE.CanvasTexture(sensorCard);
+  surveyCard.colorSpace = THREE.SRGBColorSpace;
+  surveyCard.anisotropy = 8;
+  const card = new THREE.Mesh(new THREE.PlaneGeometry(.19, .105), material('#ffffff', { map: surveyCard, roughness: .92 }));
+  card.rotation.x = -Math.PI / 2;
+  card.position.set(0, .128, .014);
+  surveyTrim.add(card);
   const calibrationTag = new THREE.Group();
   calibrationTag.position.set(.142, .128, .037);
   instrumentCase.add(calibrationTag);
@@ -1517,7 +1545,15 @@ function makeCarriedCargo(camera) {
       strap.roughness = .65 + wear * .22;
     }
   }
-  return { crate, updateStraps, timberBox, instrumentCase, calibrationTag, calibrationLamps, sparesTrim, sparesWaybill };
+  function updateInstrumentCase(route) {
+    const survey = route.cargo === 'survey-case';
+    instrumentCase.visible = survey || route.cargo === 'instrument-case';
+    surveyTrim.visible = survey;
+    instrumentLabel.visible = !survey;
+    caseLid.material.color.set(survey ? '#50796a' : '#457887');
+  }
+  return { crate, updateStraps, timberBox, instrumentCase, updateInstrumentCase,
+    calibrationTag, calibrationLamps, sparesTrim, sparesWaybill, surveyCard };
 }
 
 function addWorkshopBay(scene) {
@@ -1768,7 +1804,8 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   if (native16K) sunShadow.autoUpdate = false;
   scene.add(camera);
   const { cab, updateInstruments, texture: speedometer, wheelPivot } = makeShuttleCab(camera);
-  const { crate, updateStraps, timberBox, instrumentCase, calibrationTag, calibrationLamps, sparesTrim, sparesWaybill } = makeCarriedCargo(camera);
+  const { crate, updateStraps, timberBox, instrumentCase, updateInstrumentCase,
+    calibrationTag, calibrationLamps, sparesTrim, sparesWaybill, surveyCard } = makeCarriedCargo(camera);
   // The camera-centered sky covers every pixel left by opaque geometry.
   // Native 16K can skip clearing the color buffer and still clear depth.
   if (native16K) stage.renderer.autoClearColor = false;
@@ -2120,7 +2157,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     cargoX = run.x;
     cargoZ = run.z;
     if (crate.visible) {
-      instrumentCase.visible = run.route.cargo === 'instrument-case';
+      updateInstrumentCase(run.route);
       timberBox.visible = !instrumentCase.visible;
       sparesTrim.visible = run.route.packingCargo === 'spares';
       calibrationTag.visible = instrumentCase.visible && Boolean(run.route.workshopService);
@@ -2317,6 +2354,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     windowMap.dispose();
     warehouseApron.dispose();
     sparesWaybill.dispose();
+    surveyCard.dispose();
     depthOnly?.dispose();
     dispatchGlazing.dispose();
     crossingSigns.dispose();

@@ -218,7 +218,7 @@ export const CONTRACTS = Object.freeze([
     medalTimes: Object.freeze({ gold: 50, silver: 56 }),
     instructions: 'Collect the packing-sensitive spares at West Warehouse. Ride to the clinic and stay with the crate while it is inspected. Transfer at South Plaza and take the west shuttle to the depot. Sprinting wears the packing, and the clock runs throughout the transfer.' },
   { title: 'Park sensor survey', start: { x: WAREHOUSE.x, z: WAREHOUSE.z }, startYaw: Math.PI,
-    stops: [WAREHOUSE, STATION, CLINIC, PARK], time: 52, shuttleLegs: Object.freeze([1, 2]),
+    stops: [WAREHOUSE, STATION, CLINIC, PARK], time: 52, cargo: 'survey-case', shuttleLegs: Object.freeze([1, 2]),
     inspections: [0, 1.5, 2.5], medalTimes: Object.freeze({ gold: 43, silver: 48 }),
     instructions: 'Collect the survey sensors at West Warehouse. Register them at North Station and complete the longer calibration check at the clinic. Then take the central crossing on foot and deliver to the park.' }
 ].map(({ inspectionSeconds, inspections = inspectionSeconds ? [0, inspectionSeconds] : [], ...route }) =>
