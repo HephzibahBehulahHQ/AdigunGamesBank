@@ -1,5 +1,25 @@
 import { expect, test } from '@playwright/test';
 
+async function controlCityFrames(page) {
+  await page.evaluate(() => new Promise(resolve => {
+    const requestFrame = window.requestAnimationFrame.bind(window);
+    requestFrame(start => {
+      let frameTime = start;
+      let nextFrame;
+      window.requestAnimationFrame = callback => { nextFrame = callback; };
+      window.advanceCityFrames = count => {
+        for (let frame = 0; frame < count; frame++) {
+          const callback = nextFrame;
+          nextFrame = undefined;
+          callback?.(frameTime += 80);
+        }
+      };
+      resolve();
+    });
+  }));
+  return count => page.evaluate(frames => window.advanceCityFrames(frames), count);
+}
+
 test('controller input waits for focus and neutral sticks', async ({ page }) => {
   await page.setViewportSize({ width: 640, height: 360 });
   await page.addInitScript(() => {
@@ -161,23 +181,7 @@ test('a blocked endurance sprint preserves the stamina shown on the HUD', async 
   await canvas.focus();
   await page.bringToFront();
   await expect.poll(() => page.evaluate(() => document.hasFocus() && !document.hidden)).toBe(true);
-  await page.evaluate(() => new Promise(resolve => {
-    const requestFrame = window.requestAnimationFrame.bind(window);
-    requestFrame(start => {
-      let frameTime = start;
-      let nextFrame;
-      window.requestAnimationFrame = callback => { nextFrame = callback; };
-      window.advanceStaminaFrames = count => {
-        for (let frame = 0; frame < count; frame++) {
-          const callback = nextFrame;
-          nextFrame = undefined;
-          callback?.(frameTime += 80);
-        }
-      };
-      resolve();
-    });
-  }));
-  const advance = count => page.evaluate(frames => window.advanceStaminaFrames(frames), count);
+  const advance = await controlCityFrames(page);
   await advance(1);
   const meter = page.locator('#stamina');
   await expect(meter).toBeVisible();
@@ -371,7 +375,9 @@ test('an expired delivery can restart without awarding progress', async ({ page 
   await expect(page.locator('#objective')).toHaveText('Workshop');
   await expect(page.locator('#clock')).toHaveClass('clock-low');
   const result = page.getByRole('dialog', { name: 'Delivery time expired' });
-  await expect(result).toBeVisible({ timeout: 15000 });
+  const advance = await controlCityFrames(page);
+  await advance(24);
+  await expect(result).toBeVisible();
   await expect(result.getByRole('button', { name: 'Start clinic relay' })).toBeHidden();
   expect(await page.evaluate(() => localStorage.getItem('adigun-city-best-times'))).toBeNull();
   await result.getByRole('button', { name: 'Restart delivery' }).click();

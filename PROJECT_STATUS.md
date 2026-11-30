@@ -2,6 +2,14 @@
 
 ## Adigun City Linux failure evidence
 
+The completed Linux log for 46533312225 (`32adef0`) names the older
+stamina clock timeout as the only City failure. On `ec85ede`, Windows
+Chrome passed nine of ten City cases, including stamina, but the
+delivery-expiry dialog did not appear before its wait timed out.
+The expiry and stamina tests now share controlled frame advancement.
+Both passed together in Windows Chrome (35.7 s). A full rerun and
+exact-candidate Linux verification are still open.
+
 On `d4aefcf` plus the verification workflow change, a failed City
 gameplay step uploads its Playwright JSON report before the remaining
 catalog checks. This addresses the delay while the combined job was
