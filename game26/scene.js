@@ -72,6 +72,12 @@ function repeatMasonry(geometry, width, height, depth) {
 
 const blockHeight = index => 8 + index % 3 * 3;
 
+const masonryStorefronts = [
+  { blockIndex: 1, name: 'WEST DEPOT', z: DEPOT.z, direction: -1, color: '#dfb067' },
+  { blockIndex: 4, name: 'EAST WORKSHOP', z: WORKSHOP.z, direction: 1, color: '#86c5ae' },
+  { blockIndex: 2, name: 'DISTRICT CLINIC', z: CLINIC.z, direction: 1, color: '#a8cfed', pushBars: true }
+];
+
 function buildBlock(scene, block, index, masonry, glass, occupiedGlass, entrances) {
   const width = block.x1 - block.x0, depth = block.z1 - block.z0;
   const x = (block.x0 + block.x1) / 2, z = (block.z0 + block.z1) / 2;
@@ -107,6 +113,7 @@ function buildBlock(scene, block, index, masonry, glass, occupiedGlass, entrance
   frames.castShadow = true;
   frames.receiveShadow = true;
   const dummy = new THREE.Object3D();
+  const frontage = masonryStorefronts.find(({ blockIndex }) => blockIndex === index);
   const entranceSide = block.z1 === -13 ? 1 : block.z0 === 13 ? -1 : 0;
   const entranceColumn = Math.floor(width / 7);
   if (entranceSide) {
@@ -137,9 +144,9 @@ function buildBlock(scene, block, index, masonry, glass, occupiedGlass, entrance
       dummy.rotation.y = side * Math.PI / 2;
       for (let column = 0; column < Math.floor(depth / 3.5); column++) {
         const windowZ = block.z0 + 2 + column * 3.5;
-        const depotEntrance = index === 1 && side < 0 && Math.abs(windowZ - DEPOT.z) < 4.4;
-        if (depotEntrance && floor === 0) continue;
-        const windowY = depotEntrance && floor === 1 ? y + .34 : y;
+        const aboveStorefront = frontage?.direction === side && Math.abs(windowZ - frontage.z) < 4.5;
+        if (aboveStorefront && floor === 0) continue;
+        const windowY = aboveStorefront && floor === 1 ? y + .43 : y;
         dummy.position.set(x + side * (width / 2 + .02), windowY, windowZ);
         dummy.updateMatrix();
         addWindow(floor);
@@ -2153,17 +2160,10 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   }
   const dispatchGlazing = dispatchWindowTexture(windowMap);
   const signs = [
-    storefront(scene, {
-      name: 'WEST DEPOT', x: DISTRICT.blocks[1].x0 - .07, z: DEPOT.z,
-      direction: -1, color: '#dfb067', glazing: windowMap, framedDoors: true
-    }),
-    storefront(scene, {
-      name: 'EAST WORKSHOP', x: DISTRICT.blocks[4].x1 + .07, z: WORKSHOP.z,
-      direction: 1, color: '#86c5ae', glazing: windowMap, framedDoors: true
-    }),
-    storefront(scene, {
-      name: 'DISTRICT CLINIC', x: DISTRICT.blocks[2].x1 + .07, z: CLINIC.z,
-      direction: 1, color: '#a8cfed', glazing: windowMap, framedDoors: true, pushBars: true
+    ...masonryStorefronts.map(({ blockIndex, direction, ...frontage }) => {
+      const block = DISTRICT.blocks[blockIndex];
+      const x = direction > 0 ? block.x1 + .07 : block.x0 - .07;
+      return storefront(scene, { ...frontage, x, direction, glazing: windowMap, framedDoors: true });
     }),
     storefront(scene, { name: 'ARCADE DISPATCH', x: arcadeX, z: arcadeZ - 3.43, rotation: 0, color: '#dfb067', scale: .76, dispatchGlazing, glazing: windowMap, framedDoors: true }),
     storefront(scene, { name: 'ARCADE REPAIR', x: 12.5, z: arcadeZ + 3.43, rotation: Math.PI, color: '#8fb5a6', scale: .76, glazing: windowMap })

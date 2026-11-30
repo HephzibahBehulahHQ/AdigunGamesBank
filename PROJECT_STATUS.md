@@ -2,6 +2,14 @@
 
 ## Adigun City rooflines
 
+On `6254ae7` plus the shared façade layout, window rows clear
+the storefronts at West Depot, District Clinic and East Workshop.
+The Chrome WebGL2 close captures confirmed the Clinic and Workshop
+signs are readable with their sills above them. The shared layout
+also omits shell windows behind the entrances. All 67 district
+tests and the static build passed. This was an ordinary-resolution
+visual check.
+
 On `40471db` plus the façade geometry, projecting sills are
 part of the existing instanced window frames and face out on
 all four sides. West Depot's entrance bay clears the sign.
