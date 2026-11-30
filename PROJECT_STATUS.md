@@ -30,8 +30,12 @@ run. On `12e86f1`, the seeded browser probe
 `node test-results/adigun-city-park-instrument-medals.mjs` verified
 Silver at the warehouse, preservation of the saved best after an
 expired attempt, and restart at the park. The probe used saved
-checkpoints near the end of the timer. Native 16K remains untested
-for this contract.
+checkpoints near the end of the timer. On `8f15a0a`, the full
+`node test-results/adigun-city-park-instrument-full-16k.mjs` run
+completed in 64.4 s and earned Gold in Chrome/D3D11. It verified
+the 15360 × 8640 WebGL buffer and reported no page errors. This
+was a functional run. Frame pacing and physical presentation
+were not measured.
 
 ## Adigun City cargo animation
 
