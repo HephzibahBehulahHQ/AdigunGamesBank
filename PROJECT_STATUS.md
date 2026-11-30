@@ -567,6 +567,16 @@ original lighting. Sustained native 16K remains open.
 
 ## Adigun City native 16K local light profiling
 
+At abaa86d, Chrome on Intel Arc 140T / ANGLE D3D11 completed the
+native dusk clinic contract in 35.3 s for Silver at 15,360 × 8,640.
+The probe saw 339 GPU completions and no GL errors or context loss.
+Two gaps at South Plaza reached 4932 and 586 ms with no program links,
+so shader preparation did not eliminate all browser stalls. The
+standard-resolution Playwright viewport test passed in portrait and
+landscape. Release integrity passed for the 24 public catalog entries.
+That check covers the public catalog, while Adigun City is still WIP.
+
+
 Native dusk now limits the gameplay wait for shader preparation
 to three seconds. Chrome fault injection kept the preparation
 promise pending indefinitely while dusk drawing and persistent
