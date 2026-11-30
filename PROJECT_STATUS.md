@@ -2,6 +2,14 @@
 
 ## Adigun City pedestrian transitions
 
+On short landscape screens the district map places controls and
+route details beside the map. At 568 × 240 Chrome verified the
+contract map and a touch-selected North Station free-roam waypoint
+without page or dialog scrolling. The details column can scroll
+independently for longer itineraries. Inspected the short-screen
+capture. Both Playwright viewport cases and the static build passed.
+
+
 A touch regression test on the static build found the injected Adigun
 BOT launcher intercepted the Service panel tap at 320 × 568. Adigun
 City now places that launcher below its top controls. The Playwright

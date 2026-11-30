@@ -5,7 +5,7 @@ test('Adigun City keeps the playfield locked and floating controls reachable', a
   const canvas = page.locator('#district');
   await expect(canvas).toHaveAttribute('data-renderer', 'WebGL2');
 
-  for (const size of [{ width: 320, height: 568 }, { width: 568, height: 320 }]) {
+  for (const size of [{ width: 320, height: 568 }, { width: 568, height: 320 }, { width: 568, height: 240 }]) {
     await page.setViewportSize(size);
     await expect.poll(() => canvas.boundingBox()).toEqual({ x: 0, y: 0, ...size });
     const viewport = await canvas.evaluate(element => {
@@ -27,6 +27,9 @@ test('Adigun City keeps the playfield locked and floating controls reachable', a
     await page.getByRole('button', { name: 'District map' }).click();
     const map = page.getByRole('dialog', { name: 'District map' });
     await expect(map).toBeVisible();
+    if (size.height === 240) {
+      expect(await map.evaluate(dialog => dialog.scrollHeight - dialog.clientHeight)).toBe(0);
+    }
     await map.getByRole('button', { name: 'Close map' }).click();
   }
 });
@@ -63,6 +66,14 @@ test.describe('workshop touch controls', () => {
     await expect(panel.getByText('Workshop power restored.')).toBeVisible();
     await button('Return to district').tap();
     await expect(panel).toBeHidden();
+    await page.getByRole('button', { name: 'District map' }).tap();
+    const districtMap = page.getByRole('dialog', { name: 'District map' });
+    await expect(districtMap).toBeVisible();
+    expect(await districtMap.evaluate(dialog => dialog.scrollHeight - dialog.clientHeight)).toBe(0);
+    await districtMap.getByLabel('Free-roam waypoint').selectOption({ label: 'North Station' });
+    await districtMap.getByRole('button', { name: 'Apply waypoint' }).tap();
+    await expect(districtMap).toBeHidden();
+    await expect(page.locator('#objective')).toContainText('North Station');
     expect(await page.evaluate(() => [scrollX, scrollY, document.documentElement.scrollWidth, document.documentElement.scrollHeight]))
       .toEqual([0, 0, 568, 240]);
   });
