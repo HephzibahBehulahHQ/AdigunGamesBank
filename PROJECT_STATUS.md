@@ -1,5 +1,15 @@
 # Adigun Game Bank — current project status
 
+## Adigun City pedestrian neck geometry
+
+On `795c865` plus the neck mesh change, the jaw now continues into
+the collar in the same skinned character hierarchy, replacing the
+separate neck cylinder. All 74 City tests and the static build passed.
+Windows Chrome passed the Park and Depot rig probe at native 16K in
+daylight and dusk. The inspected Park daylight frame no longer shows
+the earlier jagged jaw-to-neck seam. Production character art remains
+in progress.
+
 ## Adigun City pedestrian hair silhouettes
 
 On `e9ab161` plus the head mesh update, three cuts vary in crown

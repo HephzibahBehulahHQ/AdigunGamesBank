@@ -54,11 +54,27 @@ function closeHeadBase(source) {
     }
     // The source head was cropped at the neck. Keep other openings intact.
     if (vertex !== start || loop.length < 3 || loop.some(index => positions[index * 3 + 1] > .016)) continue;
-    const center = positions.length / 3;
     const mean = axis => loop.reduce((sum, index) => sum + positions[index * 3 + axis], 0) / loop.length;
-    positions.push(mean(0), -.003, mean(2));
+    let rim = loop;
+    let bottom = -.003;
+    if (loop.some(index => Math.abs(positions[index * 3]) > .05)) {
+      // Extend the outer jaw boundary into the collar as part of the same mesh.
+      bottom = -.085;
+      const centerZ = mean(2);
+      rim = loop.map(index => {
+        const nextIndex = positions.length / 3;
+        positions.push(positions[index * 3] * .94, bottom, -.008 + (positions[index * 3 + 2] - centerZ) * .63);
+        return nextIndex;
+      });
+      for (let edge = 0; edge < loop.length; edge++) {
+        const following = (edge + 1) % loop.length;
+        indices.push(loop[following], loop[edge], rim[edge], loop[following], rim[edge], rim[following]);
+      }
+    }
+    const center = positions.length / 3;
+    positions.push(mean(0), bottom, rim === loop ? mean(2) : -.008);
     for (let edge = 0; edge < loop.length; edge++) {
-      indices.push(loop[(edge + 1) % loop.length], loop[edge], center);
+      indices.push(rim[(edge + 1) % loop.length], rim[edge], center);
     }
   }
   return { positions, indices };
@@ -299,7 +315,6 @@ export function makePedestrians(scene) {
     shirtVertices.setY(vertex, y - .075 * opening * ((y - 1.43) / .04));
   }
   shirt.computeVertexNormals();
-  const neck = new THREE.CylinderGeometry(.053, .065, .12, 16);
   const collar = cloth([[.075, 1.463], [.074, 1.475], [.07, 1.482], [.062, 1.482]], .78);
   const trousersGeometry = makeTrouserGeometry();
   const sleeveGeometry = cloth([
@@ -365,7 +380,6 @@ export function makePedestrians(scene) {
     torso.add(upperBody);
     root.add(torso);
     add(upperBody, buttonDown ? shirt : jacket, fabric, [0, 0, 0]);
-    add(upperBody, neck, skinTone, [0, buttonDown ? 1.457 : 1.475, -.008]);
     if (!buttonDown && !reflective) add(upperBody, collar, fabric, [0, 0, 0]);
     if (commuterBag) {
       const canvas = material('#665341', { roughness: .96 });
