@@ -1,5 +1,13 @@
 # Adigun Game Bank — current project status
 
+## Adigun City narrow landscape HUD
+
+On `555ddaa` plus the narrow layout fix, Windows Chrome measured
+driving HUD coverage of 13.8% at 440 × 320, 12.6% at 480 × 320 and
+11.2% at 480 × 360, down from 19.7%, 17.0% and 15.1%. No overlaps
+were detected. The static build and focused West Depot interruption
+and reload test passed (22.6 s). Physical devices remain untested.
+
 ## Adigun City graphics mode verification
 
 On `4801498`, `node test-results/adigun-city-auto-viewport.mjs` checked

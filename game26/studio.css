@@ -64,12 +64,15 @@ dialog::backdrop { background: #06121bd9; }
 @media (min-width: 480px) and (max-height: 360px) {
   #studio > button, .controls button { min-width: 42px; min-height: 42px; }
 }
-@media (min-width: 480px) and (max-height: 300px) {
+@media (min-width: 480px) and (max-height: 300px),
+       (min-width: 420px) and (max-width: 540px) and (max-height: 360px) {
   .hud > span { padding-inline: 5px; }
   #studio > button, .controls button { min-width: 34px; min-height: 34px; padding: 3px 6px; }
   #pause-ride { right: 57px; }
   #delivery-audio { right: 98px; }
   #map-open, #walk-view { bottom: max(57px, calc(env(safe-area-inset-bottom) + 41px)); }
+}
+@media (min-width: 480px) and (max-height: 300px) {
   #workshop-panel { box-sizing: border-box; width: min(32rem, calc(100vw - 24px)); max-height: calc(100dvh - 16px); padding: 10px; }
   #workshop-panel h2 { font-size: 1.25rem; }
   #workshop-panel h2, #workshop-panel p { margin-bottom: 5px; }
