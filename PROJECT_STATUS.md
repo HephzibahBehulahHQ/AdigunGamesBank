@@ -2,6 +2,13 @@
 
 ## Adigun City Linux failure evidence
 
+The completed log for Linux 46535002771 (`1025b40`) names the old
+stamina clock timeout and Arcade pickup as its two City failures.
+Arcade now uses the same callback-ready frame helper as stamina, so
+the keyboard route cannot start before the game schedules a frame.
+The focused Windows Chrome Arcade case passed in 22.3 s. Linux run
+46538587416 on `65ba4b0` was in progress before this change.
+
 On `65ba4b0`, `node test-results/adigun-city-viewport-runner.mjs`
 passed all ten Windows Chrome cases in 2.5 min, including pause focus
 and all three timer checks. Linux 46535002771 on the earlier `1025b40`
