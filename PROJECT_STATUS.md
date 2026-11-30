@@ -7,8 +7,15 @@ texture provides a low emissive contribution to keep the lettering
 readable in dusk shade. Inspected both Arcade storefronts before
 and after in Chrome WebGL2 at 960 × 540 using `adigun-city-joinery-dusk.mjs`.
 All four storefront approaches loaded with no page errors. All 67
-district tests and `node scripts/build.mjs` passed. Native 16K performance
-and the revised glazing in daylight are NOT TESTED.
+district tests and `node scripts/build.mjs` passed. On `c880f0f`,
+`node test-results/adigun-city-repair-native16k.mjs` verified the
+15360 × 8640 drawing buffer in Chrome on Intel Arc 140T / ANGLE D3D11.
+Inspected the 1280 × 720 displayed captures in daylight and dusk. The
+Repair lettering and doorway were legible in both. In eight seconds
+per stationary pose, GPU render-call median/p95 measured 51.4/56.1 ms
+in daylight and 26.6/101.7 ms at dusk. Dusk includes depth and color
+calls as separate samples. No errors, context losses or disjoint
+events. This stationary check does not qualify interactive native 16K.
 
 On `a02189f` plus the Arcade Repair art, the shop has paired glazed
 doors, metal casing and dedicated Service and Parts lettering.
