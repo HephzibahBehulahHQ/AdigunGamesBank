@@ -17,6 +17,13 @@ frame showed the doors and status sign together. All 63 district
 tests and the static build passed at this checkpoint. Native 16K
 pacing was not measured.
 
+On `a1ff1fa`, `node test-results/adigun-city-native16k-workshop-sign.mjs`
+verified overload recovery, both repair stages, and saved power on
+reload in Chrome/D3D11 with a 15360 × 8640 drawing buffer. The
+inspected dusk frame showed the ready sign and framed doors.
+There were no WebGL errors or context loss. This was a functional
+render check. Sustained pacing and physical display remain open.
+
 ## Adigun City shuttle passenger traffic priority
 
 Traffic now excludes seated shuttle riders from pedestrian yield
