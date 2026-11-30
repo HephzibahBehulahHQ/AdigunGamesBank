@@ -1,5 +1,14 @@
 # Adigun Game Bank — current project status
 
+## Adigun City pedestrian wardrobe
+
+The second pedestrian now wears a collared, button-front shirt.
+On `12a0371` plus the change, the local Chrome probe
+`node test-results/adigun-city-pedestrian-button-down.mjs` captured
+an inspected close-up in the arcade with a diagnostic camera.
+All 55 district tests and the static build passed. Native 16K
+performance and natural street-distance readability were not tested.
+
 ## Adigun City West Warehouse drainage
 
 The warehouse facade now has a roof gutter, downspouts, mounting

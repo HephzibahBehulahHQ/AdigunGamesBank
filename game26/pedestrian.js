@@ -146,13 +146,13 @@ export function makePedestrians(scene) {
   };
   return [
     { skin: '#9b674a', top: '#446360', trousers: '#343b42', height: 1.03, cut: 0, hair: 1 },
-    { skin: '#bf997a', top: '#826052', trousers: '#303942', height: .95, cut: 1, hair: 2 },
+    { skin: '#bf997a', top: '#826052', trousers: '#303942', height: .95, cut: 1, hair: 2, buttonDown: true },
     { skin: '#80543b', top: '#394c67', trousers: '#49403a', height: 1, cut: 2, hair: 0 },
     { skin: '#a77658', top: '#72613d', trousers: '#373b40', height: .99, cut: 1, hair: 3 },
     { skin: '#956349', top: '#9b7531', trousers: '#333b3f', height: 1.02, cut: 2, hair: 1, reflective: true },
     { skin: '#68432f', top: '#57546b', trousers: '#303943', height: 1.01, cut: 0, hair: 0 },
     { skin: '#85533c', top: '#3b545d', trousers: '#30343a', height: 1.02, cut: 1, hair: 1 }
-  ].map(({ skin, top, trousers, height, cut, hair, reflective }, index) => {
+  ].map(({ skin, top, trousers, height, cut, hair, reflective, buttonDown }, index) => {
     const root = new THREE.Group();
     root.name = `district-pedestrian-${index + 1}`;
     root.scale.setScalar(height);
@@ -170,6 +170,22 @@ export function makePedestrians(scene) {
     root.add(torso);
     add(root, trouserSeat, denim, [0, 0, 0]);
     add(upperBody, jacket, fabric, [0, 0, 0]);
+    if (buttonDown) {
+      const shirtTrim = material('#694b40', { roughness: .94 });
+      const buttonSurface = material('#cab49d', { roughness: .72 });
+      const buttonGeometry = new THREE.CylinderGeometry(.006, .006, .003, 10).rotateX(Math.PI / 2);
+      const collarGeometry = new THREE.BufferGeometry();
+      collarGeometry.setAttribute('position', new THREE.Float32BufferAttribute([
+        -.076, 1.464, .054, -.093, 1.42, .155, -.147, 1.434, .118,
+        .076, 1.464, .054, .147, 1.434, .118, .093, 1.42, .155
+      ], 3));
+      collarGeometry.computeVertexNormals();
+      shirtTrim.side = THREE.DoubleSide;
+      add(upperBody, collarGeometry, shirtTrim, [0, 0, 0]);
+      for (const [y, z] of [[1.02, .124], [1.10, .129], [1.18, .134], [1.26, .14], [1.34, .157], [1.42, .14]]) {
+        add(upperBody, buttonGeometry, buttonSurface, [0, y, z]);
+      }
+    }
     if (reflective) {
       const tape = material('#bcbd9d', { roughness: .64, metalness: .12 });
       add(upperBody, cloth([[.173, 1.04], [.178, 1.11]], .74), tape, [0, 0, 0]);
