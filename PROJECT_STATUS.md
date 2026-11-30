@@ -24,6 +24,14 @@ leg reached the Workshop with 7 s displayed. This verifies one
 successful timed route. The cause of the earlier intermittent route
 failures and the full route at native 16K remain unverified.
 
+On `3827a15`, `node test-results/adigun-city-warehouse-route-native.mjs`
+completed the same pickup, shuttle, inspection and handover in 24.8 s
+with no page errors. Chrome on Windows with Intel Arc 140T/D3D11
+reported an exact 15,360 × 8,640 drawing buffer. The last walking leg
+reached the Workshop with 8 s displayed. This run did not measure
+sustained frame pacing. Linux run 46519853894 was running the unit
+suite on `1b62b96` at the last check.
+
 On `34175a6` plus the apron texture change, warehouse concrete slabs
 have individual tones and tire wear aligned with both loading bays.
 The change uses the existing material and adds no meshes. Scene syntax
