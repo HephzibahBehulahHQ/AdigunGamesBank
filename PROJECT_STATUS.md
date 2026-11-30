@@ -2,6 +2,13 @@
 
 ## Adigun City delivery playthrough
 
+On `e3edfaf` plus the driving collision update, the shuttle clears
+traffic corners only when the round body sample misses the car's
+rectangle. A regression checks both clearance and overlap. All 70
+City unit tests and the static build passed. Windows Chrome D3D11
+completed the Clinic driving trial in 16.6 s at native 16K with no
+page or WebGL errors. Sustained pacing was not measured.
+
 On `9ec9c88`, the first paired dusk depth-cache probe timed out while
 walking. Two fixed-position 8 s runs at the same Park pose completed
 at native 16K. Median CPU render time was 6.7 ms in both, with p95

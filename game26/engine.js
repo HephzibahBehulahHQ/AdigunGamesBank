@@ -428,6 +428,8 @@ export function driveDistrictVehicle(run, heading, throttle, steering, brake, se
   const steps = Math.ceil(elapsed / .025);
   const step = elapsed / steps;
   const radius = CAR.halfWidth;
+  const radiusSquared = radius ** 2;
+  const pedestrianClearanceSquared = (radius + WALKER_RADIUS) ** 2;
   run.shuttleBraking = Boolean(brake);
   for (let index = 0; index < steps; index++) {
     moveInDistrict(run, { x: 0, z: 0 }, step, heading);
@@ -445,8 +447,13 @@ export function driveDistrictVehicle(run, heading, throttle, steering, brake, se
     for (const offset of shuttleBodyOffsets) {
       const bodyX = x + alongX * offset, bodyZ = z + alongZ * offset;
       if (!walkable(bodyX, bodyZ, radius)) obstruction = 'Obstacle';
-      else if (run.pedestrians.some(person => Math.hypot(person.x - bodyX, person.z - bodyZ) < radius + WALKER_RADIUS)) obstruction = 'Pedestrian';
-      else if (run.traffic.some(car => Math.abs(car.x - bodyX) < radius + CAR.halfLength && Math.abs(car.z - bodyZ) < radius + CAR.halfWidth)) obstruction = 'Traffic';
+      else if (run.pedestrians.some(person => (person.x - bodyX) ** 2 + (person.z - bodyZ) ** 2 < pedestrianClearanceSquared)) {
+        obstruction = 'Pedestrian';
+      } else if (run.traffic.some(car => {
+        const dx = Math.max(0, Math.abs(car.x - bodyX) - CAR.halfLength);
+        const dz = Math.max(0, Math.abs(car.z - bodyZ) - CAR.halfWidth);
+        return dx * dx + dz * dz < radiusSquared;
+      })) obstruction = 'Traffic';
       if (obstruction) break;
     }
     run.shuttleObstruction = distance ? obstruction : undefined;

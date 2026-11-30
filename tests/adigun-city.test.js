@@ -4,6 +4,17 @@ import { makePedestrians } from '../game26/pedestrian.js';
 import { THREE } from '../shared/three-stage.js';
 import { acceptDistrictContract, advanceDistrictDrive, confirmWorkshopStage, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, createDistrictRun, CROSSINGS, DEPOT, DEPOT_DRIVE, DISTRICT, districtCanSprint, districtDeliveryAction, districtShuttleClearance, districtShuttleRoutes, districtFollowDistance, districtSurface, districtTarget, districtWalkingHeight, districtWalkingRoute, districtWalkSegmentClear, driveDistrictVehicle, exploreDistrict, interactInDistrict, moveInDistrict, nearbyContracts, PARK, restoreDistrictContract, restoreWorkshopPanel, SOUTH_OVERLOOK, SOUTH_PLAZA, STATION, STATION_PLATFORM, STATION_RAMP, toggleWorkshopCircuit, WAREHOUSE, workshopLoad, WORKSHOP } from '../game26/engine.js';
 
+test('shuttle clears a traffic corner but stops when its body overlaps', () => {
+  for (const [margin, blocked] of [[.8, false], [.4, true]]) {
+    const run = createDistrictRun();
+    const traffic = [{ ...run.traffic[0], x: 7.95, z: 59.15 + margin, speed: 0 }];
+    Object.assign(run, { x: 5, z: 57, driving: true, riding: true, shuttleSpeed: 1, pedestrians: [], traffic });
+    driveDistrictVehicle(run, 0, 1, 0, false, .025);
+    assert.equal(run.shuttleObstruction, blocked ? 'Traffic' : undefined);
+    assert.equal(run.z === 57, blocked);
+  }
+});
+
 test('pedestrian meshes have renderable materials and finite positions', () => {
   const scene = new THREE.Scene();
   const walkers = makePedestrians(scene);
