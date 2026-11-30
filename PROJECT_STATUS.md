@@ -567,6 +567,17 @@ original lighting. Sustained native 16K remains open.
 
 ## Adigun City native 16K local light profiling
 
+On 7f07b8d, Clinic Instrument Transfer at native 16K dusk finished
+Silver in 34.4 s on Chrome 158.0.8127.37 / Intel Arc 140T / ANGLE D3D11.
+The trace saw 299 GPU fence completions. Three gaps of 525–4000 ms
+contained browser animation callback gaps of 440–3839 ms and one to
+nine new shader links. Individual fence polls were under 1 ms in
+those windows. This run points to late callbacks rather than slow
+fence polling and does not identify the browser or driver cause.
+No GL errors or context loss. Local probe:
+test-results/adigun-city-native16k-instrument-fence-stalls.mjs.
+
+
 Native dusk now keeps the point and spot shader counts stable and
 skips attenuation for zero-intensity lights. Four alternating 12 s
 fixed-view trials gave 84.0/84.9 ms GPU medians without the shader guard
