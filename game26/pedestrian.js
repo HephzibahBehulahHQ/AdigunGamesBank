@@ -205,14 +205,21 @@ export function makePedestrians(scene) {
     [.069, .008], [.054, .039], [.034, .057], [0, .065]
   ], .94);
   const sleevePositions = sleeveGeometry.getAttribute('position');
-  const sleeveJoints = [], sleeveWeights = [];
+  const sleeveWeights = [];
   for (let index = 0; index < sleevePositions.count; index++) {
     const blend = THREE.MathUtils.clamp((-.234 - sleevePositions.getY(index)) / .12, 0, 1);
-    sleeveJoints.push(0, 1, 0, 0);
     sleeveWeights.push(1 - blend, blend, 0, 0);
   }
-  sleeveGeometry.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(sleeveJoints, 4));
   sleeveGeometry.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sleeveWeights, 4));
+  const sleeves = [5, 7].map(shoulderIndex => {
+    const geometry = sleeveGeometry.clone();
+    const joints = [];
+    for (let index = 0; index < sleevePositions.count; index++) {
+      joints.push(shoulderIndex, shoulderIndex + 1, 0, 0);
+    }
+    geometry.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(joints, 4));
+    return geometry;
+  });
   const hairTones = ['#322620', '#1d1715', '#4b372c', '#5f5850'].map(color => material(color, { roughness: .96 }));
   const add = (parent, geometry, surface, position, dimensions) => {
     const part = new THREE.Mesh(geometry, surface);
@@ -342,7 +349,7 @@ export function makePedestrians(scene) {
       const elbow = new THREE.Bone();
       elbow.position.y = -.29;
       arm.add(elbow);
-      const sleeve = new THREE.SkinnedMesh(sleeveGeometry, fabric);
+      const sleeve = new THREE.SkinnedMesh(sleeves[arms.length], fabric);
       sleeve.name = side < 0 ? 'left-sleeve' : 'right-sleeve';
       sleeve.castShadow = sleeve.receiveShadow = true;
       sleeve.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, -.24, 0), .38);
@@ -360,8 +367,13 @@ export function makePedestrians(scene) {
     trousersMesh.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, .44, 0), .62);
     root.add(trousersMesh);
     root.updateMatrixWorld(true);
-    trousersMesh.bind(new THREE.Skeleton([pelvis, ...legs.flatMap(({ hip, knee }) => [hip, knee])]));
-    for (const { shoulder, elbow, sleeve } of arms) sleeve.bind(new THREE.Skeleton([shoulder, elbow]));
+    const skeleton = new THREE.Skeleton([
+      pelvis,
+      ...legs.flatMap(({ hip, knee }) => [hip, knee]),
+      ...arms.flatMap(({ shoulder, elbow }) => [shoulder, elbow])
+    ]);
+    trousersMesh.bind(skeleton, trousersMesh.matrixWorld);
+    for (const { sleeve } of arms) sleeve.bind(skeleton, sleeve.matrixWorld);
     let strideWeight = 0;
     let carryWeight = 0;
     let breathPhase = index * 1.9;

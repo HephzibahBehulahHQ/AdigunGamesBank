@@ -6,7 +6,13 @@ import { acceptDistrictContract, advanceDistrictDrive, confirmWorkshopStage, ARC
 
 test('pedestrian meshes have renderable materials and finite positions', () => {
   const scene = new THREE.Scene();
-  makePedestrians(scene);
+  const walkers = makePedestrians(scene);
+  for (const { root } of walkers) {
+    const trousers = root.getObjectByName('trousers');
+    assert.equal(root.getObjectByName('left-sleeve').skeleton, trousers.skeleton);
+    assert.equal(root.getObjectByName('right-sleeve').skeleton, trousers.skeleton);
+    assert.equal(trousers.skeleton.bones.length, 9);
+  }
   scene.traverse(mesh => {
     if (!mesh.isMesh) return;
     const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];

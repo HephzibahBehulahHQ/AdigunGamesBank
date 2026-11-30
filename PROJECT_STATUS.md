@@ -484,6 +484,13 @@ The short runs do not isolate a foliage cost or qualify sustained
 
 ## Adigun City park and depot pedestrians
 
+On `47d8a90` plus the rig consolidation, each pedestrian's
+trousers and sleeves share one nine-bone skeleton. The district
+test verifies all three garments use the same skeleton. Both
+Chrome patrols, the inspected side walking frame, all 67 district
+tests and the static build passed. Native 16K timing was not
+measured for this change.
+
 On `3a2f51a` plus the sleeve change, each sleeve is one
 skinned garment with blended elbow weights. Chrome WebGL2
 patrol checks passed, and the inspected 1280 × 720 side frame
