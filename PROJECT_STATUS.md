@@ -2,6 +2,13 @@
 
 ## Adigun City pedestrian neck geometry
 
+On `f956f2b` plus the collar fit change, the integrated neck tapers
+under the jaw and widens at the collar. The button-down close-up passed
+Chrome WebGL checks at 15,360 × 8,640. The inspected frame shows a
+continuous silhouette with some shading banding under the chin still
+visible. All 74 City tests and the static build passed. Sustained pacing
+was not measured.
+
 On `795c865` plus the neck mesh change, the jaw now continues into
 the collar in the same skinned character hierarchy, replacing the
 separate neck cylinder. All 74 City tests and the static build passed.

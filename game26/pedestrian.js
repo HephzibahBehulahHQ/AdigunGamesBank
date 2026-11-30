@@ -61,14 +61,18 @@ function closeHeadBase(source) {
       // Extend the outer jaw boundary into the collar as part of the same mesh.
       bottom = -.085;
       const centerZ = mean(2);
-      rim = loop.map(index => {
-        const nextIndex = positions.length / 3;
-        positions.push(positions[index * 3] * .94, bottom, -.008 + (positions[index * 3 + 2] - centerZ) * .63);
-        return nextIndex;
-      });
-      for (let edge = 0; edge < loop.length; edge++) {
-        const following = (edge + 1) % loop.length;
-        indices.push(loop[following], loop[edge], rim[edge], loop[following], rim[edge], rim[following]);
+      for (const [height, width, depth] of [[-.028, .049, .046], [bottom, .057, .055]]) {
+        const ring = loop.map(index => {
+          const nextIndex = positions.length / 3;
+          const angle = Math.atan2(positions[index * 3] / .062, (positions[index * 3 + 2] - centerZ) / .094);
+          positions.push(Math.sin(angle) * width, height, -.008 + Math.cos(angle) * depth);
+          return nextIndex;
+        });
+        for (let edge = 0; edge < loop.length; edge++) {
+          const following = (edge + 1) % loop.length;
+          indices.push(rim[following], rim[edge], ring[edge], rim[following], ring[edge], ring[following]);
+        }
+        rim = ring;
       }
     }
     const center = positions.length / 3;
@@ -114,6 +118,16 @@ function headGeometry(positions, indices, { hairlineOffset, jawWidth, chinDepth,
   head.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
   head.setIndex(indices);
   head.computeVertexNormals();
+  const normal = head.getAttribute('normal');
+  const neckNormal = new THREE.Vector3();
+  for (let index = 0; index < normal.count; index++) {
+    const offset = index * 3;
+    if (profile[offset + 1] > -.02) continue;
+    const x = profile[offset], z = profile[offset + 2] + .008;
+    if (Math.hypot(x, z) < .02) continue;
+    neckNormal.set(x / .049, -.12, z / .046).normalize();
+    normal.setXYZ(index, neckNormal.x, neckNormal.y, neckNormal.z);
+  }
   return { head, hairBlend };
 }
 
