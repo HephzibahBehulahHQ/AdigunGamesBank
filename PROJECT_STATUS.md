@@ -6,7 +6,12 @@ On `71f2274` plus the footwear change, pedestrians have distinct toe,
 leather, welt and outsole tones baked into the shared shoe mesh.
 Foot dimensions and ground-contact calculations are unchanged.
 All 67 district tests, static build and the Chrome Arcade close
-capture passed. Native 16K pacing for the footwear is NOT TESTED.
+capture passed. On `3299684`, the local `adigun-city-arcade-walk-native16k.mjs`
+probe completed daylight and dusk walks at 15360 × 8640 in Chrome on
+Intel Arc 140T / D3D11. GPU fence-gap median/p95 was 48.5/59.7 ms
+by day and 94.9/147.2 ms at dusk. No page or WebGL errors or context
+loss. The probe checks the recovery dialog's open state. The run
+measures the scene as a whole and leaves interactive 16K unqualified.
 
 On `d4f6bf2` plus the pedestrian pose change, the shoulders rotate
 against the stride and the neck counters the torso to steady the gaze.
