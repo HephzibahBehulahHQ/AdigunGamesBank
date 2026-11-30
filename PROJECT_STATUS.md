@@ -567,6 +567,17 @@ original lighting. Sustained native 16K remains open.
 
 ## Adigun City native 16K local light profiling
 
+Native standard materials now reject out-of-range and back-facing
+local lights before attenuation. Fixed dusk GPU medians on Intel Arc
+140T / ANGLE D3D11 went from 75.3/76.2 ms to 61.5/61.7 ms in four
+alternating native runs. Integrated avenue and arcade 960 × 540 browser
+captures matched all pixels against 0aa04ed. At 15,360 × 8,640 in Chrome
+158.0.8127.37, the integrated dusk clinic delivery earned Gold in
+30.6 s, with 357 GPU completions and no gaps of at least 500 ms.
+No GL errors or context loss. All 47 district tests and static build
+passed. Sustained native performance remains unqualified.
+
+
 On 241c9b2, Chrome 158.0.8127.37 completed eight dusk shuttle legs
 between West Depot and South Plaza at 15,360 × 8,640 on Intel Arc
 140T / ANGLE D3D11. Four cabin and four overhead legs totaled 107.1 s

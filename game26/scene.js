@@ -1898,8 +1898,17 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
       const light = `${kind.toLowerCase()}Light`;
       const evaluate = `get${kind}LightInfo( ${light}, geometryPosition, directLight );`;
       localLightFragment = localLightFragment.replace(evaluate,
-        `if ( any( greaterThan( ${light}.color, vec3( 0.0 ) ) ) ) ${evaluate}
-         else { directLight.visible = false; directLight.color = vec3( 0.0 ); }`);
+        `{
+          vec3 lightDelta = ${light}.position - geometryPosition;
+          if ( any( greaterThan( ${light}.color, vec3( 0.0 ) ) )
+            && dot( geometryNormal, lightDelta ) > 0.0
+            && ( ${light}.distance <= 0.0 || dot( lightDelta, lightDelta ) < ${light}.distance * ${light}.distance ) ) {
+            ${evaluate}
+          } else {
+            directLight.visible = false;
+            directLight.color = vec3( 0.0 );
+          }
+        }`);
     }
     localLightFragment = localLightFragment.replaceAll(
       'RE_Direct( directLight, geometryPosition',
