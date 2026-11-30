@@ -2430,7 +2430,6 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   let walkingCue;
   const cars = ['#8b333d', '#344a6d', '#b6b8af', '#456658', '#66645b'].map(color => avenueCar(scene, color));
   const shuttle = avenueCar(scene, '#4c4676', true);
-  const shuttleHeadlightIntensity = shuttle.headlight.intensity;
   for (const side of [-1, 1]) {
     const mudFlap = box(shuttle.group, [.036, .21, .24], [-1.625, .235, side * .806],
       '#242529', { roughness: .98 });
@@ -2652,11 +2651,8 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     const chase = run.driving && run.chase;
     const exterior = overhead || chase;
     const parked = !run.riding && run.mission === 'roam' ? run.parkedShuttle : undefined;
-    const shuttleHeadlightOn = dusk && Boolean(run.riding);
-    // Keep the dusk shader's light count stable when boarding or leaving the shuttle.
-    shuttle.headlight.visible = native16K ? shuttleHeadlightOn : dusk;
-    shuttle.headlight.intensity = shuttleHeadlightOn ? shuttleHeadlightIntensity : 0;
-    if (shuttleHeadlightOn) {
+    shuttle.headlight.visible = dusk && Boolean(run.riding);
+    if (shuttle.headlight.visible) {
       shuttleLights.position.set(run.x, districtWalkingHeight(run.x, run.z), run.z);
       shuttleLights.rotation.y = yaw - Math.PI / 2;
     }

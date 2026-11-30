@@ -2,6 +2,16 @@
 
 ## Adigun City sustained native 16K shuttle check
 
+The 4K baseline's 1.26 s callback gap contained synchronous WebGL
+program queries. Keeping the shuttle lamp in the ordinary-resolution
+dusk shader while parked (`cc2854d`) did not eliminate those waits.
+Six traced 4K legs completed with healthy WebGL and no page errors.
+Queries of at least 10 ms fell from seven to six, with maxima of
+377 and 371 ms. Both runs had 13 callback gaps at or above 250 ms.
+The experimental run's longest gap was 22.15 s, with no overlapping
+reported long task. Restored the original lamp behavior because this
+pair did not establish a pacing benefit.
+
 On `695fdfc`, `node scripts/benchmark-adigun-city-16k.mjs 6 Dusk d3d11 test-results/city-4k-shuttle-trace.json 4k`
 completed six legs at 3,840 × 2,160 on the same Chrome and Arc hardware,
 with no WebGL errors, context loss or page errors. In the 4K and 16K
