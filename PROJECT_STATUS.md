@@ -2,6 +2,14 @@
 
 ## Adigun City pedestrian transitions
 
+Matched-view first-person captures on 69b8779 showed the left amber
+lens before calibration and the right green lens after calibration.
+Visible Chrome used a 15,360 × 8,640 WebGL buffer on Intel Arc 140T
+with no WebGL errors or context loss. The comparison used seeded
+checkpoints at the same camera pose and 960 × 540 browser captures.
+It did not measure sustained rendering or physical 16K output.
+
+
 Clinic Calibration Relay now shows pending and completed calibration
 on the instrument case. Chrome native 16K verified the rendered lamp
 state at pickup, after service, and after reloading the clinic ride.
