@@ -112,6 +112,17 @@ with sustained native 16K pacing still open.
 
 ## Adigun City native 16K shuttle travel
 
+On `1a8ed97`, an experimental two-frame submission queue
+completed four dusk legs at 15360 × 8640 on Chrome 158 / Intel
+Arc 140T / Vulkan without GL errors or context loss. It observed
+16.45 fence completions/s versus 16.21/s in the previous
+single-frame run. The p95 observation gap rose from 69.7 to
+130.3 ms and the longest gap in this run was 202.4 ms.
+Multiple fences can be observed in the same callback, so these
+gaps cannot establish presentation timing or input latency.
+The limited throughput gain did not justify adding queue depth.
+The experimental scene changes were removed.
+
 On `31b0beb` plus the backend option,
 `node scripts/benchmark-adigun-city-16k.mjs 4 Dusk vulkan` ran
 four shuttle legs in Chrome 158 / Intel Arc 140T with the verified
