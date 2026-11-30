@@ -812,6 +812,15 @@ original lighting. Sustained native 16K remains open.
 
 ## Adigun City native 16K local light profiling
 
+On e23309d, tested medium shader precision on native 16K standard
+materials in four alternating dusk arcade passes. Chrome on Intel
+Arc 140T / ANGLE D3D11 measured baseline GPU median/p95 of 93.9/98.1
+and 91.5/92.4 ms versus 91.5/92.5 and 93.3/108.6 ms at medium precision.
+The 72–75 samples per pass had no disjoint events, GL errors or context
+loss. Medium precision showed no repeatable improvement on this
+configuration. Retained the current shader precision.
+
+
 Native startup already disables multisample antialiasing and requests
 a desynchronized WebGL2 context. A four-pass dusk arcade diagnostic
 on 96bca6e isolated ACES tone mapping on Intel Arc 140T / ANGLE D3D11.
