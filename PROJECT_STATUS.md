@@ -15,6 +15,14 @@ the meter survived reload and fit the 320 × 568 Windows Chrome HUD.
 Linux run 46519853894 passed the City gameplay stage on the earlier
 `1b62b96` candidate, including the compact HUD and Arcade regressions.
 
+On `799ba5b`, `node test-results/adigun-city-endurance-route-current.mjs`
+completed Cross-district Supplies from pickup through Arcade check-in
+and Warehouse handover in 52.8 s (Gold threshold 54 s). Windows Chrome
+used keyboard movement and sprint and reported no page errors. The
+local probe samples position at the start of the game frame. Its older
+renderer hook stopped exposing position and was replaced before the run.
+Native 16K pacing was not tested.
+
 ## Adigun City warehouse apron wear
 
 On `3559614` plus the cargo label change, both loaded pallets use
