@@ -922,6 +922,17 @@ original lighting. Sustained native 16K remains open.
 
 ## Adigun City native 16K local light profiling
 
+The warehouse light now leaves the native dusk shader when its range
+is outside the view. Dusk startup requests both light layouts so each
+can be reused during travel. Chrome on Arc 140T measured arcade GPU
+median/p95 of 78.7/86.4 and 77.5/78.6 ms on b3ad433 versus 74.7/75.7
+and 74.6/75.5 ms with the change, including both drawing passes.
+Fixed warehouse and arcade captures of the 15,360 × 8,640 buffer
+matched pixel for pixel at 960 × 540. No GL errors or context loss.
+All 53 district tests and the static build passed. Real-time layout
+switching and sustained performance still need verification.
+
+
 The native 16K standard-material shader now skips the directional
 lighting calculation and shadow lookup together where direct light is
 zero. Four eight-second dusk arcade passes in Chrome on Arc 140T

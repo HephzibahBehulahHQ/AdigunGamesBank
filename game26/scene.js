@@ -1337,9 +1337,10 @@ function buildWestWarehouse(scene, block, masonry, glazing, streetlights) {
       box(scene, [.07, boxHeight, .017], [centerX + width * strap, .2825 + boxHeight / 2, pallet.z1 - .09], '#424944');
     }
   }
-  return storefront(scene, {
+  const sign = storefront(scene, {
     name: 'WEST WAREHOUSE', x, z: front + .025, rotation: 0, color: '#baa783', glazing, framedDoors: true
   });
+  return { sign, entranceLight };
 }
 
 function makeShuttleCab(camera) {
@@ -1771,14 +1772,16 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   const updateFountain = addSouthPlaza(scene);
   const facilityLights = [];
   const entrances = [];
-  let stationSign, warehouseSign;
+  let stationSign, warehouseSign, warehouseEntranceLight;
   DISTRICT.blocks.forEach((block, index) => {
     if (block.station) {
       stationSign = buildNorthStation(scene, block, masonry, facilityLights);
       return;
     }
     if (block.warehouse) {
-      warehouseSign = buildWestWarehouse(scene, block, masonry, windowMap, facilityLights);
+      const warehouse = buildWestWarehouse(scene, block, masonry, windowMap, facilityLights);
+      warehouseSign = warehouse.sign;
+      warehouseEntranceLight = warehouse.entranceLight;
       return;
     }
     if (block.park) {
@@ -1953,7 +1956,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   const viewProjection = new THREE.Matrix4();
   const lightRange = new THREE.Sphere();
   const localLights = [...streetlights.map(({ light }) => light), ...cars.map(({ headlight }) => headlight),
-    shuttle.headlight, workshopLight];
+    shuttle.headlight, workshopLight].filter(light => light !== warehouseEntranceLight);
   let duskPreparationDeadline;
   const preparingLighting = () => dusk && performance.now() < (duskPreparationDeadline ?? 0);
   function updateLightVisibility(light) {
@@ -2161,7 +2164,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
       }
     }
     if (dusk && native16K) {
-      // Retain the shader layout during travel while preserving frustum culling.
+      // Keep shared light slots stable. The isolated warehouse lamp has two layouts.
       const muted = [];
       for (const light of localLights) {
         if (light.visible) continue;
@@ -2174,6 +2177,13 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
           // Continue with normal rendering if the driver never reports readiness.
           duskPreparationDeadline = performance.now() + 3000;
           try {
+            const warehouseVisible = warehouseEntranceLight.visible;
+            try {
+              warehouseEntranceLight.visible = !warehouseVisible;
+              stage.renderer.compile(scene, camera);
+            } finally {
+              warehouseEntranceLight.visible = warehouseVisible;
+            }
             stage.renderer.compileAsync(scene, camera).catch(() => {}).finally(() => {
               duskPreparationDeadline = 0;
             });
