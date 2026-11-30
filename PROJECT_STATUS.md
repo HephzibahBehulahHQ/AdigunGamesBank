@@ -2,6 +2,12 @@
 
 ## Adigun City delivery playthrough
 
+Run 46506577288 on `0b5e157` passed the dedicated City Linux gameplay
+step at 20:37:37 UTC, including the contract briefing and Arcade
+pickup cases. The remaining catalog step was active. Run 46507750011
+was still queued for `23f29ad`, which adds the later action labels
+and the fixed-timestamp Arcade regression.
+
 On `23f29ad`, the West Depot daylight probe completed and restarted in
 33.8 s at native 16K on Windows Chrome 158 and Arc 140T/D3D11. Across
 642 draws, submission p95/p99 was 62.3/153.1 ms, maximum was 527 ms,
