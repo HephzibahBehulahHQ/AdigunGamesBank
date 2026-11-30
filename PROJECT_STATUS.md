@@ -2,6 +2,14 @@
 
 ## Adigun City delivery playthrough
 
+On `7f2c94a` plus the navigation change, a walking cue advances after
+the player passes it when the segment to the next cue is clear. App
+syntax, static build and the Park Sensor Survey browser check passed.
+The updated Windows Chrome loopback verified setting and clearing a
+waypoint, accepting a contract, and a seeded overshoot of 0.7 m.
+The stale loopback initially omitted the head JSON and expected the
+old restart behavior. This evidence does not measure native 16K pacing.
+
 On `0e3aaca` plus the street-offer change, local offers show medal
 targets and update the contract title when there is no shuttle menu.
 Windows Chrome touch emulation passed seeded Arcade selection and

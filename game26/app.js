@@ -215,8 +215,10 @@ function streetCue(target) {
     const remaining = walkingLength(points);
     navigation = { run, target, from: origin, to: points.shift() ?? target, points, remaining };
   }
-  while (navigation.points.length && distanceBetween(run, navigation.to) <= .5 &&
-      districtWalkSegmentClear(run, navigation.points[0])) {
+  while (navigation.points.length) {
+    const { from, to } = navigation;
+    const passed = (run.x - to.x) * (to.x - from.x) + (run.z - to.z) * (to.z - from.z) > 0;
+    if ((!passed && distanceBetween(run, to) > .5) || !districtWalkSegmentClear(run, navigation.points[0])) break;
     navigation.from = navigation.to;
     navigation.to = navigation.points.shift();
     navigation.remaining = Math.max(0, navigation.remaining - distanceBetween(navigation.from, navigation.to));
