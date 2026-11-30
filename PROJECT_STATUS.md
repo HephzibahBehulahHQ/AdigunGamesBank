@@ -3,6 +3,15 @@
 
 ## Adigun City District Spares Transfer
 
+The spares crate now has metal corner plates and a West Depot waybill
+on its lid, shown only for spares cargo. In Chrome on Intel Arc 140T,
+the art iteration completed the dusk route in 44.7 s (Gold) at
+15,360 × 8,640. After adjusting the label size and placement, inspected
+the final first-person pickup frame with no GL errors or context loss.
+The final static build passed. The 52 district tests passed before
+the final label adjustment. Sustained performance was not measured.
+
+
 The seventeenth authored contract takes packing-sensitive cargo from
 West Warehouse through a timed inspection at the clinic, a South Plaza
 handoff and a West Depot delivery. All three legs have an authored

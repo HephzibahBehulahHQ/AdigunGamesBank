@@ -1413,6 +1413,36 @@ function makeCarriedCargo(camera) {
     }
     box(timberBox, [.038, .012, .027], [x, .136, .087], '#b6b8af', { metalness: .65 });
   }
+  const sparesTrim = new THREE.Group();
+  sparesTrim.visible = false;
+  timberBox.add(sparesTrim);
+  for (const x of [-.179, .179]) {
+    for (const z of [-.118, .118]) {
+      box(sparesTrim, [.046, .009, .047], [x, .13, z], '#777b73', { metalness: .6, roughness: .59 });
+      box(sparesTrim, [.035, .098, .007], [x, .074, Math.sign(z) * .151], '#777b73', { metalness: .6, roughness: .59 });
+    }
+  }
+  const waybill = document.createElement('canvas');
+  waybill.width = 256;
+  waybill.height = 128;
+  const ink = waybill.getContext('2d');
+  ink.fillStyle = '#d4c8a5';
+  ink.fillRect(0, 0, 256, 128);
+  ink.fillStyle = '#272d2b';
+  ink.font = 'bold 29px system-ui';
+  ink.fillText('DISTRICT SPARES', 12, 39);
+  ink.fillRect(12, 54, 230, 2);
+  ink.font = 'bold 23px system-ui';
+  ink.fillText('TO: WEST DEPOT', 12, 84);
+  ink.fillText('KEEP LEVEL', 12, 114);
+  const sparesWaybill = new THREE.CanvasTexture(waybill);
+  sparesWaybill.colorSpace = THREE.SRGBColorSpace;
+  sparesWaybill.anisotropy = 8;
+  const label = new THREE.Mesh(new THREE.PlaneGeometry(.188, .105),
+    material('#ffffff', { map: sparesWaybill, roughness: .92 }));
+  label.rotation.x = -Math.PI / 2;
+  label.position.set(0, .13, .023);
+  sparesTrim.add(label);
   box(instrumentCase, [.43, .18, .29], [0, -.036, 0], '#233e47', { roughness: .74 });
   box(instrumentCase, [.44, .018, .3], [0, .052, 0], '#18272b', { roughness: .83 });
   box(instrumentCase, [.425, .064, .282], [0, .092, 0], '#457887', { roughness: .62 });
@@ -1430,7 +1460,7 @@ function makeCarriedCargo(camera) {
     [.022, .008, .02], [(index - .5) * .041, .01, 0], '#4a5952', { emissive, emissiveIntensity: 0 }
   ).material);
   crate.traverse(object => { object.castShadow = false; });
-  return { crate, straps, timberBox, instrumentCase, calibrationTag, calibrationLamps };
+  return { crate, straps, timberBox, instrumentCase, calibrationTag, calibrationLamps, sparesTrim, sparesWaybill };
 }
 
 function addWorkshopBay(scene) {
@@ -1681,7 +1711,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   if (native16K) sunShadow.autoUpdate = false;
   scene.add(camera);
   const { cab, updateInstruments, texture: speedometer, wheelPivot } = makeShuttleCab(camera);
-  const { crate, straps, timberBox, instrumentCase, calibrationTag, calibrationLamps } = makeCarriedCargo(camera);
+  const { crate, straps, timberBox, instrumentCase, calibrationTag, calibrationLamps, sparesTrim, sparesWaybill } = makeCarriedCargo(camera);
   // The camera-centered sky covers every pixel left by opaque geometry.
   // Native 16K can skip clearing the color buffer and still clear depth.
   if (native16K) stage.renderer.autoClearColor = false;
@@ -2010,6 +2040,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     if (crate.visible) {
       instrumentCase.visible = run.route.cargo === 'instrument-case';
       timberBox.visible = !instrumentCase.visible;
+      sparesTrim.visible = run.route.packingCargo === 'spares';
       calibrationTag.visible = instrumentCase.visible && Boolean(run.route.workshopService);
       if (calibrationTag.visible) {
         const calibrated = run.servicePanel?.step === 2;
@@ -2187,6 +2218,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     depotSign.dispose();
     masonry.dispose();
     windowMap.dispose();
+    sparesWaybill.dispose();
     depthOnly?.dispose();
     dispatchGlazing.dispose();
     crossingSigns.dispose();
