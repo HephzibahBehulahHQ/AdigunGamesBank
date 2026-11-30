@@ -10,6 +10,14 @@ review flags cleared, with zero automated violations. Contrast and
 icon-label cases still require manual review. The static build passed.
 Physical screen-reader output remains untested.
 
+On `aeb187f` plus the focus styling change, the local Chrome
+`adigun-city-contrast.mjs` probe measured a 13.4:1 dark focus ring
+on the pressed audio control and 9.9:1 on the Map control against
+its translucent backing composited over white. The delivery HUD
+text sample was 12.2:1 under the same backing assumption. The
+static build passed. Canvas focus and the remaining icon-label
+review were outside this check.
+
 ## Adigun City inspection HUD
 
 The live region names the location when an inspection starts. The
