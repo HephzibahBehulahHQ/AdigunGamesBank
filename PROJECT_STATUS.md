@@ -62,6 +62,12 @@ and tapped the brake to finish. Marker removal, best-time storage
 and retry passed. Two earlier probes timed out after attempting a
 partial contact release. Physical touch remains untested.
 
+On `cdaa7a0`, the follow-up `node test-results/adigun-city-west-drive-touch-single-release.mjs`
+sent the released steering contact by ID. Chrome touch emulation
+preserved the reverse contact through the turn and finished in
+36.9 s at 390 × 844. Brake, completion, best time and retry passed.
+No game code changed. Physical touch remains untested.
+
 ## Adigun City pause input
 
 Held-key repeats no longer reactivate movement after pause clears
