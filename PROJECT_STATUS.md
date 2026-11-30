@@ -6,8 +6,10 @@ Storefront signs now use shaded enamel, a rim and recessed fastener
 details in the existing texture. Inspected Arcade Dispatch in Chrome
 WebGL2 at 960 × 540 with zero GL errors or context loss. The 52 district
 tests and 230-file static build passed against 72f6ccf plus this change.
-The older keyboard frontage route probe failed to converge on its
-pickup waypoint. The fixed-pose capture verifies the art only.
+The old frontage probe used the pre-eastbound key mapping. On abd8afd,
+the corrected Chrome keyboard probe reached Arcade pickup, Park and
+Depot and completed the delivery in 37.2 s. Retry restored the saved
+eastbound heading after the next checkpoint write. No page errors.
 Native 16K performance was not measured for this change.
 
 
