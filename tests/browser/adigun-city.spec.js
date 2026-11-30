@@ -120,8 +120,10 @@ test('Park Sensor Survey resumes its final inspection and saves the new best', a
   await page.getByRole('button', { name: 'Inspect & deliver', exact: true }).click();
   const timer = page.getByRole('timer', { name: 'Inspection remaining' });
   await expect(timer).toBeVisible();
+  await expect(page.locator('#objective')).toHaveText('Park');
   await page.reload();
   await expect(timer).toBeVisible();
+  await expect(page.locator('#objective')).toHaveText('Park');
   await expect(page.getByText('Delivery complete', { exact: true })).toBeVisible({ timeout: 15000 });
   const records = await page.evaluate(() => JSON.parse(localStorage.getItem('adigun-city-best-times')));
   expect(records[0]).toBe(10);

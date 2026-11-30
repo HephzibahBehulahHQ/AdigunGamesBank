@@ -2,6 +2,12 @@
 
 ## Adigun City park sensor survey
 
+On `742b76c` plus the HUD change, the inspection objective pill
+continues to identify the landmark while the adjoining timer shows
+inspection progress. The focused Chrome test passed with Park
+visible before and after reloading the running inspection. Static
+build passed. This was a saved-final-checkpoint browser check.
+
 On `b7d9b3e` plus the browser regression, the checked-in test
 verified the final inspection resumes after reload, replaces the
 older survey best, and preserves another contract's record.

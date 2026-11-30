@@ -262,7 +262,7 @@ function renderHud() {
   scene?.setWalkingCue(!run.riding && !run.inspection && cue !== target ? cue : undefined);
   const bearing = yaw - Math.atan2(cue.x - run.x, cue.z - run.z);
   byId('bearing').style.transform = `rotate(${bearing}rad)`;
-  showText('objective', run.inspection ? 'Inspecting…' : target.name);
+  showText('objective', target.name);
   if (run.inspection) {
     const seconds = (Math.ceil(run.inspection * 10) / 10).toFixed(1);
     const progress = Math.round(100 * (1 - run.inspection / run.route.inspections[run.stop]));
