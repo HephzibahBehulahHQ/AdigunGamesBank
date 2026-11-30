@@ -29,7 +29,13 @@ completed in 60.3 s on Arc 140T, logging 665 completions, p95
 97.9 ms and a 9,533.3 ms maximum. An earlier smoke attempt had too
 few samples for its initial cutoff. The benchmark now accepts any
 leg with enough samples to compute a gap. This tool covers automatic
-travel. The committed entry point's full 12-leg run remains untested.
+travel. On `120a77c`, the committed default run completed all 12
+legs on Chrome 158/Arc 140T/D3D11 at 15360 × 8640 with no GL errors
+or context loss. It logged 2,103 fence completions over 175.6 s
+(12.0/s), with 67.5 ms median, 94.9 ms p95 and 102.7 ms p99 gaps.
+All eight gaps at or above 250 ms were on South Plaza-bound legs
+3, 5, 7 and 9. The longest was 17.72 s. The result reproduces
+intermittent stalls missed by the earlier clean 12-leg probe.
 
 On `64c78f2`, `node test-results/adigun-city-native16k-d3d11-sustained.mjs`
 completed 12 consecutive dusk shuttle legs in one Chrome session
