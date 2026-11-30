@@ -1,5 +1,47 @@
 import { expect, test } from '@playwright/test';
 
+test('controller input waits for focus and neutral sticks', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('adigun-city-roam', JSON.stringify({ x: 5, z: 51, yaw: 0 }));
+    window.testPad = { mapping: 'standard', axes: [0, 0, 0, 0],
+      buttons: Array.from({ length: 17 }, () => ({ pressed: false })) };
+    window.testPadPolls = 0;
+    navigator.getGamepads = () => {
+      window.testPadPolls++;
+      return [window.testPad];
+    };
+    document.hasFocus = () => window.testFocus !== false;
+  });
+  await page.goto('/game26/');
+  await expect(page.locator('#district')).toHaveAttribute('data-renderer', 'WebGL2');
+  const map = page.locator('#district-map');
+  const discoveries = () => page.evaluate(() => JSON.parse(localStorage.getItem('adigun-city-discoveries') ?? '[]'));
+  const beforeBlur = await page.evaluate(() => {
+    window.testFocus = false;
+    window.dispatchEvent(new Event('blur'));
+    window.testPad.axes[1] = -1;
+    window.testPad.buttons[8].pressed = true;
+    return window.testPadPolls;
+  });
+  await expect.poll(() => page.evaluate(() => window.testPadPolls)).toBeGreaterThan(beforeBlur + 2);
+  await expect(map).toBeHidden();
+  expect(await discoveries()).not.toContain('South Plaza');
+
+  await page.evaluate(() => { window.testFocus = true; });
+  await page.waitForTimeout(1200);
+  await expect(map).toBeHidden();
+  expect(await discoveries()).not.toContain('South Plaza');
+
+  const beforeNeutral = await page.evaluate(() => {
+    window.testPad.axes[1] = 0;
+    window.testPad.buttons[8].pressed = false;
+    return window.testPadPolls;
+  });
+  await expect.poll(() => page.evaluate(() => window.testPadPolls)).toBeGreaterThan(beforeNeutral + 2);
+  await page.evaluate(() => { window.testPad.axes[1] = -1; });
+  await expect.poll(discoveries, { timeout: 10000 }).toContain('South Plaza');
+});
+
 test('Adigun City keeps the playfield locked and floating controls reachable', async ({ page }) => {
   await page.goto('/game26/');
   const canvas = page.locator('#district');

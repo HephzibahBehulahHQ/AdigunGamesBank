@@ -1254,12 +1254,13 @@ function conclude(title) {
 
 let previousPadButtons = [];
 let padNeedsNeutral = false;
+let padHadFocus = true;
 function readGamepad(focused) {
   let pad;
   try { pad = Array.from(navigator.getGamepads?.() ?? []).find(device => device?.mapping === 'standard'); } catch {}
   const buttons = pad?.buttons.map(button => button.pressed) ?? [];
   const tapped = index => buttons[index] && !previousPadButtons[index];
-  if (focused && !document.hidden && pad) {
+  if (focused && padHadFocus && !document.hidden && pad) {
     const dialog = [help, result, map, offer, driveResult, workshopPanel, ridePause].find(panel => panel.open);
     if (dialog) {
       if (tapped(1)) (dialog.querySelector('button[value="close"]') ?? dialog.querySelector('button[value="explore"]'))?.click();
@@ -1298,6 +1299,7 @@ function readGamepad(focused) {
     }
   }
   previousPadButtons = buttons;
+  padHadFocus = focused;
   return pad;
 }
 
@@ -1614,6 +1616,7 @@ addEventListener('keyup', event => pressed.delete(event.key.toLowerCase()));
 addEventListener('blur', () => {
   pressed.clear();
   padNeedsNeutral = true;
+  padHadFocus = false;
 });
 addEventListener('pagehide', saveProgress);
 document.addEventListener('visibilitychange', () => {

@@ -9,6 +9,11 @@ and a Clinic driving trial with gamepad pause and resume (12.4 s).
 The driving probe initially timed out at an outdated instrumentation
 hook and passed with the hook corrected. App syntax and the static
 build passed. A physical controller was not tested.
+On `9e20d49`, the new Windows Chrome suite case exposed a held map
+button opening the map on refocus. The other seven cases passed.
+The follow-up suppresses button edges on the first focused poll and
+extends the regression to observe poll progress. App syntax, the
+230-file build and the focused Windows Chrome regression passed.
 
 On `bcde689` plus the shuttle glazing change, rear-window defogger
 traces were visible in the inspected Clinic chase capture. Scene syntax
