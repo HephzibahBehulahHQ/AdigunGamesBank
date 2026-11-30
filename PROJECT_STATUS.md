@@ -2,6 +2,12 @@
 
 ## Adigun City sprint reset
 
+On `b88ff9e`, a Windows Chrome visibility-event probe confirmed that
+the sprint toggle clears, the delivery clock pauses while hidden, and
+the clock resumes while sprint stays off. The automated tab switch did
+not produce an observed hidden state in this environment, so this
+check injected visibility events. Actual tab switching remains open.
+
 On `8f62e22` plus the input reset, focus loss, visibility changes and
 interrupted frames clear the sprint toggle and its pressed state.
 Windows Chrome verified the blur reset and neutral controller guard.
