@@ -821,6 +821,14 @@ original lighting. Sustained native 16K remains open.
 
 ## Adigun City native 16K local light profiling
 
+On a65621a, the dusk depth pass was active during the Clinic Calibration
+Relay in Chrome on Intel Arc 140T / ANGLE D3D11. Injected WebGL context
+loss on the shuttle after workshop calibration. The clock paused,
+the saved workshop stage and ride resumed, and the contract finished in
+31.0 s after the 15,360 × 8,640 render mode was restored. The check
+instrumented render state locally and reported no uncaught page errors.
+
+
 Native 16K dusk now draws opaque depth before the lit pass, keeping
 transparent surfaces and shadow updates in the color pass. The
 prototype measured 77.4/83.7 and 77.8/80.0 ms GPU median/p95 against
