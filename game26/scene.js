@@ -1344,8 +1344,18 @@ function addWorkshopBay(scene) {
   for (const offset of [-.54, 0, .54]) {
     box(scene, [.028, .04, .34], [bench.x1 - .012, .46 + offset * .32, benchZ], '#a8ada6', { metalness: .55 });
   }
-  box(scene, [.62, .34, .58], [benchX, 1.07, benchZ + .86], '#867456', { roughness: .84 });
-  box(scene, [.56, .08, .47], [benchX, 1.28, benchZ + .86], '#b1a485');
+  const stationZ = benchZ + .86;
+  box(scene, [.62, .34, .58], [benchX, 1.07, stationZ], '#505a5b', { roughness: .76 });
+  box(scene, [.56, .08, .47], [benchX, 1.28, stationZ], '#7c8580', { roughness: .66 });
+  const faceX = benchX + .316;
+  box(scene, [.021, .134, .34], [faceX, 1.136, stationZ], '#202b2e', { roughness: .64 });
+  const display = box(scene, [.012, .079, .285], [faceX + .014, 1.136, stationZ], '#354e48', {
+    emissive: '#98e8b5', emissiveIntensity: 0, roughness: .42
+  });
+  for (const offset of [-.115, 0, .115]) {
+    box(scene, [.037, .044, .056], [faceX, .995, stationZ + offset], '#697774', { roughness: .7 });
+  }
+  return display.material;
 }
 
 function addSurveyBench(scene) {
@@ -1563,7 +1573,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   });
   const entranceTransom = addAvenueEntrances(scene, entrances);
   addRooftopEquipment(scene);
-  addWorkshopBay(scene);
+  const testBenchDisplay = addWorkshopBay(scene);
   const { x: arcadeX, z: arcadeZ } = ARCADE;
   const arcadePaving = parkPavingMap();
   arcadePaving.repeat.set(18, 4);
@@ -1664,6 +1674,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   const setWorkshopCircuits = mask => {
     for (const [index, lamp] of circuitLamps.entries()) lamp.emissiveIntensity = mask & (1 << index) ? 1.35 : 0;
     exitLens.material.emissiveIntensity = mask & 1 ? 1.2 : 0;
+    testBenchDisplay.emissiveIntensity = mask & (1 << 2) ? .9 : 0;
   };
   const workLamp = box(scene, [.17, .12, 1.4], [62.27, 2.95, WORKSHOP.z], '#6b7167', { emissive: '#fff2ba' });
   const workshopLight = new THREE.SpotLight('#ffdfa9', 31, 5.8, .62, .7, 2);

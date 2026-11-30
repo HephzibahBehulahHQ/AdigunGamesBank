@@ -2,6 +2,14 @@
 
 ## Adigun City pedestrian transitions
 
+The workshop bench has a modeled test instrument with a display
+that powers on with the Test bench circuit. Chrome at 15,360 × 8,640
+on Intel Arc 140T verified its rendered state through overload,
+reset, and both service stages. Workshop Service Dispatch completed
+in 22.0 s. All 48 district tests and the static build passed. Frame
+pixels and sustained native performance were not inspected here.
+
+
 The Exit lights circuit now controls a fixture above the service
 bay entrance. A Chrome native 16K probe verified the fixture went
 off on overload and came back on with the circuit after reset.
