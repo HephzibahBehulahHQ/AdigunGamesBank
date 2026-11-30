@@ -5,8 +5,11 @@
 On `1cf8ea4` plus the platform edge detail, a shared instanced row
 of studs marks each side of the ramp opening. The Chrome daylight
 capture shows the raised detail and the clear ramp gap. All 69
-district tests and the static build passed. Native 16K performance
-for the studs is NOT TESTED.
+district tests and the static build passed. On `4e68247`, the native
+16K North Station dusk walk reached the platform at z = -62.05 m.
+Chrome D3D11 on Intel Arc 140T observed 16 fence completions at
+15360 × 8640, with a 108.2 ms median and 173.4 ms maximum gap.
+No page or GL errors or context loss. Sustained performance is open.
 
 On `8f16149`, `adigun-city-station-walk-native16k.mjs` used normal
 keyboard movement from the street up the station ramp at dusk in
