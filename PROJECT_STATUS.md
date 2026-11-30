@@ -2,6 +2,12 @@
 
 ## Adigun City delivery playthrough
 
+On `b8f875b` plus the camera clearance change, stationary follow and
+chase views reuse the static collision sweep result until position,
+heading or range changes. Scene syntax, the static build, and the
+Windows Chrome walking-camera and shuttle-chase probes passed. Native
+16K pacing gains were not measured by these checks.
+
 On `856ceef` plus the driving HUD update, repeated frames skip matching
 visibility and exit-button disabled writes. App syntax and the static
 build passed. The native 16K West Depot probe completed and restarted

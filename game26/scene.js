@@ -2455,6 +2455,18 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   const sun = scene.children.find(object => object.isDirectionalLight);
   let dusk = false;
   let currentRun, currentYaw, currentPitch, lastDrawnRun;
+  let clearanceX, clearanceZ, clearanceYaw, clearanceLimit, cameraClearance;
+  function followClearance(x, z, yaw, limit) {
+    // The camera sweep only tests static district geometry.
+    if (x !== clearanceX || z !== clearanceZ || yaw !== clearanceYaw || limit !== clearanceLimit) {
+      clearanceX = x;
+      clearanceZ = z;
+      clearanceYaw = yaw;
+      clearanceLimit = limit;
+      cameraClearance = districtFollowDistance(x, z, yaw, limit);
+    }
+    return cameraClearance;
+  }
   let cargoX, cargoZ, cargoStride = 0, cargoSway = 0;
   let lastPoseTime;
   const lightFrustum = new THREE.Frustum();
@@ -2589,7 +2601,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     lastPoseTime = poseTime;
     const movement = sameRun ? Math.hypot(run.x - cargoX, run.z - cargoZ) : 0;
     const cargoTravel = crate.parent === camera && crate.visible && carrying ? movement : 0;
-    const follow = !run.riding && run.thirdPerson ? districtFollowDistance(run.x, run.z, yaw) : 0;
+    const follow = !run.riding && run.thirdPerson ? followClearance(run.x, run.z, yaw) : 0;
     if (!player.root.visible || !sameRun) playerYaw = yaw;
     player.root.visible = follow > .8;
     if (player.root.visible) {
@@ -2753,7 +2765,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     if (overhead) camera.position.set(run.x - (5 + reverseLead) * Math.sin(yaw), 16, run.z - (5 + reverseLead) * Math.cos(yaw));
     else if (chase) {
       const bearing = yaw + .24;
-      const clearance = districtFollowDistance(run.x, run.z, bearing, 6);
+      const clearance = followClearance(run.x, run.z, bearing, 6);
       camera.position.set(run.x - clearance * Math.sin(bearing), 4.1, run.z - clearance * Math.cos(bearing));
     }
     else if (player.root.visible) camera.position.set(run.x - follow * Math.sin(yaw), groundHeight + 2.45, run.z - follow * Math.cos(yaw));
