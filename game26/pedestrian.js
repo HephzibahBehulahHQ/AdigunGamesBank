@@ -124,7 +124,7 @@ export function makePedestrians(scene) {
     geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
     return geometry;
   };
-  const jacket = cloth([[.174,.85],[.186,.91],[.163,1.04],[.18,1.25],[.218,1.38],[.171,1.44],[.073,1.47]], .71);
+  const jacket = cloth([[.181,.817],[.184,.833],[.181,.873],[.186,.91],[.163,1.04],[.18,1.25],[.218,1.38],[.171,1.44],[.073,1.47]], .75);
   const shirt = jacket.clone();
   const shirtVertices = shirt.getAttribute('position');
   for (let vertex = 0; vertex < shirtVertices.count; vertex++) {
@@ -135,8 +135,8 @@ export function makePedestrians(scene) {
   }
   shirt.computeVertexNormals();
   const neck = new THREE.CylinderGeometry(.053, .065, .12, 16);
-  const trouserSeat = cloth([[.143,.735],[.181,.764],[.193,.799],[.179,.841],[.156,.87]], .74);
-  const thigh = cloth([[.067,-.42],[.073,-.34],[.098,-.122],[.095,.054]], 1.04);
+  const trouserSeat = cloth([[.12,.727],[.154,.753],[.173,.788],[.174,.823],[.156,.87]], .73);
+  const thigh = cloth([[.067,-.42],[.073,-.34],[.09,-.166],[.098,-.07],[.096,.008],[.087,.054]], 1.13);
   const shin = cloth([[.055,-.352],[.06,-.291],[.064,-.108],[.071,.039]], 1.04);
   const upperSleeve = cloth([
     [.054, -.33], [.063, -.268], [.069, -.174], [.073, -.045],

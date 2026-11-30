@@ -2,6 +2,14 @@
 
 ## Adigun City park and depot pedestrians
 
+On `0164b49` plus the garment profile changes, the jacket hem
+overlaps the trouser waist and the hip and thigh outlines taper
+more gradually. The Chrome WebGL2 patrol probe passed and both
+1280 × 720 frames were inspected. The waist transition improved.
+The separate seat and leg meshes are still visible at the crotch.
+All 64 district tests and the static build passed. Sustained 16K
+pacing and production character quality remain open.
+
 On `86b4b4f` plus this change, two pedestrians now walk the park
 path and west depot pavement. The park route runs to one side so
 the central approach stays clear. The regression test verifies
