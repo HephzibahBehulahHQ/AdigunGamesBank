@@ -21,6 +21,16 @@ the 230-file static build passed. Sustained 16K pacing remains open.
 
 ## Adigun City 16K driving GPU profile
 
+On `64c78f2`, `node test-results/adigun-city-native16k-d3d11-sustained.mjs`
+completed 12 consecutive dusk shuttle legs in one Chrome session
+on Arc 140T/D3D11. The 15360 × 8640 run logged 2,401 observed GPU
+fence completions across 161.5 s of measured travel, about 14.9/s.
+Within-leg gaps were 67.1 ms median, 87.5 ms p95, 98.0 ms p99 and
+222.6 ms maximum, with none over 250 ms. Both cabin and overhead
+views ran without GL errors or context loss. Boarding intervals
+were excluded. This is a sustained route measurement, not physical
+presentation or interactive 16K qualification.
+
 On `ae1ebc9`, `node test-results/adigun-city-west-drive-fence-d3d11.mjs`
 completed West Depot in 33.2 s at native 16K on the same Chrome
 158/Arc 140T, with ANGLE D3D11. It submitted 426 frames over 33.10 s.
