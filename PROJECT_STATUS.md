@@ -2,6 +2,13 @@
 
 ## Adigun City North Station commuter
 
+On `f8e8898` plus the surface update, North Station's ramp and platform
+use paving footstep audio. The local `adigun-city-station-footsteps.mjs`
+Chrome probe walked from the street to the platform and recorded the
+filter switching from 1,450 Hz to 1,850 Hz on the ramp and holding on
+the platform. All 68 district tests and static build passed. Physical
+audio playback and sustained native 16K pacing are NOT TESTED.
+
 On `444b838` plus the ramp texture coordinates, North Station's stone
 pattern continues from the platform down the access ramp. Inspected
 the daytime Chrome approach. All 68 district tests and the static

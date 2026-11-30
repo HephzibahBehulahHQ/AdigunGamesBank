@@ -145,7 +145,9 @@ const districtSolids = [...DISTRICT.blocks.filter(block => !block.park), ...WARE
 export const LANDMARKS = Object.freeze([DEPOT, CLINIC, WORKSHOP, PARK, ARCADE, STATION, WAREHOUSE, SOUTH_PLAZA, SOUTH_OVERLOOK]);
 
 export function districtSurface(x, z) {
-  if ([ARCADE_PAVING, PLAZA_PAVING, PLAZA_PASSAGE, OVERLOOK_PAVING, WEST_CORRIDOR_WALK].some(area => x >= area.x0 && x <= area.x1 && z >= area.z0 && z <= area.z1)) return 'paving';
+  if ([ARCADE_PAVING, PLAZA_PAVING, PLAZA_PASSAGE, OVERLOOK_PAVING, WEST_CORRIDOR_WALK, STATION_PLATFORM].some(area =>
+    x >= area.x0 && x <= area.x1 && z >= area.z0 && z <= area.z1)) return 'paving';
+  if (x >= STATION_RAMP.x0 && x <= STATION_RAMP.x1 && z >= STATION_PLATFORM.z1 && z <= STATION_RAMP.endZ) return 'paving';
   const verge = WEST_CORRIDOR_VERGE;
   if (x >= verge.x0 && x <= verge.x1 && z >= verge.z0 && z <= verge.z1) return 'grass';
   const mainPath = x >= PARK_ACCESS.x0 && x <= PARK_ACCESS.x1;
