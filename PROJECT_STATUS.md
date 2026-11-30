@@ -2,6 +2,13 @@
 
 ## Adigun City delivery playthrough
 
+Linux verification run 46498055520 finished green on `487ecce`,
+including both the nine-case City gameplay step and the remaining
+catalog gameplay step. Run 46501034809 was active on `d69b133`,
+the newer façade and delivery HUD candidate. City remains on its
+development branch while the production art and sustained 16K gates
+are open.
+
 On `d69b133`, the native 16K Park Sensor Survey loopback completed
 the full route in 43.6 s and showed its personal best. Windows Chrome
 D3D11 verified the 15,360 × 8,640 buffer without WebGL or page errors.
