@@ -14,6 +14,11 @@ Park Instrument Recovery in 65.0 s displayed time, earned Silver,
 and showed the personal best without page errors. The carry regression
 also checks that the torso stays steady while walking with cargo. All
 69 City unit tests passed with that assertion.
+On `d8e4a4b`, `node test-results/adigun-city-park-instrument-full-16k.mjs`
+verified the 15,360 × 8,640 drawing buffer and completed the same route
+in Windows Chrome with ANGLE D3D11. The seeded contract finished in
+64.7 s displayed time, earned Gold and showed the personal best with
+no page errors. This run did not measure sustained frame pacing.
 
 On `a209361` plus the carry-pose change, shoulder rotation brings
 the hands against the sides of the timber crate in the inspected
