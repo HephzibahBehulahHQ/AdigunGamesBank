@@ -2,6 +2,19 @@
 
 ## Adigun City delivery playthrough
 
+On `f98334f`, the loopback Chrome camera probe retained the 320 × 568
+camera aspect and field of view across 1080p, 4K and Automatic, then
+reframed to 568 × 320 at 61° on rotation. The separate West Depot GPU
+timer probe confirmed the native 15,360 × 8,640 drawing buffer and
+completed and restarted in 33.7 s on Windows Chrome 158 and Arc 140T
+D3D11. Across 644 submissions, p95/p99 gaps were 63.5/113 ms and max
+was 305.5 ms. Two gaps exceeded 250 ms. Sustained 16K remains open.
+
+The release-rules merge `8660dfd` passed main verification run
+46477952890 and Cloudflare deployment run 46480177953. The live
+Cloudflare build evidence returned that exact revision. City remains
+on its development branch.
+
 The City camera refreshes its viewport fit at setup, resize and on
 graphics quality changes. Normal draws skip the repeated canvas layout
 reads. Scene syntax and the 230-file static build passed on `d3160b4`
