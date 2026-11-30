@@ -1,5 +1,16 @@
 # Adigun Game Bank — current project status
 
+## Adigun City graphics settings
+
+The native 16K switch describes the mode as experimental and
+announces its resolution, frame-rate tradeoff and reload behavior
+through the button's accessible description. On `4b69bb7` plus
+the change, `node test-results/adigun-city-native16k-settings.mjs`
+verified entry at 15360 × 8640, exit to the ordinary render mode,
+and saved position and waypoint recovery in Chrome/D3D11.
+`node scripts/build.mjs` built 230 files. Screen-reader output
+and sustained native 16K performance remain unqualified.
+
 ## Adigun City West Warehouse loading bays
 
 Both loading bays now have closely spaced steel slats, guide rails,

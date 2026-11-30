@@ -54,8 +54,8 @@
       <label for="quality">Render resolution</label>
       <select id="quality" aria-describedby="render-status"><option value="auto">Automatic</option><option value="1080">1080p</option><option value="4k">4K UHD</option></select>
       <output id="render-status" for="quality"></output>
-      <button id="native-render-mode" type="button">Try native 16K</button>
-      <p>Native 16K requires compatible hardware and reloads the district.</p>
+      <button id="native-render-mode" type="button" aria-describedby="native-render-note">Try native 16K</button>
+      <p id="native-render-note">Experimental 16K renders at 15,360 × 8,640 on compatible hardware. Expect lower frame rates. Changing this mode reloads the district.</p>
     </form>
   </dialog>
   <dialog id="district-map" aria-labelledby="map-title">
