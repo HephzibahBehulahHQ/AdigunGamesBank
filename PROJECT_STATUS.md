@@ -18,7 +18,15 @@ from behind and shortens its distance near static obstacles.
 Chrome WebGL2 verified the three-view cycle and chase restoration
 after reload. The 960 × 540 chase capture was inspected at South
 Plaza. All 67 district tests and the static build passed. A full
-trial and native 16K pacing in chase view remain untested.
+trial was subsequently verified on `ed22971` using the local
+`node test-results/adigun-city-native16k-chase-clinic.mjs` probe.
+Chrome D3D11 rendered 15360 × 8640 throughout the 15.2-second
+Clinic trial. Chase view survived reload after South Avenue.
+The inspected capture showed the shuttle and road ahead. The
+probe used keyboard input before reload and emulated gamepad
+steering after reload to correct lane drift seen in earlier
+attempts. No page or GL errors and no context loss. Physical
+gamepad and sustained 16K pacing remain unverified.
 
 On `927f2b4` plus the wheel change, overhead shuttle wheels
 turn at the front while the wheel hubs continue to roll. Chrome
