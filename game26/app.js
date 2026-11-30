@@ -545,6 +545,7 @@ function startManualShuttle(trialRoute) {
   byId('interact').hidden = byId('interact').disabled = false;
   showText('interact', 'Exit');
   showDrivingWaypoint();
+  if (trialRoute) showText('delivery-announcement', `${trialRoute.title} started. Next checkpoint: ${districtDrivingTarget(run).name}.`);
   syncShuttleSound();
   canvas.focus();
 }
@@ -808,8 +809,12 @@ function showDrivingWaypoint() {
 function updateDrivingTrial(elapsed) {
   const trial = run.drivingTrial;
   if (!trial || trial.result) return;
+  const previousStop = trial.stop;
   advanceDistrictDrive(trial, run, elapsed);
   if (!trial.result) {
+    if (trial.stop !== previousStop) {
+      showText('delivery-announcement', `Checkpoint cleared. Next checkpoint: ${districtDrivingTarget(run).name}.`);
+    }
     showText('clock', `${Math.ceil(trial.route.time - trial.seconds)} s`);
     return;
   }
@@ -849,6 +854,7 @@ driveResult.addEventListener('close', () => {
     run.drivingTrial = { route: trial.route, start: trial.start, seconds: 0, stop: 0 };
     showText('clock', `${trial.route.time} s`);
     showDrivingWaypoint();
+    showText('delivery-announcement', `${trial.route.title} restarted. Next checkpoint: ${districtDrivingTarget(run).name}.`);
     scene?.draw(run, yaw, pitch);
   }
   canvas.focus();

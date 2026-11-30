@@ -1,5 +1,16 @@
 # Adigun Game Bank — current project status
 
+## Adigun City driving trial announcements
+
+Trial start, checkpoint advances and retry now announce the next
+checkpoint through the existing live region. On `cbf4024` plus the
+change, `node test-results/adigun-city-west-drive-announcements.mjs`
+verified the West Depot start, first checkpoint, expiry and retry
+messages in Chrome/Vulkan. An initial full-route probe missed its
+steering target. The expiry and retry path was then verified directly.
+All 55 district tests and the 230-file static build passed. Physical
+screen-reader output and sustained 16K pacing remain unverified.
+
 ## Adigun City pause input
 
 Held-key repeats no longer reactivate movement after pause clears
