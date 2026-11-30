@@ -1858,6 +1858,25 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     }
     return true;
   }
+  if (native16K) {
+    // Point and spot BRDF contributions are zero when the normal faces away.
+    // Keep the later directional light and shadow evaluation intact.
+    let directLightIndex = 0;
+    const localLightFragment = THREE.ShaderChunk.lights_fragment_begin.replaceAll(
+      'RE_Direct( directLight, geometryPosition',
+      call => directLightIndex++ < 2
+        ? `if ( directLight.visible && dot( geometryNormal, directLight.direction ) > 0.0 ) ${call}`
+        : call
+    );
+    function compileLocalLights(shader) {
+      shader.fragmentShader = shader.fragmentShader.replace('#include <lights_fragment_begin>', localLightFragment);
+    }
+    scene.traverse(({ material }) => {
+      for (const surface of Array.isArray(material) ? material : [material]) {
+        if (surface?.isMeshStandardMaterial) surface.onBeforeCompile = compileLocalLights;
+      }
+    });
+  }
   const resize = new ResizeObserver(() => { if (currentRun) draw(currentRun, currentYaw, currentPitch); });
   resize.observe(canvas);
   return { draw, setLighting, setWorkshopPower, setWalkingCue(cue) { walkingCue = cue; }, dispose() {

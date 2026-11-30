@@ -567,6 +567,16 @@ original lighting. Sustained native 16K remains open.
 
 ## Adigun City native 16K local light profiling
 
+Native 16K standard materials skip point and spot BRDF evaluation when
+the local light is invisible or on the back side of the shaded normal.
+Four fixed-camera dusk passes on 2d76883 in Chrome 158.0.8127.37 on Intel
+Arc 140T / ANGLE D3D11 gave baseline medians of 111.4 and 117.0 ms and
+variant medians of 68.3 and 71.2 ms. The integrated static build completed
+a 31.2 s native dusk walk with 111 game GPU fence completions and 158
+Viz display events. No WebGL errors or context loss occurred. All 47
+district tests passed. Pixel parity and sustained 16K remain unverified.
+
+
 Four 12-second fixed dusk passes on 3b47625 tested front-to-back opaque
 sorting as an overdraw reduction, preserving explicit render order. At
 15,360 × 8,640 in visible Chrome on Intel Arc 140T / ANGLE D3D11, original
