@@ -2,6 +2,13 @@
 
 ## Adigun City delivery playthrough
 
+On `692a822` plus the façade update, City blocks use distinct window
+frame finishes and upper-floor pane widths within existing batches.
+Scene syntax and the static build passed. The ordinary Chrome avenue
+capture and native 16K West Depot dusk capture were inspected. Both
+reported no page errors, and the dusk probe passed WebGL health checks.
+Sustained native 16K pacing was not tested for this change.
+
 Run 46498055520 on `487ecce` passed the dedicated Linux City gameplay
 step, covering nine cases including controller refocus, both graphics
 recovery flows, Arcade pickup and West Depot interruption and reload.

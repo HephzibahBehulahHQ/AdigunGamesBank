@@ -118,8 +118,9 @@ function buildBlock(scene, block, index, masonry, glass, occupiedGlass, entrance
     }
   }
   frameGeometry.computeVertexNormals();
+  const frameFinish = ['#999b92', '#858e8b', '#a69a87'][index % 3];
   const frames = new THREE.InstancedMesh(frameGeometry,
-    new THREE.MeshStandardMaterial({ color: '#999b92', roughness: .72 }), count);
+    new THREE.MeshStandardMaterial({ color: frameFinish, roughness: .72 }), count);
   frames.castShadow = true;
   frames.receiveShadow = true;
   const dummy = new THREE.Object3D();
@@ -147,6 +148,8 @@ function buildBlock(scene, block, index, masonry, glass, occupiedGlass, entrance
   };
   for (let floor = 0; floor < Math.floor(height / 2.8); floor++) {
     const y = 1.3 + floor * 2.8;
+    // Keep each building's upper-floor proportions consistent across its façades.
+    dummy.scale.x = floor === 0 ? 1 : [.88, 1, 1.13][index % 3];
     for (const side of [-1, 1]) {
       dummy.rotation.y = side > 0 ? 0 : Math.PI;
       const facadeZ = side > 0 ? block.z1 : block.z0;
