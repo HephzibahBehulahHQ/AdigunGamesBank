@@ -2,6 +2,12 @@
 
 ## Adigun City HUD updates
 
+On `bc4a4cf`, the static build and all nine Windows Chrome City browser
+cases passed using `node test-results/adigun-city-viewport-runner.mjs`
+(1.8 min). Linux run 46519853894 completed successfully on `1b62b96`,
+including the remaining catalog gameplay stage. Linux run 46523677748
+for `bc4a4cf` was pending at the last check.
+
 On `9e849ee` plus the visibility update, the frame loop changes HUD
 visibility only when an element's state changes. The Windows Chrome
 `adigun-city-hud-mutations.mjs` probe observed no redundant `hidden`
