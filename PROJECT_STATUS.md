@@ -2,6 +2,13 @@
 
 ## Adigun City park sensor survey
 
+On `5c7b40b` plus the record version change, Park Sensor Survey
+compares personal bests only against runs with its new outdoor
+inspection. Chrome verified a saved 25.0-second older record
+did not affect the new 45.8-second best, and another contract's
+record survived the save. All 64 district tests and the static
+build passed.
+
 On `de13b67` plus the delivery change, Park Sensor Survey now
 ends with a three-second outdoor sensor inspection. Its deadline
 and medal thresholds include the added test time. The engine

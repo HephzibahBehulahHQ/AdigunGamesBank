@@ -70,8 +70,9 @@ try {
   if (Number.isInteger(stored) && stored >= 0 && stored < CONTRACTS.length) contract = stored;
   storedTimes = JSON.parse(localStorage.getItem(bestTimesKey) ?? 'null');
 } catch {}
-const bestTimes = CONTRACTS.map(({ time }, index) => {
-  const value = Array.isArray(storedTimes) ? storedTimes[index] : null;
+const bestTimes = CONTRACTS.map(({ time, recordVersion }, index) => {
+  const record = Array.isArray(storedTimes) ? storedTimes[index] : null;
+  const value = recordVersion ? (record?.version === recordVersion ? record.seconds : null) : record;
   return Number.isFinite(value) && value > 0 && value <= time ? value : null;
 });
 const discoveries = new Set();
@@ -1116,7 +1117,11 @@ function conclude(title) {
     const elapsed = run.seconds;
     if (bestTimes[contract] === null || elapsed < bestTimes[contract]) {
       bestTimes[contract] = elapsed;
-      try { localStorage.setItem(bestTimesKey, JSON.stringify(bestTimes)); } catch {}
+      const records = bestTimes.map((seconds, index) => {
+        const version = CONTRACTS[index].recordVersion;
+        return version && seconds !== null ? { version, seconds } : seconds;
+      });
+      try { localStorage.setItem(bestTimesKey, JSON.stringify(records)); } catch {}
     }
     showText('result-time', `Time ${elapsed.toFixed(1)} s · Best ${bestTimes[contract].toFixed(1)} s`);
     const medals = run.route.medalTimes;

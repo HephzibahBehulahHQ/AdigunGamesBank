@@ -227,7 +227,7 @@ export const CONTRACTS = Object.freeze([
     instructions: 'Collect the packing-sensitive spares at West Warehouse. Ride to the clinic and stay with the crate while it is inspected. Transfer at South Plaza and take the west shuttle to the depot. Sprinting wears the packing, and the clock runs throughout the transfer.' },
   { title: 'Park sensor survey', start: { x: WAREHOUSE.x, z: WAREHOUSE.z }, startYaw: Math.PI,
     stops: [WAREHOUSE, STATION, CLINIC, PARK], time: 55, cargo: 'survey-case', shuttleLegs: Object.freeze([1, 2]),
-    inspections: [0, 1.5, 2.5, 3], medalTimes: Object.freeze({ gold: 46, silver: 51 }),
+    inspections: [0, 1.5, 2.5, 3], recordVersion: 2, medalTimes: Object.freeze({ gold: 46, silver: 51 }),
     instructions: 'Collect the survey sensors at West Warehouse. Register them at North Station and calibrate them at the clinic. Take the central crossing on foot, then stay at the park checkpoint until the outdoor sensor test finishes.' },
   { title: 'Park instrument recovery', start: { x: PARK.x, z: PARK.z }, startYaw: Math.PI,
     stops: [PARK, CLINIC, WORKSHOP, WAREHOUSE], time: 90, cargo: 'instrument-case', fragile: true,
