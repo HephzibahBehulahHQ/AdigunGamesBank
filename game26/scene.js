@@ -1000,12 +1000,27 @@ function addWestCorridor(scene, field) {
   const walk = WEST_CORRIDOR_WALK;
   const width = walk.x1 - walk.x0, length = walk.z1 - walk.z0;
   const x = (walk.x0 + walk.x1) / 2, z = (walk.z0 + walk.z1) / 2;
-  box(scene, [width, walk.height, length], [x, walk.height / 2, z], '#a7a295', { roughness: .92 });
-  const seams = new THREE.InstancedMesh(new THREE.PlaneGeometry(width - .08, .027),
+  const curbWidth = .17;
+  const slabWidth = width - curbWidth;
+  const slabX = x - curbWidth / 2;
+  box(scene, [slabWidth, walk.height, length], [slabX, walk.height / 2, z], '#a7a295', { roughness: .92 });
+  const count = Math.ceil(length / 1.2);
+  const course = length / count;
+  const curbs = new THREE.InstancedMesh(new THREE.BoxGeometry(curbWidth, walk.height, course - .014),
+    material('#b4ad9d', { roughness: .94 }), count);
+  const curbMatrix = new THREE.Matrix4(), curbTint = new THREE.Color();
+  for (let index = 0; index < count; index++) {
+    curbs.setMatrixAt(index, curbMatrix.setPosition(
+      walk.x1 - curbWidth / 2, walk.height / 2, walk.z0 + (index + .5) * course));
+    curbs.setColorAt(index, curbTint.setScalar(.88 + (index * 13 % 9) * .014));
+  }
+  curbs.receiveShadow = true;
+  scene.add(curbs);
+  const seams = new THREE.InstancedMesh(new THREE.PlaneGeometry(slabWidth - .08, .027),
     material('#77756b', { roughness: .98 }), Math.floor(length / 1.6));
   const transform = new THREE.Matrix4().makeRotationX(-Math.PI / 2);
   for (let index = 0; index < seams.count; index++) {
-    seams.setMatrixAt(index, transform.setPosition(x, walk.height + .001, walk.z0 + (index + 1) * 1.6));
+    seams.setMatrixAt(index, transform.setPosition(slabX, walk.height + .001, walk.z0 + (index + 1) * 1.6));
   }
   seams.receiveShadow = true;
   scene.add(seams);

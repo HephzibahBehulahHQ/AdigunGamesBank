@@ -78,6 +78,14 @@ unverified. Keep scene quality changes separate from that diagnosis.
 
 ## Adigun City West Depot shrubs
 
+On `839c869` plus the curb change, the road-facing edge of
+the West Depot walk has a single instanced course of jointed
+curbstones. The walk's outer dimensions and height are unchanged.
+The Chrome WebGL2 patrol probe passed on both routes, and the
+1280 × 720 depot capture showed the curb joints at street level.
+Scene syntax, 64 district tests and the static build passed.
+Native 16K pacing for this change remains unmeasured.
+
 On `259a17d` plus the verge change, West Depot uses the park's
 instanced grass geometry along the sidewalk edge. The roadside
 strip adds close ground detail and keeps the pavement clear.
