@@ -10,10 +10,10 @@
 <body>
 <main id="studio" aria-label="Adigun City">
   <canvas id="district" tabindex="0" aria-label="First-person city district. Open Help for controls."></canvas>
-  <div class="hud" aria-label="Delivery status">
+  <div class="hud" role="group" aria-label="Delivery status">
     <span><span id="bearing" aria-hidden="true">↑</span> <b id="objective">Depot</b></span>
     <span id="distance"></span>
-    <span id="clock" aria-label="Seconds remaining"></span>
+    <span id="clock" role="timer" aria-label="Seconds remaining"></span>
     <span id="vehicle-speed" hidden></span>
     <span id="stamina" hidden></span>
   </div>
@@ -25,7 +25,7 @@
   <button id="shuttle-view" aria-label="Overhead shuttle view" aria-pressed="false" hidden>◫</button>
   <button id="walk-view" aria-label="Third-person view" aria-pressed="false" hidden>◫</button>
   <div class="controls">
-    <div class="directions" aria-label="Movement">
+    <div class="directions" role="group" aria-label="Movement">
       <button data-move="w" aria-label="Forward">↑</button>
       <button data-move="a" aria-label="Strafe left">←</button>
       <button data-move="s" aria-label="Backward">↓</button>

@@ -1,5 +1,15 @@
 # Adigun Game Bank — current project status
 
+## Adigun City accessibility semantics
+
+The delivery HUD and movement controls are now named groups. The
+delivery clock exposes a timer role. On `e115091` plus the change,
+`node test-results/adigun-city-accessibility-menus.mjs` scanned play,
+Help, Map and Pause in Chrome at 390 × 844. The earlier ARIA attribute
+review flags cleared, with zero automated violations. Contrast and
+icon-label cases still require manual review. The static build passed.
+Physical screen-reader output remains untested.
+
 ## Adigun City inspection HUD
 
 The live region names the location when an inspection starts. The
