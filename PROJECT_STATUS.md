@@ -1,5 +1,14 @@
 # Adigun Game Bank — current project status
 
+## Adigun City graphics mode verification
+
+On `4801498`, `node test-results/adigun-city-auto-viewport.mjs` checked
+the 1,920 × 1,080, 3,840 × 2,160 and 15,360 × 8,640 drawing buffers on
+Windows Chrome/D3D11. Automatic mode followed the emulated 2× viewport
+through rotation (781 × 1,688 to 1,688 × 781). The inspected 4K portrait
+capture was viewport-locked. No WebGL or page errors occurred. Physical
+display presentation and sustained performance remain separate checks.
+
 ## Adigun City Linux failure evidence
 
 On `5f7f621`, `node test-results/adigun-city-viewport-runner.mjs`
