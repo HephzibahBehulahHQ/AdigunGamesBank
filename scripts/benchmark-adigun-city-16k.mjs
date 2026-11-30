@@ -1,0 +1,105 @@
+import assert from 'node:assert/strict';
+import { once } from 'node:events';
+import { readFile } from 'node:fs/promises';
+import { createServer } from 'node:http';
+import { chromium } from 'playwright';
+
+const legs = Number(process.argv[2] ?? 12);
+assert.ok(Number.isInteger(legs) && legs >= 1 && legs <= 100, 'Pass a leg count from 1 through 100');
+const mime = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json' };
+const root = new URL('../', import.meta.url);
+const server = createServer(async (request, response) => {
+  const path = new URL(request.url, 'http://localhost').pathname.replace(/\/$/, '/index.html');
+  const match = /^\/(game26|shared|vendor\/three)\/[\w.-]+\.(js|html|css|json)$/.exec(path);
+  if (!match) return response.writeHead(404).end();
+  try {
+    const content = await readFile(new URL(path.slice(1), root));
+    response.writeHead(200, { 'Content-Type': mime[match[2]] }).end(content);
+  } catch {
+    response.writeHead(404).end();
+  }
+});
+
+function summarize(gaps) {
+  const sorted = gaps.toSorted((a, b) => a - b);
+  const percentile = fraction => sorted[Math.ceil(sorted.length * fraction) - 1];
+  return { medianMs: percentile(.5), p95Ms: percentile(.95), p99Ms: percentile(.99),
+    maxMs: sorted.at(-1), gapsAtLeast250Ms: sorted.filter(gap => gap >= 250).length };
+}
+
+server.listen(0, '127.0.0.1');
+await once(server, 'listening');
+let browser;
+try {
+  browser = await chromium.launch({ channel: 'chrome', headless: false, args: ['--use-angle=d3d11'] });
+  const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.addInitScript(() => localStorage.setItem('adigun-city-roam', JSON.stringify({ x: -66, z: 31, yaw: 0 })));
+  await page.goto(`http://127.0.0.1:${server.address().port}/game26/?render=16k`);
+  const canvas = page.locator('#district[data-renderer="WebGL2"]');
+  await canvas.waitFor();
+  await page.getByRole('button', { name: 'Help', exact: true }).click();
+  await page.getByLabel('Lighting').selectOption({ label: 'Dusk' });
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(2000);
+  const hardware = await canvas.evaluate(element => {
+    const gl = element.getContext('webgl2');
+    const debug = gl.getExtension('WEBGL_debug_renderer_info');
+    globalThis.fenceCompletions = [];
+    const poll = gl.clientWaitSync.bind(gl);
+    gl.clientWaitSync = (...args) => {
+      const status = poll(...args);
+      if (status === gl.CONDITION_SATISFIED || status === gl.ALREADY_SIGNALED) {
+        globalThis.fenceCompletions.push(performance.now());
+      }
+      return status;
+    };
+    return { buffer: [gl.drawingBufferWidth, gl.drawingBufferHeight],
+      renderer: debug && gl.getParameter(debug.UNMASKED_RENDERER_WEBGL) };
+  });
+  assert.deepEqual(hardware.buffer, [15360, 8640]);
+  assert.match(hardware.renderer ?? '', /D3D11/);
+  console.log(JSON.stringify({ chrome: browser.version(), legs, ...hardware }));
+
+  const allGaps = [];
+  let activeSeconds = 0;
+  let completedFrames = 0;
+  for (let leg = 0; leg < legs; leg++) {
+    const destination = leg % 2 ? 'Depot' : 'South Plaza';
+    const overhead = leg % 4 >= 2;
+    await page.locator('#interact').click();
+    await page.getByRole('button', { name: `Ride to ${destination}`, exact: true }).click();
+    await page.getByText(`Shuttle to ${destination}`, { exact: true }).waitFor();
+    const view = page.locator('#shuttle-view');
+    if (overhead) await view.click();
+    assert.equal(await view.getAttribute('aria-pressed'), String(overhead));
+    await page.evaluate(() => {
+      globalThis.fenceCompletions = [];
+      globalThis.measureFrom = performance.now();
+    });
+    await page.waitForFunction(name => document.querySelector('#delivery-announcement').textContent === `Arrived at ${name}.`,
+      destination, { timeout: 40000 });
+    const { samples, seconds } = await page.evaluate(() => ({ samples: globalThis.fenceCompletions,
+      seconds: (performance.now() - globalThis.measureFrom) / 1000 }));
+    assert.ok(samples.length > 1, `Only ${samples.length} fence samples on leg ${leg + 1} over ${seconds.toFixed(2)} s`);
+    const gaps = samples.slice(1).map((time, index) => time - samples[index]);
+    allGaps.push(...gaps);
+    activeSeconds += seconds;
+    completedFrames += samples.length;
+    console.log(JSON.stringify({ leg: leg + 1, destination, overhead, seconds, completedFrames: samples.length, ...summarize(gaps) }));
+  }
+  const health = await canvas.evaluate(element => {
+    const gl = element.getContext('webgl2');
+    return [gl.getError(), gl.isContextLost()];
+  });
+  assert.deepEqual(health, [0, false]);
+  assert.deepEqual(errors, []);
+  console.log(JSON.stringify({ activeSeconds, completedFrames, completionsPerSecond: completedFrames / activeSeconds, ...summarize(allGaps) }));
+} finally {
+  try {
+    await browser?.close();
+  } finally {
+    server.close();
+  }
+}
