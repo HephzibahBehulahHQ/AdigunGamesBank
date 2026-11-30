@@ -929,8 +929,12 @@ median/p95 of 78.7/86.4 and 77.5/78.6 ms on b3ad433 versus 74.7/75.7
 and 74.6/75.5 ms with the change, including both drawing passes.
 Fixed warehouse and arcade captures of the 15,360 × 8,640 buffer
 matched pixel for pixel at 960 × 540. No GL errors or context loss.
-All 53 district tests and the static build passed. Real-time layout
-switching and sustained performance still need verification.
+All 53 district tests and the static build passed.
+
+On bf24ed2, an instrumented native 16K dusk Spares Transfer used
+both layouts while completing all three shuttle legs in 44.1 s
+(Gold) in Chrome on Arc 140T. No page errors, WebGL errors or context
+loss. Frame pacing around the layout transitions was not measured.
 
 
 The native 16K standard-material shader now skips the directional
