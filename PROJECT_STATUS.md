@@ -2,6 +2,17 @@
 
 ## Adigun City delivery playthrough
 
+On `66995df`, the loopback GPU timer probe
+`node test-results/adigun-city-west-depot-gpu-timer.mjs` completed and
+restarted native 16K West Depot in 34.0 s on Windows Chrome 158 with
+Arc 140T/D3D11. GPU median with cached/refreshed shadows respectively
+was 36.9/40.4 ms on the south approach, 33.7/37.5 ms on the southwest
+straight and 27.0/31.8 ms in the west corridor (77–135 samples per group).
+One query reported an impossible 960,767.9 ms in the 33 s trace despite
+zero disjoint flags. Treat GPU maxima as unreliable in this run. The
+render submission maximum was 290.7 ms. Prioritize the south approach's
+main render pass, where cached shadows still cost the most.
+
 On `0624433`, `node test-results/adigun-city-west-depot-fence-trace.mjs`
 completed and restarted the daylight native 16K trial in 33.5 s on
 Windows Chrome 158 and Arc 140T/D3D11. Across 594 submissions, gap p95
