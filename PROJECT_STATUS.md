@@ -930,8 +930,18 @@ switch GPU completion gaps of 200.2 and 160.1 ms on 4ab4255 versus
 128.8 and 110.0 ms with the warm draw. The warehouse and arcade
 960 × 540 captures of the native buffer matched baseline pixel for
 pixel. No WebGL errors or context loss. All 53 district tests and
-the static build passed. Cold-start duration and other devices are
-unverified for this change.
+the static build passed.
+
+A follow-up on 2f7290f measured three fresh Chrome processes per
+version with GPU shader disk caching disabled. From Dusk selection
+to the first completed GPU frame, 4ab4255 measured 2.065–2.078 s
+(median 2.070 s), versus 2.044–2.308 s (median 2.075 s) with warmup.
+The sample cannot establish startup tail latency. The eight-leg
+native 16K dusk shuttle run on 2f7290f completed 1,319 GPU fences
+over 107.3 s (12.3/s), with p95 gaps of 86.6–105.5 ms across legs
+and a longest gap of 117.3 ms. No page errors, WebGL errors, or
+context loss. Other devices, displayed frame rates and native 16K
+release qualification remain open.
 
 
 On 729a8d4, held the native 16K dusk arcade camera fixed and forced
