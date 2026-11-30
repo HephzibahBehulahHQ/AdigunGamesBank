@@ -2,6 +2,12 @@
 
 ## Adigun City sprint reset
 
+On `21dc5b9` plus the browser coverage, the endurance test activates
+sprint by keyboard and injects visibility events between controlled
+frames. It verifies a frozen delivery clock while hidden and a resumed
+clock with sprint still off. The focused Windows Chrome run passed in
+26.9 s. Actual tab switching and exact-candidate Linux checks are open.
+
 On `b88ff9e`, a Windows Chrome visibility-event probe confirmed that
 the sprint toggle clears, the delivery clock pauses while hidden, and
 the clock resumes while sprint stays off. The automated tab switch did

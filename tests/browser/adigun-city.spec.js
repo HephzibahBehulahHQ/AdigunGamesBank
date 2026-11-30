@@ -204,6 +204,26 @@ test('a blocked endurance sprint preserves the stamina shown on the HUD', async 
   const depleted = await stamina();
   await advance(5);
   await expect.poll(stamina).toBeGreaterThan(depleted);
+
+  const sprint = page.getByRole('button', { name: 'Sprint', exact: true });
+  await sprint.press('Space');
+  await expect(sprint).toHaveAttribute('aria-pressed', 'true');
+  const clock = page.locator('#clock');
+  const pausedTime = await clock.textContent();
+  await page.evaluate(() => {
+    Object.defineProperty(document, 'hidden', { configurable: true, value: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await advance(14);
+  await expect(sprint).toHaveAttribute('aria-pressed', 'false');
+  await expect(clock).toHaveText(pausedTime);
+  await page.evaluate(() => {
+    delete document.hidden;
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await advance(14);
+  await expect(clock).not.toHaveText(pausedTime);
+  await expect(sprint).toHaveAttribute('aria-pressed', 'false');
 });
 
 test('Arcade Dispatch restarts facing the keyboard route to pickup', async ({ page }) => {
