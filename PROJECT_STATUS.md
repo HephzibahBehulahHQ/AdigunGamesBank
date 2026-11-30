@@ -1,5 +1,16 @@
 # Adigun Game Bank — current project status
 
+## Adigun City shuttle passenger traffic priority
+
+Traffic now excludes seated shuttle riders from pedestrian yield
+decisions. The initial experiment applying the manual shuttle's
+collision envelope to automatic rides stalled a pedestrian and
+shuttle near North Station. That experiment was removed. On
+`794ce3c` plus the rider-priority fix, all 63 district tests and the
+static build passed. `adigun-city-park-shuttle-clearance.mjs` finished
+the full recovery contract in 64.9 s (Gold) in Chrome at ordinary
+resolution. Sustained 16K pacing remains unverified for this fix.
+
 ## Adigun City parked shuttle clearance
 
 Pedestrians now wait outside the parked shuttle's rotated footprint

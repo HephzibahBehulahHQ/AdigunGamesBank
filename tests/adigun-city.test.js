@@ -830,6 +830,17 @@ test('avenue traffic yields to a pedestrian and resumes when the lane clears', (
   assert.equal(car.braking, false);
 });
 
+test('a shuttle passenger does not trigger pedestrian right of way', () => {
+  const run = createDistrictRun();
+  const car = run.traffic[0];
+  run.pedestrians = [];
+  Object.assign(run, { x: 26, z: -9, riding: true });
+  Object.assign(car, { x: 20, speed: 0 });
+  move(run, 0, 0, 8);
+  assert.ok(car.x > 24);
+  assert.equal(car.braking, false);
+});
+
 test('cars approach marked crossings at a yield when someone waits at the curb', () => {
   const run = createDistrictRun();
   run.pedestrians = run.pedestrians.filter(person => person.axis !== 'z');

@@ -630,7 +630,7 @@ export function activeCrossing(run) {
 }
 
 function stepTraffic(run, seconds) {
-  const people = run.driving ? run.pedestrians : [run, ...run.pedestrians];
+  const people = run.riding ? run.pedestrians : [run, ...run.pedestrians];
   const priorityCrossings = people.map(activeCrossing).filter(x => x !== undefined);
   const north = NORTH_CROSSING;
   const northWaiting = people.some(person =>
