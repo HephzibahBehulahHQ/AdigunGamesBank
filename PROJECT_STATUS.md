@@ -2,6 +2,17 @@
 
 ## Adigun City delivery playthrough
 
+On `2783b20`, the loopback West Depot GPU timer probe tested 125 ms
+between daylight shadow refresh opportunities instead of 80 ms.
+On Chrome 158 with Intel Arc 140T/D3D11 at 15,360 × 8,640, it completed
+and restarted in 33.5 s. Submission p99 was 100.8 ms and max 161.4 ms,
+with zero gaps above 250 ms, versus 139.6 ms, 290.7 ms and four gaps in
+the earlier baseline. The repeat with the daylight-only candidate
+completed and restarted in 33.7 s, but p99 was 138.7 ms, max was
+328.7 ms and five gaps exceeded 250 ms. Syntax and the static build
+passed. Restored the 80 ms cadence because the improvement did not
+repeat. Visual shadow motion and sustained 16K remain unqualified.
+
 On `6d6bcf7` with an experimental native-16K opaque sort, front-to-back
 sorting within existing render groups lowered the south approach's
 cached-shadow GPU median from 36.9 to 35.8 ms and the southwest
