@@ -2,6 +2,11 @@
 
 ## Adigun City delivery playthrough
 
+The City camera refreshes its viewport fit at setup, resize and on
+graphics quality changes. Normal draws skip the repeated canvas layout
+reads. Scene syntax and the 230-file static build passed on `d3160b4`
+plus the camera change. Windows Chrome browser verification is pending.
+
 On `2783b20`, the loopback West Depot GPU timer probe tested 125 ms
 between daylight shadow refresh opportunities instead of 80 ms.
 On Chrome 158 with Intel Arc 140T/D3D11 at 15,360 × 8,640, it completed

@@ -2744,7 +2744,6 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     const focusHeight = exterior ? .7 : player.root.visible ? groundHeight + 1.35 + lookHeight : camera.position.y + lookHeight;
     camera.lookAt(run.x + eyeX + (1 - reverseLead) * Math.sin(yaw), focusHeight,
       run.z + eyeZ + (1 - reverseLead) * Math.cos(yaw));
-    fitStudioCamera(camera, canvas, { verticalFov: 61, minimumAspect: .85 });
     // Native 16K benefits from rejecting lights before shading. At ordinary
     // resolutions a stable light count avoids rebuilding shaders during travel.
     if (dusk && native16K) {
@@ -2866,11 +2865,20 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
       }
     });
   }
-  const resize = new ResizeObserver(() => { if (currentRun) draw(currentRun, currentYaw, currentPitch); });
+  function fitDistrictCamera() {
+    fitStudioCamera(camera, canvas, { verticalFov: 61, minimumAspect: .85 });
+  }
+  fitDistrictCamera();
+  qualitySelect?.addEventListener('change', fitDistrictCamera);
+  const resize = new ResizeObserver(() => {
+    fitDistrictCamera();
+    if (currentRun) draw(currentRun, currentYaw, currentPitch);
+  });
   resize.observe(canvas);
   return { draw, setLighting, setWorkshopPower, setWorkshopCircuits, get preparingLighting() { return preparingLighting(); },
     setWalkingCue(cue) { walkingCue = cue; }, dispose() {
     resize.disconnect();
+    qualitySelect?.removeEventListener('change', fitDistrictCamera);
     if (pendingFrame && !gl.isContextLost()) gl.deleteSync(pendingFrame);
     stage.dispose();
     asphalt.dispose();
