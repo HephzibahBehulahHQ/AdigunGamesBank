@@ -567,6 +567,16 @@ original lighting. Sustained native 16K remains open.
 
 ## Adigun City native 16K local light profiling
 
+Four alternating native arcade dusk passes on 8d65e96 compared
+full local shading to a diffuse-only approximation on the floor
+and roof. Chrome on Intel Arc 140T / ANGLE D3D11 at 15,360 × 8,640
+measured baseline medians of 94.1/92.9 ms and variant medians of
+98.9/98.3 ms. Inspected both captures, which retain the warm floor
+and roof pools. No GL errors, context loss or disjoint queries.
+The candidate was slower and was tested only on loopback.
+Local probe: test-results/adigun-city-native16k-arcade-diffuse.mjs.
+
+
 Four 12 s arcade dusk passes on b4cd9a8 compared surface costs at
 15,360 × 8,640 in Chrome 158.0.8127.37 on Intel Arc 140T / ANGLE D3D11.
 Unmodified GPU medians were 93.5 and 92.7 ms. Skipping local lighting
