@@ -35,6 +35,19 @@ test('pedestrians shift their torso and compensate for shin pitch while walking'
   assert.equal(torso.scale.z, 1);
 });
 
+test('pedestrian blinks are staggered and disabled by reduced motion', () => {
+  const [first, second] = makePedestrians(new THREE.Scene());
+  const pose = { x: 4, z: 30, yaw: 0, distance: 0, walking: false };
+  const firstEye = first.root.getObjectByName('left-eye');
+  const secondEye = second.root.getObjectByName('left-eye');
+  first.pose(pose, false, 3.52);
+  second.pose(pose, false, 3.52);
+  assert.ok(firstEye.scale.y < .1);
+  assert.equal(secondEye.scale.y, 1);
+  first.pose(pose, true, 0);
+  assert.equal(firstEye.scale.y, 1);
+});
+
 test('the player lowers carrying arms gradually after setting cargo down', () => {
   const player = makePedestrians(new THREE.Scene()).at(-1);
   const shoulder = player.root.getObjectByName('left-shoulder');

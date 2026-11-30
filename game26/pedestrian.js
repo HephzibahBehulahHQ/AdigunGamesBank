@@ -285,6 +285,9 @@ export function makePedestrians(scene) {
     let strideWeight = 0;
     let carryWeight = 0;
     let breathPhase = index * 1.9;
+    const blinkInterval = 3.6 + index * .31;
+    const blinkDuration = .16;
+    let blinkAge = index * .47;
     return {
       root,
       pose(person, reducedMotion, elapsed, observer) {
@@ -320,7 +323,13 @@ export function makePedestrians(scene) {
         }
         headDetail.rotation.y += (glance - headDetail.rotation.y) * blend;
         const eyeTurn = THREE.MathUtils.clamp(gaze - headDetail.rotation.y, -.3, .3);
-        for (const globe of eyes) globe.rotation.y += (eyeTurn - globe.rotation.y) * blend;
+        if (!reducedMotion) blinkAge = (blinkAge + (elapsed ?? 0)) % blinkInterval;
+        const blinkProgress = (blinkAge - (blinkInterval - blinkDuration)) / blinkDuration;
+        const blink = !reducedMotion && blinkProgress > 0 ? Math.sin(Math.PI * blinkProgress) : 0;
+        for (const globe of eyes) {
+          globe.rotation.y += (eyeTurn - globe.rotation.y) * blend;
+          globe.scale.y = 1 - blink * .96;
+        }
         const facingX = Math.sin(root.rotation.y), facingZ = Math.cos(root.rotation.y);
         let bodyHeight = -Infinity;
         for (const [index, { hip, knee, ankle, shoe }] of legs.entries()) {

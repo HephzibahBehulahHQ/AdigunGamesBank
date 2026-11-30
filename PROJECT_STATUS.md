@@ -1,5 +1,14 @@
 # Adigun Game Bank — current project status
 
+## Adigun City close-range facial animation
+
+The close-range pedestrian eyes now blink on staggered cycles.
+Reduced motion keeps the eyes open. On `48b6f6e` plus the change,
+all 59 district tests and the static build passed. The local Chrome
+`adigun-city-pedestrian-blink.mjs` probe observed the workshop
+worker's blink and confirmed it stopped when reduced motion was
+enabled. The probe used a diagnostic camera at ordinary resolution.
+
 ## Adigun City workshop worker
 
 The workshop worker now has original framed safety glasses with
