@@ -29,6 +29,7 @@ const discoveriesKey = 'adigun-city-discoveries';
 const roamKey = 'adigun-city-roam';
 const runKey = 'adigun-city-active-run';
 const parkingKey = 'adigun-city-parked-shuttle';
+const drivingTrialKey = 'adigun-city-active-driving-trial';
 const workshopPowerKey = 'adigun-city-workshop-restored';
 const workshopStateKey = 'adigun-city-workshop-service';
 let legacyWorkshopPower = false;
@@ -160,7 +161,19 @@ function recordLandmark() {
 }
 
 function saveRoam() {
-  if (run.mission !== 'roam' || (run.riding && !ride)) return;
+  if (run.mission !== 'roam') return;
+  if (run.driving) {
+    const trial = run.drivingTrial;
+    try {
+      if (!trial || trial.result) localStorage.removeItem(drivingTrialKey);
+      else localStorage.setItem(drivingTrialKey, JSON.stringify({
+        route: trial.route.key, start: trial.start, stop: trial.stop, seconds: trial.seconds,
+        x: run.x, z: run.z, yaw, overhead: Boolean(run.overhead)
+      }));
+    } catch {}
+    return;
+  }
+  if (run.riding && !ride) return;
   const view = { x: run.x, z: run.z, yaw: yaw % (Math.PI * 2), pitch };
   const data = JSON.stringify({ ...view, ...boardingView, waypoint: run.waypoint?.name, transit: automaticRideCheckpoint(view) });
   if (data === savedRoam) return;
@@ -563,24 +576,50 @@ function startManualShuttle(trialRoute) {
   saveRoam();
   Object.assign(run, { x: parkedShuttle.x, z: parkedShuttle.z, parkedShuttle: undefined, riding: true, driving: true, shuttleSpeed: 0, shuttleSteering: 0 });
   run.drivingTrial = trialRoute ? { route: trialRoute, seconds: 0, stop: 0, start: parkedShuttle } : undefined;
-  byId('clock').hidden = !trialRoute;
-  if (trialRoute) showText('clock', `${trialRoute.time} s`);
   if (run.waypoint?.name === parkedWaypointName) run.waypoint = undefined;
   yaw = parkedShuttle.yaw;
   pitch = 0;
   pressed.clear();
   sprint = false;
   sprintButton.setAttribute('aria-pressed', 'false');
-  labelDrivingControls(true);
-  byId('help-open').disabled = true;
-  byId('shuttle-view').hidden = false;
-  byId('walk-view').hidden = true;
-  byId('interact').hidden = byId('interact').disabled = false;
-  showText('interact', 'Exit');
-  showDrivingWaypoint();
+  renderManualShuttle();
+  saveRoam();
   if (trialRoute) showText('delivery-announcement', `${trialRoute.title} started. Next checkpoint: ${districtDrivingTarget(run).name}.`);
   syncShuttleSound();
   canvas.focus();
+}
+
+function renderManualShuttle() {
+  const trial = run.drivingTrial;
+  byId('clock').hidden = !trial;
+  if (trial) showText('clock', `${Math.ceil(trial.route.time - trial.seconds)} s`);
+  labelDrivingControls(true);
+  byId('help-open').disabled = true;
+  byId('shuttle-view').hidden = false;
+  byId('shuttle-view').setAttribute('aria-pressed', String(Boolean(run.overhead)));
+  byId('walk-view').hidden = true;
+  byId('interact').hidden = byId('interact').disabled = false;
+  showText('interact', 'Exit');
+  showVehicleSpeed();
+  showDrivingWaypoint();
+}
+
+function restoreDrivingTrial() {
+  if (run.mission !== 'roam' || run.riding) return;
+  try {
+    const saved = JSON.parse(localStorage.getItem(drivingTrialKey));
+    if (!saved) return;
+    const route = [CLINIC_DRIVE, DEPOT_DRIVE].find(candidate => candidate.key === saved.route);
+    if (!route || !validParkedShuttle(saved) || !validParkedShuttle(saved.start) ||
+        !Number.isInteger(saved.stop) || saved.stop < 0 || saved.stop >= route.stops.length ||
+        !Number.isFinite(saved.seconds) || saved.seconds < 0 || saved.seconds >= route.time) return;
+    Object.assign(run, { x: saved.x, z: saved.z, parkedShuttle: undefined, riding: true, driving: true,
+      overhead: saved.overhead === true, shuttleSpeed: 0, shuttleSteering: 0,
+      drivingTrial: { route, start: saved.start, stop: saved.stop, seconds: saved.seconds } });
+    yaw = saved.yaw;
+    pitch = 0;
+    padNeedsNeutral = true;
+  } catch {}
 }
 
 function interact() {
@@ -770,6 +809,7 @@ function stepShuttle(seconds) {
 
 function finishShuttle(arrival) {
   if (run.driving) {
+    try { localStorage.removeItem(drivingTrialKey); } catch {}
     pressed.clear();
     sprint = false;
     sprintButton.setAttribute('aria-pressed', 'false');
@@ -847,6 +887,7 @@ function updateDrivingTrial(elapsed) {
   advanceDistrictDrive(trial, run, elapsed);
   if (!trial.result) {
     if (trial.stop !== previousStop) {
+      saveRoam();
       const next = districtDrivingTarget(run).name;
       const final = trial.stop === trial.route.stops.length - 1;
       showText('delivery-announcement', final
@@ -857,6 +898,7 @@ function updateDrivingTrial(elapsed) {
     return;
   }
   const complete = trial.result === 'complete';
+  saveRoam();
   let best;
   try {
     const saved = Number(localStorage.getItem(trial.route.key));
@@ -897,6 +939,7 @@ function restartDrivingTrial() {
   showVehicleSpeed();
   showDrivingWaypoint();
   showText('delivery-announcement', `${trial.route.title} restarted. Next checkpoint: ${districtDrivingTarget(run).name}.`);
+  saveRoam();
   scene?.draw(run, yaw, pitch);
 }
 
@@ -1343,6 +1386,10 @@ function frame(time) {
       byId('interact').disabled = Math.abs(run.shuttleSpeed) >= .3 || !districtShuttleExit(run, yaw);
       const rendered = scene.draw(run, yaw, pitch);
       if (driveResult.open) resultViewDirty = !rendered;
+      if (time >= nextSave) {
+        saveRoam();
+        nextSave = time + 2000;
+      }
       syncShuttleSound();
       frameRequest = requestAnimationFrame(frame);
       return;
@@ -1456,6 +1503,7 @@ function initializeScene() {
     pauseRide.hidden = false;
     byId('graphics-error').hidden = true;
     if (ride) renderAutomaticRide();
+    else if (run.driving) renderManualShuttle();
     else if (!run.riding) renderHud();
     scene.draw(run, yaw, pitch);
     frameRequest = requestAnimationFrame(frame);
@@ -1686,6 +1734,7 @@ offer.addEventListener('close', () => {
     canvas.focus();
   }
 });
+restoreDrivingTrial();
 initializeScene();
 nativeRenderMode.textContent = native16KRequested ? 'Exit native 16K' : 'Try native 16K';
 function switchNativeRenderMode() {

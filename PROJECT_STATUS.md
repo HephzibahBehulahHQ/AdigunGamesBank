@@ -2,6 +2,15 @@
 
 ## Adigun City shuttle driver view
 
+On `933be04` plus trial persistence, an unfinished manual driving
+trial saves its position, timer, checkpoint and camera mode. It
+resumes at rest. Leaving the shuttle or reaching a result clears
+the active trial. Chrome WebGL2 verified West Depot reload after
+the first checkpoint, overhead view restored, 0 km/h on resume,
+and a second reload returned to free roam after Exit.
+All 67 district tests, app syntax and the static build passed.
+Clinic resume and native 16K after reload remain untested.
+
 On `0dbec28` plus the display adjustment, the manual cab speed
 display moves inward and upward in portrait mode. The inspected
 320 × 568 Chrome touch capture showed the full readout and wheel.
