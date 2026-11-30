@@ -307,6 +307,10 @@ function updateFootsteps(travel, seconds) {
   strideTravel += travel;
   if (!travel || strideTravel < stride) return;
   strideTravel %= stride;
+  playFootstep(run.x, run.z);
+}
+
+function playFootstep(x, z, volume = 1, pan = 0) {
   const context = deliveryAudio;
   if (!footstepBuffer) {
     footstepBuffer = context.createBuffer(1, Math.round(context.sampleRate * .13), context.sampleRate);
@@ -320,16 +324,18 @@ function updateFootsteps(travel, seconds) {
         * Math.min(1, t * 220) * Math.exp(-t * 25);
     }
   }
-  const surface = districtSurface(run.x, run.z);
+  const surface = districtSurface(x, z);
   const footstep = context.createBufferSource();
   footstep.buffer = footstepBuffer;
   const filter = context.createBiquadFilter();
   filter.type = 'lowpass';
   filter.frequency.value = { grass: 620, street: 1450, paving: 1850 }[surface];
   const gain = context.createGain();
-  gain.gain.value = surface === 'grass' ? .085 : .12;
-  footstep.connect(filter).connect(gain).connect(context.destination);
-  footstep.onended = () => { footstep.disconnect(); filter.disconnect(); gain.disconnect(); };
+  gain.gain.value = volume * (surface === 'grass' ? .085 : .12);
+  const panner = context.createStereoPanner();
+  panner.pan.value = pan;
+  footstep.connect(filter).connect(gain).connect(panner).connect(context.destination);
+  footstep.onended = () => { footstep.disconnect(); filter.disconnect(); gain.disconnect(); panner.disconnect(); };
   footstep.start();
 }
 
@@ -407,15 +413,32 @@ function syncFountainSound(context, audible) {
   fountainAudio.gain.gain.setTargetAtTime(.17 * (1 - distance / 19) ** 2, context.currentTime, .1);
 }
 
+let pedestrianSteps;
 function syncStreetSound(time = performance.now()) {
   const context = deliveryAudio;
   const audible = deliverySound && context?.state === 'running' && scene && !document.hidden && !modalOpen();
-  if (!audible) streetListener = undefined;
+  if (!audible) {
+    streetListener = undefined;
+    pedestrianSteps = undefined;
+  }
   if (!audible && !trafficAudio.size && !fountainAudio) return;
   if (audible && time < nextStreetAudio) return;
   nextStreetAudio = time + 65;
   let velocityX = 0, velocityZ = 0;
   if (audible) {
+    pedestrianSteps ??= new WeakMap();
+    for (const person of run.pedestrians) {
+      // Two steps per visual walk cycle.
+      const step = Math.floor(person.distance * 5.4 / Math.PI);
+      const previous = pedestrianSteps.get(person);
+      pedestrianSteps.set(person, step);
+      if (run.riding || !person.walking || previous === undefined || step === previous) continue;
+      const dx = person.x - run.x, dz = person.z - run.z;
+      const distance = Math.hypot(dx, dz);
+      if (distance >= 6) continue;
+      const pan = (-dx * Math.cos(yaw) + dz * Math.sin(yaw)) / Math.max(1, distance);
+      playFootstep(person.x, person.z, .55 * (1 - distance / 6), pan * .8);
+    }
     const elapsed = (time - streetListener?.time) / 1000;
     if (streetListener?.run === run && elapsed > 0 && elapsed <= .25) {
       const dx = run.x - streetListener.x, dz = run.z - streetListener.z;

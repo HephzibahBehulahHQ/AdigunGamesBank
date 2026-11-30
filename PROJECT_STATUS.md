@@ -1,5 +1,14 @@
 # Adigun Game Bank — current project status
 
+## Adigun City pedestrian footsteps
+
+Nearby pedestrians now produce surface-dependent footfalls, timed
+to their walk cycle and panned by position. On `8c7910b` plus the
+change, the local Chrome `adigun-city-pedestrian-footsteps.mjs`
+probe verified nearby event gain, stereo pan and mute behavior.
+All 59 district tests and the static build passed. The probe checked
+browser audio events. Physical playback and 16K pacing were not tested.
+
 ## Adigun City close-range facial animation
 
 The close-range pedestrian eyes now blink on staggered cycles.
