@@ -567,6 +567,17 @@ original lighting. Sustained native 16K remains open.
 
 ## Adigun City native 16K local light profiling
 
+On 058045e, the dusk Clinic Instrument Transfer in Chrome 158.0.8127.37
+on Intel Arc 140T / ANGLE D3D11 expired during its second shuttle ride.
+The 15,360 × 8,640 buffer stayed active with no GL errors, context loss
+or page errors. Of 212 observed GPU fence completions, 87 were on the
+South Plaza ride (58.7 ms median, 1809.3 ms p95), 22 during inspection
+(66.6/75.4 ms), and 97 on the Clinic ride (75.2/1008.7 ms). Assess
+long-gap shuttle simulation against the running contract clock before
+retrying timed dusk qualification. Local probe:
+test-results/adigun-city-native16k-dusk-instrument-transfer.mjs.
+
+
 Visual comparison of 2d76883 and c6f3e36 in visible Chrome on Intel Arc
 140T used the exact 15,360 × 8,640 buffer with fixed traffic and reduced
 motion. Inspected the 960 × 540 browser captures from the east-facing
