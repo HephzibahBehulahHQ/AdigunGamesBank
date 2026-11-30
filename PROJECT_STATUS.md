@@ -567,6 +567,16 @@ original lighting. Sustained native 16K remains open.
 
 ## Adigun City native 16K local light profiling
 
+Four 12-second fixed dusk passes on 3b47625 tested front-to-back opaque
+sorting as an overdraw reduction, preserving explicit render order. At
+15,360 × 8,640 in visible Chrome on Intel Arc 140T / ANGLE D3D11, original
+GPU medians were 114.7 and 115.6 ms and candidate medians were 114.6 and
+115.0 ms. No disjoint results, WebGL errors or context loss occurred.
+The loopback diagnostic showed no repeatable gain. Next optimization
+target is per-surface streetlight evaluation. Local probe:
+test-results/adigun-city-native16k-depth-sort.mjs.
+
+
 Idle traffic redraws now retry on the next animation callback when a
 native 16K GPU fence blocks submission. The 33 ms interval begins on
 successful draws. All 47 district tests and the 230-file static build passed.
