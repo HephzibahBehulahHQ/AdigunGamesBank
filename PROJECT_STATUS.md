@@ -21,6 +21,13 @@ then waited for an obsolete boarding label. Final delivery and
 medal timing still need a complete browser run. All 57 district
 tests and the 230-file static build passed.
 
+On `f15f4b7`, `node test-results/adigun-city-park-instrument-full-current.mjs`
+completed the full contract from park pickup to West Warehouse in
+64.9 s and earned Gold in Chrome/D3D11 at ordinary resolution. It
+used the central crossing, the clinic inspection, both workshop
+service checks and both shuttles. Timing is verified for this one
+run. Silver, expiry and native 16K remain unverified in-browser.
+
 ## Adigun City cargo animation
 
 The third-person character now lowers their arms smoothly after
