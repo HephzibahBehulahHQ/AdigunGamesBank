@@ -242,6 +242,14 @@ Sustained native 16K gameplay and production-quality art remain open.
 
 ## Adigun City western shuttle corridor
 
+On d1ddbfb, visible Chrome on Intel Arc 140T / ANGLE D3D11
+completed Clinic Instrument Transfer at 15,360 × 8,640 in 30.9 s
+for Gold. The loopback probe observed 417 GPU completion intervals
+across pickup, two rides, inspection and handover. Median/p95/max
+were 74.6/100.1/299.8 ms, including intervals across interaction
+dialogs. No page errors occurred. Compositor presentation and
+sustained native 16K gameplay remain unverified.
+
 Free-roam riders can now board from the depot shelter and enter the
 shuttle at the curb. Chrome boarded from the shelter, rode to South
 Plaza and returned to the depot. All 47 district tests and the static
