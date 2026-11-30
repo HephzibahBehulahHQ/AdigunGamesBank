@@ -854,6 +854,8 @@ function restartDrivingTrial() {
   Object.assign(run, { x: trial.start.x, z: trial.start.z, shuttleSpeed: 0, shuttleSteering: 0, shuttleBraking: false });
   yaw = trial.start.yaw;
   run.drivingTrial = { route: trial.route, start: trial.start, seconds: 0, stop: 0 };
+  previousTime = undefined;
+  padNeedsNeutral = true;
   pressed.clear();
   sprint = false;
   sprintButton.setAttribute('aria-pressed', 'false');

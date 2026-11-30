@@ -10,6 +10,14 @@ verified the West Depot reset in Chrome/Vulkan at native 16K.
 All 55 district tests and the 230-file static build passed.
 Physical touch and sustained native 16K performance remain open.
 
+On `f799d86` plus the controller restart change, the shared restart
+clears the elapsed-frame baseline and requires neutral controller
+input. `node test-results/adigun-city-drive-restart-controller.mjs`
+verified in Chrome/Vulkan that holding reverse through restart
+left the shuttle stopped until the stick centered and reverse was
+engaged again. All 55 district tests and the static build passed.
+Physical controller testing remains open.
+
 ## Adigun City driving trial announcements
 
 Trial start, checkpoint advances and retry now announce the next
