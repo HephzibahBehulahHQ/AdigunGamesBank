@@ -1,5 +1,15 @@
 # Adigun Game Bank — current project status
 
+## Adigun City warehouse apron wear
+
+On `34175a6` plus the apron texture change, warehouse concrete slabs
+have individual tones and tire wear aligned with both loading bays.
+The change uses the existing material and adds no meshes. Scene syntax
+and the 230-file static build passed. Windows Chrome 158 on Intel Arc
+140T/D3D11 rendered and passed WebGL health checks at 15,360 × 8,640.
+The daylight entrance and loading-bay captures were inspected at the
+960 × 540 browser viewport. Sustained pacing was not tested.
+
 ## Adigun City sustained native 16K shuttle check
 
 The 4K baseline's 1.26 s callback gap contained synchronous WebGL

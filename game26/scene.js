@@ -1555,25 +1555,44 @@ function buildNorthStation(scene, block, masonry, glazing, platformMap, streetli
 
 function warehouseApronTexture() {
   const tile = document.createElement('canvas');
-  tile.width = tile.height = 256;
+  const slab = 128;
+  tile.width = 7 * slab;
+  tile.height = 2 * slab;
   const ink = tile.getContext('2d');
   const pixels = ink.createImageData(tile.width, tile.height);
   let seed = 1897;
+  const slabTone = [0, -4, 3, 5, -1, 2, -3, 3, 0, -2, 4, -3, 2, 0];
   for (let y = 0; y < tile.height; y++) {
     for (let x = 0; x < tile.width; x++) {
       seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-      const edge = Math.min(x, y, 255 - x, 255 - y);
+      const localX = x % slab, localY = y % slab;
+      const edge = Math.min(localX, localY, slab - 1 - localX, slab - 1 - localY);
       const joint = edge === 0 ? 58 : edge === 1 ? 24 : 0;
       const aggregate = (seed >>> 28) - 7;
-      const shade = 201 + aggregate - joint;
+      const panel = Math.floor(y / slab) * 7 + Math.floor(x / slab);
+      const shade = 201 + slabTone[panel] + aggregate - joint;
       pixels.data.set([shade + 3, shade, shade - 6, 255], (y * tile.width + x) * 4);
     }
   }
   ink.putImageData(pixels, 0, 0);
+  for (const bay of [-6.1, 6.1]) {
+    for (const wheelOffset of [-.84, .84]) {
+      const wheelX = tile.width * (.5 + (bay + wheelOffset) / 19.4);
+      ink.save();
+      ink.translate(wheelX, tile.height * .53);
+      ink.rotate((bay + wheelOffset) * .007);
+      ink.scale(9, 108);
+      const rubber = ink.createRadialGradient(0, 0, .08, 0, 0, 1);
+      rubber.addColorStop(0, 'rgba(49, 44, 37, .30)');
+      rubber.addColorStop(.58, 'rgba(49, 44, 37, .16)');
+      rubber.addColorStop(1, 'rgba(49, 44, 37, 0)');
+      ink.fillStyle = rubber;
+      ink.fillRect(-1, -1, 2, 2);
+      ink.restore();
+    }
+  }
   const texture = new THREE.CanvasTexture(tile);
   texture.colorSpace = THREE.SRGBColorSpace;
-  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
-  texture.repeat.set(7, 2);
   texture.anisotropy = 8;
   return texture;
 }
