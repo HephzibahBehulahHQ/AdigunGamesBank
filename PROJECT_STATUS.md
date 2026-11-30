@@ -567,6 +567,16 @@ original lighting. Sustained native 16K remains open.
 
 ## Adigun City native 16K local light profiling
 
+On e1fe6f8, the eight-leg West Depot–South Plaza dusk test repeated
+at 15,360 × 8,640 in Chrome 158.0.8127.37 on Intel Arc 140T / ANGLE
+D3D11. It measured 1242 GPU fence completions over 107.1 seconds,
+about 11.6/s versus 10.8/s on 241c9b2. Cabin medians were 78.3–79.0 ms
+and overhead medians were 88.2–89.8 ms. Per-leg p95s were 94.1–115.4 ms
+and the worst gap was 145.4 ms. No WebGL errors, context loss or
+500 ms gaps. This paired route comparison does not qualify sustained
+performance across the district or physical 16K presentation.
+
+
 Native standard materials now reject out-of-range and back-facing
 local lights before attenuation. Fixed dusk GPU medians on Intel Arc
 140T / ANGLE D3D11 went from 75.3/76.2 ms to 61.5/61.7 ms in four
