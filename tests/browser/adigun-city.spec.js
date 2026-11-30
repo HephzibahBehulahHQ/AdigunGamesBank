@@ -30,3 +30,40 @@ test('Adigun City keeps the playfield locked and floating controls reachable', a
     await map.getByRole('button', { name: 'Close map' }).click();
   }
 });
+
+test.describe('workshop touch controls', () => {
+  test.use({ hasTouch: true, viewport: { width: 320, height: 568 } });
+
+  test('the service action and circuit panel fit after rotation', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('adigun-city-roam', JSON.stringify({
+      x: 64.35, z: -36.82, yaw: -Math.PI / 2
+    })));
+    await page.goto('/game26/');
+    await expect(page.locator('#district')).toHaveAttribute('data-renderer', 'WebGL2');
+    const service = page.getByRole('button', { name: 'Service panel', exact: true });
+    await expect(service).toBeVisible();
+    const dock = await page.locator('.controls').boundingBox();
+    const map = await page.getByRole('button', { name: 'District map' }).boundingBox();
+    expect(dock.x).toBeGreaterThanOrEqual(8);
+    expect(dock.x + dock.width).toBeLessThanOrEqual(312);
+    expect(dock.y).toBeGreaterThanOrEqual(map.y + map.height);
+    await service.tap();
+
+    const panel = page.getByRole('dialog', { name: 'Workshop control panel' });
+    await expect(panel).toBeVisible();
+    await page.setViewportSize({ width: 568, height: 240 });
+    const button = name => panel.getByRole('button', { name, exact: true });
+    for (const name of ['Exit lights · 2', 'Extractor · 3', 'Test bench · 4']) await button(name).tap();
+    await expect(panel.getByRole('status')).toContainText('Overload');
+    await expect.poll(() => panel.evaluate(dialog => dialog.scrollHeight - dialog.clientHeight)).toBe(0);
+    await button('Reset supply').tap();
+    for (const name of ['Exit lights · 2', 'Extractor · 3', 'Confirm stage', 'Extractor · 3', 'Test bench · 4', 'Confirm stage']) {
+      await button(name).tap();
+    }
+    await expect(panel.getByText('Workshop power restored.')).toBeVisible();
+    await button('Return to district').tap();
+    await expect(panel).toBeHidden();
+    expect(await page.evaluate(() => [scrollX, scrollY, document.documentElement.scrollWidth, document.documentElement.scrollHeight]))
+      .toEqual([0, 0, 568, 240]);
+  });
+});

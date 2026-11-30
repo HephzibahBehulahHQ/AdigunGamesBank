@@ -2,6 +2,15 @@
 
 ## Adigun City pedestrian transitions
 
+A touch regression test on the static build found the injected Adigun
+BOT launcher intercepted the Service panel tap at 320 × 568. Adigun
+City now places that launcher below its top controls. The Playwright
+viewport spec passed both tests in Chrome, including touch overload,
+reset and service completion after rotating to 568 × 240. The page
+stayed viewport-locked. Static build passed. Physical touch hardware
+was not tested.
+
+
 The movement dock now stays within narrow viewports when the service
 panel action appears. Chrome verified a 320 × 568 view with all buttons
 at least 44 × 44 px, no overlap with map and view buttons, and visible
