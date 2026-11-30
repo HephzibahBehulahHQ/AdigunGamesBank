@@ -1,5 +1,14 @@
 # Adigun Game Bank — current project status
 
+## Adigun City distant terrain
+
+On `cbfc7ff` plus the terrain change, intermediate ridge rings refine
+the hillside contours and add subtle tint variation in the existing
+mesh. Scene syntax and static build passed. Windows Chrome rendered
+Park and Depot at native 16K in daylight and dusk, with no WebGL errors
+or context loss. The Depot dusk frame was inspected. Linux run
+46531040325 passed City gameplay on the earlier `f956f2b` candidate.
+
 ## Adigun City pedestrian neck geometry
 
 On `75393d5`, `node test-results/adigun-city-pedestrian-rig-16k.mjs`
