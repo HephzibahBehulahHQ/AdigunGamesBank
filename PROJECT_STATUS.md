@@ -1036,6 +1036,19 @@ original lighting. Sustained native 16K remains open.
 
 ## Adigun City native 16K local light profiling
 
+On 018f259, a four-leg dusk shuttle probe counted visible local
+lights on native 16K Vulkan. The shader reserves six point and
+13 spot slots plus the conditional warehouse lamp. Across 739
+instrumented render attempts, at most three ordinary point lights
+and nine spotlights were visible. On 566 attempts, at most four
+spotlights were visible. A separate arcade prototype limited muted
+padding to four points and eight spots when active counts allowed.
+Its two GPU medians were 59.0/61.5 ms versus 62.2/62.5 ms baseline
+on Arc 140T. First baseline sample was shorter. No GL errors or
+context loss. Reduced slot layouts still need parity, transition
+and startup verification before adoption.
+
+
 On 71135c1, Chrome 158.0.8127.37 reported hardware ANGLE D3D11
 and Vulkan 1.4.335 on the same Intel Arc 140T under separate launch
 flags. At the fixed native 16K dusk arcade, two GPU medians were
