@@ -9,7 +9,17 @@ the active trial. Chrome WebGL2 verified West Depot reload after
 the first checkpoint, overhead view restored, 0 km/h on resume,
 and a second reload returned to free roam after Exit.
 All 67 district tests, app syntax and the static build passed.
-Clinic resume and native 16K after reload remain untested.
+Clinic resume remains untested.
+
+On `5b501f2`, the local native 16K reload probe completed the
+West Depot trial in 34.6 seconds after reloading during reverse
+motion. The shuttle resumed at rest and kept its overhead view.
+The Chrome 158 Vulkan run on Arc 140T recorded 218 frames
+submitted over 25.27 seconds after reload, with 155.1 ms p95
+and 565.5 ms maximum submission gap. Both retry and zero GL errors
+were verified. A separate native 16K probe loaded a seeded final
+checkpoint, completed it, verified the checkpoint was deleted
+and returned to free roam after reload. Sustained 16K remains open.
 
 On `0dbec28` plus the display adjustment, the manual cab speed
 display moves inward and upward in portrait mode. The inspected
