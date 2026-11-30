@@ -1044,8 +1044,18 @@ lights of either type. A four-pass Vulkan prototype on Intel Arc
 on e3b0d56 versus 67.8/74.7 and 67.4/74.9 ms with the mask.
 Integrated arcade, avenue and depot captures matched pixel for
 pixel at 960 × 540 from native 16K. No GL errors or context loss.
-All 54 district tests and the static build passed. Integrated
-endurance and CPU overhead remain unmeasured.
+All 54 district tests and the static build passed.
+
+On 98c6ee2, four alternating integrated Vulkan arcade samples
+measured mask setup at 0.206–0.213 ms mean CPU time and total render
+submission at 5.2–5.6 ms median with masks versus 5.7–5.9 ms without.
+GPU medians were 70.3/66.5 ms with masks and 68.0/65.6 ms without;
+the earlier prototype saving did not reproduce. The first eight-leg
+check stopped on leg three for insufficient fence samples. The
+diagnostic four-leg retry completed 728 fences in 53.0 s (13.7/s),
+with one 656.8 ms gap and no page errors, GL errors or context loss.
+The first sampling shortfall remains unexplained. This change has
+not established a sustained performance win.
 
 
 Native 16K dusk now skips the point-light loop when the view contains
