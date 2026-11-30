@@ -247,7 +247,20 @@ export function makePedestrians(scene) {
     palmVertices.setZ(vertex, palmVertices.getZ(vertex) + .27 * Math.max(0, -height) ** 2);
   }
   palm.computeVertexNormals();
-  const shoes = material('#342e2c', { roughness: .83 });
+  const shoes = material('#ffffff', { roughness: .83, vertexColors: true });
+  const shoeGeometry = round.clone();
+  const shoeVertices = shoeGeometry.getAttribute('position');
+  const leather = new THREE.Color('#463b34');
+  const toeCap = new THREE.Color('#332b27');
+  const welt = new THREE.Color('#786854');
+  const outsole = new THREE.Color('#252524');
+  const shoeColors = [];
+  for (let vertex = 0; vertex < shoeVertices.count; vertex++) {
+    const height = shoeVertices.getY(vertex);
+    const color = height < -.3 ? outsole : height < 0 ? welt : shoeVertices.getZ(vertex) > .65 ? toeCap : leather;
+    shoeColors.push(color.r, color.g, color.b);
+  }
+  shoeGeometry.setAttribute('color', new THREE.Float32BufferAttribute(shoeColors, 3));
   const cloth = (points, depth) => {
     const geometry = new THREE.LatheGeometry(points.map(point => new THREE.Vector2(...point)), 22).scale(1, 1, depth);
     const uv = geometry.getAttribute('uv');
@@ -417,7 +430,7 @@ export function makePedestrians(scene) {
       ankle.name = side < 0 ? 'left-ankle' : 'right-ankle';
       ankle.position.y = -.35;
       knee.add(ankle);
-      const shoe = add(ankle, round, shoes, [0, -.018, .052], [.063,.031,.117]);
+      const shoe = add(ankle, shoeGeometry, shoes, [0, -.018, .052], [.063,.031,.117]);
       legs.push({ hip: leg, knee, ankle, shoe });
       const arm = new THREE.Bone();
       arm.name = side < 0 ? 'left-shoulder' : 'right-shoulder';

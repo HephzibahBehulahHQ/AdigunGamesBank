@@ -2,6 +2,12 @@
 
 ## Adigun City pedestrian gait
 
+On `71f2274` plus the footwear change, pedestrians have distinct toe,
+leather, welt and outsole tones baked into the shared shoe mesh.
+Foot dimensions and ground-contact calculations are unchanged.
+All 67 district tests, static build and the Chrome Arcade close
+capture passed. Native 16K pacing for the footwear is NOT TESTED.
+
 On `d4f6bf2` plus the pedestrian pose change, the shoulders rotate
 against the stride and the neck counters the torso to steady the gaze.
 The gait test verifies the twist and its reduced-motion reset. All 67
