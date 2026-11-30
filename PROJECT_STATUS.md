@@ -2,6 +2,13 @@
 
 ## Adigun City pedestrian transitions
 
+The workshop technician has a work jacket collar, contoured zipper
+and chest pocket geometry. Chrome WebGL2 close-up confirmed the collar
+and zipper under existing workshop lighting. The pocket was subtle
+in the inspected angle. All 47 district tests and static build passed.
+Native 16K performance was not measured for this change.
+
+
 Pedestrian clothing now uses vertex color shading for fabric folds
 and darker hems on the existing meshes. Inspected the workshop
 technician in Chrome WebGL2 with visible fabric shading and reflective

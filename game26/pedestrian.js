@@ -119,6 +119,22 @@ export function makePedestrians(scene) {
       const tape = material('#bcbd9d', { roughness: .64, metalness: .12 });
       add(root, cloth([[.173, 1.04], [.178, 1.11]], .74), tape, [0, 0, 0]);
       add(root, cloth([[.181, 1.16], [.188, 1.23]], .74), tape, [0, 0, 0]);
+      const trim = material('#4a3c24', { roughness: .86 });
+      add(root, cloth([[.089, 1.448], [.079, 1.48], [.07, 1.48]], .92), trim, [0, 0, 0]);
+      const zipperProfile = [[.9, .14], [1.04, .135], [1.23, .148], [1.38, .164], [1.44, .13], [1.47, .06]];
+      const zipper = new THREE.BufferGeometry();
+      zipper.setAttribute('position', new THREE.Float32BufferAttribute(
+        zipperProfile.flatMap(([y, z]) => [-.008, y, z, .008, y, z]), 3
+      ));
+      zipper.setIndex(zipperProfile.slice(1).flatMap((_, index) => {
+        const edge = index * 2;
+        return [edge, edge + 1, edge + 2, edge + 1, edge + 3, edge + 2];
+      }));
+      zipper.computeVertexNormals();
+      add(root, zipper, trim, [0, 0, 0]);
+      const pocket = material('#80612d', { roughness: .96 });
+      add(root, new THREE.BoxGeometry(.093, .073, .009), [-.088, 1.31, .139], pocket);
+      add(root, new THREE.BoxGeometry(.096, .018, .015), [-.088, 1.354, .145], trim);
     }
     const headDetail = new THREE.LOD();
     headDetail.position.y = 1.465;
