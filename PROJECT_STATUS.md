@@ -2,6 +2,13 @@
 
 ## Adigun City delivery playthrough
 
+On `f2ab4ea`, the loopback `adigun-city-west-depot-full-4k.mjs` probe
+completed and restarted West Depot in 33.9 s at 3840 × 2160 on Windows
+Chrome 158 and Arc 140T/D3D11. Across 2,916 logged draws, submission
+gaps were 10.9 ms median, 14.5 ms p95, 26.9 ms p99 and 609.1 ms max.
+GPU medians across the three segments were 7.5–8.0 ms. No page or
+WebGL errors or context loss. The one large stall remains unresolved.
+
 On `f59dc9d`, paired loopback south-approach drives on Windows Chrome
 158 and Arc 140T/D3D11 compared the 3840 × 2160 and 15,360 × 8,640
 graphics paths. Each covered roughly 9.7 s with healthy WebGL buffers.
