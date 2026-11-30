@@ -464,13 +464,18 @@ function storefront(scene, {
   const canopy = box(front, [7.05, .17, .7], [0, 2.73, .35], color);
   canopy.castShadow = true;
   if (framedDoors) {
-    for (const side of [-1, 1]) {
-      const x = side * 3.24;
-      box(front, [.16, .37, .04], [x, 2.47, .061], '#3e4548', { metalness: .38 });
-      const brace = box(front, [.082, .46, .073], [x, 2.49, .244], '#535d5e',
-        { metalness: .42, roughness: .65 });
-      brace.rotation.x = .89;
+    const plates = new THREE.InstancedMesh(new THREE.BoxGeometry(.16, .37, .04),
+      material('#3e4548', { metalness: .38 }), 2);
+    const braces = new THREE.InstancedMesh(new THREE.BoxGeometry(.082, .46, .073),
+      material('#535d5e', { metalness: .42, roughness: .65 }), 2);
+    const transform = new THREE.Matrix4();
+    for (const [index, x] of [-3.24, 3.24].entries()) {
+      plates.setMatrixAt(index, transform.makeTranslation(x, 2.47, .061));
+      braces.setMatrixAt(index, transform.makeRotationX(.89).setPosition(x, 2.49, .244));
     }
+    plates.castShadow = plates.receiveShadow = true;
+    braces.castShadow = braces.receiveShadow = true;
+    front.add(plates, braces);
   }
   const label = document.createElement('canvas');
   label.width = 2048;

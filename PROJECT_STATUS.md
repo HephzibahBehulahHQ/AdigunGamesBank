@@ -159,6 +159,12 @@ measurements cannot distinguish GPU work, driver waits or scheduling.
 
 ## Adigun City storefront joinery
 
+On `e4eebbb` plus canopy batching, each framed storefront renders
+its brace pair and plate pair as two instanced meshes. Chrome checks
+passed at four approaches, and the Dispatch capture retained both
+braces and canopy shadows. All 68 district tests and the static build
+passed. Native 16K pacing for the batching change is NOT TESTED.
+
 On `90ee4ed` plus the canopy details, framed storefronts have
 diagonal metal braces and mounting plates. All 68 district tests,
 static build and the four-approach Chrome joinery probe passed.
