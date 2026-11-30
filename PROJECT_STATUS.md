@@ -812,6 +812,17 @@ original lighting. Sustained native 16K remains open.
 
 ## Adigun City native 16K local light profiling
 
+Native startup already disables multisample antialiasing and requests
+a desynchronized WebGL2 context. A four-pass dusk arcade diagnostic
+on 96bca6e isolated ACES tone mapping on Intel Arc 140T / ANGLE D3D11.
+At 15,360 × 8,640, current GPU median/p95 times were 91.9/96.3 ms and
+91.2/92.8 ms. With tone mapping disabled they were 87.4/88.9 ms and
+87.8/98.9 ms. All passes had 73–77 valid GPU queries, zero disjoint
+events, GL errors and context losses. Retained ACES for highlight
+handling. The experiment limits the likely gain from optimizing tone
+mapping alone, and native 16K release qualification remains open.
+
+
 On c01ca75, fixed dusk avenue and depot captures of the native
 15,360 × 8,640 buffer matched 6cc1027 pixel for pixel at captured
 960 × 540 in Chrome. A separate eight-leg dusk shuttle run in
