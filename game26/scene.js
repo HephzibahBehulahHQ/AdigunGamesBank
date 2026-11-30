@@ -2115,6 +2115,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   const gl = stage.renderer.getContext();
   const native16K = start16K && gl.drawingBufferWidth === 15360 && gl.drawingBufferHeight === 8640;
   const depthOnly = native16K ? new THREE.MeshDepthMaterial({ colorWrite: false }) : null;
+  const excludedDepthObjects = [];
   const writesOpaqueDepth = surface =>
     (surface.isMeshStandardMaterial || surface.isMeshBasicMaterial) &&
     !surface.transparent && !surface.alphaTest && !surface.displacementMap &&
@@ -2122,15 +2123,11 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   function renderDusk() {
     const { renderer, scene } = stage;
     const hidden = [];
-    scene.traverseVisible(object => {
-      if (!object.material) return;
-      const surface = object.material;
-      const depthOccluder = object.isMesh && (Array.isArray(surface)
-        ? surface.every(writesOpaqueDepth) : writesOpaqueDepth(surface));
-      if (depthOccluder) return;
+    for (const object of excludedDepthObjects) {
+      if (!object.visible) continue;
       hidden.push(object);
       object.visible = false;
-    });
+    }
     const override = scene.overrideMaterial;
     const shadows = renderer.shadowMap.enabled;
     const clearDepth = renderer.autoClearDepth;
@@ -2924,8 +2921,13 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
       shader.fragmentShader = 'uniform bool districtHasPointLights;\nuniform highp uint districtPointMask;\nuniform highp uint districtSpotMask;\n' +
         shader.fragmentShader.replace('#include <lights_fragment_begin>', localLightFragment);
     }
-    scene.traverse(({ material }) => {
-      for (const surface of Array.isArray(material) ? material : [material]) {
+    // Depth compatibility is fixed during scene setup, even for moving objects.
+    scene.traverse(object => {
+      const { material } = object;
+      if (!material) return;
+      const surfaces = Array.isArray(material) ? material : [material];
+      if (!object.isMesh || !surfaces.every(writesOpaqueDepth)) excludedDepthObjects.push(object);
+      for (const surface of surfaces) {
         if (surface?.isMeshStandardMaterial) surface.onBeforeCompile = compileLocalLights;
       }
     });

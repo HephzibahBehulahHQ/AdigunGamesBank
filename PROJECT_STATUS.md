@@ -2,6 +2,13 @@
 
 ## Adigun City delivery playthrough
 
+On `479257c` plus the native 16K dusk depth change, the scene records
+depth-incompatible meshes at setup and reuses that list each draw.
+Scene syntax and static build passed. West Depot dusk and the short
+Park segment passed Chrome WebGL health checks at 15,360 × 8,640.
+The Park probe observed 76.4 ms median, 150.2 ms p95 and 357.2 ms max
+fence gaps. No paired speedup or sustained 16K performance was verified.
+
 Linux verification run 46498055520 finished green on `487ecce`,
 including both the nine-case City gameplay step and the remaining
 catalog gameplay step. Run 46501034809 was active on `d69b133`,
