@@ -6,8 +6,12 @@ On `aec48e2` plus the timing fix, a final inspection that finishes
 before the deadline earns delivery even if its frame extends past
 the deadline. The recorded time stops at inspection completion.
 A tie with the deadline still expires. All 66 district tests and
-the static build passed. Browser timing of this edge case remains
-unverified.
+the static build passed. On `b3ea8d1`, the local Chrome probe
+`node test-results/adigun-city-survey-deadline.mjs` injected a
+half-second frame near the deadline. The earlier finish displayed
+Delivery complete and persisted 54.875 seconds. The exact tie
+displayed Delivery time expired and wrote no personal best.
+No page errors were observed. This was a synthetic timing check.
 
 On `4d780cc` plus the district regression, leaving the park
 checkpoint cancels its final inspection, returning allows a full
