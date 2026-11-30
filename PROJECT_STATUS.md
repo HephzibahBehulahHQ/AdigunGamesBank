@@ -1,5 +1,17 @@
 # Adigun Game Bank — current project status
 
+## Adigun City Park instrument recovery
+
+The nineteenth contract combines an on-foot park pickup, a clinic
+inspection, workshop service, and shuttle transfers to the workshop
+and warehouse. On `dd12f90` plus the change, all 57 district tests
+and the static build passed. The new unit case verified inspection,
+both service stages, route eligibility and final handoff. The Chrome
+probe `node test-results/adigun-city-park-instrument-recovery.mjs`
+verified a resumed clinic inspection and workshop arrival. A full
+browser run from pickup through warehouse delivery, medal timing,
+and native 16K performance are NOT TESTED.
+
 ## Adigun City cargo animation
 
 The third-person character now lowers their arms smoothly after
@@ -3673,7 +3685,7 @@ Policy remains **HB-AI-ENGINEERING-001 v2.0**, `d42d4e04ac6ab77ebafa1d4fccb724a4
 Adigun City remains the selected game. Keep developing the original
 human characters and district environments toward production art,
 then verify sustained native 16K performance on named hardware.
-The 18 authored contracts alone do not complete the level scope.
+The 19 authored contracts alone do not complete the level scope.
 A public release still requires representative end-to-end gameplay,
 accessibility and device checks against the exact candidate.
 

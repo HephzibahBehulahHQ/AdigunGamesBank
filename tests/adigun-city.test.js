@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { makePedestrians } from '../game26/pedestrian.js';
 import { THREE } from '../shared/three-stage.js';
-import { acceptDistrictContract, advanceDistrictDrive, confirmWorkshopStage, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, createDistrictRun, CROSSINGS, DEPOT, DEPOT_DRIVE, DISTRICT, districtCanSprint, districtDeliveryAction, districtShuttleClearance, districtShuttleRoutes, districtFollowDistance, districtTarget, districtWalkingHeight, districtWalkingRoute, driveDistrictVehicle, exploreDistrict, interactInDistrict, moveInDistrict, nearbyContracts, PARK, restoreDistrictContract, restoreWorkshopPanel, SOUTH_OVERLOOK, SOUTH_PLAZA, STATION, STATION_PLATFORM, STATION_RAMP, toggleWorkshopCircuit, workshopLoad, WORKSHOP } from '../game26/engine.js';
+import { acceptDistrictContract, advanceDistrictDrive, confirmWorkshopStage, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, createDistrictRun, CROSSINGS, DEPOT, DEPOT_DRIVE, DISTRICT, districtCanSprint, districtDeliveryAction, districtShuttleClearance, districtShuttleRoutes, districtFollowDistance, districtTarget, districtWalkingHeight, districtWalkingRoute, driveDistrictVehicle, exploreDistrict, interactInDistrict, moveInDistrict, nearbyContracts, PARK, restoreDistrictContract, restoreWorkshopPanel, SOUTH_OVERLOOK, SOUTH_PLAZA, STATION, STATION_PLATFORM, STATION_RAMP, toggleWorkshopCircuit, WAREHOUSE, workshopLoad, WORKSHOP } from '../game26/engine.js';
 
 test('pedestrian meshes have renderable materials and finite positions', () => {
   const scene = new THREE.Scene();
@@ -210,6 +210,34 @@ test('the service dispatch cannot be delivered until its own workshop checks pas
   assert.ok(confirmWorkshopStage(run.servicePanel));
   assert.equal(districtTarget(run), WORKSHOP);
   Object.assign(run, WORKSHOP);
+  assert.ok(interactInDistrict(run));
+  assert.equal(run.mission, 'delivered');
+});
+
+test('park instrument recovery requires inspection and service before the warehouse handoff', () => {
+  const run = createDistrictRun(18);
+  assert.equal(run.route.title, 'Park instrument recovery');
+  assert.ok(interactInDistrict(run));
+  assert.equal(districtShuttleRoutes(run).length, 0);
+
+  Object.assign(run, CLINIC);
+  assert.ok(interactInDistrict(run));
+  assert.equal(run.inspection, 2);
+  moveInDistrict(run, { x: 0, z: 0 }, 2);
+  assert.ok(districtShuttleRoutes(run).some(route => route.at(-1) === WORKSHOP));
+
+  Object.assign(run, WORKSHOP);
+  assert.equal(districtDeliveryAction(run), false);
+  assert.equal(districtTarget(run).name, 'Service bay');
+  run.servicePanel = { mask: 3, step: 0, tripped: false };
+  assert.ok(confirmWorkshopStage(run.servicePanel));
+  assert.equal(interactInDistrict(run), false);
+  run.servicePanel.mask = 5;
+  assert.ok(confirmWorkshopStage(run.servicePanel));
+  assert.ok(interactInDistrict(run));
+  assert.ok(districtShuttleRoutes(run).some(route => route.at(-1) === WAREHOUSE));
+
+  Object.assign(run, WAREHOUSE);
   assert.ok(interactInDistrict(run));
   assert.equal(run.mission, 'delivered');
 });
