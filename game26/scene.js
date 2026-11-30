@@ -2038,6 +2038,23 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   const localLights = [...streetlights.map(({ light }) => light), ...cars.map(({ headlight }) => headlight),
     shuttle.headlight, workshopLight].filter(light => light !== warehouseEntranceLight);
   const hasVisiblePointLights = { value: true };
+  const pointLightMask = { value: 0xffffffff };
+  const spotLightMask = { value: 0xffffffff };
+  function updateLocalLightMasks() {
+    const points = [], spots = [];
+    scene.traverseVisible(light => {
+      if (!light.layers.test(camera.layers)) return;
+      if (light.isPointLight) points.push(light);
+      else if (light.isSpotLight) spots.push(light);
+    });
+    // Match Three's light ordering: shadow casters, then projected maps,
+    // then ordinary lights in scene traversal order.
+    const priority = light => Number(light.castShadow) * 2 + Number(Boolean(light.map));
+    const maskFor = lights => lights.sort((a, b) => priority(b) - priority(a))
+      .reduce((mask, light, index) => light.intensity > 0 ? mask | (1 << index) : mask, 0) >>> 0;
+    pointLightMask.value = points.length <= 32 ? maskFor(points) : 0xffffffff;
+    spotLightMask.value = spots.length <= 32 ? maskFor(spots) : 0xffffffff;
+  }
   let duskPreparationDeadline;
   let warehouseLayoutWarmed = false;
   const preparingLighting = () => dusk && performance.now() < (duskPreparationDeadline ?? 0);
@@ -2303,6 +2320,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
         }
         if (preparingLighting()) return false;
         if (!warehouseLayoutWarmed) warmAlternateWarehouseLayout();
+        updateLocalLightMasks();
         renderDusk();
       } finally {
         for (const [light, intensity] of muted) {
@@ -2312,6 +2330,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
       }
     } else {
       hasVisiblePointLights.value = true;
+      pointLightMask.value = spotLightMask.value = 0xffffffff;
       stage.render();
     }
     if (native16K) {
@@ -2322,14 +2341,12 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   }
   if (native16K) {
     // Standard materials receive no direct light when the normal faces away.
-    const redMarksActive = [...localLights, warehouseEntranceLight].every(({ color }) => color.r > 0);
     let directLightIndex = 0;
     let localLightFragment = THREE.ShaderChunk.lights_fragment_begin;
     for (const kind of ['Point', 'Spot']) {
       const light = `${kind.toLowerCase()}Light`;
       const evaluate = `get${kind}LightInfo( ${light}, geometryPosition, directLight );`;
-      const active = redMarksActive ? `${light}.color.r > 0.0`
-        : `any( greaterThan( ${light}.color, vec3( 0.0 ) ) )`;
+      const active = `( district${kind}Mask & ( 1u << uint( UNROLLED_LOOP_INDEX & 31 ) ) ) != 0u`;
       localLightFragment = localLightFragment.replace(evaluate,
         `{
           vec3 lightDelta = ${light}.position - geometryPosition;
@@ -2363,7 +2380,9 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     );
     function compileLocalLights(shader) {
       shader.uniforms.districtHasPointLights = hasVisiblePointLights;
-      shader.fragmentShader = 'uniform bool districtHasPointLights;\n' +
+      shader.uniforms.districtPointMask = pointLightMask;
+      shader.uniforms.districtSpotMask = spotLightMask;
+      shader.fragmentShader = 'uniform bool districtHasPointLights;\nuniform highp uint districtPointMask;\nuniform highp uint districtSpotMask;\n' +
         shader.fragmentShader.replace('#include <lights_fragment_begin>', localLightFragment);
     }
     scene.traverse(({ material }) => {

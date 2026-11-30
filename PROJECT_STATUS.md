@@ -1036,6 +1036,18 @@ original lighting. Sustained native 16K remains open.
 
 ## Adigun City native 16K local light profiling
 
+Native 16K dusk now uses per-type light masks to skip muted slots
+without changing shader layout. The masks follow Three's visible
+light ordering and fall back to evaluating all slots beyond 32
+lights of either type. A four-pass Vulkan prototype on Intel Arc
+140T measured arcade GPU median/p95 of 69.2/84.7 and 70.8/85.4 ms
+on e3b0d56 versus 67.8/74.7 and 67.4/74.9 ms with the mask.
+Integrated arcade, avenue and depot captures matched pixel for
+pixel at 960 × 540 from native 16K. No GL errors or context loss.
+All 54 district tests and the static build passed. Integrated
+endurance and CPU overhead remain unmeasured.
+
+
 Native 16K dusk now skips the point-light loop when the view contains
 no point-light ranges, keeping the same shader layout for both uniform
 states. Four alternating Vulkan depot runs on Intel Arc 140T measured
