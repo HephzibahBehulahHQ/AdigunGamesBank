@@ -215,7 +215,13 @@ function renderHud() {
   const delivering = run.mission === 'deliver';
   const delivery = districtTarget(run);
   const target = delivery ?? run.waypoint;
-  byId('bearing').hidden = byId('distance').hidden = !target;
+  const distance = byId('distance');
+  byId('bearing').hidden = distance.hidden = !target;
+  if (!run.inspection && distance.hasAttribute('role')) {
+    distance.removeAttribute('role');
+    distance.removeAttribute('aria-label');
+    distance.style.removeProperty('--inspection-progress');
+  }
   byId('clock').hidden = !delivering;
   const packingLow = packingWarning();
   byId('stamina').classList.toggle('packing-low', packingLow);
@@ -253,9 +259,10 @@ function renderHud() {
   const bearing = yaw - Math.atan2(cue.x - run.x, cue.z - run.z);
   byId('bearing').style.transform = `rotate(${bearing}rad)`;
   showText('objective', run.inspection ? 'Inspecting…' : target.name);
-  const distance = byId('distance');
   if (run.inspection) {
     const seconds = (Math.ceil(run.inspection * 10) / 10).toFixed(1);
+    const progress = Math.round(100 * (1 - run.inspection / run.route.inspectionSeconds));
+    distance.style.setProperty('--inspection-progress', `${progress}%`);
     showText('distance', `◈ ${seconds} s`);
     if (distance.getAttribute('role') !== 'timer') {
       distance.setAttribute('role', 'timer');
@@ -263,10 +270,6 @@ function renderHud() {
     }
   } else {
     showText('distance', `${Math.ceil(distanceBetween(run, cue) + remaining)} m`);
-    if (distance.hasAttribute('role')) {
-      distance.removeAttribute('role');
-      distance.removeAttribute('aria-label');
-    }
   }
   showText('clock', `${Math.ceil(run.route.time - run.seconds)} s`);
 }

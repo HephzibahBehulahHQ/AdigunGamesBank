@@ -1,6 +1,18 @@
 # Adigun Game Bank — current project status
 
 
+## Adigun City inspection HUD
+
+The inspection timer now fills its existing HUD pill as the check
+advances. It retains the accessible timer name and returns to its
+distance display after the inspection. Chrome at 320 × 568 verified
+the fill advanced, reload resumed with 1.66 s remaining, completion
+cleared the timer attributes and the page retained its viewport width.
+The first probe's near-expiry fixture could time out during inspection,
+so the follow-up allowed time for the inspection itself. All 53 district
+tests and the static build passed on 20a7267 plus this change.
+
+
 ## Adigun City District Spares Transfer
 
 Cargo straps now darken and become rougher as packing integrity drops.

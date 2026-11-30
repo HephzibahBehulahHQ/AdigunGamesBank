@@ -7,6 +7,10 @@ body { background: #152331; color: #f2f8fa; font: 15px system-ui, sans-serif; }
 .hud > span, button, dialog { color: inherit; background: #122534ef; border: 1px solid #91bacb; }
 .hud > span { padding: 5px 8px; border-radius: 999px; font-size: 13px; }
 .hud > .packing-low { color: #ffe0a1; border-color: #ebba70; }
+#distance[role="timer"] {
+  background: linear-gradient(90deg, #285565ef var(--inspection-progress, 0%), #122534ef var(--inspection-progress, 0%));
+  font-variant-numeric: tabular-nums;
+}
 #bearing { display: inline-block; color: #f9de91; }
 #delivery-announcement { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
 #help-open { top: 16px; right: 16px; }
