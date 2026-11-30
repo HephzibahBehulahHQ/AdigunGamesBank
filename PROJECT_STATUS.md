@@ -868,6 +868,15 @@ original lighting. Sustained native 16K remains open.
 
 ## Adigun City native 16K local light profiling
 
+On 2824a77, a native 16K dusk arcade diagnostic tested excluding meshes
+with geometry radius below 1.25 m from the depth pass. A single GPU
+timer query covered both depth and color passes. Chrome on Intel Arc
+140T / ANGLE D3D11 measured baseline median/p95 of 76.0/77.0 and
+75.2/76.2 ms versus 77.2/80.0 and 77.2/80.9 ms with the radius filter.
+Four eight-second runs yielded 85–87 samples each with no disjoint
+events, WebGL errors or context loss. Retained the current depth pass.
+
+
 Standard materials now skip directional shadow sampling where the
 directional light contributes zero. At the native 16K dusk arcade,
 four alternating color-pass GPU samples on Chrome / Intel Arc 140T
