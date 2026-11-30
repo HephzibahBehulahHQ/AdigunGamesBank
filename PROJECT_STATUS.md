@@ -2,6 +2,14 @@
 
 ## Adigun City shuttle cabin layout updates
 
+On `7685c79`, the Windows Chrome Vulkan keyboard probe completed
+Cross-district Supplies in 53.0 s at 15,360 × 8,640 with no page errors.
+It observed 448 fence completions, p95/p99 gaps of 154.4/187.6 ms and
+three gaps at or above 250 ms, with a 509.1 ms maximum. This interactive
+sample was slower at p95 than the earlier D3D11 endurance probe on a
+different revision. The shuttle result alone does not qualify Vulkan
+for native 16K interactive gameplay.
+
 On `a1f0d37`, `node scripts/benchmark-adigun-city-16k.mjs 12 Dusk vulkan`
 completed all 12 shuttle legs with the same Chrome, GPU and native
 buffer as the four-leg Vulkan run. Across 159.5 s and 2,458 fence
@@ -189,6 +197,12 @@ cause open. Sustained native 16K remains unqualified. Capture compositor
 and GPU timing across both directions before choosing a renderer change.
 
 ## Adigun City delivery playthrough
+
+The completed log for Linux 46522075135 (`eab75f0`) shows Arcade pickup
+was the sole City failure. The browser case now checks document focus
+and runs one controlled frame before pressing the movement keys so an
+initial interrupted frame cannot clear held input. The focused Windows
+Chrome run passed in 25.6 s. Exact-candidate Linux verification is open.
 
 The completed logs for Linux 46514845756 (`836d714`) show 15.13% HUD
 coverage and a missed Arcade pickup. On `1c11934`, compact landscape

@@ -154,6 +154,8 @@ test('Arcade Dispatch restarts facing the keyboard route to pickup', async ({ pa
   await expect(page.locator('#objective')).toHaveText('Arcade');
 
   const pickup = page.getByRole('button', { name: 'Pick up', exact: true });
+  await page.bringToFront();
+  await expect.poll(() => page.evaluate(() => document.hasFocus() && !document.hidden)).toBe(true);
   // Step the game loop explicitly so render speed cannot overrun the pickup.
   await page.evaluate(() => new Promise(resolve => {
     const requestFrame = window.requestAnimationFrame.bind(window);
@@ -169,6 +171,8 @@ test('Arcade Dispatch restarts facing the keyboard route to pickup', async ({ pa
       resolve();
     });
   }));
+  // Let any interruption from the last real frame clear before pressing movement keys.
+  await page.evaluate(() => window.stepCityFrame());
   await page.keyboard.down('Shift');
   await page.keyboard.down('w');
   try {
