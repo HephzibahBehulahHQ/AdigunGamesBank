@@ -48,6 +48,14 @@ and GPU timing across both directions before choosing a renderer change.
 
 ## Adigun City delivery playthrough
 
+The completed logs for Linux 46514845756 (`836d714`) show 15.13% HUD
+coverage and a missed Arcade pickup. On `1c11934`, compact landscape
+pills take less horizontal space and the Arcade browser case advances
+one game frame at a time until the keyboard pickup is available.
+The static build and all nine Windows Chrome browser cases passed
+using `node test-results/adigun-city-viewport-runner.mjs` (1.7 min).
+Linux run 46518822024 was pending on `1c11934` at last check.
+
 On `e807c63` plus the West Depot regression, the browser suite checks
 that the driving HUD covers at most 15% at 568 × 240 and has no
 overlapping controls before exercising interruption and reload.
