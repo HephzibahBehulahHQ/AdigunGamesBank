@@ -242,6 +242,10 @@ Sustained native 16K gameplay and production-quality art remain open.
 
 ## Adigun City western shuttle corridor
 
+The West Depot shelter now displays its South Plaza route on an
+in-world placard. Inspected the placard from the boarding lane in
+Chrome WebGL2. All 47 district tests and the static build passed.
+
 The district map now draws the depot shelter roof and western sidewalk
 from the same dimensions as the 3D scene. Chrome verified both map
 pixels. All 47 district tests and the static build passed.

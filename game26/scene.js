@@ -832,6 +832,27 @@ function addDepotShelter(scene) {
   for (const z of [bench.z0 + .18, bench.z1 - .18]) {
     box(scene, [.38, .42, .08], [benchX, base + .21, z], steel, { metalness: .35 });
   }
+  const label = document.createElement('canvas');
+  label.width = 512;
+  label.height = 192;
+  const ink = label.getContext('2d');
+  ink.fillStyle = '#392d54';
+  ink.fillRect(0, 0, label.width, label.height);
+  ink.fillStyle = '#ede2ff';
+  ink.fillRect(23, 103, 466, 2);
+  ink.font = '650 47px system-ui';
+  ink.fillText('West Depot', 23, 78);
+  ink.font = '500 32px system-ui';
+  ink.fillText('South Plaza', 23, 155);
+  const texture = new THREE.CanvasTexture(label);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 4;
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(1.42, .533),
+    new THREE.MeshBasicMaterial({ map: texture }));
+  sign.rotation.y = Math.PI / 2;
+  sign.position.set(wall.x1 + .012, base + 1.58, middleZ + .87);
+  scene.add(sign);
+  return texture;
 }
 
 function addWestCorridor(scene, field) {
@@ -852,7 +873,7 @@ function addWestCorridor(scene, field) {
     material('#667254', { roughness: 1, map: field }));
   edge.receiveShadow = true;
   scene.add(edge);
-  addDepotShelter(scene);
+  const depotSign = addDepotShelter(scene);
 
   const foliage = new THREE.IcosahedronGeometry(1, 1);
   const tips = foliage.attributes.position;
@@ -883,6 +904,7 @@ function addWestCorridor(scene, field) {
   }
   shrubs.castShadow = shrubs.receiveShadow = true;
   scene.add(shrubs);
+  return depotSign;
 }
 
 function addOverlookMeadow(scene) {
@@ -1482,7 +1504,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   ground.renderOrder = .5;
   addDistrictHills(scene);
   addDistrictOutskirts(scene, field);
-  addWestCorridor(scene, field);
+  const depotSign = addWestCorridor(scene, field);
   addOverlookMeadow(scene);
   const updateFountain = addSouthPlaza(scene);
   const stationLights = [];
@@ -1844,6 +1866,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     stage.dispose();
     asphalt.dispose();
     field.dispose();
+    depotSign.dispose();
     masonry.dispose();
     windowMap.dispose();
     crossingSigns.dispose();
