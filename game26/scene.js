@@ -88,12 +88,20 @@ function buildBlock(scene, block, index, masonry, glass, occupiedGlass, entrance
   const windows = new THREE.InstancedMesh(pane, glass, count);
   const occupied = new THREE.InstancedMesh(pane, occupiedGlass, count);
   windows.count = occupied.count = 0;
-  const outer = new THREE.Shape().moveTo(-.94, -.62).lineTo(.94, -.62)
-    .lineTo(.94, .62).lineTo(-.94, .62).closePath();
+  const outer = new THREE.Shape().moveTo(-1.03, -.64).lineTo(1.03, -.64)
+    .lineTo(1.03, -.53).lineTo(.94, -.53).lineTo(.94, .62)
+    .lineTo(-.94, .62).lineTo(-.94, -.53).lineTo(-1.03, -.53).closePath();
   outer.holes.push(new THREE.Path().moveTo(-.79, -.47).lineTo(-.79, .47)
     .lineTo(.79, .47).lineTo(.79, -.47).closePath());
   const frameGeometry = new THREE.ExtrudeGeometry(outer, { depth: .12, bevelEnabled: false });
   frameGeometry.translate(0, 0, -.06);
+  const frameVertices = frameGeometry.getAttribute('position');
+  for (let index = 0; index < frameVertices.count; index++) {
+    if (frameVertices.getY(index) < -.52 && frameVertices.getZ(index) > 0) {
+      frameVertices.setZ(index, frameVertices.getY(index) < -.62 ? .19 : .16);
+    }
+  }
+  frameGeometry.computeVertexNormals();
   const frames = new THREE.InstancedMesh(frameGeometry,
     new THREE.MeshStandardMaterial({ color: '#999b92', roughness: .72 }), count);
   frames.castShadow = true;
@@ -119,16 +127,20 @@ function buildBlock(scene, block, index, masonry, glass, occupiedGlass, entrance
   for (let floor = 0; floor < Math.floor(height / 2.8); floor++) {
     const y = 1.3 + floor * 2.8;
     for (const side of [-1, 1]) {
-      dummy.rotation.y = 0;
+      dummy.rotation.y = side > 0 ? 0 : Math.PI;
       for (let column = 0; column < Math.floor(width / 3.5); column++) {
         if (floor === 0 && side === entranceSide && column === entranceColumn) continue;
         dummy.position.set(block.x0 + 2 + column * 3.5, y, z + side * (depth / 2 + .02));
         dummy.updateMatrix();
         addWindow(floor);
       }
-      dummy.rotation.y = Math.PI / 2;
+      dummy.rotation.y = side * Math.PI / 2;
       for (let column = 0; column < Math.floor(depth / 3.5); column++) {
-        dummy.position.set(x + side * (width / 2 + .02), y, block.z0 + 2 + column * 3.5);
+        const windowZ = block.z0 + 2 + column * 3.5;
+        const depotEntrance = index === 1 && side < 0 && Math.abs(windowZ - DEPOT.z) < 4.4;
+        if (depotEntrance && floor === 0) continue;
+        const windowY = depotEntrance && floor === 1 ? y + .34 : y;
+        dummy.position.set(x + side * (width / 2 + .02), windowY, windowZ);
         dummy.updateMatrix();
         addWindow(floor);
       }

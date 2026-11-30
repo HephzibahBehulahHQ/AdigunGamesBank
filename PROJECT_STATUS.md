@@ -2,6 +2,13 @@
 
 ## Adigun City rooflines
 
+On `40471db` plus the façade geometry, projecting sills are
+part of the existing instanced window frames and face out on
+all four sides. West Depot's entrance bay clears the sign.
+The Chrome WebGL2 south approach capture was inspected and
+showed the sill shadows and unobstructed sign. District tests
+and the static build passed. Native 16K pacing was not measured.
+
 On `45d9a91` plus the roof detail, the masonry blocks have
 varied parapet heights and a shared instanced batch for the
 metal caps. Both Chrome patrols ran without page errors. The
