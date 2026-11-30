@@ -2,7 +2,7 @@ import { THREE, material } from '../shared/three-stage.js';
 import headMesh from './character-head.json' with { type: 'json' };
 import { districtWalkingHeight } from './engine.js';
 
-function headGeometry(positions, indices) {
+function headGeometry(positions, indices, hairlineOffset) {
   const head = new THREE.BufferGeometry();
   head.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   const colors = [];
@@ -28,7 +28,7 @@ function headGeometry(positions, indices) {
     const triangle = indices.slice(index, index + 3);
     const centerY = triangle.reduce((sum, vertex) => sum + positions[vertex * 3 + 1], 0) / 3;
     const centerZ = triangle.reduce((sum, vertex) => sum + positions[vertex * 3 + 2], 0) / 3;
-    const hairline = .149 + .37 * centerZ;
+    const hairline = .149 + .37 * centerZ + hairlineOffset;
     (centerY > hairline ? scalp : face).push(...triangle);
   }
   head.setIndex([...face, ...scalp]);
@@ -38,7 +38,7 @@ function headGeometry(positions, indices) {
   return head;
 }
 
-function distantHeadGeometry() {
+function distantHeadMesh() {
   const cells = new Map(), remap = [];
   const clusters = [];
   for (let index = 0; index < headMesh.positions.length; index += 3) {
@@ -66,12 +66,15 @@ function distantHeadGeometry() {
     seen.add(key);
     indices.push(a, b, c);
   }
-  return headGeometry(positions, indices);
+  return { positions, indices };
 }
 
 export function makePedestrians(scene) {
-  const head = headGeometry(headMesh.positions, headMesh.indices);
-  const distantHead = distantHeadGeometry();
+  const distant = distantHeadMesh();
+  const heads = [-.009, 0, .012].map(offset => ({
+    close: headGeometry(headMesh.positions, headMesh.indices, offset),
+    distant: headGeometry(distant.positions, distant.indices, offset)
+  }));
   const round = new THREE.SphereGeometry(1, 16, 12);
   const eye = new THREE.SphereGeometry(1, 32, 24);
   const eyeSize = [.014, .01, .009];
@@ -123,7 +126,7 @@ export function makePedestrians(scene) {
   const lowerSleeve = cloth([
     [.042, -.278], [.045, -.26], [.047, -.22], [.052, -.09], [.056, -.04], [.058, .037]
   ], .94);
-  const shortHair = material('#322620', { roughness: .96 });
+  const hairTones = ['#322620', '#1d1715', '#4b372c', '#5f5850'].map(color => material(color, { roughness: .96 }));
   const add = (parent, geometry, surface, position, dimensions) => {
     const part = new THREE.Mesh(geometry, surface);
     part.position.fromArray(position);
@@ -133,14 +136,14 @@ export function makePedestrians(scene) {
     return part;
   };
   return [
-    { skin: '#9b674a', top: '#446360', trousers: '#343b42', height: 1.03 },
-    { skin: '#bf997a', top: '#826052', trousers: '#303942', height: .95 },
-    { skin: '#80543b', top: '#394c67', trousers: '#49403a', height: 1 },
-    { skin: '#a77658', top: '#72613d', trousers: '#373b40', height: .99 },
-    { skin: '#956349', top: '#9b7531', trousers: '#333b3f', height: 1.02, reflective: true },
-    { skin: '#68432f', top: '#57546b', trousers: '#303943', height: 1.01 },
-    { skin: '#85533c', top: '#3b545d', trousers: '#30343a', height: 1.02 }
-  ].map(({ skin, top, trousers, height, reflective }, index) => {
+    { skin: '#9b674a', top: '#446360', trousers: '#343b42', height: 1.03, cut: 0, hair: 1 },
+    { skin: '#bf997a', top: '#826052', trousers: '#303942', height: .95, cut: 1, hair: 2 },
+    { skin: '#80543b', top: '#394c67', trousers: '#49403a', height: 1, cut: 2, hair: 0 },
+    { skin: '#a77658', top: '#72613d', trousers: '#373b40', height: .99, cut: 1, hair: 3 },
+    { skin: '#956349', top: '#9b7531', trousers: '#333b3f', height: 1.02, cut: 2, hair: 1, reflective: true },
+    { skin: '#68432f', top: '#57546b', trousers: '#303943', height: 1.01, cut: 0, hair: 0 },
+    { skin: '#85533c', top: '#3b545d', trousers: '#30343a', height: 1.02, cut: 1, hair: 1 }
+  ].map(({ skin, top, trousers, height, cut, hair, reflective }, index) => {
     const root = new THREE.Group();
     root.name = `district-pedestrian-${index + 1}`;
     root.scale.setScalar(height);
@@ -182,7 +185,8 @@ export function makePedestrians(scene) {
     const headDetail = new THREE.LOD();
     headDetail.position.y = 1.465;
     const closeHead = new THREE.Group();
-    add(closeHead, head, [faceTone, shortHair], [0, 0, 0]);
+    const faceMaterials = [faceTone, hairTones[hair]];
+    add(closeHead, heads[cut].close, faceMaterials, [0, 0, 0]);
     const eyes = [-1, 1].map(side => {
       const socket = new THREE.Group();
       socket.position.set(side * .038, .0965, .0755);
@@ -194,7 +198,7 @@ export function makePedestrians(scene) {
       return globe;
     });
     headDetail.addLevel(closeHead, 0);
-    headDetail.addLevel(add(headDetail, distantHead, [faceTone, shortHair], [0, 0, 0]), 24, .125);
+    headDetail.addLevel(add(headDetail, heads[cut].distant, faceMaterials, [0, 0, 0]), 24, .125);
     upperBody.add(headDetail);
     const legs = [], arms = [];
     for (const side of [-1, 1]) {

@@ -139,6 +139,14 @@ This covers the district browser suite. The full release gate remains open.
 
 ## Adigun City pedestrian transitions
 
+The pedestrian roster now uses three hairlines and four hair tones.
+Node verified three distinct geometry groups at both head detail
+levels and four assigned material tones. Inspected the workshop
+technician's close cut in Chrome. All 53 district tests and the
+static build passed against fa0f366 plus this change. Startup
+and native 16K performance were not measured.
+
+
 On 4d3a99d, swapped only the pedestrian module with 4f540ef in
 two fixed native 16K dusk views. Each used four alternating
 eight-second runs in Chrome 158.0.8127.37 on Intel Arc 140T.
