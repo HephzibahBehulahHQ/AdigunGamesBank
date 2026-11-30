@@ -2,6 +2,14 @@
 
 ## Adigun City delivery playthrough
 
+On `9ec9c88`, the first paired dusk depth-cache probe timed out while
+walking. Two fixed-position 8 s runs at the same Park pose completed
+at native 16K. Median CPU render time was 6.7 ms in both, with p95
+11.9 ms before and 13.0 ms with the cache. Fence-gap p95 was 149.7 ms
+before and 158.2 ms with the cache. Both passed WebGL health checks.
+Restored the original traversal because the cache showed no benefit.
+Scene syntax and the static build passed after restoration.
+
 On `479257c` plus the native 16K dusk depth change, the scene records
 depth-incompatible meshes at setup and reuses that list each draw.
 Scene syntax and static build passed. West Depot dusk and the short
