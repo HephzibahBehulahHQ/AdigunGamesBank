@@ -247,7 +247,7 @@ function renderHud() {
   const canService = inWorkshopBay(run);
   const deliveryAction = districtDeliveryAction(run);
   byId('interact').hidden = !deliveryAction && !localOffer && !localRide && !canDrive && !canService;
-  showText('interact', localRide ? 'Stop' : localOffer ? 'Contract' : canDrive ? 'Drive' : canService ? 'Service panel' : deliveryAction || 'Interact');
+  showText('interact', localRide ? 'Shuttle' : localOffer ? 'Contract' : canDrive ? 'Drive' : canService ? 'Service panel' : deliveryAction || 'Interact');
   if (!target) {
     navigation = undefined;
     scene?.setWalkingCue(undefined);

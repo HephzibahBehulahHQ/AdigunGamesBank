@@ -15,6 +15,13 @@ tests and the static build passed on 20a7267 plus this change.
 
 ## Adigun City District Spares Transfer
 
+The boarding control now reads Shuttle. In Chrome at 320 × 568, each
+boarding button fit the viewport and opened the destination dialog.
+The native 16K dusk Spares Transfer finished with Gold in 44.1 s
+without page errors, WebGL errors, or context loss. All 53 district
+tests and the static build passed on cc6fdc4 plus this change.
+
+
 West Warehouse now has framed double doors with glazing, pull handles
 and kick plates. Inspected fixed first-person captures in daylight and
 dusk in Chrome on Intel Arc 140T at 15,360 × 8,640. No WebGL errors
