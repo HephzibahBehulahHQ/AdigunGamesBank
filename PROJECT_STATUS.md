@@ -2,6 +2,17 @@
 
 ## Adigun City shuttle cabin layout updates
 
+On `956cf09`, `node scripts/benchmark-adigun-city-16k.mjs 4 Dusk d3d11`
+completed four shuttle legs at 15,360 × 8,640 in Windows Chrome
+158.0.8127.37 on Intel Arc 140T/D3D11. Across 772 fence completions,
+p95/p99 gaps were 88.7/304.1 ms, with nine gaps at least 250 ms and a
+9.51 s maximum. WebGL and page health checks passed. The cabin change
+does not establish a pacing gain. Windows Performance Recorder listed
+GPU and DesktopComposition profiles, but the capture failed to start
+with `0xc5585011` (system performance profiling policy). Windows GPU
+scheduling remains unmeasured. Linux 46522075135 on `eab75f0` failed
+the City gameplay step and was still running the catalog stage.
+
 On `595c826` plus the cabin update, the renderer recalculates the
 static driver instruments and steering column only after a viewport
 or driving-mode change. Speed, turn signals and steering still update
