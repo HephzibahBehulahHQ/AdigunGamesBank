@@ -6,7 +6,12 @@ On `d4f6bf2` plus the pedestrian pose change, the shoulders rotate
 against the stride and the neck counters the torso to steady the gaze.
 The gait test verifies the twist and its reduced-motion reset. All 67
 district tests and the static build passed. The Chrome Arcade close
-capture loaded without errors. Sustained motion and 16K are NOT TESTED.
+capture loaded without errors. On `ef89084`, the local
+`node test-results/adigun-city-pedestrian-gait-live.mjs` Chrome probe
+tracked a normally moving Arcade pedestrian over more than 2 m. In
+30 samples the torso twisted in both directions and the combined torso
+and head turn stayed below 0.06 rad. Five reduced-motion samples had
+zero twist. No page errors. Native 16K gait performance is NOT TESTED.
 
 ## Adigun City graphics recovery messaging
 
