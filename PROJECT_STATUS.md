@@ -1,5 +1,14 @@
 # Adigun Game Bank — current project status
 
+## Adigun City shuttle exterior
+
+On `9ea333d` plus the rear-wheel detail, the shuttle has rubber
+mud flaps and metal mounting brackets. The Chrome chase-view capture
+loaded a saved trial and was inspected at 960 × 540. All 67 district
+tests and the static build passed. The separate native 16K reverse
+probe timed out waiting for the initial lamp sample. Native 16K
+verification for this change remains open.
+
 ## Adigun City Arcade paving junction
 
 On `df3f870` plus the shared paving bounds, the full Arcade floor

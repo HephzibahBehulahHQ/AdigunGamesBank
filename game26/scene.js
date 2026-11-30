@@ -2308,6 +2308,13 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   let walkingCue;
   const cars = ['#8b333d', '#344a6d', '#b6b8af', '#456658', '#66645b'].map(color => avenueCar(scene, color));
   const shuttle = avenueCar(scene, '#4c4676', true);
+  for (const side of [-1, 1]) {
+    const mudFlap = box(shuttle.group, [.036, .21, .24], [-1.625, .235, side * .806],
+      '#242529', { roughness: .98 });
+    mudFlap.rotation.z = -.09;
+    box(shuttle.group, [.048, .042, .25], [-1.62, .347, side * .806],
+      '#53575b', { metalness: .42, roughness: .7 });
+  }
   box(shuttle.group, [.042, .055, .53], [-2.026, 1.865, 0], '#263039', { roughness: .62 });
   const highBrakeLamp = box(shuttle.group, [.018, .029, .48], [-2.052, 1.865, 0],
     '#76212c', { emissive: '#ff2838', emissiveIntensity: 0, roughness: .32 });
