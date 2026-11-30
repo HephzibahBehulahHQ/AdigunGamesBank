@@ -8,6 +8,13 @@ regression holds sprint into a warehouse pallet, then moves away and
 checks normal consumption. All 74 City unit tests and the static build
 passed. Browser playthrough of this change remains open.
 
+On `eab75f0`, `node test-results/adigun-city-endurance-obstruction.mjs`
+verified that a held keyboard sprint into a pallet preserved stamina.
+Moving away drained the meter, releasing sprint restored stamina, and
+the meter survived reload and fit the 320 × 568 Windows Chrome HUD.
+Linux run 46519853894 passed the City gameplay stage on the earlier
+`1b62b96` candidate, including the compact HUD and Arcade regressions.
+
 ## Adigun City warehouse apron wear
 
 On `3559614` plus the cargo label change, both loaded pallets use
