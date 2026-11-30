@@ -78,8 +78,10 @@ const masonryStorefronts = [
   { blockIndex: 2, name: 'DISTRICT CLINIC', z: CLINIC.z, direction: 1, color: '#a8cfed', pushBars: true }
 ];
 const arcadeStorefronts = [
-  { name: 'ARCADE DISPATCH', x: ARCADE.x, z: ARCADE.z - 3.43, rotation: 0, color: '#dfb067', scale: .76, framedDoors: true },
-  { name: 'ARCADE REPAIR', x: 12.5, z: ARCADE.z + 3.43, rotation: Math.PI, color: '#8fb5a6', scale: .76 }
+  { name: 'ARCADE DISPATCH', x: ARCADE.x, z: ARCADE.z - 3.43, rotation: 0, color: '#dfb067',
+    windowLabels: [['PICKUP', 'PARCEL DESK'], ['DELIVERY', 'COURIER SERVICE']] },
+  { name: 'ARCADE REPAIR', x: 12.5, z: ARCADE.z + 3.43, rotation: Math.PI, color: '#8fb5a6',
+    windowLabels: [['SERVICE', 'BENCH REPAIR'], ['PARTS', 'COLLECTION']] }
 ];
 
 function buildBlock(scene, block, index, masonry, glass, occupiedGlass, entrances) {
@@ -398,7 +400,7 @@ function aggregateMap(baseShade = 109) {
   return texture;
 }
 
-function dispatchWindowTexture(glazing) {
+function storefrontWindowTexture(glazing, labels) {
   const image = document.createElement('canvas');
   image.width = 384;
   image.height = 240;
@@ -406,7 +408,8 @@ function dispatchWindowTexture(glazing) {
   ink.drawImage(glazing.image, 0, 0, image.width, image.height);
   ink.textAlign = 'center';
   ink.textBaseline = 'middle';
-  for (const [center, heading, detail] of [[96, 'PICKUP', 'PARCEL DESK'], [288, 'DELIVERY', 'COURIER SERVICE']]) {
+  for (const [index, [heading, detail]] of labels.entries()) {
+    const center = 96 + index * 192;
     ink.fillStyle = '#ece1bd';
     ink.font = 'bold 26px system-ui';
     ink.fillText(heading, center, 99, 147);
@@ -421,7 +424,7 @@ function dispatchWindowTexture(glazing) {
 
 function storefront(scene, {
   name, x, z, direction, color, rotation = direction * Math.PI / 2,
-  scale = 1, dispatchGlazing = null, glazing = null, framedDoors = false, pushBars = false
+  scale = 1, displayGlazing = null, glazing = null, framedDoors = false, pushBars = false
 }) {
   const front = new THREE.Group();
   front.position.set(x, 0, z);
@@ -436,7 +439,7 @@ function storefront(scene, {
   }
   for (const side of [-1, 1]) {
     box(front, [1.85, 1.54, .09], [2.2 * side, 1.53, .056], glazing ? '#8c9ea4' : '#748c94',
-      glazing ? { map: dispatchGlazing ?? glazing, roughness: .34 } : {});
+      glazing ? { map: displayGlazing ?? glazing, roughness: .34 } : {});
     box(front, [.045, 1.54, .035], [2.2 * side, 1.53, .118], '#d2cbbd');
     if (framedDoors) {
       box(front, [.085, 2.33, .15], [1.095 * side, 1.33, .137], '#59676a', { metalness: .42 });
@@ -2176,15 +2179,15 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
       lamps.push(lens.material);
     }
   }
-  const dispatchGlazing = dispatchWindowTexture(windowMap);
+  const arcadeGlazing = arcadeStorefronts.map(front => storefrontWindowTexture(windowMap, front.windowLabels));
   const signs = [
     ...masonryStorefronts.map(({ blockIndex, direction, ...frontage }) => {
       const block = DISTRICT.blocks[blockIndex];
       const x = direction > 0 ? block.x1 + .07 : block.x0 - .07;
       return storefront(scene, { ...frontage, x, direction, glazing: windowMap, framedDoors: true });
     }),
-    ...arcadeStorefronts.map(front => storefront(scene, {
-      ...front, glazing: windowMap, dispatchGlazing: front.framedDoors ? dispatchGlazing : null
+    ...arcadeStorefronts.map((front, index) => storefront(scene, {
+      ...front, scale: .76, glazing: windowMap, displayGlazing: arcadeGlazing[index], framedDoors: true
     }))
   ];
   const shelf = clinicInspectionShelf;
@@ -2793,7 +2796,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     sparesWaybill.dispose();
     surveyCard.dispose();
     depthOnly?.dispose();
-    dispatchGlazing.dispose();
+    arcadeGlazing.forEach(texture => texture.dispose());
     crossingSigns.dispose();
     speedometer.dispose();
     bayStatusMap.dispose();

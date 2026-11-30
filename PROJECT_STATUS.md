@@ -2,6 +2,12 @@
 
 ## Adigun City storefront joinery
 
+On `a02189f` plus the Arcade Repair art, the shop has paired glazed
+doors, metal casing and dedicated Service and Parts lettering.
+The Chrome WebGL2 joinery probe completed all four approaches without
+page errors. The 960 × 540 daylight Repair capture was inspected.
+All 67 district tests and `node scripts/build.mjs` passed.
+
 On `93a9b0f` plus the storefront geometry, framed entrances have
 metal jambs, transoms, thresholds and window casings. All 67 district
 tests and `node scripts/build.mjs` passed. Inspected the West Depot dusk
