@@ -2,6 +2,13 @@
 
 ## Adigun City HUD updates
 
+On `9e849ee` plus the visibility update, the frame loop changes HUD
+visibility only when an element's state changes. The Windows Chrome
+`adigun-city-hud-mutations.mjs` probe observed no redundant `hidden`
+or accessibility attribute mutations on six elements during the
+blocked-sprint check. Camera state, stamina, reload and short viewport
+fit passed. App syntax and static build passed. Pacing was not measured.
+
 On `a2fc986` plus the HUD change, the walking camera and stamina
 accessibility attributes update only when their values change. Windows
 Chrome observed zero such mutations while sprinting against a pallet

@@ -231,7 +231,7 @@ function packingWarning() {
 
 function renderHud() {
   const walkView = byId('walk-view');
-  walkView.hidden = !scene || Boolean(run.riding);
+  setHudHidden(walkView, !scene || Boolean(run.riding));
   setHudAttribute(walkView, 'aria-pressed', String(Boolean(run.thirdPerson)));
   const delivering = run.mission === 'deliver';
   const delivery = districtTarget(run);
@@ -243,11 +243,11 @@ function renderHud() {
     distance.removeAttribute('aria-label');
     distance.style.removeProperty('--inspection-progress');
   }
-  byId('clock').hidden = !delivering;
+  setHudHidden(byId('clock'), !delivering);
   const packingLow = packingWarning();
   const stamina = byId('stamina');
   stamina.classList.toggle('packing-low', packingLow);
-  stamina.hidden = !delivering || !(run.route.endurance || run.route.cargoSprintLimit);
+  setHudHidden(stamina, !delivering || !(run.route.endurance || run.route.cargoSprintLimit));
   if (delivering && run.route.endurance) {
     const percent = Math.round(run.stamina / SPRINT_RESERVE * 100);
     showText('stamina', `⚡ ${percent}%`);
@@ -271,11 +271,11 @@ function renderHud() {
   const arrived = Boolean(deliveryAction || run.inspection);
   const hideBearing = !target || arrived;
   const hideDistance = !target || (arrived && !run.inspection);
-  if (bearingNode.hidden !== hideBearing) bearingNode.hidden = hideBearing;
-  if (distance.hidden !== hideDistance) distance.hidden = hideDistance;
+  setHudHidden(bearingNode, hideBearing);
+  setHudHidden(distance, hideDistance);
   const deliveryLabel = deliveryAction === 'Deliver' && run.route.inspections[run.stop]
     ? 'Inspect & deliver' : deliveryAction;
-  byId('interact').hidden = !deliveryAction && !localOffer && !localRide && !canDrive && !canService;
+  setHudHidden(byId('interact'), !deliveryAction && !localOffer && !localRide && !canDrive && !canService);
   showText('interact', localRide ? 'Shuttle' : localOffer ? 'Contract' : canDrive ? 'Drive' : canService ? 'Service panel' : deliveryLabel || 'Interact');
   if (!target) {
     navigation = undefined;
@@ -306,6 +306,10 @@ function renderHud() {
 
 function setHudAttribute(element, attribute, value) {
   if (element.getAttribute(attribute) !== value) element.setAttribute(attribute, value);
+}
+
+function setHudHidden(element, hidden) {
+  if (element.hidden !== hidden) element.hidden = hidden;
 }
 
 function showClock(remaining) {
