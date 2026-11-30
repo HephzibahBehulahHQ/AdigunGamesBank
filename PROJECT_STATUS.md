@@ -240,6 +240,13 @@ unverified. Keep scene quality changes separate from that diagnosis.
 
 ## Adigun City West Depot shrubs
 
+On `5648502` plus the shelter bench change, the West Depot
+seat has timber slats, steel rails, legs and mounting plates.
+The south approach frame was inspected in Chrome WebGL2 at
+960 × 540. Scene syntax, all 67 district tests and the static
+build passed. Native 16K timing remains unmeasured for this
+change.
+
 On `02c6ad4` plus the entrance change, West Depot has framed
 glazed doors, handles and kick plates. The stop sign moved to the
 side so it no longer obscures the entrance from the boarding

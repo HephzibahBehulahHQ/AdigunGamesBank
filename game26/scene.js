@@ -968,10 +968,21 @@ function addDepotShelter(scene) {
   box(scene, [roof.x1 - roof.x0, .13, roof.z1 - roof.z0],
     [(roof.x0 + roof.x1) / 2, base + 2.35, middleZ], steel, { metalness: .32 });
   const benchX = (bench.x0 + bench.x1) / 2;
-  box(scene, [bench.x1 - bench.x0, .09, bench.z1 - bench.z0], [benchX, base + .46, middleZ],
-    '#ac8c6b', { roughness: .84 });
+  const seatWidth = (bench.x1 - bench.x0) / 5;
+  const seatLength = bench.z1 - bench.z0;
+  ['#a68461', '#b18b68', '#ad8660', '#a5805e', '#b18c69'].forEach((color, index) => {
+    box(scene, [seatWidth - .008, .055, seatLength],
+      [bench.x0 + (index + .5) * seatWidth, base + .4775, middleZ], color, { roughness: .84 });
+  });
+  for (const x of [benchX - .17, benchX + .17]) {
+    box(scene, [.047, .065, seatLength - .16], [x, base + .418, middleZ], steel, { metalness: .35 });
+  }
   for (const z of [bench.z0 + .18, bench.z1 - .18]) {
-    box(scene, [.38, .42, .08], [benchX, base + .21, z], steel, { metalness: .35 });
+    box(scene, [.4, .039, .058], [benchX, base + .386, z], steel, { metalness: .35 });
+    for (const x of [benchX - .17, benchX + .17]) {
+      box(scene, [.054, .38, .054], [x, base + .19, z], steel, { metalness: .35 });
+      box(scene, [.102, .014, .104], [x, base + .007, z], '#394648', { metalness: .29 });
+    }
   }
   const label = document.createElement('canvas');
   label.width = 512;
