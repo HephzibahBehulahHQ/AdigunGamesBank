@@ -73,6 +73,10 @@ try {
   console.log(JSON.stringify({ chrome: browser.version(), legs, lighting, backend, ...hardware }));
 
   const allGaps = [];
+  const viewSamples = {
+    passenger: { gaps: [], seconds: 0, frames: 0 },
+    overhead: { gaps: [], seconds: 0, frames: 0 }
+  };
   let activeSeconds = 0;
   let completedFrames = 0;
   for (let leg = 0; leg < legs; leg++) {
@@ -101,6 +105,10 @@ try {
       callbacks: callbacks.filter(time => time > samples[index] && time < samples[index + 1]).length
     }]);
     allGaps.push(...gaps);
+    const cameraSamples = viewSamples[overhead ? 'overhead' : 'passenger'];
+    cameraSamples.gaps.push(...gaps);
+    cameraSamples.seconds += seconds;
+    cameraSamples.frames += samples.length;
     activeSeconds += seconds;
     completedFrames += samples.length;
     console.log(JSON.stringify({ leg: leg + 1, destination, overhead, seconds, completedFrames: samples.length,
@@ -112,6 +120,11 @@ try {
   });
   assert.deepEqual(health, [0, false]);
   assert.deepEqual(errors, []);
+  for (const [view, { gaps, seconds, frames }] of Object.entries(viewSamples)) {
+    if (!frames) continue;
+    console.log(JSON.stringify({ view, activeSeconds: seconds, completedFrames: frames,
+      completionsPerSecond: frames / seconds, ...summarize(gaps) }));
+  }
   console.log(JSON.stringify({ activeSeconds, completedFrames, completionsPerSecond: completedFrames / activeSeconds, ...summarize(allGaps) }));
 } finally {
   try {

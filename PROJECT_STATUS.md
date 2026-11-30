@@ -2,6 +2,14 @@
 
 ## Adigun City sustained dusk baseline
 
+On `6631a01` plus per-view benchmark summaries,
+`node scripts/benchmark-adigun-city-16k.mjs 4 Dusk d3d11` passed
+on the same Chrome/Arc hardware at 15360 × 8640. The passenger
+view recorded 15.46 completions/s and 77.8 ms p95. Overhead recorded
+14.14/s and 86.7 ms p95. A 425.6 ms passenger gap contained 14
+animation callbacks. Neither overhead leg had a 250 ms gap, so the
+prior overhead stall did not recur in this run. View order is fixed.
+
 On `afef6b2`, `node test-results/adigun-city-native16k-d3d11-sustained.mjs`
 completed 12 dusk shuttle legs in Chrome 158.0.8127.37 on Windows,
 Intel Arc 140T (16 GB) and ANGLE D3D11. The drawing buffer was
