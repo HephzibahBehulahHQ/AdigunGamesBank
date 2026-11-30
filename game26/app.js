@@ -312,6 +312,11 @@ function setHudHidden(element, hidden) {
   if (element.hidden !== hidden) element.hidden = hidden;
 }
 
+function resetSprint() {
+  sprint = false;
+  setHudAttribute(sprintButton, 'aria-pressed', 'false');
+}
+
 function showClock(remaining) {
   const seconds = Math.max(0, Math.ceil(remaining));
   byId('clock').classList.toggle('clock-low', seconds <= 10);
@@ -1413,7 +1418,7 @@ function frame(time) {
     for (const [key, pressedAt] of pressed) {
       if (pressedAt < staleBefore) pressed.delete(key);
     }
-    sprint = false;
+    resetSprint();
     padNeedsNeutral = true;
   }
   const focused = document.hasFocus();
@@ -1631,6 +1636,7 @@ addEventListener('keydown', event => {
 addEventListener('keyup', event => pressed.delete(event.key.toLowerCase()));
 addEventListener('blur', () => {
   pressed.clear();
+  resetSprint();
   padNeedsNeutral = true;
   padHadFocus = false;
 });
@@ -1642,6 +1648,7 @@ document.addEventListener('visibilitychange', () => {
   syncStreetSound();
   previousTime = undefined;
   pressed.clear();
+  resetSprint();
 });
 for (const button of document.querySelectorAll('[data-move]')) {
   const key = button.dataset.move;

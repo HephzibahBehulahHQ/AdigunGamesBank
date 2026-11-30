@@ -1,5 +1,13 @@
 # Adigun Game Bank — current project status
 
+## Adigun City sprint reset
+
+On `8f62e22` plus the input reset, focus loss, visibility changes and
+interrupted frames clear the sprint toggle and its pressed state.
+Windows Chrome verified the blur reset and neutral controller guard.
+The West Depot interruption and reload case also passed (two tests in
+29.7 s). App syntax and static build passed. Physical inputs remain open.
+
 ## Adigun City shuttle route selection
 
 On `32adef0`, a Node comparison against `32586a9` found identical

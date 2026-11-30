@@ -16,6 +16,9 @@ test('controller input waits for focus and neutral sticks', async ({ page }) => 
   await page.goto('/game26/');
   await expect(page.locator('#district')).toHaveAttribute('data-renderer', 'WebGL2');
   const map = page.locator('#district-map');
+  const sprint = page.getByRole('button', { name: 'Sprint', exact: true });
+  await sprint.click();
+  await expect(sprint).toHaveAttribute('aria-pressed', 'true');
   const discoveries = () => page.evaluate(() => JSON.parse(localStorage.getItem('adigun-city-discoveries') ?? '[]'));
   const beforeBlur = await page.evaluate(() => {
     window.testFocus = false;
@@ -24,6 +27,7 @@ test('controller input waits for focus and neutral sticks', async ({ page }) => 
     window.testPad.buttons[8].pressed = true;
     return window.testPadPolls;
   });
+  await expect(sprint).toHaveAttribute('aria-pressed', 'false');
   await expect.poll(() => page.evaluate(() => window.testPadPolls)).toBeGreaterThan(beforeBlur + 2);
   await expect(map).toBeHidden();
   expect(await discoveries()).not.toContain('South Plaza');
