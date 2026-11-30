@@ -1,5 +1,13 @@
 # Adigun Game Bank — current project status
 
+## Adigun City shuttle route selection
+
+On `32586a9` plus the route selection change, HUD queries outside a
+shuttle stop skip the route scan, and cargo checks copy only eligible
+routes. All 74 City unit tests and the static build passed. Windows
+Chrome completed Warehouse Inventory by shuttle through Workshop
+handover in 25.7 s with no page errors. Pacing was not measured.
+
 ## Adigun City distant terrain
 
 On `cbfc7ff` plus the terrain change, intermediate ridge rings refine

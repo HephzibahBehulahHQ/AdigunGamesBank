@@ -317,13 +317,18 @@ export function districtShuttleRoutes(run) {
     run.z >= wall.z0 && run.z <= wall.z1;
   const stop = atDepotShelter ? DEPOT
     : origin && Math.hypot(run.x - origin.x, run.z - origin.z) <= INTERACTION_DISTANCE ? origin : nearbyLandmark(run);
-  return SHUTTLE_ROUTES
-    .filter(route => route[0] === stop || route.at(-1) === stop)
-    .map(route => {
-      if (atDepotShelter) return route[0] === stop ? route.slice() : route.slice().reverse();
-      return route[0] === stop ? route.slice(1) : route.slice(0, -1).reverse();
-    })
-    .filter(route => !carrying || route.at(-1) === run.route.stops[run.stop]);
+  if (!stop) return [];
+  const destination = carrying ? run.route.stops[run.stop] : undefined;
+  const rides = [];
+  for (const route of SHUTTLE_ROUTES) {
+    const first = route[0], last = route.at(-1);
+    if (first === stop && (!carrying || last === destination)) {
+      rides.push(route.slice(atDepotShelter ? 0 : 1));
+    } else if (last === stop && (!carrying || first === destination)) {
+      rides.push(route.slice(0, atDepotShelter ? route.length : -1).reverse());
+    }
+  }
+  return rides;
 }
 
 export function districtShuttleClearance(run, next, distance) {
