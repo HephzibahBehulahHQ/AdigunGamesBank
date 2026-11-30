@@ -1532,6 +1532,9 @@ function makeShuttleCab(camera) {
   wheelPivot.position.set(driverSeatOffset, -.42, -.68);
   wheelPivot.rotation.x = -.25;
   cab.add(wheelPivot);
+  const steeringColumn = cylinder(cab, .036, .31, [driverSeatOffset, -.365, -.976],
+    '#323c3c', { roughness: .75 });
+  steeringColumn.rotation.x = .42;
   const wheel = new THREE.Mesh(new THREE.TorusGeometry(.16, .023, 8, 24),
     new THREE.MeshStandardMaterial({ color: '#25292a', roughness: .78 }));
   wheelPivot.add(wheel);
@@ -1579,7 +1582,7 @@ function makeShuttleCab(camera) {
     }
     texture.needsUpdate = true;
   }
-  return { cab, updateInstruments, texture, wheelPivot, driverSeatOffset };
+  return { cab, updateInstruments, texture, wheelPivot, steeringColumn, driverSeatOffset };
 }
 
 function makeCarriedCargo(camera) {
@@ -1958,7 +1961,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   let nextShadowUpdate = 0;
   if (native16K) sunShadow.autoUpdate = false;
   scene.add(camera);
-  const { cab, updateInstruments, texture: speedometer, wheelPivot, driverSeatOffset } = makeShuttleCab(camera);
+  const { cab, updateInstruments, texture: speedometer, wheelPivot, steeringColumn, driverSeatOffset } = makeShuttleCab(camera);
   const { crate, updateStraps, timberBox, instrumentCase, updateInstrumentCase,
     calibrationTag, calibrationLamps, sparesTrim, sparesWaybill, surveyCard } = makeCarriedCargo(camera);
   // The camera-centered sky covers every pixel left by opaque geometry.
@@ -2420,6 +2423,9 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
       (reducedMotion.matches || poseTime % 900 < 460) ? run.shuttleTurn ?? 0 : 0;
     if (cab.visible) {
       cab.position.x = run.driving ? -driverSeatOffset : 0;
+      wheelPivot.position.y = run.driving ? -.225 : -.42;
+      wheelPivot.position.z = run.driving ? -.91 : -.68;
+      steeringColumn.visible = run.driving;
       updateInstruments(Math.abs(run.shuttleSpeed), signal);
       wheelPivot.rotation.z = run.shuttleSteering ?? 0;
     }

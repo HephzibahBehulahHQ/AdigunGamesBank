@@ -2,6 +2,12 @@
 
 ## Adigun City shuttle driver view
 
+On `fa1a329` plus the cab adjustment, the manual steering wheel
+and its column sit above the movement controls. The 960 × 540
+Chrome WebGL2 driver-seat frame was inspected. All 67 district
+tests and the static build passed. Other viewport sizes and
+sustained native 16K pacing were not tested for this adjustment.
+
 On `d483c78` plus the camera change, manual driving shifts the
 eye position and dashboard to align the steering wheel with the
 driver's seat. Automatic travel retains its centered cab view.
