@@ -2,6 +2,13 @@
 
 ## Adigun City delivery playthrough
 
+CI 46492354818 on `6da750c` failed Arcade Dispatch pickup and the West
+Depot clock assertion. The Arcade test now renews held keyboard input
+after long frames can clear it. West Depot reads the clock immediately
+before and after the injected 12 s frame gap in the same callback.
+On `50a12d7` plus these test changes, both targeted Windows Chrome
+checks passed in 38 s. Linux verification remains pending.
+
 On `f2ab4ea`, the loopback `adigun-city-west-depot-full-4k.mjs` probe
 completed and restarted West Depot in 33.9 s at 3840 × 2160 on Windows
 Chrome 158 and Arc 140T/D3D11. Across 2,916 logged draws, submission

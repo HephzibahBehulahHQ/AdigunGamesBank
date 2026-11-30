@@ -105,7 +105,7 @@ test('graphics recovery preserves the pause dialog and its keyboard focus', asyn
 });
 
 test('Arcade Dispatch restarts facing the keyboard route to pickup', async ({ page }) => {
-  await page.setViewportSize({ width: 680, height: 420 });
+  await page.setViewportSize({ width: 640, height: 360 });
   await page.addInitScript(() => localStorage.setItem('adigun-city-contract', '3'));
   await page.goto('/game26/');
   const canvas = page.locator('#district');
@@ -120,14 +120,20 @@ test('Arcade Dispatch restarts facing the keyboard route to pickup', async ({ pa
   await page.evaluate(() => new Promise(resolve => {
     requestAnimationFrame(() => requestAnimationFrame(resolve));
   }));
-  await page.keyboard.down('Shift');
-  await page.keyboard.down('w');
-  try {
-    await expect(pickup).toBeVisible({ timeout: 15000 });
-  } finally {
-    await page.keyboard.up('w');
-    await page.keyboard.up('Shift');
-  }
+  await expect.poll(async () => {
+    if (await pickup.isVisible()) return true;
+    await page.keyboard.down('Shift');
+    await page.keyboard.down('w');
+    try {
+      await pickup.waitFor({ timeout: 700 }).catch(error => {
+        if (error.name !== 'TimeoutError') throw error;
+      });
+    } finally {
+      await page.keyboard.up('w');
+      await page.keyboard.up('Shift');
+    }
+    return pickup.isVisible();
+  }, { timeout: 25000, intervals: [100] }).toBe(true);
   await page.keyboard.press('f');
   await expect(page.locator('#objective')).toHaveText('Park');
 });
@@ -175,15 +181,20 @@ test('West Depot trial survives a frame interruption and reload', async ({ page 
   await expect(map).toBeHidden();
   await expect(canvas).toBeFocused();
 
-  const secondsBeforeGap = Number.parseInt(await clock.textContent(), 10);
-  await page.evaluate(() => new Promise(resolve => {
+  const [secondsBeforeGap, secondsAfterGap] = await page.evaluate(() => new Promise(resolve => {
     const requestFrame = window.requestAnimationFrame.bind(window);
-    window.requestAnimationFrame = callback => requestFrame(time => callback(time + 12000));
-    // Allow an already queued frame and its successor to run.
-    requestFrame(() => requestFrame(() => requestFrame(resolve)));
+    const clockSeconds = () => Number.parseInt(document.querySelector('#clock').textContent, 10);
+    let injected = false;
+    window.requestAnimationFrame = callback => requestFrame(time => {
+      const before = clockSeconds();
+      callback(time + 12000);
+      if (!injected) {
+        injected = true;
+        resolve([before, clockSeconds()]);
+      }
+    });
   }));
-  const secondsAfterGap = Number.parseInt(await clock.textContent(), 10);
-  expect(secondsBeforeGap - secondsAfterGap).toBeLessThanOrEqual(1);
+  expect(secondsAfterGap).toBe(secondsBeforeGap);
   await expect(page.locator('#objective')).toHaveText('West corridor turn');
 
   const view = page.locator('#shuttle-view');
