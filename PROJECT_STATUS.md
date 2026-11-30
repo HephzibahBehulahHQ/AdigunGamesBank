@@ -1036,6 +1036,17 @@ original lighting. Sustained native 16K remains open.
 
 ## Adigun City native 16K local light profiling
 
+The native 16K shader now rejects out-of-range point and spot lights
+before checking surface orientation. Four alternating eight-second
+dusk arcade runs on Intel Arc 140T measured full-frame GPU median/p95
+of 91.3/108.6 and 89.2/97.3 ms on 10c4a21 versus 87.6/100.1 and
+86.0/98.4 ms with the prototype. The baseline in this run was slower
+than earlier sessions; comparisons are within this run. Dusk arcade
+and warehouse browser captures matched baseline pixel for pixel.
+No GL errors or context loss. All 54 district tests and the static
+build passed. Sustained native 16K qualification remains open.
+
+
 The native 16K local-light shader checks one channel for muted lamps
 when all authored light colors have a positive red component. It
 uses the RGB check for other palettes. At the dusk arcade in Chrome

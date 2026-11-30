@@ -2330,8 +2330,8 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
         `{
           vec3 lightDelta = ${light}.position - geometryPosition;
           if ( ${active}
-            && dot( geometryNormal, lightDelta ) > 0.0
-            && ( ${light}.distance <= 0.0 || dot( lightDelta, lightDelta ) < ${light}.distance * ${light}.distance ) ) {
+            && ( ${light}.distance <= 0.0 || dot( lightDelta, lightDelta ) < ${light}.distance * ${light}.distance )
+            && dot( geometryNormal, lightDelta ) > 0.0 ) {
             ${evaluate}
           } else {
             directLight.visible = false;
