@@ -1991,20 +1991,23 @@ function addSouthPlaza(scene) {
   }
   shrubs.castShadow = shrubs.receiveShadow = true;
   scene.add(shrubs);
+  const jetDirections = Array.from({ length: jetCount }, (_, index) => {
+    const angle = index * 2 * Math.PI / jetCount;
+    return { angle, x: Math.cos(angle), z: Math.sin(angle) };
+  });
+  pose.scale.set(.75, 1.65, .75);
   let lastUpdate = -Infinity;
   function updateFountain(time, cameraPosition, reducedMotion) {
     spray.visible = !reducedMotion && Math.hypot(cameraPosition.x - fountainX, cameraPosition.z - fountainZ) < 35;
     if (!spray.visible || time - lastUpdate < 32) return;
     lastUpdate = time;
     for (let jet = 0; jet < jetCount; jet++) {
-      const angle = jet * 2 * Math.PI / jetCount;
+      const { angle, x, z } = jetDirections[jet];
       for (let drop = 0; drop < dropsPerJet; drop++) {
         const age = ((time / 1000 + drop / dropsPerJet + jet * .043) % 1) * .88;
         const distance = .055 + 1.53 * age;
-        pose.position.set(Math.cos(angle) * distance, 1.085 + 3.67 * age - 4.9 * age * age,
-          Math.sin(angle) * distance);
+        pose.position.set(x * distance, 1.085 + 3.67 * age - 4.9 * age * age, z * distance);
         pose.rotation.set(0, angle, (age - .37) * 2);
-        pose.scale.set(.75, 1.65, .75);
         pose.updateMatrix();
         spray.setMatrixAt(jet * dropsPerJet + drop, pose.matrix);
       }

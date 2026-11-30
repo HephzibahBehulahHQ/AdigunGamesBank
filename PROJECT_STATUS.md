@@ -1,5 +1,13 @@
 # Adigun Game Bank — current project status
 
+## Adigun City fountain animation
+
+On `c7a968d` plus the fountain change, spray updates reuse jet
+directions and drop scale. The Chrome fountain probe verified spray
+motion and shutdown under reduced motion after updating its render
+sampling hook. All 69 district tests and the static build passed.
+Native 16K frame pacing for this change is NOT TESTED.
+
 ## Adigun City North Station commuter
 
 On `1cf8ea4` plus the platform edge detail, a shared instanced row
