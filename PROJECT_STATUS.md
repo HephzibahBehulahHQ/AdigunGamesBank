@@ -2,6 +2,12 @@
 
 ## Adigun City delivery playthrough
 
+On `8f753d3`, the local `adigun-city-workshop-current-reload.mjs`
+Chrome probe completed Workshop Service Dispatch in 21.3 s at
+ordinary resolution. It checked pickup, shuttle reload, the service
+panel's two circuit stages, timer pause and final handover. No page
+errors. The probe preselected the contract and sampled cargo rendering.
+
 On `c30505d`, `node test-results/adigun-city-porcelain-gold.mjs`
 completed Porcelain Courier in Chrome at ordinary resolution. The
 keyboard and map-driven route went from South Plaza through Arcade
