@@ -6,6 +6,8 @@ import { chromium } from 'playwright';
 
 const legs = Number(process.argv[2] ?? 12);
 assert.ok(Number.isInteger(legs) && legs >= 1 && legs <= 100, 'Pass a leg count from 1 through 100');
+const lighting = process.argv[3] ?? 'Dusk';
+assert.ok(['Daylight', 'Dusk'].includes(lighting), 'Pass Daylight or Dusk as the lighting mode');
 const mime = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json' };
 const root = new URL('../', import.meta.url);
 const server = createServer(async (request, response) => {
@@ -40,7 +42,7 @@ try {
   const canvas = page.locator('#district[data-renderer="WebGL2"]');
   await canvas.waitFor();
   await page.getByRole('button', { name: 'Help', exact: true }).click();
-  await page.getByLabel('Lighting').selectOption({ label: 'Dusk' });
+  await page.getByLabel('Lighting').selectOption({ label: lighting });
   await page.keyboard.press('Escape');
   await page.waitForTimeout(2000);
   const hardware = await canvas.evaluate(element => {
@@ -60,7 +62,7 @@ try {
   });
   assert.deepEqual(hardware.buffer, [15360, 8640]);
   assert.match(hardware.renderer ?? '', /D3D11/);
-  console.log(JSON.stringify({ chrome: browser.version(), legs, ...hardware }));
+  console.log(JSON.stringify({ chrome: browser.version(), legs, lighting, ...hardware }));
 
   const allGaps = [];
   let activeSeconds = 0;

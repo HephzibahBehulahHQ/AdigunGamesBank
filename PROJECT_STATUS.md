@@ -112,6 +112,16 @@ with sustained native 16K pacing still open.
 
 ## Adigun City native 16K shuttle travel
 
+On `bf1ab35` plus the benchmark lighting option,
+`node scripts/benchmark-adigun-city-16k.mjs 4 Daylight` completed
+four legs at 15360 × 8640 in Chrome 158 on Intel Arc 140T / D3D11.
+It recorded 1,176 GPU fence completions over 55.4 seconds
+(21.24/s), with a 41.2 ms median and 57.2 ms p95 gap.
+Five gaps exceeded 250 ms, with a maximum of 1,322 ms. No WebGL
+errors or context loss. This proves stalls also occur in daylight.
+The checked-in benchmark still defaults to Dusk. Sustained
+interactive 16K remains unqualified.
+
 On `b814028` plus the input timestamp change, interruption
 recovery clears older held keys and touch controls while keeping
 presses from the final 250 ms before rendering resumes. The
