@@ -10,6 +10,11 @@ probe, all 67 district tests and static build passed. On `118b2e4`,
 the local `adigun-city-arcade-footstep-transition.mjs` Chrome probe
 walked into the Arcade and observed player footstep filters switching
 from 1,450 Hz on the street to 1,850 Hz on the paving. No page errors.
+On `74e0af9`, the local `adigun-city-arcade-tire-transition.mjs`
+Chrome probe resumed a saved shuttle west of the Arcade and drove
+through the boundary. The running tire-audio code selected street
+before the boundary and paving at x = -11.17 m while moving. No
+page errors. This sampled the chosen surface inside the audio path.
 Physical audio output and sustained native 16K pacing are NOT TESTED.
 
 On `554f48f` plus the junction fix, the plaza connector starts at
