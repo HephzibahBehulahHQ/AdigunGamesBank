@@ -1,5 +1,15 @@
 # Adigun Game Bank — current project status
 
+## Adigun City workshop power sign
+
+The East Workshop exterior now shows BAY OFFLINE or BAY READY
+according to the saved workshop power state. On `9777734` plus
+the change, `adigun-city-workshop-status-sign.mjs` captured both
+dusk states and verified overload, reset, repair and reload in
+Chrome at ordinary resolution. Both captures were inspected.
+All 63 district tests and the static build passed. Native 16K
+pacing was not measured for this change.
+
 ## Adigun City shuttle passenger traffic priority
 
 Traffic now excludes seated shuttle riders from pedestrian yield
