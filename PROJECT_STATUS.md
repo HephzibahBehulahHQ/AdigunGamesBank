@@ -1,5 +1,14 @@
 # Adigun Game Bank — current project status
 
+## Adigun City rooflines
+
+On `45d9a91` plus the roof detail, the masonry blocks have
+varied parapet heights and a shared instanced batch for the
+metal caps. Both Chrome patrols ran without page errors. The
+park-facing street capture was inspected, and all 67 district
+tests and the static build passed. A roof-level visual pass and
+native 16K pacing remain untested for this change.
+
 ## Adigun City shuttle road audio
 
 On `3028fa3` plus the audio change, the shuttle blends its

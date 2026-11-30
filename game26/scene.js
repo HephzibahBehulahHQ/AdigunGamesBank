@@ -182,6 +182,8 @@ function addRooftopEquipment(scene) {
     material('#293c4e', { roughness: .34, metalness: .58 }), roofs.length * 3);
   const parapets = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1),
     material('#77786d', { roughness: .89 }), roofs.length * 4);
+  const coping = new THREE.InstancedMesh(parapets.geometry,
+    material('#838783', { roughness: .67, metalness: .36 }), roofs.length * 4);
   const transform = new THREE.Object3D();
   roofs.forEach(({ x, y, z, width, depth }, index) => {
     for (let unit = 0; unit < 2; unit++) {
@@ -202,19 +204,30 @@ function addRooftopEquipment(scene) {
       racks.setMatrixAt(index * 3 + panel, transform.matrix);
     }
     transform.rotation.x = 0;
+    const wallHeight = .38 + (index % 3) * .16;
     for (const [edge, side] of [-1, 1].entries()) {
-      transform.scale.set(width, .45, .26);
-      transform.position.set(x, y + .225, z + side * (depth / 2 - .13));
+      const edgeX = x + side * (width / 2 - .13);
+      const edgeZ = z + side * (depth / 2 - .13);
+      transform.scale.set(width, wallHeight, .26);
+      transform.position.set(x, y + wallHeight / 2, edgeZ);
       transform.updateMatrix();
       parapets.setMatrixAt(index * 4 + edge, transform.matrix);
-      transform.scale.set(.26, .45, depth - .52);
-      transform.position.set(x + side * (width / 2 - .13), y + .225, z);
+      transform.scale.set(.26, wallHeight, depth - .52);
+      transform.position.set(edgeX, y + wallHeight / 2, z);
       transform.updateMatrix();
       parapets.setMatrixAt(index * 4 + edge + 2, transform.matrix);
+      transform.scale.set(width + .08, .08, .34);
+      transform.position.set(x, y + wallHeight + .04, edgeZ);
+      transform.updateMatrix();
+      coping.setMatrixAt(index * 4 + edge, transform.matrix);
+      transform.scale.set(.34, .08, depth - .60);
+      transform.position.set(edgeX, y + wallHeight + .04, z);
+      transform.updateMatrix();
+      coping.setMatrixAt(index * 4 + edge + 2, transform.matrix);
     }
     transform.scale.setScalar(1);
   });
-  for (const batch of [units, vents, racks, parapets]) {
+  for (const batch of [units, vents, racks, parapets, coping]) {
     batch.castShadow = batch.receiveShadow = true;
     scene.add(batch);
   }
