@@ -11,6 +11,13 @@ district tests and the static build passed. Median renderer call
 time inside the depth pass remained 1.5 ms in this sample. That
 timer excludes the eligibility traversal. Sustained 16K remains open.
 
+On `d37297d`, `node test-results/adigun-city-native16k-depth-traversal.mjs avenue`
+timed the eligibility traversal directly. In six seconds per variant,
+baseline and candidate both measured 0.2 ms median and 0.3 ms p95
+on Chrome/D3D11 at native 16K, with 70 and 80 samples respectively.
+The displayed captures still matched pixel for pixel. The allocation
+change showed no measurable traversal speedup in this comparison.
+
 ## Adigun City crossing clearance
 
 Traffic now uses the same pedestrian radius as pedestrian collision
