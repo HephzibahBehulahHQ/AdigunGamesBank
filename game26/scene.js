@@ -1528,7 +1528,8 @@ function makeShuttleCab(camera) {
     post.rotation.z = side * .13;
   }
   const wheelPivot = new THREE.Group();
-  wheelPivot.position.set(.4, -.42, -.68);
+  const driverSeatOffset = .4;
+  wheelPivot.position.set(driverSeatOffset, -.42, -.68);
   wheelPivot.rotation.x = -.25;
   cab.add(wheelPivot);
   const wheel = new THREE.Mesh(new THREE.TorusGeometry(.16, .023, 8, 24),
@@ -1578,7 +1579,7 @@ function makeShuttleCab(camera) {
     }
     texture.needsUpdate = true;
   }
-  return { cab, updateInstruments, texture, wheelPivot };
+  return { cab, updateInstruments, texture, wheelPivot, driverSeatOffset };
 }
 
 function makeCarriedCargo(camera) {
@@ -1957,7 +1958,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   let nextShadowUpdate = 0;
   if (native16K) sunShadow.autoUpdate = false;
   scene.add(camera);
-  const { cab, updateInstruments, texture: speedometer, wheelPivot } = makeShuttleCab(camera);
+  const { cab, updateInstruments, texture: speedometer, wheelPivot, driverSeatOffset } = makeShuttleCab(camera);
   const { crate, updateStraps, timberBox, instrumentCase, updateInstrumentCase,
     calibrationTag, calibrationLamps, sparesTrim, sparesWaybill, surveyCard } = makeCarriedCargo(camera);
   // The camera-centered sky covers every pixel left by opaque geometry.
@@ -2418,6 +2419,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     const signal = run.riding && !run.driving &&
       (reducedMotion.matches || poseTime % 900 < 460) ? run.shuttleTurn ?? 0 : 0;
     if (cab.visible) {
+      cab.position.x = run.driving ? -driverSeatOffset : 0;
       updateInstruments(Math.abs(run.shuttleSpeed), signal);
       wheelPivot.rotation.z = run.shuttleSteering ?? 0;
     }
@@ -2516,6 +2518,10 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     if (overhead) camera.position.set(run.x - (5 + reverseLead) * Math.sin(yaw), 16, run.z - (5 + reverseLead) * Math.cos(yaw));
     else if (player.root.visible) camera.position.set(run.x - follow * Math.sin(yaw), groundHeight + 2.45, run.z - follow * Math.cos(yaw));
     else camera.position.set(run.x, groundHeight + (run.riding ? 1.91 : 1.66), run.z);
+    const driverOffset = cab.visible && run.driving ? driverSeatOffset : 0;
+    const eyeX = -driverOffset * Math.cos(yaw), eyeZ = driverOffset * Math.sin(yaw);
+    camera.position.x += eyeX;
+    camera.position.z += eyeZ;
     if (pinTarget) {
       const scale = pinTarget === walkingCue ? Math.min(1, camera.position.distanceTo(waypointPin.position) * .2) : 1;
       waypointPin.scale.setScalar(scale);
@@ -2524,7 +2530,8 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     sky.position.copy(camera.position);
     const lookHeight = run.riding ? -.08 : Math.tan(pitch) - .08;
     const focusHeight = overhead ? .7 : player.root.visible ? groundHeight + 1.35 + lookHeight : camera.position.y + lookHeight;
-    camera.lookAt(run.x + (1 - reverseLead) * Math.sin(yaw), focusHeight, run.z + (1 - reverseLead) * Math.cos(yaw));
+    camera.lookAt(run.x + eyeX + (1 - reverseLead) * Math.sin(yaw), focusHeight,
+      run.z + eyeZ + (1 - reverseLead) * Math.cos(yaw));
     fitStudioCamera(camera, canvas, { verticalFov: 61, minimumAspect: .85 });
     // Native 16K benefits from rejecting lights before shading. At ordinary
     // resolutions a stable light count avoids rebuilding shaders during travel.

@@ -1,5 +1,16 @@
 # Adigun Game Bank — current project status
 
+## Adigun City shuttle driver view
+
+On `d483c78` plus the camera change, manual driving shifts the
+eye position and dashboard to align the steering wheel with the
+driver's seat. Automatic travel retains its centered cab view.
+The local Chrome WebGL2 driver-seat capture was inspected at
+960 × 540. The driving interruption probe, 67 district tests,
+scene syntax and the static build passed. The bottom controls
+partly overlay the wheel in this capture. Native 16K pacing for
+this change remains unmeasured.
+
 ## Adigun City walking directions
 
 On `736b29d` plus the arrival HUD change, the walking arrow and
