@@ -567,6 +567,17 @@ original lighting. Sustained native 16K remains open.
 
 ## Adigun City native 16K local light profiling
 
+Six fixed-view native 16K passes on f1b2fb9 profiled the Avenue,
+Arcade and South Overlook in daylight and dusk. At 15,360 × 8,640 in
+Chrome 158.0.8127.37 on Intel Arc 140T / ANGLE D3D11, daylight/dusk
+GPU medians were 29.8/60.5 ms at the Avenue, 40.7/93.4 ms in the
+Arcade and 39.9/81.1 ms at the Overlook. Each pass sampled eight
+seconds. No WebGL errors, GPU disjoint or context loss occurred.
+The Arcade was the slowest sampled view in dusk and its point
+lighting is the next target. This does not qualify other views
+or physical output. Local probe: test-results/adigun-city-native16k-district-profile.mjs.
+
+
 On e1fe6f8, the eight-leg West Depot–South Plaza dusk test repeated
 at 15,360 × 8,640 in Chrome 158.0.8127.37 on Intel Arc 140T / ANGLE
 D3D11. It measured 1242 GPU fence completions over 107.1 seconds,
