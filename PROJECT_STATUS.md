@@ -19,6 +19,14 @@ verified the 15,360 × 8,640 drawing buffer and completed the same route
 in Windows Chrome with ANGLE D3D11. The seeded contract finished in
 64.7 s displayed time, earned Gold and showed the personal best with
 no page errors. This run did not measure sustained frame pacing.
+On `20dac35`, `node test-results/adigun-city-park-instrument-16k-pacing.mjs`
+completed the seeded route in 64.8 s with Gold on Windows Chrome D3D11
+at 15,360 × 8,640. Observed fence-completion gaps were 66.5 ms p95
+and 376.9 ms max in the district (566 gaps), and 66.7 ms p95 and
+356.3 ms max on shuttles (678 gaps). The on-demand service panel
+produced three gaps. No WebGL errors, context loss or page errors.
+Fence observations do not measure display presentation. Sustained
+16K qualification remains open.
 
 On `a209361` plus the carry-pose change, shoulder rotation brings
 the hands against the sides of the timber crate in the inspected
