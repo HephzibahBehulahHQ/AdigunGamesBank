@@ -1,5 +1,14 @@
 # Adigun Game Bank — current project status
 
+## Adigun City pedestrian trouser details
+
+On `37eb1f4` plus the trouser mesh update, the skinned mesh includes
+outer seams and reinforced ankle hems without extra draw calls. All
+74 City unit tests and the static build passed. The Park and Depot
+pedestrian rig probe passed in Windows Chrome at 15,360 × 8,640 in
+daylight and dusk, with no WebGL errors or context loss. The Park
+daylight frame was inspected. Production art remains open.
+
 ## Adigun City pedestrian footwear
 
 On `aafbbce` plus the footwear change, pedestrians have a narrower

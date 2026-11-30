@@ -154,9 +154,9 @@ function makeTrouserGeometry() {
   const segments = 20, half = segments / 2;
   const positions = [], colors = [], indices = [], joints = [], weights = [];
   const junction = [], waistEnds = [];
-  function vertex(x, y, z, first = 0, second = 0, blend = 0) {
+  function vertex(x, y, z, first = 0, second = 0, blend = 0, fabricDetail = 0) {
     const index = positions.length / 3;
-    const shade = .87 + .055 * Math.cos(x * 43 + y * 9) + .035 * Math.sin(z * 56 + y * 21);
+    const shade = .87 + .055 * Math.cos(x * 43 + y * 9) + .035 * Math.sin(z * 56 + y * 21) + fabricDetail;
     positions.push(x, y, z);
     colors.push(shade, shade, shade);
     joints.push(first, second, 0, 0);
@@ -175,14 +175,17 @@ function makeTrouserGeometry() {
     const hip = side < 0 ? 1 : 3;
     let previous;
     for (const [height, width, depth, kneeWeight] of [
-      [.047,.054,.056,1], [.12,.059,.061,1], [.27,.065,.072,1],
+      [.047,.054,.056,1], [.062,.055,.057,1], [.12,.059,.061,1], [.27,.065,.072,1],
       [.35,.067,.073,.8], [.415,.071,.077,.44], [.485,.073,.082,0],
       [.57,.083,.092,0], [.64,.089,.101,0], [.71,.094,.112,0]
     ]) {
       const row = Array.from({ length: segments }, (_, index) => {
         const angle = index / segments * Math.PI * 2;
+        // The outer seam crosses the narrow ankle hem and follows the leg through the gait.
+        const seam = index === segments / 4 ? -.10 : 0;
+        const hem = height === .047 ? -.067 : height === .062 ? .045 : 0;
         return vertex(side * (.101 + width * Math.sin(angle)), height, depth * Math.cos(angle),
-          hip, kneeWeight ? hip + 1 : 0, kneeWeight || Math.max(0, (height - .64) * 4));
+          hip, kneeWeight ? hip + 1 : 0, kneeWeight || Math.max(0, (height - .64) * 4), seam + hem);
       });
       if (previous) connect(previous, row, side);
       previous = row;
