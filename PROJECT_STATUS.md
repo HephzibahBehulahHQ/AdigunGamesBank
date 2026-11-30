@@ -2,6 +2,11 @@
 
 ## Adigun City Linux failure evidence
 
+On `65ba4b0`, `node test-results/adigun-city-viewport-runner.mjs`
+passed all ten Windows Chrome cases in 2.5 min, including pause focus
+and all three timer checks. Linux 46535002771 on the earlier `1025b40`
+had failed its City stage and was running the remaining catalog checks.
+
 On `472bd12`, the full Windows Chrome suite passed nine of ten,
 including all three controlled timer cases. Graphics recovery timed
 out waiting for canvas focus after unpausing at 1440 × 1000. The case
