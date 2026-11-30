@@ -2,6 +2,15 @@
 
 ## Adigun City delivery playthrough
 
+On `6d6bcf7` with an experimental native-16K opaque sort, front-to-back
+sorting within existing render groups lowered the south approach's
+cached-shadow GPU median from 36.9 to 35.8 ms and the southwest
+straight from 33.7 to 30.1 ms. In the Windows Chrome 158 Arc 140T
+West Depot GPU timer probe, the submission gap p99 grew from 139.6
+to 240.1 ms, with six gaps above 250 ms versus four in the baseline.
+The trial completed and restarted in 33.8 s. Syntax and static build
+passed. The experimental sort was removed after the mixed result.
+
 On `66995df`, the loopback GPU timer probe
 `node test-results/adigun-city-west-depot-gpu-timer.mjs` completed and
 restarted native 16K West Depot in 34.0 s on Windows Chrome 158 with
