@@ -792,6 +792,13 @@ original lighting. Sustained native 16K remains open.
 
 ## Adigun City native 16K local light profiling
 
+Traffic cars now have modeled door handles, a door seam and wing
+mirrors in one fitting batch per car. Inspected the close daylight
+side profile and verified the same camera at native 16K dusk with
+no GL errors or context loss. All 51 district tests and the static
+build passed. Sustained native render cost was not measured.
+
+
 Avenue sidewalks now show concrete expansion joints in an
 instanced batch with gaps at the curb ramps. Inspected the
 daylight sidewalk capture and verified the same view rendered

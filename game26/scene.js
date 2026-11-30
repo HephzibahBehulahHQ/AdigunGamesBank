@@ -528,6 +528,26 @@ function addCarBody(group, color) {
     [.13, .86, 1.45, .75], [.93, .85, .94, .75]], '#283f4a', .17);
   carShell(group, [[-.95, 1.35, 1.37, .59], [-.79, 1.4, 1.47, .6],
     [.13, 1.42, 1.49, .57], [.27, 1.37, 1.4, .58]], color, .3);
+  const fittings = [
+    { x: -.86, y: .71, z: .903, size: [.16, .034, .015] },
+    { x: .27, y: .71, z: .903, size: [.16, .034, .015] },
+    { x: -.13, y: .545, z: .903, size: [.018, .35, .014] },
+    { x: .64, y: .984, z: .848, size: [.165, .079, .13] }
+  ];
+  const trim = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1),
+    material('#273033', { roughness: .53, metalness: .34 }), fittings.length * 2);
+  const pose = new THREE.Object3D();
+  let index = 0;
+  for (const side of [-1, 1]) {
+    for (const { x, y, z, size } of fittings) {
+      pose.position.set(x, y, z * side);
+      pose.scale.fromArray(size);
+      pose.updateMatrix();
+      trim.setMatrixAt(index++, pose.matrix);
+    }
+  }
+  trim.receiveShadow = true;
+  group.add(trim);
 }
 
 function addShuttleBody(group, color) {
