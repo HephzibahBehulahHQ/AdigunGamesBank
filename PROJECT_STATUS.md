@@ -9,8 +9,15 @@ Inspection progress and reload validation now use the active stop.
 All 54 district tests and the static build passed on 1cd2d10 plus
 the change. A Chrome run with the contract unlocked rode both
 shuttles, resumed the clinic inspection after reload and delivered
-at the park in 36.1 s. The authored unlock from District Spares
-Transfer and native 16K performance for this route were untested.
+at the park in 36.1 s.
+
+On 52fd6d2, Chrome dusk gameplay at 15,360 × 8,640 on Intel Arc
+140T verified the unlock through the Spares Transfer result in 44.0 s,
+then completed the survey in 35.7 s, including the clinic inspection
+reload. After reload, 212 GPU completion intervals below 500 ms had
+a p95 of 89.9 ms. The interval filter excludes long gaps, so this is
+not an unfiltered pacing or release qualification result. No page
+errors, GL errors or context loss.
 
 
 ## Adigun City inspection HUD
