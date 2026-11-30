@@ -2297,6 +2297,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   const lightFrustum = new THREE.Frustum();
   const viewProjection = new THREE.Matrix4();
   const lightRange = new THREE.Sphere();
+  const lightAim = new THREE.Vector3();
   const localLights = [...streetlights.map(({ light }) => light), ...cars.map(({ headlight }) => headlight),
     shuttle.headlight, workshopLight].filter(light => light !== warehouseEntranceLight);
   const hasVisiblePointLights = { value: true };
@@ -2359,6 +2360,15 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     light.getWorldPosition(lightRange.center);
     lightRange.radius = light.distance;
     light.visible = lightFrustum.intersectsSphere(lightRange);
+    if (light.visible && light.isSpotLight && light.angle < Math.PI / 3 && light.distance > 0) {
+      // This sphere contains both the apex and the full range-limited cone.
+      light.target.getWorldPosition(lightAim).sub(lightRange.center);
+      if (lightAim.lengthSq() > 0) {
+        lightRange.radius = light.distance / (2 * Math.cos(light.angle));
+        lightRange.center.addScaledVector(lightAim.normalize(), lightRange.radius);
+        light.visible = lightFrustum.intersectsSphere(lightRange);
+      }
+    }
   }
   function setLighting(mode) {
     nextShadowUpdate = 0;

@@ -257,6 +257,15 @@ with sustained native 16K pacing still open.
 
 ## Adigun City native 16K shuttle travel
 
+On `a0607fa` plus the spotlight culling change, native dusk
+rendering tests the light's range first and then a tighter
+sphere enclosing the lit cone. The local Chrome D3D11 probe
+`node test-results/adigun-city-spotlight-cone-16k.mjs` verified
+15360 × 8640 at the park and depot without GL errors or context
+loss. Camera turns triggered 31 and 18 extra light rejections,
+respectively, across the sampled frames. This confirms culling,
+with frame-time benefit and sustained 16K pacing still open.
+
 On `1a8ed97`, an experimental two-frame submission queue
 completed four dusk legs at 15360 × 8640 on Chrome 158 / Intel
 Arc 140T / Vulkan without GL errors or context loss. It observed
