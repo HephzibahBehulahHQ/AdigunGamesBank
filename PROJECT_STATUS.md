@@ -792,6 +792,14 @@ original lighting. Sustained native 16K remains open.
 
 ## Adigun City native 16K local light profiling
 
+On 4ecc6cd, Chrome injected a WebGL context loss during the Clinic
+Calibration Relay shuttle to the clinic. The clock stayed frozen for
+1.1 s during loss, and restored WebGL used 15,360 × 8,640. Completed
+workshop checks and the ride survived. Handover finished in 34.7 s
+at dusk on Intel Arc 140T with no page errors. This tests injected
+context loss, not a physical GPU reset or sustained output.
+
+
 A new regression test compares a three-second manual driving frame
 with 250 ms of held steering and throttle. Both produce the same
 vehicle state, while the timed clinic trial still counts all three
