@@ -22,7 +22,7 @@ export function createStage({ canvas, qualitySelect, status, position = [12, 15,
     canvas.width = width16K;
     canvas.height = height16K;
     nativeContext = canvas.getContext('webgl2', {
-      alpha: false, antialias: false, desynchronized: true, powerPreference: 'high-performance'
+      alpha: false, antialias: false, desynchronized: false, powerPreference: 'high-performance'
     });
   }
   let renderer;

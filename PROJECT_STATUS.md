@@ -1036,6 +1036,19 @@ original lighting. Sustained native 16K remains open.
 
 ## Adigun City native 16K local light profiling
 
+Native 16K now requests a synchronized WebGL context. Chrome on
+Intel Arc 140T/Vulkan confirmed both context flags in four paired
+two-leg sessions. Per-leg median GPU completion gaps were
+66.8–77.0 ms with desynchronization versus 50.3–66.0 ms with
+synchronization. The synchronized Vulkan legs peaked at 109.1 ms;
+the other mode had a 683.1 ms gap with no timer ticks and only one
+animation callback. The integrated D3D11 check accepted the new flag
+and completed both legs with no GL errors or context loss, but
+recorded one 700.2 ms gap. The Vulkan arcade comparison differed by
+at most one channel value. All 54 district tests and the static build
+passed. Physical display latency and sustained pacing remain open.
+
+
 On e458c78, a native 16K Vulkan shuttle trace recorded every fence
 poll. Completion gaps of 667.2, 767.5 and 934.4 ms each contained
 an interval of 634.1–916.2 ms without a poll. Individual poll calls
