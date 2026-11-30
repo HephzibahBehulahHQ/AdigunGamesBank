@@ -1952,6 +1952,11 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   for (const z of [-.37, .37]) {
     box(scene, [.3, .3, .075], [shelf.x - .14, shelf.y - .20, shelf.z + z], '#495b5b', { metalness: .31 });
   }
+  box(scene, [.10, .16, .30], [shelf.x - .22, 1.33, shelf.z + .31], '#354548', { roughness: .75 });
+  const clinicInspectionLamps = ['#ffc167', '#8be8b6'].map((emissive, index) =>
+    box(scene, [.018, .046, .065], [shelf.x - .16, 1.33, shelf.z + .23 + index * .14], '#333c3b', {
+      emissive, emissiveIntensity: 0, roughness: .42
+    }).material);
   const panelHousing = box(scene, [.14, .72, .49], [62.21, 1.42, WORKSHOP.z - 2], '#414b4e');
   panelHousing.name = 'workshop-panel-housing';
   const panelLamp = box(scene, [.06, .11, .23], [62.31, 1.57, WORKSHOP.z - 2], '#3b5955', { emissive: '#8effbb' });
@@ -2097,6 +2102,10 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
       pendingFrame = undefined;
     }
     const inspecting = Boolean(run.inspection);
+    const clinicStop = run.route.stops.indexOf(CLINIC);
+    const usesClinicInspection = run.mission !== 'roam' && Boolean(run.route.inspections[clinicStop]);
+    clinicInspectionLamps[0].emissiveIntensity = usesClinicInspection && inspecting && run.stop === clinicStop ? 1.5 : 0;
+    clinicInspectionLamps[1].emissiveIntensity = usesClinicInspection && run.stop > clinicStop ? 1.5 : 0;
     const servicing = Boolean(run.workshopServicing);
     workshopLight.visible = dusk && panelLamp.material.emissiveIntensity > 0;
     const carrying = run.mission === 'deliver' && !run.riding && !inspecting && !servicing;

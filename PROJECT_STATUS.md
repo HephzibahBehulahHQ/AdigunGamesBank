@@ -3,6 +3,13 @@
 
 ## Adigun City Park Sensor Survey
 
+The clinic shelf now shows amber during inspection and green after
+completion. Chrome verified idle, active, reload, passed and free-roam
+states, and the amber lamp was inspected in a first-person capture.
+All 54 district tests and the static build passed on cc1eb86 plus
+this change. Native 16K performance was not measured.
+
+
 Clinic inspections now place the case on a wall-mounted shelf.
 The collision model includes the shelf footprint. Chrome verified
 the case on the shelf during the survey inspection, its location
