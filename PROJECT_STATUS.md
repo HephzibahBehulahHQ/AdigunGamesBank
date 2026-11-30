@@ -2,6 +2,14 @@
 
 ## Adigun City delivery playthrough
 
+On `5dcabfe`, `node test-results/adigun-city-west-depot-full-native16k.mjs`
+completed the daylight West Depot trial and restarted on Windows Chrome 158
+with Intel Arc 140T and ANGLE D3D11. The trial took 33.7 s. The probe
+confirmed the 15,360 × 8,640 buffer, no WebGL error or context loss, and
+no page errors. Across 610 submissions, observed gaps were 52.2 ms median,
+75.4 ms p95, 101.6 ms p99 and 323.5 ms maximum. Two gaps exceeded 250 ms.
+This repeat run did not inspect a new frame or qualify sustained 16K play.
+
 On `e7552dd` plus the countdown highlight, the existing timer uses
 amber during the final ten displayed seconds for deliveries and
 driving trials. App syntax, static build and the focused Windows
