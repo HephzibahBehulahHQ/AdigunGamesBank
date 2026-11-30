@@ -120,13 +120,17 @@ function headGeometry(positions, indices, { hairlineOffset, jawWidth, chinDepth,
   head.computeVertexNormals();
   const normal = head.getAttribute('normal');
   const neckNormal = new THREE.Vector3();
+  const surfaceNormal = new THREE.Vector3();
   for (let index = 0; index < normal.count; index++) {
     const offset = index * 3;
-    if (profile[offset + 1] > -.02) continue;
+    const height = profile[offset + 1];
+    if (height >= .014) continue;
     const x = profile[offset], z = profile[offset + 2] + .008;
     if (Math.hypot(x, z) < .02) continue;
     neckNormal.set(x / .049, -.12, z / .046).normalize();
-    normal.setXYZ(index, neckNormal.x, neckNormal.y, neckNormal.z);
+    const blend = 1 - THREE.MathUtils.smoothstep(height, -.028, .014);
+    surfaceNormal.fromBufferAttribute(normal, index).lerp(neckNormal, blend).normalize();
+    normal.setXYZ(index, surfaceNormal.x, surfaceNormal.y, surfaceNormal.z);
   }
   return { head, hairBlend };
 }

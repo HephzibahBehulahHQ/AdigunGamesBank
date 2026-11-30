@@ -2,6 +2,13 @@
 
 ## Adigun City pedestrian neck geometry
 
+On `4b6064c` plus the shading update, the head mesh blends the neck
+surface normals into the jaw gradually. The native 16K button-down
+close-up in Windows Chrome shows softer vertical bands, with a dark
+transition still visible below the chin. All 74 City tests and the
+static build passed. Linux run 46531040325 was in its City gameplay
+stage on the earlier `f956f2b` candidate.
+
 On `9983982`, the full declared Node suite passed 351 tests (one skip)
 and `node scripts/check-release.mjs` validated the 24-entry catalog,
 local links, policy pin, artwork and JavaScript syntax. Linux run
