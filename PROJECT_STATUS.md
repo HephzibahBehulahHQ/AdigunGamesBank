@@ -2,6 +2,13 @@
 
 ## Adigun City park sensor survey
 
+On `b7d9b3e` plus the browser regression, the checked-in test
+verified the final inspection resumes after reload, replaces the
+older survey best, and preserves another contract's record.
+The independent Chrome suite passed four cases including the new
+test. The workshop touch case hit the suite's 45-second timeout
+and passed in 11.5 seconds when rerun individually.
+
 On `cf7c375` plus the interaction label change, the final
 handoff reads Inspect & deliver when it starts an inspection.
 The Chrome WebGL2 probe selected that button, verified the amber

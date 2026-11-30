@@ -103,6 +103,32 @@ test('West Depot map updates checkpoints and the trial survives a frame interrup
   await expect(page.locator('#objective')).toHaveText('West corridor turn');
 });
 
+test('Park Sensor Survey resumes its final inspection and saves the new best', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem('survey-test-seeded')) return;
+    sessionStorage.setItem('survey-test-seeded', '1');
+    localStorage.setItem('adigun-city-contract', '17');
+    localStorage.setItem('adigun-city-active-run', JSON.stringify({
+      contract: 17, x: 47.5, z: 30.5, yaw: 0, stop: 3, seconds: 42
+    }));
+    const records = Array(18).fill(null);
+    records[0] = 10;
+    records[17] = 25;
+    localStorage.setItem('adigun-city-best-times', JSON.stringify(records));
+  });
+  await page.goto('/game26/');
+  await page.getByRole('button', { name: 'Inspect & deliver', exact: true }).click();
+  const timer = page.getByRole('timer', { name: 'Inspection remaining' });
+  await expect(timer).toBeVisible();
+  await page.reload();
+  await expect(timer).toBeVisible();
+  await expect(page.getByText('Delivery complete', { exact: true })).toBeVisible({ timeout: 15000 });
+  const records = await page.evaluate(() => JSON.parse(localStorage.getItem('adigun-city-best-times')));
+  expect(records[0]).toBe(10);
+  expect(records[17]).toMatchObject({ version: 2, seconds: expect.any(Number) });
+  expect(records[17].seconds).toBeGreaterThan(44);
+});
+
 test.describe('workshop touch controls', () => {
   test.use({ hasTouch: true, viewport: { width: 320, height: 568 } });
 
