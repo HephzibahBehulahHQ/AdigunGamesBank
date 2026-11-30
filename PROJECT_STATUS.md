@@ -12,6 +12,13 @@ on physical audio hardware.
 
 ## Adigun City shuttle driver view
 
+On `a4aa8a8` plus the side body change, the shuttle has framed
+side glazing, door joints, a handle and boarding steps.
+The parked South Plaza side frame and chase frame were inspected
+in Chrome WebGL2. The camera cycle and reload probe, all 67
+district tests and the static build passed. Native 16K pacing
+for this change remains unmeasured.
+
 On `0e9d525` plus the rear body detail, the shuttle has framed
 rear glazing, wipers and hatch hardware. The Chrome WebGL2
 chase screenshot was inspected at South Plaza. The camera

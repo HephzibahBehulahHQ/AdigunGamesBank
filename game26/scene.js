@@ -622,10 +622,16 @@ function addShuttleBody(group, color) {
   box(group, [.018, .013, 1.29], [-2.153, 1.03, 0], '#282739', { roughness: .72 });
   for (const side of [-1, 1]) {
     box(group, [2.86, .12, .023], [-.31, 1.02, side * .893], '#cbbd94', { roughness: .67 });
-    for (const x of [-1.18, -.37, .51]) {
-      box(group, [.035, .54, .023], [x, 1.64, side * .839], '#24323a', { roughness: .57 });
+    for (const [x, width] of [[-1.43, .43], [-.81, .66], [.04, .85], [.67, .29]]) {
+      box(group, [width, .51, .027], [x, 1.62, side * .849], '#24323a', { roughness: .57 });
+      box(group, [width - .06, .44, .017], [x, 1.64, side * .866],
+        '#385363', { roughness: .25, metalness: .22 });
     }
-    box(group, [.15, .027, .022], [-.58, 1.14, side * .897], '#292f37', { metalness: .42 });
+    for (const x of [-.43, .51]) {
+      box(group, [.018, .45, .018], [x, .77, side * .897], '#27283a', { roughness: .65 });
+    }
+    box(group, [.165, .031, .026], [.38, 1.14, side * .897], '#292f37', { metalness: .42 });
+    box(group, [.86, .058, .041], [.04, .415, side * .866], '#343d42', { roughness: .73 });
   }
 }
 
