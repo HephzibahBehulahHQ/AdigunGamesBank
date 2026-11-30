@@ -848,19 +848,25 @@ function updateDrivingTrial(elapsed) {
   syncShuttleSound();
 }
 
-driveResult.addEventListener('close', () => {
-  resultViewDirty = false;
+function restartDrivingTrial() {
   const trial = run.drivingTrial;
   if (!trial || !run.driving) return;
-  if (driveResult.returnValue === 'retry') {
-    Object.assign(run, { x: trial.start.x, z: trial.start.z, shuttleSpeed: 0, shuttleSteering: 0, shuttleBraking: false });
-    yaw = trial.start.yaw;
-    run.drivingTrial = { route: trial.route, start: trial.start, seconds: 0, stop: 0 };
-    showText('clock', `${trial.route.time} s`);
-    showDrivingWaypoint();
-    showText('delivery-announcement', `${trial.route.title} restarted. Next checkpoint: ${districtDrivingTarget(run).name}.`);
-    scene?.draw(run, yaw, pitch);
-  }
+  Object.assign(run, { x: trial.start.x, z: trial.start.z, shuttleSpeed: 0, shuttleSteering: 0, shuttleBraking: false });
+  yaw = trial.start.yaw;
+  run.drivingTrial = { route: trial.route, start: trial.start, seconds: 0, stop: 0 };
+  pressed.clear();
+  sprint = false;
+  sprintButton.setAttribute('aria-pressed', 'false');
+  showText('clock', `${trial.route.time} s`);
+  showVehicleSpeed();
+  showDrivingWaypoint();
+  showText('delivery-announcement', `${trial.route.title} restarted. Next checkpoint: ${districtDrivingTarget(run).name}.`);
+  scene?.draw(run, yaw, pitch);
+}
+
+driveResult.addEventListener('close', () => {
+  resultViewDirty = false;
+  if (driveResult.returnValue === 'retry') restartDrivingTrial();
   canvas.focus();
 });
 
@@ -1479,12 +1485,15 @@ function openPause() {
   releaseMouse();
   showText('ride-pause-title', ride ? 'Shuttle paused' : 'District paused');
   showText('resume-district', ride ? 'Resume ride' : 'Resume district');
+  byId('restart-driving-trial').hidden = !run.drivingTrial || Boolean(run.drivingTrial.result);
+  ridePause.returnValue = '';
   ridePause.showModal();
   syncShuttleSound();
 }
 pauseRide.addEventListener('click', openPause);
 ridePause.addEventListener('close', () => {
   previousTime = undefined;
+  if (ridePause.returnValue === 'restart') restartDrivingTrial();
   canvas.focus();
 });
 function saveGraphics() {

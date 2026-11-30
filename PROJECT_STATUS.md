@@ -1,5 +1,15 @@
 # Adigun Game Bank — current project status
 
+## Adigun City driving trial restart
+
+Active driving trials can restart from the pause menu. The shared
+restart restores the starting pose and timer, clears held keyboard
+input and brake, and announces the first checkpoint. On `c6c8b32`
+plus the change, `node test-results/adigun-city-drive-pause-restart.mjs`
+verified the West Depot reset in Chrome/Vulkan at native 16K.
+All 55 district tests and the 230-file static build passed.
+Physical touch and sustained native 16K performance remain open.
+
 ## Adigun City driving trial announcements
 
 Trial start, checkpoint advances and retry now announce the next
