@@ -104,6 +104,44 @@ test('graphics recovery preserves the pause dialog and its keyboard focus', asyn
   await expect(canvas).toBeFocused();
 });
 
+test('graphics recovery clears sprint and ignores held controller input', async ({ page }) => {
+  await page.setViewportSize({ width: 640, height: 360 });
+  await page.addInitScript(() => {
+    localStorage.setItem('adigun-city-roam', JSON.stringify({ x: 5, z: 55.8, yaw: 0 }));
+    window.testPad = { mapping: 'standard', axes: [0, 0, 0, 0],
+      buttons: Array.from({ length: 17 }, () => ({ pressed: false })) };
+    window.testPadPolls = 0;
+    navigator.getGamepads = () => {
+      window.testPadPolls++;
+      return [window.testPad];
+    };
+  });
+  await page.goto('/game26/');
+  const canvas = page.locator('#district');
+  await expect(canvas).toHaveAttribute('data-renderer', 'WebGL2');
+  const sprint = page.getByRole('button', { name: 'Sprint', exact: true });
+  await sprint.click();
+  await expect(sprint).toHaveAttribute('aria-pressed', 'true');
+  await canvas.evaluate(element => {
+    window.graphicsLoss = element.getContext('webgl2').getExtension('WEBGL_lose_context');
+    window.graphicsLoss.loseContext();
+  });
+  const recovery = page.getByRole('dialog', { name: 'Graphics recovery' });
+  await expect(recovery).toBeVisible();
+  const beforeRestore = await page.evaluate(() => {
+    window.testPad.axes[1] = -1;
+    window.testPad.buttons[8].pressed = true;
+    window.graphicsLoss.restoreContext();
+    return window.testPadPolls;
+  });
+  await expect(recovery).toBeHidden();
+  await expect.poll(() => page.evaluate(() => window.testPadPolls)).toBeGreaterThan(beforeRestore + 2);
+  await expect(sprint).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('#district-map')).toBeHidden();
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('adigun-city-discoveries') ?? '[]')))
+    .not.toContain('South Plaza');
+});
+
 test('Arcade Dispatch restarts facing the keyboard route to pickup', async ({ page }) => {
   await page.setViewportSize({ width: 640, height: 360 });
   await page.addInitScript(() => localStorage.setItem('adigun-city-contract', '3'));

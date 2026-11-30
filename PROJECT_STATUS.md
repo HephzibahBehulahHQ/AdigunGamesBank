@@ -8,6 +8,10 @@ Chrome loopback probe armed sprint, lost WebGL, held a stick and map
 button during recovery, then restored WebGL. Sprint stayed off and the
 held controller inputs did not move the player or open the map. The
 probe uses a simulated controller. App syntax and static build passed.
+On `4c4d7cd` plus the browser regression, both graphics recovery
+cases passed in 21.3 s on Windows Chrome. The new case waits for
+controller polling after restore and checks sprint, the map and
+landmark discovery. Physical controller testing remains open.
 
 The City branch verification now reports its gameplay suite separately
 before the remaining gameplay tests, with its own JSON artifact.
