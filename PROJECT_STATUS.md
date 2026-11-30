@@ -567,6 +567,15 @@ original lighting. Sustained native 16K remains open.
 
 ## Adigun City native 16K local light profiling
 
+Arcade roof slats now use original procedural timber grain mapped
+along their length. Chrome daylight and native 16K dusk captures
+showed longitudinal grain with the existing roof shadows and warm
+lamp pools. The dusk arcade sample measured 93.7 ms GPU median
+and 95.3 ms p95 on Intel Arc 140T / ANGLE D3D11 at 15,360 × 8,640.
+No GL errors, context loss or disjoint queries. All 47 district
+tests and the static build passed.
+
+
 The arcade now has textured stone pavers using the district paving
 texture with an arcade-specific scale and tint. Inspected Chrome
 captures at 960 × 540 daylight and 15,360 × 8,640 dusk, showing the

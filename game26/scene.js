@@ -680,6 +680,31 @@ function parkPavingMap() {
   return texture;
 }
 
+function arcadeTimberMap() {
+  const grain = document.createElement('canvas');
+  grain.width = 128;
+  grain.height = 256;
+  const ink = grain.getContext('2d');
+  const image = ink.createImageData(grain.width, grain.height);
+  let seed = 6413;
+  for (let y = 0; y < grain.height; y++) {
+    const along = y / grain.height * Math.PI * 2;
+    for (let x = 0; x < grain.width; x++) {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      const across = x / grain.width * Math.PI * 2;
+      const band = Math.sin(across * 17 + Math.sin(along * 2 + across * 3));
+      const shade = 204 + 13 * band + 9 * Math.sin(across * 5 - Math.sin(along)) + (seed >>> 30);
+      image.data.set([shade, shade - 4, shade - 10, 255], (y * grain.width + x) * 4);
+    }
+  }
+  ink.putImageData(image, 0, 0);
+  const texture = new THREE.CanvasTexture(grain);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  texture.anisotropy = 4;
+  return texture;
+}
+
 function addPark(scene, block) {
   const width = block.x1 - block.x0, length = block.z1 - block.z0;
   const x = (block.x0 + block.x1) / 2, z = (block.z0 + block.z1) / 2;
@@ -1543,9 +1568,15 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
       box(scene, [.19, 3.1, .22], [entry, 1.55, arcadeZ + side * 3.42], '#62625c', { metalness: .24 });
     }
   }
-  const roofSlats = new THREE.InstancedMesh(
-    new THREE.BoxGeometry(.24, .18, 7.12), material('#746b57', { roughness: .88 }), 43
-  );
+  const timberMap = arcadeTimberMap();
+  const slatGeometry = new THREE.BoxGeometry(.24, .18, 7.12);
+  const { position: slatPositions, normal: slatNormals, uv: slatUVs } = slatGeometry.attributes;
+  for (let index = 0; index < slatUVs.count; index++) {
+    if (slatNormals.getZ(index)) continue;
+    const across = slatNormals.getX(index) ? slatPositions.getY(index) / .18 : slatPositions.getX(index) / .24;
+    slatUVs.setXY(index, across + .5, slatPositions.getZ(index) / 2);
+  }
+  const roofSlats = new THREE.InstancedMesh(slatGeometry, material('#8a806b', { map: timberMap, roughness: .88 }), 43);
   const roofSlat = new THREE.Matrix4();
   for (let index = 0; index < roofSlats.count; index++) {
     roofSlats.setMatrixAt(index, roofSlat.makeTranslation(-10.8 + index * .73, 3.18, arcadeZ));
@@ -1936,6 +1967,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     stage.dispose();
     asphalt.dispose();
     arcadePaving.dispose();
+    timberMap.dispose();
     field.dispose();
     depotSign.dispose();
     masonry.dispose();
