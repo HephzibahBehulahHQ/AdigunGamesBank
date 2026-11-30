@@ -1,5 +1,15 @@
 # Adigun Game Bank — current project status
 
+## Adigun City West Warehouse drainage
+
+The warehouse facade now has a roof gutter, downspouts, mounting
+brackets and angled outlets. On `4ff404c` plus the change,
+`node test-results/adigun-city-warehouse-bays.mjs` captured an
+inspected daylight frame in Chrome 158/Arc 140T/D3D11 at
+15360 × 8640, with no GL errors or context loss. All 55 district
+tests and the 230-file build passed. Dusk and sustained pacing
+were not measured for this change.
+
 ## Adigun City reverse lighting
 
 At dusk, reverse lamps now cast a short road glow behind the shuttle

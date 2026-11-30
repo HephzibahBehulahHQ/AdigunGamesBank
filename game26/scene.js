@@ -1322,6 +1322,16 @@ function buildWestWarehouse(scene, block, masonry, glazing, apron, streetlights)
   const walls = box(scene, [20, 5.6, 7], [x, 2.8, front - 3.5], '#978b7c', { map: masonry, roughness: .95 });
   repeatMasonry(walls.geometry, 20, 5.6, 7);
   box(scene, [20.5, .26, 7.5], [x, 5.57, front - 3.5], '#445259', { roughness: .76 });
+  box(scene, [20.38, .17, .22], [x, 5.45, front + .17], '#495657', { metalness: .38, roughness: .64 });
+  for (const side of [-1, 1]) {
+    const pipeX = x + side * 9.77;
+    cylinder(scene, .062, 5.08, [pipeX, 2.89, front + .15], '#647171', { metalness: .45, roughness: .62 });
+    for (const bracketHeight of [1.05, 2.75, 4.55]) {
+      box(scene, [.18, .052, .23], [pipeX, bracketHeight, front + .105], '#475352', { metalness: .32 });
+    }
+    const drainOutlet = cylinder(scene, .062, .27, [pipeX, .27, front + .23], '#647171', { metalness: .45, roughness: .62 });
+    drainOutlet.rotation.x = .78;
+  }
   box(scene, [19.4, .08, 5], [x, .029, front + 2.5], '#c7c5bc', { map: apron, roughness: .94 });
   box(scene, [17.4, .16, 2.3], [x, 4.42, front + 1.04], '#454e50', { metalness: .31 });
   box(scene, [.66, .09, .32], [x, 4.29, front + 1], '#495052', { metalness: .38 });
