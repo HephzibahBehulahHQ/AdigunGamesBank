@@ -2,6 +2,16 @@
 
 ## Adigun City delivery playthrough
 
+On `db3f177`, the loopback `adigun-city-south-approach-shadow-pass.mjs`
+isolated GPU timing for 87 daylight shadow-map refreshes while driving
+the south approach at native 16K on Windows Chrome 158 and Arc 140T
+D3D11. Median/p95/max was 4.4/5.5/7.6 ms, with zero disjoint events.
+The same capture observed one 347.9 ms submission gap. The full-route
+instrumented attempt timed out waiting for the west corridor objective.
+This narrower result covers the approach only. Shadow-map refresh cost
+was small relative to whole-frame cost there, so prioritize the opaque
+color pass and browser/GPU scheduling before further cadence changes.
+
 On `f98334f`, the loopback Chrome camera probe retained the 320 × 568
 camera aspect and field of view across 1080p, 4K and Automatic, then
 reframed to 568 × 320 at 61° on rotation. The separate West Depot GPU
