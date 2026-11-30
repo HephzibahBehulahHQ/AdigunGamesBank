@@ -1051,10 +1051,12 @@ function addWestCorridor(scene, field) {
   foliage.setAttribute('color', new THREE.Float32BufferAttribute(leafShades, 3));
   foliage.setIndex(leafIndices);
   foliage.computeVertexNormals();
-  const shrubs = new THREE.InstancedMesh(foliage,
-    material('#ffffff', { roughness: .94, vertexColors: true, side: THREE.DoubleSide }), 36);
+  const foliageMaterial = material('#ffffff', { roughness: .94, vertexColors: true, side: THREE.DoubleSide });
+  const shrubsPerBatch = 9;
+  // Keep each batch's frustum bounds local to one stretch of the verge.
+  const batches = Array.from({ length: 4 }, () => new THREE.InstancedMesh(foliage, foliageMaterial, shrubsPerBatch));
   const shrub = new THREE.Object3D(), leafTint = new THREE.Color();
-  for (let index = 0; index < shrubs.count; index++) {
+  for (let index = 0; index < batches.length * shrubsPerBatch; index++) {
     const group = Math.floor(index / 3), offset = index % 3 - 1;
     const x = -74.2 - (group * 7 % 11) * .55 + offset * .53;
     const z = 13.4 + group * 4.58 + Math.sin(group * 1.36) * 1.45 + offset * .55;
@@ -1063,11 +1065,16 @@ function addWestCorridor(scene, field) {
     shrub.rotation.set(.12, index * 1.71, -.1);
     shrub.scale.set(size * 1.25, size * (.7 + group % 3 * .08), size);
     shrub.updateMatrix();
-    shrubs.setMatrixAt(index, shrub.matrix);
-    shrubs.setColorAt(index, leafTint.setHSL(.22 + index % 4 * .012, .25 + group % 3 * .04, .235 + index % 5 * .023));
+    const batch = batches[Math.floor(index / shrubsPerBatch)];
+    const slot = index % shrubsPerBatch;
+    batch.setMatrixAt(slot, shrub.matrix);
+    batch.setColorAt(slot, leafTint.setHSL(.22 + index % 4 * .012, .25 + group % 3 * .04, .235 + index % 5 * .023));
   }
-  shrubs.castShadow = shrubs.receiveShadow = true;
-  scene.add(shrubs);
+  for (const batch of batches) {
+    batch.castShadow = batch.receiveShadow = true;
+    batch.computeBoundingSphere();
+    scene.add(batch);
+  }
   return depotSign;
 }
 

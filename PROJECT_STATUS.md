@@ -59,6 +59,15 @@ unverified. Keep scene quality changes separate from that diagnosis.
 
 ## Adigun City West Depot shrubs
 
+On `42f2b65` plus the batching change, the 36 shrubs share the
+same geometry and material in four spatial batches. The local
+`node test-results/adigun-city-shrub-culling.mjs` Chrome WebGL2
+probe confirmed one of four batches outside the depot camera
+frustum and all four outside the park camera frustum. The depot
+view therefore skips nine shrubs in its main pass. This measures
+culling, with no timing claim. Both browser patrols, 64 district
+tests, scene syntax and the static build passed.
+
 On `d57431e` plus the scene change, depot shrubs use curved leaf
 meshes with varied orientation and color in one instanced batch.
 Existing placement and pedestrian routes are preserved. The
