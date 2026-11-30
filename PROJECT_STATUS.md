@@ -868,6 +868,17 @@ original lighting. Sustained native 16K remains open.
 
 ## Adigun City native 16K local light profiling
 
+Standard materials now skip directional shadow sampling where the
+directional light contributes zero. At the native 16K dusk arcade,
+four alternating color-pass GPU samples on Chrome / Intel Arc 140T
+measured 60.0/62.3 and 59.9/60.4 ms median/p95 at 0145c46 versus
+58.1/59.3 and 57.9/58.4 ms with the change. These timings exclude the
+depth-only pass. Native 16K captures before and after matched pixel
+for pixel at the dusk arcade and daylight avenue, at the captured
+960 × 540 size. No WebGL errors or context loss. All 53 district tests
+and the static build passed. Sustained 16K qualification remains open.
+
+
 On a65621a, the dusk depth pass was active during the Clinic Calibration
 Relay in Chrome on Intel Arc 140T / ANGLE D3D11. Injected WebGL context
 loss on the shuttle after workshop calibration. The clock paused,

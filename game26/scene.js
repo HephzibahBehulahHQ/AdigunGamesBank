@@ -2178,8 +2178,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     return true;
   }
   if (native16K) {
-    // Point and spot BRDF contributions are zero when the normal faces away.
-    // Keep the later directional light and shadow evaluation intact.
+    // Standard materials receive no direct light when the normal faces away.
     let directLightIndex = 0;
     let localLightFragment = THREE.ShaderChunk.lights_fragment_begin;
     for (const kind of ['Point', 'Spot']) {
@@ -2203,6 +2202,10 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
       call => directLightIndex++ < 2
         ? `if ( directLight.visible ) ${call}`
         : call
+    );
+    localLightFragment = localLightFragment.replace(
+      'directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap',
+      'directLight.visible && receiveShadow && dot( geometryNormal, directLight.direction ) > 0.0 ) ? getShadow( directionalShadowMap'
     );
     function compileLocalLights(shader) {
       shader.fragmentShader = shader.fragmentShader.replace('#include <lights_fragment_begin>', localLightFragment);
