@@ -2,6 +2,13 @@
 
 ## Adigun City delivery playthrough
 
+On `23f29ad`, the West Depot daylight probe completed and restarted in
+33.8 s at native 16K on Windows Chrome 158 and Arc 140T/D3D11. Across
+642 draws, submission p95/p99 was 62.3/153.1 ms, maximum was 527 ms,
+and five gaps exceeded 250 ms. No WebGL or page errors. Linux CI
+46503834700 passed on `5027778`; CI 46507750011 was queued for the
+later candidate. Sustained native 16K remains unqualified.
+
 On `c6c28ac` plus the contract action labels, Help distinguishes
 accepting, restarting and switching. The Park Sensor Survey Windows
 Chrome flow passed preview and selection, returning to free roam,
