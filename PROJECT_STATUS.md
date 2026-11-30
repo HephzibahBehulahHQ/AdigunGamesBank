@@ -7,7 +7,13 @@ metal jambs, transoms, thresholds and window casings. All 67 district
 tests and `node scripts/build.mjs` passed. Inspected the West Depot dusk
 approach in Chrome WebGL2 at 960 × 540. The new trim was visible and
 left the sign legible. No page or WebGL errors or context loss.
-The other entrances and native 16K pacing are NOT TESTED for this change.
+On `d4e57a2` plus the Arcade window exclusion, the Chrome WebGL2
+`test-results/adigun-city-joinery.mjs` probe captured District Clinic,
+East Workshop, Arcade Dispatch and Arcade Repair at 960 × 540.
+Inspected all four frames. Shared Arcade frontage positions now keep
+projecting masonry sills clear of the doors and display windows.
+No page errors. All 67 district tests and the static build passed.
+Native 16K pacing is NOT TESTED for the storefront changes.
 
 ## Adigun City sustained dusk baseline
 

@@ -77,6 +77,10 @@ const masonryStorefronts = [
   { blockIndex: 4, name: 'EAST WORKSHOP', z: WORKSHOP.z, direction: 1, color: '#86c5ae' },
   { blockIndex: 2, name: 'DISTRICT CLINIC', z: CLINIC.z, direction: 1, color: '#a8cfed', pushBars: true }
 ];
+const arcadeStorefronts = [
+  { name: 'ARCADE DISPATCH', x: ARCADE.x, z: ARCADE.z - 3.43, rotation: 0, color: '#dfb067', scale: .76, framedDoors: true },
+  { name: 'ARCADE REPAIR', x: 12.5, z: ARCADE.z + 3.43, rotation: Math.PI, color: '#8fb5a6', scale: .76 }
+];
 
 function buildBlock(scene, block, index, masonry, glass, occupiedGlass, entrances) {
   const width = block.x1 - block.x0, depth = block.z1 - block.z0;
@@ -135,9 +139,14 @@ function buildBlock(scene, block, index, masonry, glass, occupiedGlass, entrance
     const y = 1.3 + floor * 2.8;
     for (const side of [-1, 1]) {
       dummy.rotation.y = side > 0 ? 0 : Math.PI;
+      const facadeZ = side > 0 ? block.z1 : block.z0;
+      const arcadeFront = arcadeStorefronts.find(front => Math.abs(front.z - facadeZ) < .1 &&
+        front.x >= block.x0 && front.x <= block.x1);
       for (let column = 0; column < Math.floor(width / 3.5); column++) {
         if (floor === 0 && side === entranceSide && column === entranceColumn) continue;
-        dummy.position.set(block.x0 + 2 + column * 3.5, y, z + side * (depth / 2 + .02));
+        const windowX = block.x0 + 2 + column * 3.5;
+        if (floor === 0 && arcadeFront && Math.abs(windowX - arcadeFront.x) < 3.75) continue;
+        dummy.position.set(windowX, y, facadeZ + side * .02);
         dummy.updateMatrix();
         addWindow(floor);
       }
@@ -2174,8 +2183,9 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
       const x = direction > 0 ? block.x1 + .07 : block.x0 - .07;
       return storefront(scene, { ...frontage, x, direction, glazing: windowMap, framedDoors: true });
     }),
-    storefront(scene, { name: 'ARCADE DISPATCH', x: arcadeX, z: arcadeZ - 3.43, rotation: 0, color: '#dfb067', scale: .76, dispatchGlazing, glazing: windowMap, framedDoors: true }),
-    storefront(scene, { name: 'ARCADE REPAIR', x: 12.5, z: arcadeZ + 3.43, rotation: Math.PI, color: '#8fb5a6', scale: .76, glazing: windowMap })
+    ...arcadeStorefronts.map(front => storefront(scene, {
+      ...front, glazing: windowMap, dispatchGlazing: front.framedDoors ? dispatchGlazing : null
+    }))
   ];
   const shelf = clinicInspectionShelf;
   box(scene, [CLINIC_INSPECTION_SHELF.x1 - CLINIC_INSPECTION_SHELF.x0, .075,
