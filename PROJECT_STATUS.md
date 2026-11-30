@@ -2,6 +2,14 @@
 
 ## Adigun City delivery playthrough
 
+On `8cd6418` plus the field texture update, gross repetition was
+reduced after the first elevated capture showed excessive contrast.
+The final texture adds finer grain and softer dry patches to the
+existing material. Scene syntax and static build passed. The inspected
+West Depot daylight frame used a native 15,360 × 8,640 drawing buffer
+in Windows Chrome D3D11 with no page or WebGL errors. Frame pacing
+was not measured.
+
 On `8978f60` plus the navigation regression, walking cue advancement
 uses the tested engine predicate. All 73 City tests passed, including
 early approach, the 0.5 m threshold, a clear overshoot and a blocked

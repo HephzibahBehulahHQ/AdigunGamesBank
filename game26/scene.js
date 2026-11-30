@@ -1007,7 +1007,7 @@ function addDistrictHills(scene) {
 }
 
 function fieldTexture() {
-  const size = 128;
+  const size = 256;
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = size;
   const context = canvas.getContext('2d');
@@ -1016,9 +1016,12 @@ function fieldTexture() {
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
       seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-      const patch = Math.sin(x * Math.PI / 16) * Math.cos((y * 3 + x) * Math.PI / 32);
-      const shade = 218 + (seed >>> 27) + Math.round(patch * 5);
-      image.data.set([shade, shade, shade, 255], (y * size + x) * 4);
+      const u = x * Math.PI * 2 / size, v = y * Math.PI * 2 / size;
+      // Periodic fields keep the dry patches and fine blade grain seamless.
+      const dry = Math.sin(3 * u + Math.sin(2 * v)) * Math.cos(2 * v - u);
+      const blades = Math.sin(51 * u + 18 * v) * Math.sin(37 * u - 11 * v);
+      const shade = 226 + ((seed >>> 27) - 15) * .55 + dry * 3 + blades * 5;
+      image.data.set([shade + dry, shade, shade - dry * 2, 255], (y * size + x) * 4);
     }
   }
   context.putImageData(image, 0, 0);
