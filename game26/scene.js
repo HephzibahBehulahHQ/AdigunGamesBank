@@ -77,6 +77,7 @@ const masonryStorefronts = [
   { blockIndex: 4, name: 'EAST WORKSHOP', z: WORKSHOP.z, direction: 1, color: '#86c5ae' },
   { blockIndex: 2, name: 'DISTRICT CLINIC', z: CLINIC.z, direction: 1, color: '#a8cfed', pushBars: true }
 ];
+const arcadeHalfDepth = 3.5;
 const arcadeStorefronts = [
   { name: 'ARCADE DISPATCH', x: ARCADE.x, z: ARCADE.z - 3.43, rotation: 0, color: '#dfb067',
     windowLabels: [['PICKUP', 'PARCEL DESK'], ['DELIVERY', 'COURIER SERVICE']] },
@@ -1885,10 +1886,11 @@ function addSouthPlaza(scene) {
   box(scene, [22.1, .065, .13], [SOUTH_OVERLOOK.x, 1.04, overlook.z1], '#42494a', { metalness: .34 });
   addSurveyBench(scene);
   const passage = PLAZA_PASSAGE;
-  const connector = new THREE.Mesh(new THREE.PlaneGeometry(passage.x1 - passage.x0, passage.z1 - passage.z0),
+  const connectorStart = ARCADE.z + arcadeHalfDepth;
+  const connector = new THREE.Mesh(new THREE.PlaneGeometry(passage.x1 - passage.x0, passage.z1 - connectorStart),
     material('#8b8375', { roughness: .92 }));
   connector.rotation.x = -Math.PI / 2;
-  connector.position.set((passage.x0 + passage.x1) / 2, .026, (passage.z0 + passage.z1) / 2);
+  connector.position.set((passage.x0 + passage.x1) / 2, .026, (connectorStart + passage.z1) / 2);
   connector.receiveShadow = true;
   scene.add(connector);
   const { x0, x1, z0, z1 } = PLAZA_PAVING;
@@ -2100,7 +2102,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   const { x: arcadeX, z: arcadeZ } = ARCADE;
   const arcadePaving = parkPavingMap();
   arcadePaving.repeat.set(18, 4);
-  box(scene, [31.4, .08, 7], [arcadeX, -.015, arcadeZ], '#b8b6b0', { map: arcadePaving, roughness: .96 });
+  box(scene, [31.4, .08, arcadeHalfDepth * 2], [arcadeX, -.015, arcadeZ], '#b8b6b0', { map: arcadePaving, roughness: .96 });
   const arcadeLights = [];
   const supportPositions = [-1, 1];
   const roofBeams = new THREE.InstancedMesh(new THREE.BoxGeometry(31.1, .28, .38),

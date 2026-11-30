@@ -1,5 +1,14 @@
 # Adigun Game Bank — current project status
 
+## Adigun City Arcade paving junction
+
+On `554f48f` plus the junction fix, the plaza connector starts at
+the edge of the covered Arcade. The native 16K Chrome D3D11 dusk
+capture on Intel Arc 140T showed continuous pavers under the roof.
+All 67 district tests and the static build passed. The stationary
+probe saw no page or WebGL errors or context loss. Sustained motion
+performance remains unqualified.
+
 ## Adigun City pedestrian gait
 
 On `71f2274` plus the footwear change, pedestrians have distinct toe,
