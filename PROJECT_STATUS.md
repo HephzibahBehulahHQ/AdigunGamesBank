@@ -567,6 +567,17 @@ original lighting. Sustained native 16K remains open.
 
 ## Adigun City native 16K local light profiling
 
+Five 12 s fixed arcade dusk passes on 6eb4a1f at 15,360 × 8,640
+in Chrome 158 on Intel Arc 140T / ANGLE D3D11 gave baseline GPU
+medians of 94.9 and 92.9 ms. Muting the three arcade point lights
+while retaining shader slots gave 86.4 ms. An earlier spotlight
+cone check gave 100.5 and 100.3 ms, so it did not reduce cost in
+this view. No GL errors, disjoint queries or context loss occurred.
+The loopback variants preserve the existing renderer on the branch.
+The remaining work is to profile lighting on the large arcade
+surfaces separately from the small lamp meshes.
+
+
 Six fixed-view native 16K passes on f1b2fb9 profiled the Avenue,
 Arcade and South Overlook in daylight and dusk. At 15,360 × 8,640 in
 Chrome 158.0.8127.37 on Intel Arc 140T / ANGLE D3D11, daylight/dusk
