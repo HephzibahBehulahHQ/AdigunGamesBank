@@ -297,6 +297,11 @@ test('Park Sensor Survey resumes its final inspection and saves the new best', a
   const contracts = page.getByLabel('Contract', { exact: true });
   await expect(contracts).toHaveValue('18');
   await expect(contracts.locator('option[value="18"]')).toBeEnabled();
+  const brief = page.locator('#route-help');
+  await expect(brief).toContainText('Collect the instruments at the park');
+  await contracts.selectOption('17');
+  await expect(brief).toContainText('Collect the survey sensors at West Warehouse');
+  await expect(brief).toContainText('Gold in 46 seconds');
 });
 
 test.describe('workshop touch controls', () => {

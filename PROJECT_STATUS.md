@@ -2,6 +2,13 @@
 
 ## Adigun City delivery playthrough
 
+On `36c1e03` plus the contract briefing change, Help previews the
+selected contract and medal times without starting it. App syntax,
+static build, the Park Sensor Survey selection check and the focused
+320 × 568 Chrome axe audit passed. Arcade Dispatch timed out in the
+same local run while waiting for keyboard pickup. The suite is not
+fully green on this candidate.
+
 On `5a99276`, the Windows Chrome native 16K Clinic Calibration Relay
 probe completed both shuttle legs, calibration and handover in 33.6 s
 on Arc 140T/D3D11, with no page errors. The first run reached Workshop

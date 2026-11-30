@@ -36,7 +36,6 @@
   </div>
   <dialog id="help" aria-labelledby="help-title">
     <h1 id="help-title" tabindex="-1">Adigun City</h1>
-    <p id="route-help"></p>
     <p>Follow the floating diamond to your next turn and the ground ring to your destination. Amber crossing beacons alert drivers to your presence. Check that traffic has stopped before crossing.</p>
     <p>Move with WASD or the direction buttons. Drag to look around, or double-click with a mouse to capture it and press Escape to release. Q and E turn, ↑ and ↓ look up and down, and Home levels the view. Use Shift to sprint, F to interact and M to open the map. In Free roam, interact at any purple shuttle sign to choose a destination.</p>
     <p>Gamepad: left stick moves, right stick looks, and pressing the left stick sprints. A interacts, View opens the map, and Menu opens Help. Use the D-pad in menus, A to confirm and B to go back.</p>
@@ -47,7 +46,8 @@
     <p>Use W and S for forward and reverse, A and D to steer, Shift to brake, and F to exit once stopped. Hold the square Brake button to stop on touch screens. The direction buttons or left gamepad stick work too. Open the map to pause or choose a landmark.</p>
     <form method="dialog">
       <label for="contract-select">Contract</label>
-      <select id="contract-select"></select>
+      <select id="contract-select" aria-describedby="route-help"></select>
+      <p id="route-help" aria-live="polite"></p>
       <button id="contract-action" value="route">Restart selected contract</button>
       <button value="explore">Explore without a contract</button>
       <button value="close">Return to district</button>

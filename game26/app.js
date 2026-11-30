@@ -1720,12 +1720,16 @@ sprintButton.addEventListener('click', event => {
   sprint = !sprint;
   sprintButton.setAttribute('aria-pressed', String(sprint));
 });
+function showContractBrief() {
+  const route = CONTRACTS[Number(routeSelect.value)];
+  const medals = route.medalTimes;
+  const goals = medals ? ` Gold in ${medals.gold} seconds, Silver in ${medals.silver} seconds, or Bronze before the deadline.` : '';
+  showText('route-help', route.instructions + goals);
+}
+routeSelect.addEventListener('change', showContractBrief);
 byId('help-open').addEventListener('click', () => {
   pressed.clear();
   releaseMouse();
-  const medals = run.route.medalTimes;
-  const goals = medals ? ` Gold in ${medals.gold} seconds, Silver in ${medals.silver} seconds, or Bronze before the deadline.` : '';
-  showText('route-help', run.mission === 'roam' ? 'Choose a contract here when you are ready for a delivery.' : run.route.instructions + goals);
   showText('contract-action', run.mission === 'roam' ? 'Accept selected contract' : 'Restart selected contract');
   routeSelect.replaceChildren(...CONTRACTS.map(({ title }, index) => {
     const best = bestTimes[index];
@@ -1734,6 +1738,7 @@ byId('help-open').addEventListener('click', () => {
     option.disabled = index > unlocked;
     return option;
   }));
+  showContractBrief();
   help.returnValue = '';
   help.showModal();
   byId('help-title').focus();
