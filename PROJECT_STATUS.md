@@ -10,6 +10,14 @@ a repeated reverse key event after resume, then moved on a fresh
 press. All 55 district tests passed and the static build produced
 230 files. Physical gamepad and native 16K pacing were not tested.
 
+On `2c70730` plus the controller follow-up, gameplay sticks and
+the held brake require neutral after a modal or hidden tab.
+`node test-results/adigun-city-drive-pause-neutral.mjs` verified
+that closing pause with a simulated gamepad did not engage held
+reverse, and that returning the stick to center restored driving.
+All 55 district tests and the 230-file build passed. Physical
+controller testing remains open.
+
 ## Adigun City graphics settings
 
 The native 16K switch describes the mode as experimental and

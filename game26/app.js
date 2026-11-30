@@ -1082,6 +1082,7 @@ function conclude(title) {
 }
 
 let previousPadButtons = [];
+let padNeedsNeutral = false;
 function readGamepad() {
   let pad;
   try { pad = Array.from(navigator.getGamepads?.() ?? []).find(device => device?.mapping === 'standard'); } catch {}
@@ -1219,7 +1220,11 @@ function frame(time) {
   if (scene.preparingLighting) previousTime = undefined;
   const elapsed = previousTime === undefined ? 0 : (time - previousTime) / 1000;
   previousTime = time;
-  const pad = readGamepad();
+  const inputPaused = document.hidden || modalOpen() || scene.preparingLighting;
+  let pad = readGamepad();
+  if (inputPaused || modalOpen()) padNeedsNeutral = true;
+  else if (padNeedsNeutral && !pad?.axes.slice(0, 4).some(axis => stick(axis)) && !pad?.buttons[10]?.pressed) padNeedsNeutral = false;
+  if (padNeedsNeutral) pad = undefined;
   if (!document.hidden && !modalOpen() && !scene.preparingLighting) {
     if (ride) {
       // Keep automatic travel and crossing traffic in sync through long frames.
@@ -1404,6 +1409,7 @@ addEventListener('blur', () => pressed.clear());
 addEventListener('pagehide', saveProgress);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) saveProgress();
+  padNeedsNeutral = true;
   syncShuttleSound();
   syncStreetSound();
   previousTime = undefined;
