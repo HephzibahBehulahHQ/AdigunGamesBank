@@ -993,6 +993,32 @@ function addDepotShelter(scene) {
   sign.rotation.y = Math.PI / 2;
   sign.position.set(wall.x1 + .012, base + 1.58, middleZ + .87);
   scene.add(sign);
+
+  const stopLabel = document.createElement('canvas');
+  stopLabel.width = 256;
+  stopLabel.height = 64;
+  const stopInk = stopLabel.getContext('2d');
+  stopInk.fillStyle = '#392d54';
+  stopInk.fillRect(0, 0, 256, 64);
+  stopInk.fillStyle = '#f4eaff';
+  stopInk.font = '700 33px system-ui';
+  stopInk.textAlign = 'center';
+  stopInk.textBaseline = 'middle';
+  stopInk.fillText('SHUTTLE', 128, 33);
+  const stopTexture = new THREE.CanvasTexture(stopLabel);
+  stopTexture.colorSpace = THREE.SRGBColorSpace;
+  stopTexture.anisotropy = 4;
+  const stopFace = new THREE.MeshBasicMaterial({ map: stopTexture });
+  const stopGeometry = new THREE.PlaneGeometry(.96, .24);
+  const roofX = (roof.x0 + roof.x1) / 2;
+  for (const [endZ, direction] of [[roof.z0, -1], [roof.z1, 1]]) {
+    const signY = base + 2.19;
+    box(scene, [1, .28, .045], [roofX, signY, endZ], steel, { metalness: .32 });
+    const face = new THREE.Mesh(stopGeometry, stopFace);
+    face.rotation.y = direction > 0 ? 0 : Math.PI;
+    face.position.set(roofX, signY, endZ + direction * .024);
+    scene.add(face);
+  }
   return texture;
 }
 

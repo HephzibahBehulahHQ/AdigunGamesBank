@@ -78,6 +78,14 @@ unverified. Keep scene quality changes separate from that diagnosis.
 
 ## Adigun City West Depot shrubs
 
+On `b3a3e79` plus the shelter change, canopy-mounted SHUTTLE
+signs identify the stop from either sidewalk approach. The
+960 × 540 Chrome WebGL2 south approach capture was inspected.
+The sign is readable before reaching the existing route board.
+Both browser patrols, scene syntax, 64 district tests and the
+static build passed. North-side visual inspection and native
+16K timing remain NOT TESTED for this change.
+
 On `d7c92f8` plus the material change, the West Depot sidewalk
 has a weathered concrete surface generated from the district's
 existing aggregate texture code. The street keeps its original
