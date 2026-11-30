@@ -1282,13 +1282,38 @@ function buildNorthStation(scene, block, masonry, streetlights) {
   return storefront(scene, { name: 'NORTH STATION', x, z: block.z1 + .022, rotation: 0, color: '#9bc5c8', scale: 1.05 });
 }
 
-function buildWestWarehouse(scene, block, masonry, glazing, streetlights) {
+function warehouseApronTexture() {
+  const tile = document.createElement('canvas');
+  tile.width = tile.height = 256;
+  const ink = tile.getContext('2d');
+  const pixels = ink.createImageData(tile.width, tile.height);
+  let seed = 1897;
+  for (let y = 0; y < tile.height; y++) {
+    for (let x = 0; x < tile.width; x++) {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      const edge = Math.min(x, y, 255 - x, 255 - y);
+      const joint = edge === 0 ? 58 : edge === 1 ? 24 : 0;
+      const aggregate = (seed >>> 28) - 7;
+      const shade = 201 + aggregate - joint;
+      pixels.data.set([shade + 3, shade, shade - 6, 255], (y * tile.width + x) * 4);
+    }
+  }
+  ink.putImageData(pixels, 0, 0);
+  const texture = new THREE.CanvasTexture(tile);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  texture.repeat.set(7, 2);
+  texture.anisotropy = 8;
+  return texture;
+}
+
+function buildWestWarehouse(scene, block, masonry, glazing, apron, streetlights) {
   const front = block.z1;
   const x = WAREHOUSE.x;
   const walls = box(scene, [20, 5.6, 7], [x, 2.8, front - 3.5], '#978b7c', { map: masonry, roughness: .95 });
   repeatMasonry(walls.geometry, 20, 5.6, 7);
   box(scene, [20.5, .26, 7.5], [x, 5.57, front - 3.5], '#445259', { roughness: .76 });
-  box(scene, [19.4, .08, 5], [x, .029, front + 2.5], '#a6a398', { roughness: .94 });
+  box(scene, [19.4, .08, 5], [x, .029, front + 2.5], '#c7c5bc', { map: apron, roughness: .94 });
   box(scene, [17.4, .16, 2.3], [x, 4.42, front + 1.04], '#454e50', { metalness: .31 });
   box(scene, [.66, .09, .32], [x, 4.29, front + 1], '#495052', { metalness: .38 });
   const lens = box(scene, [.54, .035, .24], [x, 4.23, front + 1], '#e6d4b7', {
@@ -1771,6 +1796,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   addOverlookMeadow(scene);
   const updateFountain = addSouthPlaza(scene);
   const facilityLights = [];
+  const warehouseApron = warehouseApronTexture();
   const entrances = [];
   let stationSign, warehouseSign, warehouseEntranceLight;
   DISTRICT.blocks.forEach((block, index) => {
@@ -1779,7 +1805,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
       return;
     }
     if (block.warehouse) {
-      const warehouse = buildWestWarehouse(scene, block, masonry, windowMap, facilityLights);
+      const warehouse = buildWestWarehouse(scene, block, masonry, windowMap, warehouseApron, facilityLights);
       warehouseSign = warehouse.sign;
       warehouseEntranceLight = warehouse.entranceLight;
       return;
@@ -2286,6 +2312,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     depotSign.dispose();
     masonry.dispose();
     windowMap.dispose();
+    warehouseApron.dispose();
     sparesWaybill.dispose();
     depthOnly?.dispose();
     dispatchGlazing.dispose();

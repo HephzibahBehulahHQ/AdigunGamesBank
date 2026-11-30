@@ -15,6 +15,13 @@ tests and the static build passed on 20a7267 plus this change.
 
 ## Adigun City District Spares Transfer
 
+The West Warehouse loading apron now uses a repeating concrete map
+with aggregate and expansion joints on the existing mesh. Inspected
+native 16K daylight and dusk in Chrome on Intel Arc 140T, with no
+GL errors or context loss. All 53 district tests and the static build
+passed on 871995c plus the change. Sustained GPU cost was not measured.
+
+
 A canopy fixture now lights the West Warehouse entrance at dusk,
 including the doors and pickup apron. It uses the existing dusk
 lighting toggle and native 16K light culling. Inspected the dusk
