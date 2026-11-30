@@ -5,8 +5,11 @@
 On `bcc3c7b` plus the wardrobe change, the North Station commuter
 wears a canvas shoulder bag with a webbing strap, flap and clasp.
 Inspected the Chrome close capture during the crossing. All 68 district
-tests and static build passed. Native 16K pacing for this addition is
-NOT TESTED.
+tests and static build passed. On `56d563d`, the Chrome D3D11 probe
+`adigun-city-station-bag-16k.mjs` verified a 15360 × 8640 buffer at
+North Station and captured the bag during the crossing. In a five-second
+stationary player sample, 89 fence completions had a 66.7 ms p95 gap
+and a 124.1 ms maximum. No page errors. Sustained play remains unqualified.
 
 ## Adigun City shuttle exterior
 
