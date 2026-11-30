@@ -37,6 +37,14 @@ the 15360 × 8640 WebGL buffer and reported no page errors. This
 was a functional run. Frame pacing and physical presentation
 were not measured.
 
+On `dad3d02`, `node test-results/adigun-city-park-instrument-16k-pacing.mjs`
+measured observed fence completions during a 64.8 s Gold run at
+15360 × 8640 in Chrome/D3D11 on Arc 140T. The district phase had
+640 gaps, with 57.7 ms p95 and 562.2 ms maximum. The shuttle phase
+had 807 gaps, with 50.0 ms p95 and 110.2 ms maximum. The workshop
+modal rendered on demand and produced only two gaps. No WebGL
+errors or context loss. Physical presentation remains unmeasured.
+
 ## Adigun City cargo animation
 
 The third-person character now lowers their arms smoothly after
