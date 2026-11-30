@@ -915,13 +915,16 @@ function showVehicleSpeed() {
 
 function showDrivingWaypoint() {
   const target = districtDrivingTarget(run);
-  byId('bearing').hidden = byId('distance').hidden = !target;
-  const label = run.drivingTrial?.result === 'complete' ? 'Trial complete' : 'Driving shuttle';
-  showText('objective', target?.name ?? label);
-  if (!target) return;
+  const trial = run.drivingTrial;
+  const distance = target ? distanceBetween(run, target) : Infinity;
+  const brakingZone = target && trial && !trial.result && trial.stop === trial.route.stops.length - 1 && distance <= target.radius;
+  byId('bearing').hidden = byId('distance').hidden = !target || brakingZone;
+  const label = trial?.result === 'complete' ? 'Trial complete' : 'Driving shuttle';
+  showText('objective', brakingZone ? 'Brake to stop' : target?.name ?? label);
+  if (!target || brakingZone) return;
   const bearing = yaw - Math.atan2(target.x - run.x, target.z - run.z);
   byId('bearing').style.transform = `rotate(${bearing}rad)`;
-  showText('distance', `${Math.ceil(distanceBetween(run, target))} m`);
+  showText('distance', `${Math.ceil(distance)} m`);
 }
 
 function updateDrivingTrial(elapsed) {

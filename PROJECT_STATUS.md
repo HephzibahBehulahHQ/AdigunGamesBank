@@ -1,5 +1,14 @@
 # Adigun Game Bank — current project status
 
+## Adigun City trial finish cue
+
+On `3440d60` plus the driving HUD change, the final checkpoint shows
+Brake to stop when the shuttle enters its ring. The Chrome
+`adigun-city-final-brake.mjs` probe resumed a saved West Depot approach,
+observed the cue and completed the trial with the brake input. App
+syntax, all 69 district tests and the static build passed. The full
+route and native 16K pacing were not exercised in this probe.
+
 ## Adigun City fountain animation
 
 On `c50cd46` plus the ripple texture reuse, each phase has its own
