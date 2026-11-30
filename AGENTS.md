@@ -17,9 +17,11 @@ explicitly; do not silently follow a moving branch.
   It is a cross-division product within the five-brand corporate identity.
 - The owner's requirements are preserved in
   [Adigun Game bank pursuing goals and template.md](<Adigun Game bank pursuing goals and template.md>).
-  The target is **2,000 individually designed games**, each with **10,000 levels**
-  from Beginner to Professional Master. Generated catalog entries, reskins and
-  level counters do not establish that this target is delivered.
+  The owner expanded the target to **approximately 100,000 distinct games**
+  across Elektroniker, Trading, Artificial Intelligence, Evangelism and Politics.
+  Each game targets **10,000 meaningful levels** from Beginner to Professional
+  Master. Generated catalog entries, reskins and level counters do not establish
+  that this target is delivered.
 - All application code, game data, tests, product documentation, checkpoint
   tooling and deployment work stay in this repository. Standards repositories
   are read-only references for this task.
@@ -31,6 +33,13 @@ explicitly; do not silently follow a moving branch.
   **https://hephzibahbehulahhq.github.io/AdigunGamesBank/**. Inspect the actual
   branch and remote before writing. Preserve branch protections and unrelated
   work; no force pushes, new spending, changed audience or access-control changes.
+- **One game at a time.** Keep the selected game active until it meets its
+  acceptance criteria, passes release checks, is merged into `main`, is deployed,
+  and its deployed revision and gameplay are verified on the production URL.
+  Only then start or resume another game. Merge and deploy small, independently
+  releasable changes to the selected game as they pass their checks. If a release
+  is blocked, record the blocker in `PROJECT_STATUS.md` and keep the same game
+  active. Switch games early only at the owner's explicit direction.
 - Use scoped work branches for incomplete or failing work. Integrate into
   `main` only after applicable release checks pass. An authorized deployment
   does not need another permission request.
