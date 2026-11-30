@@ -1742,10 +1742,14 @@ function makeShuttleCab(camera) {
   const wheel = new THREE.Mesh(new THREE.TorusGeometry(.16, .023, 8, 24),
     new THREE.MeshStandardMaterial({ color: '#25292a', roughness: .78 }));
   wheelPivot.add(wheel);
-  for (const angle of [-Math.PI / 2, Math.PI / 6, Math.PI * 5 / 6]) {
-    const spoke = box(wheelPivot, [.132, .027, .027], [Math.cos(angle) * .082, Math.sin(angle) * .082, 0], '#343a3c');
-    spoke.rotation.z = angle;
-  }
+  const spokes = new THREE.InstancedMesh(new THREE.BoxGeometry(.132, .027, .027), material('#343a3c'), 3);
+  const placement = new THREE.Matrix4();
+  [-Math.PI / 2, Math.PI / 6, Math.PI * 5 / 6].forEach((angle, index) => {
+    placement.makeRotationZ(angle).setPosition(Math.cos(angle) * .082, Math.sin(angle) * .082, 0);
+    spokes.setMatrixAt(index, placement);
+  });
+  spokes.castShadow = spokes.receiveShadow = true;
+  wheelPivot.add(spokes);
   const hub = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), wheel.material);
   hub.scale.set(.063, .045, .029);
   hub.position.z = .012;

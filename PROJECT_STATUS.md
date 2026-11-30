@@ -2,6 +2,12 @@
 
 ## Adigun City shuttle cabin layout updates
 
+On `d75bcd4` plus the steering-wheel change, the cabin draws its three
+identical spokes as instances of one mesh while retaining their pose
+and shadow flags. Scene syntax, static build and the Windows Chrome
+West Depot trial passed. The driver-seat capture showed all three
+spokes at ordinary resolution. Frame pacing was not measured.
+
 On `7685c79`, the Windows Chrome Vulkan keyboard probe completed
 Cross-district Supplies in 53.0 s at 15,360 × 8,640 with no page errors.
 It observed 448 fence completions, p95/p99 gaps of 154.4/187.6 ms and
