@@ -403,12 +403,12 @@ export function validDrivingPose(pose) {
     walkable(pose.x + alongX * offset, pose.z + alongZ * offset, CAR.halfWidth));
 }
 
-export function districtFollowDistance(x, z, yaw) {
+export function districtFollowDistance(x, z, yaw, limit = 3.2) {
   const behindX = -Math.sin(yaw), behindZ = -Math.cos(yaw);
-  for (let distance = .3; distance < 3.2; distance += .15) {
+  for (let distance = .3; distance < limit; distance += .15) {
     if (!walkable(x + behindX * distance, z + behindZ * distance, .2)) return Math.max(0, distance - .15);
   }
-  return 3.2;
+  return limit;
 }
 
 export function driveDistrictVehicle(run, heading, throttle, steering, brake, seconds) {

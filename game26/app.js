@@ -168,7 +168,7 @@ function saveRoam() {
       if (!trial || trial.result) localStorage.removeItem(drivingTrialKey);
       else localStorage.setItem(drivingTrialKey, JSON.stringify({
         route: trial.route.key, start: trial.start, stop: trial.stop, seconds: trial.seconds,
-        x: run.x, z: run.z, yaw, overhead: Boolean(run.overhead)
+        x: run.x, z: run.z, yaw, overhead: Boolean(run.overhead), chase: Boolean(run.chase)
       }));
     } catch {}
     return;
@@ -623,7 +623,7 @@ function renderManualShuttle() {
   labelDrivingControls(true);
   byId('help-open').disabled = true;
   byId('shuttle-view').hidden = false;
-  byId('shuttle-view').setAttribute('aria-pressed', String(Boolean(run.overhead)));
+  updateShuttleCameraButton();
   byId('walk-view').hidden = true;
   byId('interact').hidden = byId('interact').disabled = false;
   showText('interact', 'Exit');
@@ -641,7 +641,8 @@ function restoreDrivingTrial() {
         !Number.isInteger(saved.stop) || saved.stop < 0 || saved.stop >= route.stops.length ||
         !Number.isFinite(saved.seconds) || saved.seconds < 0 || saved.seconds >= route.time) return;
     Object.assign(run, { x: saved.x, z: saved.z, parkedShuttle: undefined, riding: true, driving: true,
-      overhead: saved.overhead === true, shuttleSpeed: 0, shuttleSteering: 0,
+      overhead: saved.overhead === true, chase: saved.overhead !== true && saved.chase === true,
+      shuttleSpeed: 0, shuttleSteering: 0,
       drivingTrial: { route, start: saved.start, stop: saved.stop, seconds: saved.seconds } });
     yaw = saved.yaw;
     pitch = 0;
@@ -759,7 +760,7 @@ function restoreAutomaticRide(checkpoint) {
 function renderAutomaticRide() {
   pauseRide.setAttribute('aria-label', 'Pause shuttle');
   byId('shuttle-view').hidden = false;
-  byId('shuttle-view').setAttribute('aria-pressed', String(Boolean(run.overhead)));
+  updateShuttleCameraButton();
   byId('walk-view').hidden = true;
   byId('help-open').disabled = true;
   document.querySelector('.controls').hidden = true;
@@ -851,9 +852,10 @@ function finishShuttle(arrival) {
   syncShuttleSound();
   boardingView = undefined;
   run.overhead = false;
+  run.chase = false;
   byId('shuttle-view').hidden = true;
   pauseRide.setAttribute('aria-label', 'Pause district');
-  byId('shuttle-view').setAttribute('aria-pressed', 'false');
+  updateShuttleCameraButton();
   byId('map-open').disabled = byId('help-open').disabled = false;
   document.querySelector('.controls').hidden = false;
   labelDrivingControls(false);
@@ -875,11 +877,20 @@ function labelDrivingControls(driving) {
   ]) document.querySelector(`[data-move="${key}"]`).setAttribute('aria-label', driving ? drivingLabel : walkingLabel);
 }
 
+function updateShuttleCameraButton() {
+  const button = byId('shuttle-view');
+  button.setAttribute('aria-pressed', String(Boolean(run.overhead || run.chase)));
+  button.setAttribute('aria-label', run.chase ? 'Chase shuttle view' : 'Overhead shuttle view');
+  button.textContent = run.chase ? '◩' : '◫';
+}
+
 function toggleCameraView() {
   if (!scene || modalOpen()) return;
   if (run.riding) {
-    run.overhead = !run.overhead;
-    byId('shuttle-view').setAttribute('aria-pressed', String(run.overhead));
+    const wasOverhead = run.overhead;
+    run.overhead = !run.overhead && !run.chase;
+    run.chase = Boolean(run.driving && wasOverhead);
+    updateShuttleCameraButton();
   } else {
     run.thirdPerson = !run.thirdPerson;
     byId('walk-view').setAttribute('aria-pressed', String(run.thirdPerson));

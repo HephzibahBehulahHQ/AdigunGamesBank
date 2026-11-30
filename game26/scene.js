@@ -2403,20 +2403,22 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
       for (const lamp of lamps) lamp.emissiveIntensity = crossings.includes(x) ? 1.6 : 0;
     }
     const overhead = run.riding && run.overhead;
+    const chase = run.driving && run.chase;
+    const exterior = overhead || chase;
     const parked = !run.riding && run.mission === 'roam' ? run.parkedShuttle : undefined;
     shuttle.headlight.visible = dusk && Boolean(run.riding);
     if (shuttle.headlight.visible) {
       shuttleLights.position.set(run.x, districtWalkingHeight(run.x, run.z), run.z);
       shuttleLights.rotation.y = yaw - Math.PI / 2;
     }
-    cab.visible = Boolean(run.riding && !overhead);
-    shuttle.group.visible = Boolean(overhead || parked);
-    const steeringAngle = overhead ? -(run.shuttleSteering ?? 0) * .38 : 0;
+    cab.visible = Boolean(run.riding && !exterior);
+    shuttle.group.visible = Boolean(exterior || parked);
+    const steeringAngle = exterior ? -(run.shuttleSteering ?? 0) * .38 : 0;
     for (const frontWheel of shuttle.frontSteering) frontWheel.rotation.y = steeringAngle;
     const reversing = run.driving && run.shuttleSpeed < -.12;
     reverseGlow.visible = dusk && reversing;
     for (const lamp of reverseLamps) lamp.emissiveIntensity = reversing ? 1.8 : 0;
-    if (overhead) {
+    if (exterior) {
       const roll = Math.sign(run.shuttleSpeed) * movement / CAR.wheelRadius;
       for (const wheel of shuttle.wheels) wheel.rotation.z = (wheel.rotation.z - roll) % (2 * Math.PI);
       shuttle.group.position.set(run.x, districtWalkingHeight(run.x, run.z), run.z);
@@ -2543,6 +2545,11 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     const groundHeight = run.riding ? 0 : districtWalkingHeight(run.x, run.z);
     const reverseLead = overhead && run.driving ? Math.min(5, Math.max(0, -run.shuttleSpeed) * 1.7) : 0;
     if (overhead) camera.position.set(run.x - (5 + reverseLead) * Math.sin(yaw), 16, run.z - (5 + reverseLead) * Math.cos(yaw));
+    else if (chase) {
+      const bearing = yaw + .24;
+      const clearance = districtFollowDistance(run.x, run.z, bearing, 6);
+      camera.position.set(run.x - clearance * Math.sin(bearing), 4.1, run.z - clearance * Math.cos(bearing));
+    }
     else if (player.root.visible) camera.position.set(run.x - follow * Math.sin(yaw), groundHeight + 2.45, run.z - follow * Math.cos(yaw));
     else camera.position.set(run.x, groundHeight + (run.riding ? 1.91 : 1.66), run.z);
     const driverOffset = cab.visible && run.driving ? driverSeatOffset : 0;
@@ -2556,7 +2563,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     updateFountain(performance.now(), camera.position, reducedMotion.matches);
     sky.position.copy(camera.position);
     const lookHeight = run.riding ? -.08 : Math.tan(pitch) - .08;
-    const focusHeight = overhead ? .7 : player.root.visible ? groundHeight + 1.35 + lookHeight : camera.position.y + lookHeight;
+    const focusHeight = exterior ? .7 : player.root.visible ? groundHeight + 1.35 + lookHeight : camera.position.y + lookHeight;
     camera.lookAt(run.x + eyeX + (1 - reverseLead) * Math.sin(yaw), focusHeight,
       run.z + eyeZ + (1 - reverseLead) * Math.cos(yaw));
     fitStudioCamera(camera, canvas, { verticalFov: 61, minimumAspect: .85 });

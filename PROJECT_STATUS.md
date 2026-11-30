@@ -12,6 +12,14 @@ on physical audio hardware.
 
 ## Adigun City shuttle driver view
 
+On `49cb72c` plus the camera change, manual driving cycles
+through cab, overhead and chase views. Chase follows the shuttle
+from behind and shortens its distance near static obstacles.
+Chrome WebGL2 verified the three-view cycle and chase restoration
+after reload. The 960 × 540 chase capture was inspected at South
+Plaza. All 67 district tests and the static build passed. A full
+trial and native 16K pacing in chase view remain untested.
+
 On `927f2b4` plus the wheel change, overhead shuttle wheels
 turn at the front while the wheel hubs continue to roll. Chrome
 WebGL2 confirmed both front wheels respond to steering and
