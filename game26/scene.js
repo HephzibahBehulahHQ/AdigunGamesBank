@@ -2423,9 +2423,16 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
       (reducedMotion.matches || poseTime % 900 < 460) ? run.shuttleTurn ?? 0 : 0;
     if (cab.visible) {
       cab.position.x = run.driving ? -driverSeatOffset : 0;
-      wheelPivot.position.y = run.driving ? -.225 : -.42;
+      const wheelLift = Math.min(.08, Math.max(0, (540 - canvas.clientHeight) * .08 / 220));
+      wheelPivot.position.y = run.driving ? -.225 + wheelLift : -.42;
       wheelPivot.position.z = run.driving ? -.91 : -.68;
       steeringColumn.visible = run.driving;
+      if (run.driving) {
+        const columnRise = wheelPivot.position.y + .51;
+        steeringColumn.position.y = (wheelPivot.position.y - .51) / 2;
+        steeringColumn.scale.y = Math.hypot(columnRise, .13) / .31;
+        steeringColumn.rotation.x = Math.atan2(.13, columnRise);
+      }
       updateInstruments(Math.abs(run.shuttleSpeed), signal);
       wheelPivot.rotation.z = run.shuttleSteering ?? 0;
     }

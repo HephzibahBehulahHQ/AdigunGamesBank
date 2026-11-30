@@ -2,6 +2,14 @@
 
 ## Adigun City shuttle driver view
 
+On `71bfc1d` plus the responsive cab change, the wheel and
+steering column rise on short viewports. The Chrome touch probe
+checked 320 × 568 and 568 × 320. Both views filled the viewport
+without scrolling and kept Exit visible. The inspected landscape
+frame showed the wheel above the hotbar. The portrait frame
+still clips the in-cab speed display, with speed available in
+the HUD. All 67 district tests and the static build passed.
+
 On `fa1a329` plus the cab adjustment, the manual steering wheel
 and its column sit above the movement controls. The 960 × 540
 Chrome WebGL2 driver-seat frame was inspected. All 67 district
