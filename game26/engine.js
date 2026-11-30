@@ -203,7 +203,7 @@ export const CONTRACTS = Object.freeze([
   { title: 'Northbound glassware', start: { x: 67, z: -39 }, stops: [WORKSHOP, STATION, CLINIC], time: 33, fragile: true, inspectionSeconds: 2,
     instructions: 'Collect the replacement glass at East Workshop. Stay at the North Station register until the glass passes inspection, then carry it to the clinic. Walk while carrying the glass.' },
   { title: 'Warehouse inventory', start: { x: -44, z: -53 }, stops: [WAREHOUSE, STATION, WORKSHOP], time: 32, shuttleLegs: Object.freeze([1]), inspectionSeconds: 1.25,
-    instructions: 'Pick up at West Warehouse. Walk or ride to North Station, then stay near the register until inspection finishes. Deliver to East Workshop before time expires.' },
+    instructions: 'Pick up at West Warehouse. Use Shuttle at the warehouse stop and choose Ride to North Station, or follow the walking route on the map. At the station, select Check in and stay by the register until inspection clears. Follow the Workshop marker along the northern street, then select Deliver at the Workshop entrance. The delivery limit is 32 seconds.' },
   { title: 'Cross-district supplies', start: { x: -66, z: 24 }, stops: [DEPOT, ARCADE, WAREHOUSE], time: 66, endurance: true,
     medalTimes: Object.freeze({ gold: 54, silver: 60 }),
     instructions: 'Collect supplies at West Depot, check in at the arcade and deliver to West Warehouse. Save some sprint stamina for the northern streets. Release sprint to recover while walking or standing.' },

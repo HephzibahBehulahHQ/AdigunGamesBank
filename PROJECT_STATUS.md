@@ -38,6 +38,11 @@ reload, the contract selector showed the saved 24.8 s best and the
 next contract was enabled. Linux run 46519853894 had passed the unit
 suite and was checking gateway controls, with City gameplay pending.
 
+On `0a71731` plus the route brief change, Help names the shuttle and
+check-in controls, the walking option, and the 32 s limit. Windows
+Chrome checked the briefing and completed the shuttle route in 24.9 s
+with no page errors. All 73 City unit tests and the static build passed.
+
 On `34175a6` plus the apron texture change, warehouse concrete slabs
 have individual tones and tire wear aligned with both loading bays.
 The change uses the existing material and adds no meshes. Scene syntax
