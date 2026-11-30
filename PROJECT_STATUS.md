@@ -2,6 +2,15 @@
 
 ## Adigun City pedestrian transitions
 
+Pedestrian jackets, shoulders and heads now follow a torso pivot
+with slight forward lean and side-to-side weight shift. The head
+counter-rotates to steady the gaze. Node verified motion, reduced
+motion and continued shoe contact on pavement and ramp samples.
+Chrome rendered the arcade without WebGL errors. All 51 district
+tests and static build passed. Sustained native performance was
+not measured for this change.
+
+
 On 794525a, four alternating native 16K dusk arcade probes switched
 only the pedestrian source between bc2007f and current. Visible
 Chrome on Intel Arc 140T / ANGLE D3D11 measured GPU medians of

@@ -15,16 +15,20 @@ test('pedestrian meshes have renderable materials and finite positions', () => {
   });
 });
 
-test('pedestrian ankles compensate for the shin pitch and settle in reduced motion', () => {
+test('pedestrians shift their torso and compensate for shin pitch while walking', () => {
   const [walker] = makePedestrians(new THREE.Scene());
   const person = { x: 4, z: 30, yaw: 0, distance: Math.PI / 10.8, walking: true };
   const ankle = walker.root.getObjectByName('left-ankle');
+  const torso = walker.root.getObjectByName('torso-pivot');
   walker.pose(person, false);
   const shinPitch = ankle.parent.rotation.x + ankle.parent.parent.rotation.x;
   assert.ok(shinPitch > 0 && ankle.rotation.x < 0);
   assert.ok(Math.abs(shinPitch + ankle.rotation.x) < Math.abs(shinPitch) / 4);
+  assert.ok(torso.rotation.x > 0 && torso.rotation.z > 0);
   walker.pose(person, true);
   assert.equal(Math.abs(ankle.rotation.x), 0);
+  assert.equal(torso.rotation.x, 0);
+  assert.equal(torso.rotation.z, 0);
 });
 
 test('the lower rendered shoe contacts pavement and ramps across a stride', () => {

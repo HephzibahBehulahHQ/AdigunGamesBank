@@ -120,13 +120,20 @@ export function makePedestrians(scene) {
     const faceTone = material(skin, { roughness: .86, vertexColors: true });
     const fabric = material(top, { roughness: .99, vertexColors: true });
     const denim = material(trousers, { roughness: .97, vertexColors: true });
-    add(root, jacket, fabric, [0, 0, 0]);
+    const torso = new THREE.Group();
+    torso.name = 'torso-pivot';
+    torso.position.y = .85;
+    const upperBody = new THREE.Group();
+    upperBody.position.y = -torso.position.y;
+    torso.add(upperBody);
+    root.add(torso);
+    add(upperBody, jacket, fabric, [0, 0, 0]);
     if (reflective) {
       const tape = material('#bcbd9d', { roughness: .64, metalness: .12 });
-      add(root, cloth([[.173, 1.04], [.178, 1.11]], .74), tape, [0, 0, 0]);
-      add(root, cloth([[.181, 1.16], [.188, 1.23]], .74), tape, [0, 0, 0]);
+      add(upperBody, cloth([[.173, 1.04], [.178, 1.11]], .74), tape, [0, 0, 0]);
+      add(upperBody, cloth([[.181, 1.16], [.188, 1.23]], .74), tape, [0, 0, 0]);
       const trim = material('#4a3c24', { roughness: .86 });
-      add(root, cloth([[.089, 1.448], [.079, 1.48], [.07, 1.48]], .92), trim, [0, 0, 0]);
+      add(upperBody, cloth([[.089, 1.448], [.079, 1.48], [.07, 1.48]], .92), trim, [0, 0, 0]);
       const zipperProfile = [[.9, .14], [1.04, .135], [1.23, .148], [1.38, .164], [1.44, .13], [1.47, .06]];
       const zipper = new THREE.BufferGeometry();
       zipper.setAttribute('position', new THREE.Float32BufferAttribute(
@@ -137,16 +144,16 @@ export function makePedestrians(scene) {
         return [edge, edge + 1, edge + 2, edge + 1, edge + 3, edge + 2];
       }));
       zipper.computeVertexNormals();
-      add(root, zipper, trim, [0, 0, 0]);
+      add(upperBody, zipper, trim, [0, 0, 0]);
       const pocket = material('#80612d', { roughness: .96 });
-      add(root, new THREE.BoxGeometry(.093, .073, .009), pocket, [-.088, 1.31, .139]);
-      add(root, new THREE.BoxGeometry(.096, .018, .015), trim, [-.088, 1.354, .145]);
+      add(upperBody, new THREE.BoxGeometry(.093, .073, .009), pocket, [-.088, 1.31, .139]);
+      add(upperBody, new THREE.BoxGeometry(.096, .018, .015), trim, [-.088, 1.354, .145]);
     }
     const headDetail = new THREE.LOD();
     headDetail.position.y = 1.465;
     headDetail.addLevel(add(headDetail, head, [faceTone, shortHair], [0, 0, 0]), 0);
     headDetail.addLevel(add(headDetail, distantHead, [faceTone, shortHair], [0, 0, 0]), 24, .125);
-    root.add(headDetail);
+    upperBody.add(headDetail);
     const legs = [], arms = [];
     for (const side of [-1, 1]) {
       const leg = new THREE.Group();
@@ -166,7 +173,7 @@ export function makePedestrians(scene) {
       const arm = new THREE.Group();
       arm.position.set(side * .204, 1.385, 0);
       arm.rotation.z = side * .13;
-      root.add(arm);
+      upperBody.add(arm);
       add(arm, upperSleeve, fabric, [0, 0, 0]);
       const elbow = new THREE.Group();
       elbow.position.y = -.29;
@@ -185,6 +192,10 @@ export function makePedestrians(scene) {
         const phase = person.distance * 5.4;
         const swing = Math.sin(phase) * .29 * strideWeight;
         const swingSpeed = Math.cos(phase);
+        torso.rotation.x = .035 * strideWeight;
+        torso.rotation.z = swing * .1;
+        headDetail.rotation.x = -torso.rotation.x * .7;
+        headDetail.rotation.z = -torso.rotation.z * .7;
         const minimumGround = person.axis === 'x' ? .025 : 0;
         const heading = person.yaw ?? (person.axis === 'x' ? person.direction * Math.PI / 2 : person.direction > 0 ? 0 : Math.PI);
         const turn = heading - root.rotation.y;
