@@ -1679,7 +1679,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     cab.visible = Boolean(run.riding && !overhead);
     shuttle.group.visible = Boolean(overhead || parked);
     if (overhead) {
-      const roll = Math.sign(run.shuttleSpeed) * Math.hypot(shuttle.group.position.x - run.x, shuttle.group.position.z - run.z) / CAR.wheelRadius;
+      const roll = Math.sign(run.shuttleSpeed) * movement / CAR.wheelRadius;
       for (const wheel of shuttle.wheels) wheel.rotation.z = (wheel.rotation.z - roll) % (2 * Math.PI);
       shuttle.group.position.set(run.x, districtWalkingHeight(run.x, run.z), run.z);
       shuttle.group.rotation.y = yaw - Math.PI / 2;

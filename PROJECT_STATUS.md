@@ -242,6 +242,12 @@ Sustained native 16K gameplay and production-quality art remain open.
 
 ## Adigun City western shuttle corridor
 
+Automatic shuttles now light their brake lamps during deceleration
+and stops. Overhead wheels use the actual movement delta even when
+switching views. Chrome verified braking before the depot corner,
+release afterward and continuing wheel roll, then completed the
+return trip. All 47 district tests and the static build passed.
+
 Automatic shuttles now show a rear amber turn indicator approaching
 a corner and clear it when straight. Chrome verified the correct side,
 blink and clear on the Depot–South Plaza route, then finished the return

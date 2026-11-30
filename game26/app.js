@@ -666,6 +666,7 @@ function stepShuttle(seconds) {
   let distance = Infinity;
   const wasMoving = ride.length > 0;
   run.shuttleTurn = 0;
+  run.shuttleBraking = false;
   if (!instant && wasMoving) {
     const next = ride[0];
     const following = ride[1];
@@ -680,6 +681,7 @@ function stepShuttle(seconds) {
     const desiredSpeed = Math.min(10, Math.sqrt(exitSpeed ** 2 + 9 * segmentLength));
     const speed = run.shuttleSpeed;
     const newSpeed = Math.min(speed + 3.2 * elapsed, Math.max(speed - 4.5 * elapsed, desiredSpeed));
+    run.shuttleBraking = newSpeed < speed - .01;
     distance = (speed + newSpeed) * .5 * elapsed;
     run.shuttleSpeed = newSpeed;
   }
@@ -692,6 +694,7 @@ function stepShuttle(seconds) {
       if (clear < distance) {
         distance = clear;
         run.shuttleSpeed = 0;
+        run.shuttleBraking = true;
       }
     }
     if (length > distance) {
@@ -712,6 +715,7 @@ function stepShuttle(seconds) {
   if (instant) yaw = heading;
   run.shuttleSpeed = 0;
   run.shuttleSteering = 0;
+  run.shuttleBraking = !instant;
   if (!instant) {
     if (!wasMoving) arrivalPause -= elapsed;
     if (arrivalPause > 0) return;
