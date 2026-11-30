@@ -2,6 +2,15 @@
 
 ## Adigun City sustained dusk baseline
 
+On `72384f6`, the local `adigun-city-dusk-spot-distance.mjs` probe
+tested reusing spotlight distance for normalization and attenuation.
+Across four identical dusk routes at 15360 × 8640 on Chrome 158 /
+Intel Arc 140T / D3D11, per-leg color medians were 45.3, 33.4,
+43.6 and 43.2 ms versus 45.0, 32.7, 43.6 and 42.7 ms in the
+split-profile baseline below. Four rides completed with no page or
+WebGL errors or context loss. This separate-run comparison showed no
+clear gain. The diagnostic shader remains outside the game build.
+
 On `fe6adab`, `node test-results/adigun-city-dusk-shadow-color.mjs 4 Dusk d3d11`
 split GPU queries around the Three.js shadow-map render in Chrome 158
 on Intel Arc 140T at 15360 × 8640. Per-leg shadow medians were
