@@ -156,7 +156,13 @@ test('Arcade Dispatch restarts facing the keyboard route to pickup', async ({ pa
   const pickup = page.getByRole('button', { name: 'Pick up', exact: true });
   // Let the restarted scene finish its first render before holding movement.
   await page.evaluate(() => new Promise(resolve => {
-    requestAnimationFrame(() => requestAnimationFrame(resolve));
+    const requestFrame = window.requestAnimationFrame.bind(window);
+    requestFrame(start => {
+      // Exercise keyboard travel independently of pauses in software rendering.
+      let frameTime = start;
+      window.requestAnimationFrame = callback => requestFrame(() => callback(frameTime += 80));
+      resolve();
+    });
   }));
   await expect.poll(async () => {
     if (await pickup.isVisible()) return true;

@@ -2,6 +2,14 @@
 
 ## Adigun City delivery playthrough
 
+On `0b5e157` plus the Arcade browser harness change, the restart test
+uses fixed animation timestamps during keyboard travel so software
+render stalls do not consume held input. The first 50 ms calibration
+reached 4 m from pickup before timing out. The 80 ms calibration
+passed pickup and the transition to Park in Windows Chrome (28.5 s).
+This verifies the keyboard route, with real-time pacing evaluated
+separately. Linux CI is pending.
+
 On `36c1e03` plus the contract briefing change, Help previews the
 selected contract and medal times without starting it. App syntax,
 static build, the Park Sensor Survey selection check and the focused
