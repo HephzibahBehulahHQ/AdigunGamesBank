@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
-import { readFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { chromium } from 'playwright';
 
@@ -10,6 +10,7 @@ const lighting = process.argv[3] ?? 'Dusk';
 assert.ok(['Daylight', 'Dusk'].includes(lighting), 'Pass Daylight or Dusk as the lighting mode');
 const backend = process.argv[4] ?? 'd3d11';
 assert.ok(['d3d11', 'vulkan'].includes(backend), 'Pass d3d11 or vulkan as the ANGLE backend');
+const tracePath = process.argv[5];
 const mime = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json' };
 const root = new URL('../', import.meta.url);
 const server = createServer(async (request, response) => {
@@ -47,7 +48,7 @@ try {
   await page.getByLabel('Lighting').selectOption({ label: lighting });
   await page.keyboard.press('Escape');
   await page.waitForTimeout(2000);
-  const hardware = await canvas.evaluate(element => {
+  const hardware = await canvas.evaluate((element, recordTrace) => {
     const gl = element.getContext('webgl2');
     const debug = gl.getExtension('WEBGL_debug_renderer_info');
     globalThis.fenceCompletions = [];
@@ -78,6 +79,7 @@ try {
       globalThis.webglCalls.push({ method: 'clientWaitSync', start, end, status });
       if (status === gl.CONDITION_SATISFIED || status === gl.ALREADY_SIGNALED) {
         globalThis.fenceCompletions.push(end);
+        if (recordTrace) performance.mark('City fence completion', { startTime: end });
       }
       return status;
     };
@@ -92,10 +94,22 @@ try {
     }
     return { buffer: [gl.drawingBufferWidth, gl.drawingBufferHeight],
       renderer: debug && gl.getParameter(debug.UNMASKED_RENDERER_WEBGL), fenceTimeoutStatus: gl.TIMEOUT_EXPIRED };
-  });
+  }, Boolean(tracePath));
   assert.deepEqual(hardware.buffer, [15360, 8640]);
   assert.match(hardware.renderer ?? '', backend === 'vulkan' ? /Vulkan/i : /D3D11/i);
   console.log(JSON.stringify({ chrome: browser.version(), legs, lighting, backend, ...hardware }));
+
+  const trace = tracePath && await browser.newBrowserCDPSession();
+  const traceEvents = [];
+  if (trace) {
+    trace.on('Tracing.dataCollected', ({ value }) => {
+      for (const event of value) traceEvents.push(event);
+    });
+    await trace.send('Tracing.start', { traceConfig: {
+      includedCategories: ['blink.user_timing', 'cc', 'gpu', 'viz', 'disabled-by-default-display.framedisplayed'],
+      recordMode: 'recordUntilFull'
+    } });
+  }
 
   const allGaps = [];
   const viewSamples = {
@@ -113,14 +127,15 @@ try {
     const view = page.locator('#shuttle-view');
     if (overhead) await view.click();
     assert.equal(await view.getAttribute('aria-pressed'), String(overhead));
-    await page.evaluate(() => {
+    await page.evaluate(label => {
       globalThis.fenceCompletions = [];
       globalThis.animationCallbacks = [];
       globalThis.longTasks = [];
       globalThis.pageStateChanges = [];
       globalThis.webglCalls = [];
       globalThis.measureFrom = performance.now();
-    });
+      if (label) performance.mark(label);
+    }, trace && `City leg ${leg + 1} ${destination} ${overhead ? 'overhead' : 'passenger'}`);
     await page.waitForFunction(name => document.querySelector('#delivery-announcement').textContent === `Arrived at ${name}.`,
       destination, { timeout: 40000 });
     const { samples, callbacks, longTasks, pageStateChanges, webglCalls, seconds } = await page.evaluate(() => ({ samples: globalThis.fenceCompletions,
@@ -152,6 +167,13 @@ try {
     completedFrames += samples.length;
     console.log(JSON.stringify({ leg: leg + 1, destination, overhead, seconds, completedFrames: samples.length,
       ...summarize(gaps), stalls }));
+  }
+  if (trace) {
+    const finished = once(trace, 'Tracing.tracingComplete');
+    await trace.send('Tracing.end');
+    const [{ dataLossOccurred }] = await finished;
+    await writeFile(tracePath, JSON.stringify({ traceEvents }));
+    assert.ok(!dataLossOccurred, 'Chrome trace buffer overflowed');
   }
   const health = await canvas.evaluate(element => {
     const gl = element.getContext('webgl2');
