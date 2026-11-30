@@ -1254,12 +1254,12 @@ function conclude(title) {
 
 let previousPadButtons = [];
 let padNeedsNeutral = false;
-function readGamepad() {
+function readGamepad(focused) {
   let pad;
   try { pad = Array.from(navigator.getGamepads?.() ?? []).find(device => device?.mapping === 'standard'); } catch {}
   const buttons = pad?.buttons.map(button => button.pressed) ?? [];
   const tapped = index => buttons[index] && !previousPadButtons[index];
-  if (!document.hidden && pad) {
+  if (focused && !document.hidden && pad) {
     const dialog = [help, result, map, offer, driveResult, workshopPanel, ridePause].find(panel => panel.open);
     if (dialog) {
       if (tapped(1)) (dialog.querySelector('button[value="close"]') ?? dialog.querySelector('button[value="explore"]'))?.click();
@@ -1402,8 +1402,9 @@ function frame(time) {
     sprint = false;
     padNeedsNeutral = true;
   }
-  const inputPaused = document.hidden || modalOpen() || scene.preparingLighting;
-  let pad = readGamepad();
+  const focused = document.hasFocus();
+  const inputPaused = !focused || document.hidden || modalOpen() || scene.preparingLighting;
+  let pad = readGamepad(focused);
   if (inputPaused || interrupted) padNeedsNeutral = true;
   else if (padNeedsNeutral && !pad?.axes.slice(0, 4).some(axis => stick(axis)) && !pad?.buttons[10]?.pressed) padNeedsNeutral = false;
   if (padNeedsNeutral) pad = undefined;
@@ -1610,7 +1611,10 @@ addEventListener('keydown', event => {
   } else if (!event.repeat) pressed.set(key, event.timeStamp);
 });
 addEventListener('keyup', event => pressed.delete(event.key.toLowerCase()));
-addEventListener('blur', () => pressed.clear());
+addEventListener('blur', () => {
+  pressed.clear();
+  padNeedsNeutral = true;
+});
 addEventListener('pagehide', saveProgress);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) saveProgress();

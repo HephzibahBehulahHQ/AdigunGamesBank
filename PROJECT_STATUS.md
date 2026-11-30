@@ -2,6 +2,14 @@
 
 ## Adigun City delivery playthrough
 
+On `25dc5ae` plus the gamepad focus guard, an unfocused window ignores
+controller button actions and requires neutral axes before accepting
+movement again. Windows Chrome passed the simulated focus-loss check
+and a Clinic driving trial with gamepad pause and resume (12.4 s).
+The driving probe initially timed out at an outdated instrumentation
+hook and passed with the hook corrected. App syntax and the static
+build passed. A physical controller was not tested.
+
 On `bcde689` plus the shuttle glazing change, rear-window defogger
 traces were visible in the inspected Clinic chase capture. Scene syntax
 and the 230-file static build passed. Windows Chrome D3D11 completed
