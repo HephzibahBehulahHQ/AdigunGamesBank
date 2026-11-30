@@ -2,6 +2,15 @@
 
 ## Adigun City storefront joinery
 
+On `baf7bb0`, `node test-results/adigun-city-arcade-walk-native16k.mjs`
+walked east from the Arcade entrance for eight seconds per lighting
+mode at 15360 × 8640 in Chrome 158 on Intel Arc 140T / ANGLE D3D11.
+The player moved 26.5 m by daylight and 28.1 m at dusk. Observed
+GPU fence gaps had median/p95 of 57.1/67.0 ms by daylight (141 samples)
+and 90.2/144.8 ms at dusk (86 samples). Maximum gaps were 1,123.2 and
+175.2 ms respectively. No page errors, WebGL errors or context loss.
+Native 16K interactive play remains unqualified on this hardware.
+
 On `f4c14e7` plus the Arcade glazing change, the existing window
 texture provides a low emissive contribution to keep the lettering
 readable in dusk shade. Inspected both Arcade storefronts before
