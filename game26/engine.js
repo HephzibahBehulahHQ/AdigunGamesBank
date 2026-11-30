@@ -570,6 +570,12 @@ export function districtWalkSegmentClear(start, destination) {
   return true;
 }
 
+export function canAdvanceDistrictWalkingCue(position, from, cue, next) {
+  const dx = position.x - cue.x, dz = position.z - cue.z;
+  const passed = dx * (cue.x - from.x) + dz * (cue.z - from.z) > 0;
+  return (passed || dx * dx + dz * dz <= .25) && districtWalkSegmentClear(position, next);
+}
+
 export function districtWalkingRoute(start, destination) {
   const lowZ = Math.min(start.z, destination.z), highZ = Math.max(start.z, destination.z);
   const avoidsAvenue = lowZ >= AVENUE_WALK.roadEdge || highZ <= -AVENUE_WALK.roadEdge;

@@ -1,4 +1,4 @@
-import { acceptDistrictContract, advanceDistrictDrive, confirmWorkshopStage, CLINIC_DRIVE, CONTRACTS, createDistrictRun, CROSSINGS, DEPOT, DEPOT_DRIVE, DISTRICT, districtCanSprint, districtDeliveryAction, districtDrivingTarget, districtLandmarkAt, districtShuttleClearance, districtShuttleRoutes, districtShuttleExit, districtSurface, districtTarget, districtWalkingRoute, districtWalkSegmentClear, driveDistrictVehicle, exploreDistrict, inWorkshopBay, interactInDistrict, LANDMARKS, moveInDistrict, nearbyContracts, nearbyLandmark, NORTH_CROSSING, OVERLOOK_PAVING, PARK_BEDS, PLAZA_BORDER_BEDS, PLAZA_FOUNTAIN, PLAZA_PASSAGE, PLAZA_PAVING, PLAZA_PLANTERS, restoreDistrictContract, restoreDistrictRoam, restoreWorkshopPanel, SHUTTLE_ROUTES, SHUTTLE_STOPS, SOUTH_PLAZA, SPRINT_RESERVE, toggleWorkshopCircuit, validDrivingPose, validParkedShuttle, WEST_CORRIDOR_WALK, WEST_DEPOT_SHELTER, WORKSHOP, WORKSHOP_BAY, WORKSHOP_SERVICE_POINT, WORKSHOP_CIRCUITS, WORKSHOP_LIMIT, workshopLoad } from './engine.js';
+import { acceptDistrictContract, advanceDistrictDrive, canAdvanceDistrictWalkingCue, confirmWorkshopStage, CLINIC_DRIVE, CONTRACTS, createDistrictRun, CROSSINGS, DEPOT, DEPOT_DRIVE, DISTRICT, districtCanSprint, districtDeliveryAction, districtDrivingTarget, districtLandmarkAt, districtShuttleClearance, districtShuttleRoutes, districtShuttleExit, districtSurface, districtTarget, districtWalkingRoute, driveDistrictVehicle, exploreDistrict, inWorkshopBay, interactInDistrict, LANDMARKS, moveInDistrict, nearbyContracts, nearbyLandmark, NORTH_CROSSING, OVERLOOK_PAVING, PARK_BEDS, PLAZA_BORDER_BEDS, PLAZA_FOUNTAIN, PLAZA_PASSAGE, PLAZA_PAVING, PLAZA_PLANTERS, restoreDistrictContract, restoreDistrictRoam, restoreWorkshopPanel, SHUTTLE_ROUTES, SHUTTLE_STOPS, SOUTH_PLAZA, SPRINT_RESERVE, toggleWorkshopCircuit, validDrivingPose, validParkedShuttle, WEST_CORRIDOR_WALK, WEST_DEPOT_SHELTER, WORKSHOP, WORKSHOP_BAY, WORKSHOP_SERVICE_POINT, WORKSHOP_CIRCUITS, WORKSHOP_LIMIT, workshopLoad } from './engine.js';
 import { createDistrictScene } from './scene.js';
 
 const byId = id => document.getElementById(id);
@@ -217,8 +217,7 @@ function streetCue(target) {
   }
   while (navigation.points.length) {
     const { from, to } = navigation;
-    const passed = (run.x - to.x) * (to.x - from.x) + (run.z - to.z) * (to.z - from.z) > 0;
-    if ((!passed && distanceBetween(run, to) > .5) || !districtWalkSegmentClear(run, navigation.points[0])) break;
+    if (!canAdvanceDistrictWalkingCue(run, from, to, navigation.points[0])) break;
     navigation.from = navigation.to;
     navigation.to = navigation.points.shift();
     navigation.remaining = Math.max(0, navigation.remaining - distanceBetween(navigation.from, navigation.to));

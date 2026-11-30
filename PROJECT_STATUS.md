@@ -2,6 +2,12 @@
 
 ## Adigun City delivery playthrough
 
+On `8978f60` plus the navigation regression, walking cue advancement
+uses the tested engine predicate. All 73 City tests passed, including
+early approach, the 0.5 m threshold, a clear overshoot and a blocked
+next leg. App syntax, static build and the Windows Chrome waypoint
+probe also passed. Native 16K pacing was not part of this check.
+
 Run 46506577288 on `0b5e157` finished green across the repository.
 Run 46508827835 on the later `7f2c94a` street-offer candidate passed
 accessibility and was running City gameplay. Run 46509963048 on the

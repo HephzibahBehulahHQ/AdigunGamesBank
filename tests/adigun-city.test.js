@@ -2,7 +2,18 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { makePedestrians } from '../game26/pedestrian.js';
 import { THREE } from '../shared/three-stage.js';
-import { acceptDistrictContract, advanceDistrictDrive, confirmWorkshopStage, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, createDistrictRun, CROSSINGS, DEPOT, DEPOT_DRIVE, DISTRICT, districtCanSprint, districtDeliveryAction, districtShuttleClearance, districtShuttleRoutes, districtFollowDistance, districtSurface, districtTarget, districtWalkingHeight, districtWalkingRoute, districtWalkSegmentClear, driveDistrictVehicle, exploreDistrict, interactInDistrict, moveInDistrict, nearbyContracts, PARK, restoreDistrictContract, restoreWorkshopPanel, SOUTH_OVERLOOK, SOUTH_PLAZA, STATION, STATION_PLATFORM, STATION_RAMP, toggleWorkshopCircuit, WAREHOUSE, workshopLoad, WORKSHOP } from '../game26/engine.js';
+import { acceptDistrictContract, advanceDistrictDrive, canAdvanceDistrictWalkingCue, confirmWorkshopStage, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, createDistrictRun, CROSSINGS, DEPOT, DEPOT_DRIVE, DISTRICT, districtCanSprint, districtDeliveryAction, districtShuttleClearance, districtShuttleRoutes, districtFollowDistance, districtSurface, districtTarget, districtWalkingHeight, districtWalkingRoute, districtWalkSegmentClear, driveDistrictVehicle, exploreDistrict, interactInDistrict, moveInDistrict, nearbyContracts, PARK, restoreDistrictContract, restoreWorkshopPanel, SOUTH_OVERLOOK, SOUTH_PLAZA, STATION, STATION_PLATFORM, STATION_RAMP, toggleWorkshopCircuit, WAREHOUSE, workshopLoad, WORKSHOP } from '../game26/engine.js';
+
+test('walking guidance advances only after nearing or passing a cue with a clear next leg', () => {
+  const from = { x: 3, z: 57 };
+  const cue = { x: 4, z: 57 };
+  const clear = { x: 7, z: 57 };
+  const blocked = { x: 5, z: 66 };
+  assert.equal(canAdvanceDistrictWalkingCue({ x: 3.25, z: 57 }, from, cue, clear), false);
+  assert.equal(canAdvanceDistrictWalkingCue({ x: 3.5, z: 57 }, from, cue, clear), true);
+  assert.equal(canAdvanceDistrictWalkingCue({ x: 4.7, z: 57 }, from, cue, clear), true);
+  assert.equal(canAdvanceDistrictWalkingCue({ x: 4.7, z: 57 }, from, cue, blocked), false);
+});
 
 test('shuttle clears a traffic corner but stops when its body overlaps', () => {
   for (const [margin, blocked] of [[.8, false], [.4, true]]) {
