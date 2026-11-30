@@ -1036,6 +1036,17 @@ original lighting. Sustained native 16K remains open.
 
 ## Adigun City native 16K local light profiling
 
+The light mask now caches the scene's fixed lamp order and checks
+visibility each frame, avoiding a full scene walk and sort. Four
+alternating native 16K Vulkan arcade passes on Intel Arc 140T measured
+mean mask CPU time of 0.194/0.211 ms on 5a6d6c1 versus 0.003/0.005 ms
+with caching. GPU medians were 67.4/67.8 ms versus 65.4/66.5 ms.
+A four-leg instrumented route matched traversal-derived masks on
+748 renders. It completed with no GL errors or context loss, though
+the first leg had a 2,696.5 ms gap. All 54 district tests and the static
+build passed. Sustained native 16K frame pacing remains open.
+
+
 Native 16K dusk now uses per-type light masks to skip muted slots
 without changing shader layout. The masks follow Three's visible
 light ordering and fall back to evaluating all slots beyond 32

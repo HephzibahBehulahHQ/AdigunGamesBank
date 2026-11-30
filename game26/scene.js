@@ -2040,20 +2040,34 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   const hasVisiblePointLights = { value: true };
   const pointLightMask = { value: 0xffffffff };
   const spotLightMask = { value: 0xffffffff };
-  function updateLocalLightMasks() {
-    const points = [], spots = [];
-    scene.traverseVisible(light => {
-      if (!light.layers.test(camera.layers)) return;
-      if (light.isPointLight) points.push(light);
-      else if (light.isSpotLight) spots.push(light);
+  const orderedPoints = [], orderedSpots = [];
+  if (native16K) {
+    scene.traverse(light => {
+      if (light.isPointLight) orderedPoints.push(light);
+      else if (light.isSpotLight) orderedSpots.push(light);
     });
-    // Match Three's light ordering: shadow casters, then projected maps,
-    // then ordinary lights in scene traversal order.
+    // Light parenting and priority are fixed for this scene. Match Three's
+    // order: shadow casters, projected maps, then scene traversal order.
     const priority = light => Number(light.castShadow) * 2 + Number(Boolean(light.map));
-    const maskFor = lights => lights.sort((a, b) => priority(b) - priority(a))
-      .reduce((mask, light, index) => light.intensity > 0 ? mask | (1 << index) : mask, 0) >>> 0;
-    pointLightMask.value = points.length <= 32 ? maskFor(points) : 0xffffffff;
-    spotLightMask.value = spots.length <= 32 ? maskFor(spots) : 0xffffffff;
+    orderedPoints.sort((a, b) => priority(b) - priority(a));
+    orderedSpots.sort((a, b) => priority(b) - priority(a));
+  }
+  function visibleLightMask(lights) {
+    if (lights.length > 32) return 0xffffffff;
+    let mask = 0, slot = 0;
+    for (const light of lights) {
+      if (!light.layers.test(camera.layers)) continue;
+      let ancestor = light;
+      while (ancestor?.visible) ancestor = ancestor.parent;
+      if (ancestor) continue;
+      if (light.intensity > 0) mask |= 1 << slot;
+      slot++;
+    }
+    return mask >>> 0;
+  }
+  function updateLocalLightMasks() {
+    pointLightMask.value = visibleLightMask(orderedPoints);
+    spotLightMask.value = visibleLightMask(orderedSpots);
   }
   let duskPreparationDeadline;
   let warehouseLayoutWarmed = false;
