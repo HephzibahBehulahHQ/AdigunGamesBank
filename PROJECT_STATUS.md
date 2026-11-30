@@ -791,6 +791,8 @@ also needs to address other lit surfaces. The scene retains its
 original lighting. Sustained native 16K remains open.
 
 ## Adigun City native 16K local light profiling
+- Dusk arcade attenuation comparison against `d172a19`: four alternating eight-second GPU timer passes in Chrome on Intel Arc 140T (ANGLE D3D11), exact 15,360 × 8,640 drawing buffer. At the same arcade pose, current shader GPU median/p95 was 96.3/101.5 ms and 94.0/98.3 ms. The diagnostic squared-distance inverse-square shader measured 131.7/133.8 ms and 131.6/134.7 ms. Each pass returned 53–72 GPU samples, with zero disjoint events, WebGL errors or context losses. Rejected the diagnostic shader. Native 16K release qualification remains open.
+
 
 On f1bd0ea, the same fixed arcade dusk view rendered at verified
 3840 × 2160 and 15,360 × 8,640 in Chrome on Intel Arc 140T / ANGLE
