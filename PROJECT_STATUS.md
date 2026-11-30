@@ -2,6 +2,10 @@
 
 ## Adigun City narrow landscape HUD
 
+On `05506f3` plus the browser coverage, the West Depot regression
+checks both 568 × 240 and 440 × 320 for the 15% driving HUD limit
+and no overlap. The focused Windows Chrome run passed in 22.0 s.
+
 On `555ddaa` plus the narrow layout fix, Windows Chrome measured
 driving HUD coverage of 13.8% at 440 × 320, 12.6% at 480 × 320 and
 11.2% at 480 × 360, down from 19.7%, 17.0% and 15.1%. No overlaps
