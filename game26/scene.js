@@ -380,7 +380,7 @@ function dispatchWindowTexture(glazing) {
 
 function storefront(scene, {
   name, x, z, direction, color, rotation = direction * Math.PI / 2,
-  scale = 1, dispatchGlazing = null, glazing = null, framedDoors = false
+  scale = 1, dispatchGlazing = null, glazing = null, framedDoors = false, pushBars = false
 }) {
   const front = new THREE.Group();
   front.position.set(x, 0, z);
@@ -397,7 +397,11 @@ function storefront(scene, {
       box(front, [.99, 2.38, .035], [.52 * side, 1.25, .127], '#344b52', { metalness: .25 });
       box(front, [.83, 1.45, .022], [.52 * side, 1.55, .153], '#52717c', { map: glazing, roughness: .27 });
       box(front, [.8, .17, .025], [.52 * side, .28, .153], '#83837a', { metalness: .55 });
-      box(front, [.062, .36, .089], [.17 * side, 1.14, .184], '#b6a688', { metalness: .65 });
+      if (pushBars) {
+        box(front, [.73, .055, .065], [.52 * side, 1.14, .179], '#b5bfc0', { metalness: .65 });
+      } else {
+        box(front, [.062, .36, .089], [.17 * side, 1.14, .184], '#b6a688', { metalness: .65 });
+      }
       box(front, [1.96, .081, .13], [2.2 * side, .75, .113], '#a09a89', { roughness: .72 });
     }
   }
@@ -1941,7 +1945,10 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   const signs = [
     storefront(scene, { name: 'WEST DEPOT', x: DISTRICT.blocks[1].x0 - .07, z: DEPOT.z, direction: -1, color: '#dfb067' }),
     storefront(scene, { name: 'EAST WORKSHOP', x: DISTRICT.blocks[4].x1 + .07, z: WORKSHOP.z, direction: 1, color: '#86c5ae' }),
-    storefront(scene, { name: 'DISTRICT CLINIC', x: DISTRICT.blocks[2].x1 + .07, z: CLINIC.z, direction: 1, color: '#a8cfed' }),
+    storefront(scene, {
+      name: 'DISTRICT CLINIC', x: DISTRICT.blocks[2].x1 + .07, z: CLINIC.z,
+      direction: 1, color: '#a8cfed', glazing: windowMap, framedDoors: true, pushBars: true
+    }),
     storefront(scene, { name: 'ARCADE DISPATCH', x: arcadeX, z: arcadeZ - 3.43, rotation: 0, color: '#dfb067', scale: .76, dispatchGlazing, glazing: windowMap, framedDoors: true }),
     storefront(scene, { name: 'ARCADE REPAIR', x: 12.5, z: arcadeZ + 3.43, rotation: Math.PI, color: '#8fb5a6', scale: .76, glazing: windowMap })
   ];

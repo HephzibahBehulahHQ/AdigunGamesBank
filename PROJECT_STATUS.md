@@ -3,6 +3,14 @@
 
 ## Adigun City Park Sensor Survey
 
+The clinic entrance now has framed glazing and horizontal push
+bars. Inspected the front from street level in Chrome while the
+survey case was on the shelf. The same probe verified inspection
+completion and reload. All 54 district tests and the static build
+passed against 4c251e1 plus this change. Native 16K performance
+was not measured for the new frontage.
+
+
 The clinic shelf now shows amber during inspection and green after
 completion. Chrome verified idle, active, reload, passed and free-roam
 states, and the amber lamp was inspected in a first-person capture.
