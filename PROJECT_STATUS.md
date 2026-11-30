@@ -12,6 +12,13 @@ on physical audio hardware.
 
 ## Adigun City shuttle driver view
 
+On `0e9d525` plus the rear body detail, the shuttle has framed
+rear glazing, wipers and hatch hardware. The Chrome WebGL2
+chase screenshot was inspected at South Plaza. The camera
+cycle and reload probe, scene syntax, 67 district tests and the
+static build passed. Native 16K timing was not measured for
+this change.
+
 On `49cb72c` plus the camera change, manual driving cycles
 through cab, overhead and chase views. Chase follows the shuttle
 from behind and shortens its distance near static obstacles.
