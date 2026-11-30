@@ -2,6 +2,15 @@
 
 ## Adigun City graphics recovery messaging
 
+On `33038f4`, `node scripts/build.mjs` built 230 files and
+`node test-results/adigun-city-run-browser-independent.mjs` passed
+all six Windows Chrome cases in 1.5 minutes, including West Depot,
+graphics recovery and emulated touch. The package.json Node test
+command passed 344 tests with one skipped. `node scripts/check-release.mjs`
+verified 24 catalog entries, links, policy, artwork and JS syntax.
+This was development verification. Production art, physical device
+checks and sustained interactive native 16K remain open.
+
 On `fac42f4`, the independent Windows Chrome browser suite passed four
 of five existing Adigun City cases. West Depot did not advance from
 South freight road while Reverse was held and failed again in isolation.
