@@ -473,6 +473,7 @@ export function makePedestrians(scene) {
         const swing = Math.sin(phase) * .29 * strideWeight;
         const swingSpeed = Math.cos(phase);
         torso.rotation.x = .035 * strideWeight;
+        torso.rotation.y = -swing * .25 * (1 - carryWeight);
         torso.rotation.z = swing * .1;
         headDetail.rotation.x = -torso.rotation.x * .7;
         headDetail.rotation.z = -torso.rotation.z * .7;
@@ -491,8 +492,9 @@ export function makePedestrians(scene) {
             glance = THREE.MathUtils.clamp(relative, -.65, .65);
           }
         }
-        headDetail.rotation.y += (glance - headDetail.rotation.y) * blend;
-        const eyeTurn = THREE.MathUtils.clamp(gaze - headDetail.rotation.y, -.3, .3);
+        const neckTurn = glance - torso.rotation.y * .8;
+        headDetail.rotation.y += (neckTurn - headDetail.rotation.y) * blend;
+        const eyeTurn = THREE.MathUtils.clamp(gaze - torso.rotation.y - headDetail.rotation.y, -.3, .3);
         if (!reducedMotion) blinkAge = (blinkAge + (elapsed ?? 0)) % blinkInterval;
         const blinkProgress = (blinkAge - (blinkInterval - blinkDuration)) / blinkDuration;
         const blink = !reducedMotion && blinkProgress > 0 ? Math.sin(Math.PI * blinkProgress) : 0;

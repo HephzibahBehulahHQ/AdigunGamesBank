@@ -31,10 +31,12 @@ test('pedestrians shift their torso and compensate for shin pitch while walking'
   assert.ok(shinPitch > 0 && ankle.rotation.x < 0);
   assert.ok(Math.abs(shinPitch + ankle.rotation.x) < Math.abs(shinPitch) / 4);
   assert.ok(torso.rotation.x > 0 && torso.rotation.z > 0);
+  assert.ok(torso.rotation.y < 0);
   walker.pose(person, true);
   assert.equal(Math.abs(ankle.rotation.x), 0);
   assert.equal(torso.rotation.x, 0);
   assert.equal(torso.rotation.z, 0);
+  assert.equal(Math.abs(torso.rotation.y), 0);
   walker.pose({ ...person, walking: false }, false, .25);
   assert.ok(torso.scale.z > 1);
   walker.pose({ ...person, walking: false }, true, .25);

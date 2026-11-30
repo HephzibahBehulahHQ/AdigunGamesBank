@@ -1,5 +1,13 @@
 # Adigun Game Bank — current project status
 
+## Adigun City pedestrian gait
+
+On `d4f6bf2` plus the pedestrian pose change, the shoulders rotate
+against the stride and the neck counters the torso to steady the gaze.
+The gait test verifies the twist and its reduced-motion reset. All 67
+district tests and the static build passed. The Chrome Arcade close
+capture loaded without errors. Sustained motion and 16K are NOT TESTED.
+
 ## Adigun City graphics recovery messaging
 
 On `33038f4`, `node scripts/build.mjs` built 230 files and
