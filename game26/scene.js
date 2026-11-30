@@ -1827,6 +1827,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     const override = scene.overrideMaterial;
     const shadows = renderer.shadowMap.enabled;
     const clearDepth = renderer.autoClearDepth;
+    const updateTransforms = scene.matrixWorldAutoUpdate;
     try {
       scene.overrideMaterial = depthOnly;
       renderer.shadowMap.enabled = false;
@@ -1839,8 +1840,11 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     try {
       // Keep opaque depth for early fragment rejection in the lighting pass.
       renderer.autoClearDepth = false;
+      // The depth pass updated world transforms for the entire scene.
+      scene.matrixWorldAutoUpdate = false;
       stage.render();
     } finally {
+      scene.matrixWorldAutoUpdate = updateTransforms;
       renderer.autoClearDepth = clearDepth;
     }
   }

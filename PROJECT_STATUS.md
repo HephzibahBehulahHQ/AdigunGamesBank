@@ -1,5 +1,15 @@
 # Adigun Game Bank — current project status
 
+## Adigun City 16K scene transforms
+
+The dusk color pass reuses world transforms from the depth pass
+and restores the scene's update setting after rendering. On
+`bac91b7` plus the change, the local native 16K transform parity
+probe compared Depot and avenue dusk frames in Chrome/D3D11.
+The 960 × 540 displayed captures had zero changed pixels in both
+comparisons. All 57 district tests and the static build passed.
+CPU savings and sustained 16K pacing were not measured.
+
 ## Adigun City Park instrument recovery
 
 The nineteenth contract combines an on-foot park pickup, a clinic
