@@ -2216,8 +2216,10 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
         : call
     );
     localLightFragment = localLightFragment.replace(
-      'directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap',
-      'directLight.visible && receiveShadow && dot( geometryNormal, directLight.direction ) > 0.0 ) ? getShadow( directionalShadowMap'
+      /(getDirectionalLightInfo\( directionalLight, directLight \);)([\s\S]*?RE_Direct\([^;]*;)/,
+      (_, setup, directPass) => `${setup}
+        if ( dot( geometryNormal, directLight.direction ) > 0.0 ) {${directPass}
+        }`
     );
     function compileLocalLights(shader) {
       shader.fragmentShader = shader.fragmentShader.replace('#include <lights_fragment_begin>', localLightFragment);

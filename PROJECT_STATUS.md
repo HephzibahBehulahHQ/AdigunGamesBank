@@ -903,6 +903,16 @@ original lighting. Sustained native 16K remains open.
 
 ## Adigun City native 16K local light profiling
 
+The native 16K standard-material shader now skips the directional
+lighting calculation and shadow lookup together where direct light is
+zero. Four eight-second dusk arcade passes in Chrome on Arc 140T
+measured full-frame GPU median/p95 of 76.3/79.9 and 75.3/76.3 ms on
+89a838c, versus 74.8/76.6 and 74.8/75.7 ms with the change. The dusk
+arcade and daylight avenue captures each differed in 3 of 518,400
+pixels by at most one channel level. No GL errors or context loss.
+All 53 district tests and the static build passed.
+
+
 On b04eebc, tested assigning depth occluders to a camera layer and
 caching the exclusion list as separate native 16K dusk arcade variants.
 Chrome on Arc 140T measured baseline CPU render submission medians of
