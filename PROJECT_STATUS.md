@@ -2,6 +2,12 @@
 
 ## Adigun City pedestrian neck geometry
 
+On `75393d5`, `node test-results/adigun-city-pedestrian-rig-16k.mjs`
+verified Park and Depot pedestrians in daylight and dusk at
+15,360 × 8,640 in Windows Chrome/D3D11. Both characters walked their
+routes, and both contexts passed WebGL health checks. The Depot dusk
+frame was inspected. The check did not measure sustained pacing.
+
 On `4b6064c` plus the shading update, the head mesh blends the neck
 surface normals into the jaw gradually. The native 16K button-down
 close-up in Windows Chrome shows softer vertical bands, with a dark
