@@ -1015,20 +1015,44 @@ function addWestCorridor(scene, field) {
   scene.add(edge);
   const depotSign = addDepotShelter(scene);
 
-  const foliage = new THREE.IcosahedronGeometry(1, 1);
-  const tips = foliage.attributes.position;
-  const leafShades = [];
-  for (let index = 0; index < tips.count; index++) {
-    const x = tips.getX(index), y = tips.getY(index), z = tips.getZ(index);
-    const clump = Math.sin(x * 13 + y * 9) * Math.cos(z * 11 - y * 7);
-    const silhouette = 1 + clump * .16;
-    tips.setXYZ(index, x * silhouette, y * silhouette, z * silhouette);
-    const shade = .81 + clump * .13 + Math.max(0, y) * .05;
-    leafShades.push(shade, shade, shade);
+  const foliage = new THREE.BufferGeometry();
+  const leafPositions = [], leafShades = [], leafIndices = [];
+  const base = new THREE.Vector3(), outward = new THREE.Vector3();
+  const acrossLeaf = new THREE.Vector3(), alongLeaf = new THREE.Vector3(), vertex = new THREE.Vector3();
+  const blade = [[0, -.58, 0], [-.31, -.13, 0], [-.23, .25, 0],
+    [0, .59, .08], [.23, .25, 0], [.31, -.13, 0], [0, .05, .12]];
+  for (let index = 0; index < 480; index++) {
+    const y = 1 - 2 * ((index + .5) / 480);
+    const angle = index * 2.39996323;
+    const span = Math.sqrt(1 - y * y);
+    outward.set(Math.cos(angle) * span, y, Math.sin(angle) * span);
+    const clump = Math.sin(outward.x * 12 + y * 9) * Math.cos(outward.z * 9 - y * 7);
+    const radius = .76 + .14 * clump + .13 * Math.sin(index * 17.2);
+    base.copy(outward).multiplyScalar(radius);
+    acrossLeaf.set(-Math.sin(angle), 0, Math.cos(angle));
+    alongLeaf.crossVectors(acrossLeaf, outward);
+    const tilt = Math.sin(index * 4.21) * 2.2;
+    acrossLeaf.applyAxisAngle(outward, tilt);
+    alongLeaf.applyAxisAngle(outward, tilt).addScaledVector(outward, .54);
+    const size = .25 + .17 * ((index * 13 % 23) / 22);
+    const shade = .62 + clump * .12 + Math.max(0, y) * .12;
+    const first = leafPositions.length / 3;
+    for (const [x, along, rise] of blade) {
+      vertex.copy(base).addScaledVector(acrossLeaf, x * size)
+        .addScaledVector(alongLeaf, along * size).addScaledVector(outward, rise * size);
+      leafPositions.push(vertex.x, vertex.y, vertex.z);
+      leafShades.push(shade + rise * .25, shade + rise * .25, shade + rise * .25);
+    }
+    for (let edge = 0; edge < 6; edge++) {
+      leafIndices.push(first + edge, first + (edge + 1) % 6, first + 6);
+    }
   }
+  foliage.setAttribute('position', new THREE.Float32BufferAttribute(leafPositions, 3));
   foliage.setAttribute('color', new THREE.Float32BufferAttribute(leafShades, 3));
+  foliage.setIndex(leafIndices);
+  foliage.computeVertexNormals();
   const shrubs = new THREE.InstancedMesh(foliage,
-    material('#ffffff', { roughness: .94, vertexColors: true }), 36);
+    material('#ffffff', { roughness: .94, vertexColors: true, side: THREE.DoubleSide }), 36);
   const shrub = new THREE.Object3D(), leafTint = new THREE.Color();
   for (let index = 0; index < shrubs.count; index++) {
     const group = Math.floor(index / 3), offset = index % 3 - 1;

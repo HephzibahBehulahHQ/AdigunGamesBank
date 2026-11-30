@@ -1,5 +1,16 @@
 # Adigun Game Bank — current project status
 
+## Adigun City West Depot shrubs
+
+On `d57431e` plus the scene change, depot shrubs use curved leaf
+meshes with varied orientation and color in one instanced batch.
+Existing placement and pedestrian routes are preserved. The
+1280 × 720 Chrome WebGL2 patrol capture was inspected and shows
+individual leaves and irregular edges. Both browser patrols ran
+without page errors. The scene syntax check, 64 district tests
+and static build passed. The added geometry's effect on sustained
+16K performance remains NOT TESTED.
+
 ## Adigun City park and depot pedestrians
 
 On `0164b49` plus the garment profile changes, the jacket hem
