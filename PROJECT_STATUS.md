@@ -1,5 +1,15 @@
 # Adigun Game Bank — current project status
 
+## Adigun City pause input
+
+Held-key repeats no longer reactivate movement after pause clears
+the input state. On `db2aa34` plus the change, the local Chrome
+Vulkan probe `node test-results/adigun-city-drive-pause-repeat.mjs`
+verified that a West Depot trial shuttle stayed stopped through
+a repeated reverse key event after resume, then moved on a fresh
+press. All 55 district tests passed and the static build produced
+230 files. Physical gamepad and native 16K pacing were not tested.
+
 ## Adigun City graphics settings
 
 The native 16K switch describes the mode as experimental and

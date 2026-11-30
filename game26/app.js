@@ -1397,7 +1397,7 @@ addEventListener('keydown', event => {
     if (!event.repeat) openMap();
   } else if (key === 'home') {
     pitch = 0;
-  } else pressed.add(key);
+  } else if (!event.repeat) pressed.add(key);
 });
 addEventListener('keyup', event => pressed.delete(event.key.toLowerCase()));
 addEventListener('blur', () => pressed.clear());
