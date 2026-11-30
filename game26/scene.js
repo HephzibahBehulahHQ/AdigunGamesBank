@@ -252,6 +252,13 @@ function addAvenueSidewalks(scene) {
   const { roadEdge, outerEdge, height, rampStart, rampHalfWidth } = AVENUE_WALK;
   const sections = [-edge, ...CROSSINGS.flatMap(x => [x - rampHalfWidth, x + rampHalfWidth]), edge];
   const concrete = new THREE.MeshStandardMaterial({ color: '#a9a494', roughness: .92, side: THREE.DoubleSide });
+  const tactilePads = new THREE.InstancedMesh(new THREE.BoxGeometry(1.52, .012, .57),
+    material('#b89447', { roughness: .96 }), CROSSINGS.length * 2);
+  const tactileStuds = new THREE.InstancedMesh(new THREE.CylinderGeometry(.028, .036, .014, 7),
+    material('#c7a65a', { roughness: .92 }), CROSSINGS.length * 2 * 9 * 3);
+  const tilePose = new THREE.Object3D();
+  const slope = Math.atan2(height - rampStart, outerEdge - roadEdge);
+  let padIndex = 0, studIndex = 0;
   for (const side of [-1, 1]) {
     for (let index = 0; index < sections.length; index += 2) {
       const from = sections[index], to = sections[index + 1];
@@ -270,8 +277,24 @@ function addAvenueSidewalks(scene) {
       const ramp = new THREE.Mesh(rampGeometry, concrete);
       ramp.receiveShadow = true;
       scene.add(ramp);
+      const padZ = side * (roadEdge + .43);
+      tilePose.rotation.x = -side * slope;
+      tilePose.position.set(x, avenueWalkingHeight(x, padZ) + .009, padZ);
+      tilePose.updateMatrix();
+      tactilePads.setMatrixAt(padIndex++, tilePose.matrix);
+      for (let row = -1; row <= 1; row++) {
+        const studZ = padZ + row * .16;
+        for (let column = -4; column <= 4; column++) {
+          const studX = x + column * .155;
+          tilePose.position.set(studX, avenueWalkingHeight(studX, studZ) + .021, studZ);
+          tilePose.updateMatrix();
+          tactileStuds.setMatrixAt(studIndex++, tilePose.matrix);
+        }
+      }
     }
   }
+  tactilePads.receiveShadow = tactileStuds.receiveShadow = true;
+  scene.add(tactilePads, tactileStuds);
 }
 
 function makeBeacon(scene, destination, color) {

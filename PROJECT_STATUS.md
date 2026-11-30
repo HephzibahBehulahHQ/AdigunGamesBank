@@ -792,6 +792,13 @@ original lighting. Sustained native 16K remains open.
 
 ## Adigun City native 16K local light profiling
 
+The six avenue curb ramps now have slope-aligned tactile paving.
+The pads and studs use two instanced batches. Chrome verified the
+central crossing in daylight and native 16K dusk, with no GL errors
+or context loss. All 51 district tests and static build passed.
+Native performance overhead was not measured for this change.
+
+
 Arcade Dispatch and Repair now share the district glazing texture,
 including gradient highlights on display windows. Dispatch door
 glazing uses the same texture. Inspected matching Dispatch captures
