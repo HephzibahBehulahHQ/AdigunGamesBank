@@ -357,7 +357,28 @@ function asphaltMap() {
   return texture;
 }
 
-function storefront(scene, { name, x, z, direction, color, rotation = direction * Math.PI / 2, scale = 1, dispatch = false, glazing = null }) {
+function dispatchWindowTexture(glazing) {
+  const image = document.createElement('canvas');
+  image.width = 384;
+  image.height = 240;
+  const ink = image.getContext('2d');
+  ink.drawImage(glazing.image, 0, 0, image.width, image.height);
+  ink.textAlign = 'center';
+  ink.textBaseline = 'middle';
+  for (const [center, heading, detail] of [[96, 'PICKUP', 'PARCEL DESK'], [288, 'DELIVERY', 'COURIER SERVICE']]) {
+    ink.fillStyle = '#ece1bd';
+    ink.font = 'bold 26px system-ui';
+    ink.fillText(heading, center, 99, 147);
+    ink.fillRect(center - 55, 120, 110, 2);
+    ink.font = 'bold 14px system-ui';
+    ink.fillText(detail, center, 139, 147);
+  }
+  const texture = new THREE.CanvasTexture(image);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
+
+function storefront(scene, { name, x, z, direction, color, rotation = direction * Math.PI / 2, scale = 1, dispatchGlazing = null, glazing = null }) {
   const front = new THREE.Group();
   front.position.set(x, 0, z);
   front.rotation.y = rotation;
@@ -367,9 +388,9 @@ function storefront(scene, { name, x, z, direction, color, rotation = direction 
   box(front, [2.25, 2.65, .09], [0, 1.325, .055], '#203641');
   for (const side of [-1, 1]) {
     box(front, [1.85, 1.54, .09], [2.2 * side, 1.53, .056], glazing ? '#8c9ea4' : '#748c94',
-      glazing ? { map: glazing, roughness: .34 } : {});
+      glazing ? { map: dispatchGlazing ?? glazing, roughness: .34 } : {});
     box(front, [.045, 1.54, .035], [2.2 * side, 1.53, .118], '#d2cbbd');
-    if (dispatch) {
+    if (dispatchGlazing) {
       box(front, [.99, 2.38, .035], [.52 * side, 1.25, .127], '#344b52', { metalness: .25 });
       box(front, [.83, 1.45, .022], [.52 * side, 1.55, .153], '#52717c', { map: glazing, roughness: .27 });
       box(front, [.8, .17, .025], [.52 * side, .28, .153], '#83837a', { metalness: .55 });
@@ -1749,11 +1770,12 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
       lamps.push(lens.material);
     }
   }
+  const dispatchGlazing = dispatchWindowTexture(windowMap);
   const signs = [
     storefront(scene, { name: 'WEST DEPOT', x: DISTRICT.blocks[1].x0 - .07, z: DEPOT.z, direction: -1, color: '#dfb067' }),
     storefront(scene, { name: 'EAST WORKSHOP', x: DISTRICT.blocks[4].x1 + .07, z: WORKSHOP.z, direction: 1, color: '#86c5ae' }),
     storefront(scene, { name: 'DISTRICT CLINIC', x: DISTRICT.blocks[2].x1 + .07, z: CLINIC.z, direction: 1, color: '#a8cfed' }),
-    storefront(scene, { name: 'ARCADE DISPATCH', x: arcadeX, z: arcadeZ - 3.43, rotation: 0, color: '#dfb067', scale: .76, dispatch: true, glazing: windowMap }),
+    storefront(scene, { name: 'ARCADE DISPATCH', x: arcadeX, z: arcadeZ - 3.43, rotation: 0, color: '#dfb067', scale: .76, dispatchGlazing, glazing: windowMap }),
     storefront(scene, { name: 'ARCADE REPAIR', x: 12.5, z: arcadeZ + 3.43, rotation: Math.PI, color: '#8fb5a6', scale: .76, glazing: windowMap })
   ];
   const panelHousing = box(scene, [.14, .72, .49], [62.21, 1.42, WORKSHOP.z - 2], '#414b4e');
@@ -2130,6 +2152,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     depotSign.dispose();
     masonry.dispose();
     windowMap.dispose();
+    dispatchGlazing.dispose();
     crossingSigns.dispose();
     speedometer.dispose();
     for (const sign of signs) sign.dispose();

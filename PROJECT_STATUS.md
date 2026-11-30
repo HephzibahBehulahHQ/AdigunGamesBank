@@ -2,6 +2,15 @@
 
 ## Adigun City storefront signage
 
+Arcade Dispatch now has parcel pickup and courier lettering painted
+into its window texture. The existing window meshes use that texture,
+while the door glass keeps the shared glazing. At b23951e plus this
+change, all 52 district tests and the 230-file build passed. Inspected
+the daylight lettering in a fixed-pose 960 × 540 Chrome WebGL2 capture
+with no GL errors or context loss. Dusk legibility and native 16K
+performance were not measured for this change.
+
+
 Storefront signs now use shaded enamel, a rim and recessed fastener
 details in the existing texture. Inspected Arcade Dispatch in Chrome
 WebGL2 at 960 × 540 with zero GL errors or context loss. The 52 district
