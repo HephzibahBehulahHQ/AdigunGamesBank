@@ -242,6 +242,12 @@ Sustained native 16K gameplay and production-quality art remain open.
 
 ## Adigun City western shuttle corridor
 
+Completed automatic shuttle rides now announce the stop and play a two-note
+arrival chime through the existing audio setting. Chrome WebGL2 verified
+both announcements and exactly four scheduled tones on the Depot and South
+Plaza round trip. All 47 district tests and the static build passed.
+
+
 The West Depot shelter now displays its South Plaza route on an
 in-world placard. Inspected the placard from the boarding lane in
 Chrome WebGL2. All 47 district tests and the static build passed.

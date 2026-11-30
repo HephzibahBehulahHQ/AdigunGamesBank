@@ -489,7 +489,10 @@ function playDeliveryCue(action) {
   try {
     deliveryAudio ??= new AudioContext();
     const context = deliveryAudio;
-    const cues = { 'Pick up': [330], 'Check in': [330, 440], Deliver: [440, 554, 659], 'Packing low': [311, 208] };
+    const cues = {
+      'Pick up': [330], 'Check in': [330, 440], Deliver: [440, 554, 659],
+      'Packing low': [311, 208], Arrival: [523, 392]
+    };
     const play = () => {
       if (!deliverySound) return;
       for (const [index, frequency] of cues[action].entries()) {
@@ -720,10 +723,10 @@ function stepShuttle(seconds) {
     if (!wasMoving) arrivalPause -= elapsed;
     if (arrivalPause > 0) return;
   }
-  finishShuttle();
+  finishShuttle(rideDestination);
 }
 
-function finishShuttle() {
+function finishShuttle(arrival) {
   if (run.driving) {
     pressed.clear();
     sprint = false;
@@ -749,6 +752,10 @@ function finishShuttle() {
   if (run.mission !== 'expired') recordLandmark();
   saveProgress();
   renderHud();
+  if (arrival) {
+    showText('delivery-announcement', `Arrived at ${arrival.name}.`);
+    playDeliveryCue('Arrival');
+  }
 }
 
 function labelDrivingControls(driving) {
