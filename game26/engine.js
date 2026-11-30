@@ -737,16 +737,17 @@ export function moveInDistrict(run, direction, seconds, shuttleHeading) {
   const frameTime = Math.min(seconds, .25);
   const steps = Math.ceil(frameTime / .02);
   let sprintTime = sprint && districtCanSprint(run) ? frameTime : 0;
-  if (run.mission === 'deliver' && run.route.endurance) {
+  const endurance = run.mission === 'deliver' && run.route.endurance;
+  if (endurance) {
     if (sprintTime && (x || z)) {
       sprintTime = Math.min(sprintTime, run.stamina);
-      run.stamina -= sprintTime;
     } else if (!sprint) {
       run.stamina = Math.min(SPRINT_RESERVE, run.stamina + frameTime * .7);
     }
   }
   const distance = (3.5 * frameTime + 2.5 * sprintTime) / steps;
   const trackPacking = run.mission === 'deliver' && run.route.cargoSprintLimit && sprintTime;
+  const trackStamina = endurance && sprintTime && (x || z);
   let sprintDistance = 0;
   for (let step = 0; step < steps; step++) {
     if (!run.riding) {
@@ -755,10 +756,15 @@ export function moveInDistrict(run, direction, seconds, shuttleHeading) {
       const nextZ = previousZ + z / length * distance;
       if (openAt(nextX, run.z, run)) run.x = nextX;
       if (openAt(run.x, nextZ, run)) run.z = nextZ;
-      if (trackPacking) sprintDistance += Math.hypot(run.x - previousX, run.z - previousZ);
+      if (trackPacking || trackStamina) sprintDistance += Math.hypot(run.x - previousX, run.z - previousZ);
     }
     stepTraffic(run, frameTime / steps, shuttleHeading);
     stepPedestrians(run, frameTime / steps, shuttleHeading);
+  }
+  if (trackStamina) {
+    const intendedDistance = distance * steps * Math.hypot(x, z) / length;
+    const used = sprintTime * Math.min(1, sprintDistance / intendedDistance);
+    run.stamina = Math.max(0, run.stamina - used);
   }
   if (run.mission === 'deliver') {
     const timeLeft = run.route.time - run.seconds;
@@ -767,7 +773,7 @@ export function moveInDistrict(run, direction, seconds, shuttleHeading) {
       Math.hypot(run.x - districtTarget(run).x, run.z - districtTarget(run).z) <= INTERACTION_DISTANCE;
     const elapsed = inspectionFinishes ? run.inspection : seconds;
     run.seconds = Math.min(run.route.time, run.seconds + elapsed);
-    if (sprintDistance) {
+    if (trackPacking && sprintDistance) {
       run.cargoStress += sprintTime * Math.min(1, sprintDistance / (distance * steps));
       if (run.cargoStress + 1e-8 >= run.route.cargoSprintLimit) {
         run.mission = 'cargo-damaged';

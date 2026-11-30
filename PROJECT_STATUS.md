@@ -1,5 +1,13 @@
 # Adigun Game Bank — current project status
 
+## Adigun City delivery stamina
+
+On `d1bc183` plus the stamina fix, a blocked sprint during an endurance
+contract spends stamina only for distance actually traveled. The
+regression holds sprint into a warehouse pallet, then moves away and
+checks normal consumption. All 74 City unit tests and the static build
+passed. Browser playthrough of this change remains open.
+
 ## Adigun City warehouse apron wear
 
 On `3559614` plus the cargo label change, both loaded pallets use

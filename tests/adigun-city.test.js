@@ -442,9 +442,21 @@ test('endurance deliveries slow to walking pace when sprint stamina is exhausted
   run.stamina = .1;
   moveInDistrict(run, { x: 0, z: 1, sprint: true }, .2);
   assert.ok(Math.abs(run.z - DEPOT.z - .95) < 1e-8);
-  assert.equal(run.stamina, 0);
+  assert.ok(run.stamina < 1e-8);
   moveInDistrict(run, { x: 0, z: 0 }, .2);
   assert.ok(Math.abs(run.stamina - .14) < 1e-8);
+});
+
+test('endurance deliveries preserve stamina when a sprint is blocked', () => {
+  const run = createDistrictRun(8);
+  Object.assign(run, { x: DEPOT.x, z: DEPOT.z });
+  assert.ok(interactInDistrict(run));
+  Object.assign(run, { x: -50.5, z: -58.27, stamina: 1 });
+  moveInDistrict(run, { x: 0, z: -1, sprint: true }, .25);
+  assert.equal(run.z, -58.27);
+  assert.equal(run.stamina, 1);
+  moveInDistrict(run, { x: 0, z: 1, sprint: true }, .25);
+  assert.ok(Math.abs(run.stamina - .75) < 1e-8);
 });
 
 test('warehouse pallets block walking while the central pickup remains open', () => {
