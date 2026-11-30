@@ -682,7 +682,7 @@ function interact() {
     const boardingStop = nearbyLandmark(run) ?? run.route.stops[run.stop - 1] ??
       (routes[0]?.[0] === DEPOT ? DEPOT : undefined);
     showText('offer-title', routes.length ? boardingStop?.name ?? 'Shuttle stop' : localContract.title);
-    showText('offer-brief', localContract?.instructions ?? 'Choose a shuttle destination.');
+    showText('offer-brief', localContract ? contractBrief(localContract) : 'Choose a shuttle destination.');
     offerContract.replaceChildren(...local.map(index => new Option(CONTRACTS[index].title, index)));
     offerContract.value = String(local.at(-1) ?? '');
     byId('offer-contract-choice').hidden = local.length < 2;
@@ -1720,12 +1720,14 @@ sprintButton.addEventListener('click', event => {
   sprint = !sprint;
   sprintButton.setAttribute('aria-pressed', String(sprint));
 });
-function showContractBrief() {
-  const selected = Number(routeSelect.value);
-  const route = CONTRACTS[selected];
+function contractBrief(route) {
   const medals = route.medalTimes;
   const goals = medals ? ` Gold in ${medals.gold} seconds, Silver in ${medals.silver} seconds, or Bronze before the deadline.` : '';
-  showText('route-help', route.instructions + goals);
+  return route.instructions + goals;
+}
+function showContractBrief() {
+  const selected = Number(routeSelect.value);
+  showText('route-help', contractBrief(CONTRACTS[selected]));
   showText('contract-action', run.mission === 'roam' ? 'Accept selected contract'
     : selected === contract ? 'Restart selected contract' : 'Switch to selected contract');
 }
@@ -1802,7 +1804,9 @@ result.addEventListener('close', () => {
   else restartContract(contract);
 });
 offerContract.addEventListener('change', () => {
-  showText('offer-brief', CONTRACTS[offerContract.value].instructions);
+  const route = CONTRACTS[offerContract.value];
+  if (!byId('offer-rides').childElementCount) showText('offer-title', route.title);
+  showText('offer-brief', contractBrief(route));
 });
 offer.addEventListener('close', () => {
   const selected = Number(offerContract.value);

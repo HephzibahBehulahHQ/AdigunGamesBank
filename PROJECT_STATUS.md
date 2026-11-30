@@ -2,6 +2,12 @@
 
 ## Adigun City delivery playthrough
 
+On `0e3aaca` plus the street-offer change, local offers show medal
+targets and update the contract title when there is no shuttle menu.
+Windows Chrome touch emulation passed seeded Arcade selection and
+acceptance, and the Workshop locked/unlocked choices with transport.
+App syntax and static build passed. Physical touch was not tested.
+
 Run 46506577288 on `0b5e157` passed the dedicated City Linux gameplay
 step at 20:37:37 UTC, including the contract briefing and Arcade
 pickup cases. The remaining catalog step was active. Run 46507750011
