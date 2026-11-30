@@ -792,6 +792,15 @@ original lighting. Sustained native 16K remains open.
 
 ## Adigun City native 16K local light profiling
 
+Arcade Dispatch and Repair now share the district glazing texture,
+including gradient highlights on display windows. Dispatch door
+glazing uses the same texture. Inspected matching Dispatch captures
+in Chrome daylight and dusk, with the latter rendering at
+15,360 × 8,640. No WebGL errors or context loss in either capture.
+All 51 district tests and static build passed. Sustained native
+performance was not measured for this material change.
+
+
 A synchronous native dusk shader preparation exception now falls
 back to normal rendering, matching the existing rejected-promise
 behavior. Chrome fault injection threw synchronously and verified
