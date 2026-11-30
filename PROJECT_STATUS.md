@@ -2,6 +2,14 @@
 
 ## Adigun City park sensor survey
 
+On `a7af91b` plus the scene change, a sensor station sits
+inside the planter beside the park checkpoint. Its indicator
+shows amber during inspection and green on completion. The local
+Chrome WebGL2 probe inspected the amber frame and verified both
+indicator states through reload and completion. All 64 district
+tests, scene syntax and the static build passed. Native 16K
+performance for the station remains unmeasured.
+
 On `5c7b40b` plus the record version change, Park Sensor Survey
 compares personal bests only against runs with its new outdoor
 inspection. Chrome verified a saved 25.0-second older record

@@ -2087,6 +2087,18 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     box(scene, [.018, .046, .065], [shelf.x - .16, 1.33, shelf.z + .23 + index * .14], '#333c3b', {
       emissive, emissiveIntensity: 0, roughness: .42
     }).material);
+  const sensorX = PARK_BEDS[0].x + 3.45;
+  const sensorZ = PARK.z;
+  cylinder(scene, .24, .09, [sensorX, .56, sensorZ], '#7a8380', { roughness: .81 });
+  cylinder(scene, .034, 1.52, [sensorX, 1.36, sensorZ], '#657776', { metalness: .48 });
+  box(scene, [.30, .40, .29], [sensorX, 1.35, sensorZ], '#778a86', { roughness: .62 });
+  box(scene, [.045, .28, .20], [sensorX + .15, 1.35, sensorZ], '#263b3b', { roughness: .48 });
+  const parkSensorLamp = box(scene, [.012, .073, .14], [sensorX + .18, 1.4, sensorZ], '#354c48', {
+    emissive: '#ffc167', emissiveIntensity: 0, roughness: .43
+  }).material;
+  for (let ring = 0; ring < 5; ring++) {
+    cylinder(scene, .135, .023, [sensorX, 1.98 + ring * .038, sensorZ], '#e1dfd0', { roughness: .84 });
+  }
   const panelHousing = box(scene, [.14, .72, .49], [62.21, 1.42, WORKSHOP.z - 2], '#414b4e');
   panelHousing.name = 'workshop-panel-housing';
   const panelLamp = box(scene, [.06, .11, .23], [62.31, 1.57, WORKSHOP.z - 2], '#3b5955', { emissive: '#8effbb' });
@@ -2311,6 +2323,10 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     const usesClinicInspection = run.mission !== 'roam' && Boolean(run.route.inspections[clinicStop]);
     clinicInspectionLamps[0].emissiveIntensity = usesClinicInspection && inspecting && run.stop === clinicStop ? 1.5 : 0;
     clinicInspectionLamps[1].emissiveIntensity = usesClinicInspection && run.stop > clinicStop ? 1.5 : 0;
+    const parkInspection = run.route.stops[run.stop] === PARK && Boolean(run.route.inspections[run.stop]);
+    const parkPassed = parkInspection && run.mission === 'delivered';
+    parkSensorLamp.emissive.setHex(parkPassed ? 0x8be8b6 : 0xffc167);
+    parkSensorLamp.emissiveIntensity = parkInspection && (inspecting || parkPassed) ? 1.5 : 0;
     const servicing = Boolean(run.workshopServicing);
     workshopLight.visible = dusk && panelLamp.material.emissiveIntensity > 0;
     const carrying = run.mission === 'deliver' && !run.riding && !inspecting && !servicing;
