@@ -12,6 +12,13 @@ on physical audio hardware.
 
 ## Adigun City shuttle driver view
 
+On `927f2b4` plus the wheel change, overhead shuttle wheels
+turn at the front while the wheel hubs continue to roll. Chrome
+WebGL2 confirmed both front wheels respond to steering and
+return to center on release. The overhead capture was inspected.
+The body hides most of the tires from that angle. All 67 district
+tests, scene syntax and the static build passed.
+
 On `196fc5e` plus the save validation change, trial recovery
 checks the shuttle's front, center and rear against static
 obstacles. A seeded West Depot checkpoint with a clear center

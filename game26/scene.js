@@ -637,6 +637,7 @@ function avenueCar(scene, color, shuttle = false) {
   group.add(headlight, headlight.target);
   const tailLens = new THREE.BoxGeometry(.045, .095, .29);
   const wheels = [];
+  const frontSteering = [];
   const spokeGeometry = new THREE.BoxGeometry(.12, .031, .014);
   const spokeMaterial = new THREE.MeshStandardMaterial({ color: '#a1a9ad', metalness: .65 });
   const spokeTransform = new THREE.Object3D();
@@ -653,7 +654,14 @@ function avenueCar(scene, color, shuttle = false) {
     for (const x of [-1.28, 1.3]) {
       const hub = new THREE.Group();
       hub.position.set(x, CAR.wheelRadius, 0);
-      group.add(hub);
+      if (shuttle && x > 0) {
+        const knuckle = new THREE.Group();
+        knuckle.position.set(x, CAR.wheelRadius, side * .806);
+        hub.position.set(0, 0, -side * .806);
+        knuckle.add(hub);
+        group.add(knuckle);
+        frontSteering.push(knuckle);
+      } else group.add(hub);
       wheels.push(hub);
       for (const [radius, depth, offset, finish] of [[CAR.wheelRadius, .19, .806, '#202125'], [.195, .021, .912, '#363f47'], [.072, .024, .927, '#68727b']]) {
         const disc = cylinder(hub, radius, depth, [0, 0, side * offset], finish);
@@ -671,7 +679,7 @@ function avenueCar(scene, color, shuttle = false) {
     }
   }
   scene.add(group);
-  return { group, headlamp, headlight, tailLamp, wheels };
+  return { group, headlamp, headlight, tailLamp, wheels, frontSteering };
 }
 
 function plantParkTree(scene, bed, variety) {
@@ -2403,6 +2411,8 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     }
     cab.visible = Boolean(run.riding && !overhead);
     shuttle.group.visible = Boolean(overhead || parked);
+    const steeringAngle = overhead ? -(run.shuttleSteering ?? 0) * .38 : 0;
+    for (const frontWheel of shuttle.frontSteering) frontWheel.rotation.y = steeringAngle;
     const reversing = run.driving && run.shuttleSpeed < -.12;
     reverseGlow.visible = dusk && reversing;
     for (const lamp of reverseLamps) lamp.emissiveIntensity = reversing ? 1.8 : 0;
