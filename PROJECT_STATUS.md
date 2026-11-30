@@ -1,5 +1,13 @@
 # Adigun Game Bank — current project status
 
+## Adigun City delivery playthrough
+
+On `eb470ff`, `node test-results/adigun-city-park-instrument-full-current.mjs`
+completed Park Instrument Recovery in Chrome at ordinary resolution.
+The instrumented keyboard run completed in 66.1 s, earned Silver and
+showed the saved personal best, with no page errors. This covers the
+full contract route. Release art and sustained native 16K remain open.
+
 ## Adigun City trial finish cue
 
 On `3440d60` plus the driving HUD change, the final checkpoint shows
