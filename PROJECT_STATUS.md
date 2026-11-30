@@ -1036,6 +1036,17 @@ original lighting. Sustained native 16K remains open.
 
 ## Adigun City native 16K local light profiling
 
+On e69f422, tested omitting the explicit post-fence WebGL flush in
+four alternating two-leg Vulkan sessions with the synchronized
+context on Intel Arc 140T. Per-leg median completion gaps were
+50.7–61.9 ms with the explicit flush and 50.6–61.3 ms without.
+The browser-submitted variant peaked at 105.3 ms, while one explicit
+run had a 3,983.6 ms gap containing a 3,950.5 ms poll interval.
+The long gap occurred once; this comparison does not establish that
+the explicit flush caused it. No WebGL errors or context loss.
+Kept explicit submission pending wider driver and lifecycle coverage.
+
+
 Native 16K now requests a synchronized WebGL context. Chrome on
 Intel Arc 140T/Vulkan confirmed both context flags in four paired
 two-leg sessions. Per-leg median GPU completion gaps were
