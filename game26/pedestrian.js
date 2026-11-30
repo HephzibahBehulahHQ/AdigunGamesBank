@@ -14,7 +14,13 @@ function headGeometry(positions, indices) {
     const cheek = Math.exp(-((x - .05) ** 2 / .00055 + (y - .104) ** 2 / .0006 + (z - .078) ** 2 / .0014));
     const jaw = 1 - THREE.MathUtils.smoothstep(y, .025, .085);
     const warmth = Math.min(1, ear * .55 + cheek * .65);
-    colors.push(1 - jaw * .07, 1 - warmth * .16 - jaw * .08, 1 - warmth * .14 - jaw * .08);
+    const lip = Math.exp(-((x / .028) ** 4 + ((y - .034) / .009) ** 2 + ((z - .107) / .017) ** 2));
+    const browHeight = .128 + .006 * Math.exp(-((x - .037) ** 2 / .00019));
+    const brow = Math.exp(-(((x - .041) / .022) ** 4 + ((y - browHeight) / .005) ** 2 + ((z - .09) / .02) ** 2));
+    const shade = 1 - brow * .27;
+    colors.push((1 - jaw * .07 - lip * .05) * shade,
+      (1 - warmth * .16 - jaw * .08 - lip * .2) * shade,
+      (1 - warmth * .14 - jaw * .08 - lip * .14) * shade);
   }
   head.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
   const face = [], scalp = [];

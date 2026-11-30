@@ -2,6 +2,13 @@
 
 ## Adigun City pedestrian transitions
 
+Pedestrian faces now have subtle brow and lip vertex shading on
+both head detail levels. Inspected the close workshop technician
+frame in Chrome WebGL2. All 49 district tests and the static build
+passed. This is a character-art iteration. Native performance was
+not measured for this change.
+
+
 The calibration service panel now confirms the instruments are
 calibrated and directs the player to the workshop entrance for
 the clinic shuttle. Chrome verified the text and Return to district
