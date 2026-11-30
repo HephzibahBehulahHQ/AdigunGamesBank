@@ -463,6 +463,15 @@ function storefront(scene, {
   }
   const canopy = box(front, [7.05, .17, .7], [0, 2.73, .35], color);
   canopy.castShadow = true;
+  if (framedDoors) {
+    for (const side of [-1, 1]) {
+      const x = side * 3.24;
+      box(front, [.16, .37, .04], [x, 2.47, .061], '#3e4548', { metalness: .38 });
+      const brace = box(front, [.082, .46, .073], [x, 2.49, .244], '#535d5e',
+        { metalness: .42, roughness: .65 });
+      brace.rotation.x = .89;
+    }
+  }
   const label = document.createElement('canvas');
   label.width = 2048;
   label.height = 304;

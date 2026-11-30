@@ -159,6 +159,12 @@ measurements cannot distinguish GPU work, driver waits or scheduling.
 
 ## Adigun City storefront joinery
 
+On `90ee4ed` plus the canopy details, framed storefronts have
+diagonal metal braces and mounting plates. All 68 district tests,
+static build and the four-approach Chrome joinery probe passed.
+The Dispatch frame shows the braces above the display windows.
+Native 16K pacing for this addition is NOT TESTED.
+
 On `323448a`, the loopback `adigun-city-arcade-depth-abba.mjs` probe
 compared the native 16K dusk walk with and without the depth prepass.
 On Intel Arc 140T / Chrome D3D11, completed samples gave 85.8/89.5 ms
