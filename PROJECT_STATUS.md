@@ -2,6 +2,12 @@
 
 ## Adigun City delivery playthrough
 
+On `6da750c` plus the masonry texture update, the district block faces
+have subtle color variation across each block. This reuses the existing
+texture and mesh. Scene syntax and static build passed. The Windows
+Chrome avenue capture was inspected at ordinary resolution with no
+page errors. Sustained native 16K and production art remain open.
+
 The verification workflow now runs on pushes to `codex/adigun-city`.
 `node scripts/run-browser-gate.mjs gameplay --list` discovered all eight
 City cases among 87 gameplay tests. The branch workflow result is

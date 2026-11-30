@@ -16,7 +16,11 @@ function masonryTexture() {
       const shade = 189 + (seed >>> 28);
       const x = column * 64 + row % 2 * 32;
       const y = row * 32;
-      ink.fillStyle = `rgb(${shade} ${shade} ${shade})`;
+      const face = ink.createLinearGradient(x, y, x + 24, y + 32);
+      face.addColorStop(0, `rgb(${shade + 6} ${shade + 4} ${shade + 1})`);
+      face.addColorStop(.58, `rgb(${shade + 1} ${shade} ${shade - 2})`);
+      face.addColorStop(1, `rgb(${shade - 9} ${shade - 10} ${shade - 13})`);
+      ink.fillStyle = face;
       ink.fillRect(x + 1, y + 1, 62, 30);
       ink.fillStyle = '#dbd9d5';
       ink.fillRect(x + 1, y + 1, 62, 1);
