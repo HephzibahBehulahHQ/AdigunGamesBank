@@ -2,6 +2,12 @@
 
 ## Adigun City shuttle driver view
 
+On `5d90171` plus the checked-in West Depot browser regression,
+the focused Chrome test passed the map pause, 12-second frame-gap
+and reload assertions. It verified the next checkpoint, overhead
+view, and 0 km/h after reload, with the displayed clock within
+two seconds of the pre-reload sample. Static build passed.
+
 On `933be04` plus trial persistence, an unfinished manual driving
 trial saves its position, timer, checkpoint and camera mode. It
 resumes at rest. Leaving the shuttle or reaching a result clears

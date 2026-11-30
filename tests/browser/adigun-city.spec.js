@@ -62,7 +62,7 @@ test('Arcade Dispatch restarts facing the keyboard route to pickup', async ({ pa
   await expect(page.locator('#objective')).toHaveText('Park');
 });
 
-test('West Depot map updates checkpoints and the trial survives a frame interruption', async ({ page }) => {
+test('West Depot trial survives a frame interruption and reload', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('adigun-city-roam', JSON.stringify({ x: 5, z: 57, yaw: 0 })));
   await page.goto('/game26/');
   const canvas = page.locator('#district');
@@ -101,6 +101,16 @@ test('West Depot map updates checkpoints and the trial survives a frame interrup
   const secondsAfterGap = Number.parseInt(await clock.textContent(), 10);
   expect(secondsBeforeGap - secondsAfterGap).toBeLessThanOrEqual(1);
   await expect(page.locator('#objective')).toHaveText('West corridor turn');
+
+  const view = page.locator('#shuttle-view');
+  await view.click();
+  await expect(view).toHaveAttribute('aria-pressed', 'true');
+  await page.reload();
+  await expect(page.locator('#objective')).toHaveText('West corridor turn');
+  await expect(view).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#vehicle-speed')).toHaveText('0 km/h');
+  const secondsAfterReload = Number.parseInt(await clock.textContent(), 10);
+  expect(Math.abs(secondsAfterReload - secondsAfterGap)).toBeLessThanOrEqual(2);
 });
 
 test('Park Sensor Survey resumes its final inspection and saves the new best', async ({ page }) => {
