@@ -2,6 +2,14 @@
 
 ## Adigun City pedestrian transitions
 
+At 7eed9aa, a Chrome native 16K probe reloaded during the second
+Clinic Calibration Relay shuttle leg. Completed workshop checks
+and the Clinic-bound ride survived the reload, and the handover
+finished in 31.9 s on Intel Arc 140T without page errors. The
+probe seeded the relay unlock and waited for the saved transit
+state before reloading.
+
+
 At cb7818e, Chrome at 15,360 × 8,640 dusk on Intel Arc 140T
 completed Clinic Instrument Transfer in 29.7 s with only that
 contract initially unlocked. Its result saved the new unlock and
