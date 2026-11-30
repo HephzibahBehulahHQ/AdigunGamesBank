@@ -567,6 +567,18 @@ original lighting. Sustained native 16K remains open.
 
 ## Adigun City native 16K local light profiling
 
+On f318a98, a loopback variant kept native dusk light counts fixed
+and skipped attenuation for zero-intensity point and spot lights.
+Clinic Instrument Transfer earned Gold in 30.5 s at 15,360 × 8,640
+on Chrome 158.0.8127.37 with Intel Arc 140T / ANGLE D3D11. It observed
+285 GPU completions, 11 links and two gaps of at least 500 ms. Ride
+medians were 100/108 ms, versus 116/128 ms in the earlier single
+fixed-count run without the guard. There were no GL errors or context
+loss. Separate runs do not establish a repeatable speedup. Next run
+a matched alternating comparison and check captured lights before
+integration. Local probe: test-results/adigun-city-native16k-zero-light-guard.mjs.
+
+
 On 71908bb, traced numeric point/spot array lengths in WebGL shader
 source during two dusk deliveries in the same Chrome 158 session.
 The first run linked 220 programs across 15 observed light count pairs.
