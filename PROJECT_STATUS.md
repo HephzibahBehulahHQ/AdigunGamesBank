@@ -11,7 +11,13 @@ capture loaded without errors. On `ef89084`, the local
 tracked a normally moving Arcade pedestrian over more than 2 m. In
 30 samples the torso twisted in both directions and the combined torso
 and head turn stayed below 0.06 rad. Five reduced-motion samples had
-zero twist. No page errors. Native 16K gait performance is NOT TESTED.
+zero twist. No page errors. On `9d6a36c`, the instrumented
+`adigun-city-pedestrian-gait-native16k.mjs` probe sampled 57 walking
+poses across more than 4 m in Chrome on Intel Arc 140T / D3D11.
+At 15360 × 8640, pose update median/p95/max gaps were 50.0/64.3/140.4
+ms. Both directions of rotation and the reduced-motion reset passed.
+No page or GL errors or context loss. These are pose timestamps,
+not completed GPU frame timings or sustained 16K qualification.
 
 ## Adigun City graphics recovery messaging
 
