@@ -1,5 +1,16 @@
 # Adigun Game Bank — current project status
 
+## Adigun City 16K canvas visibility profile
+
+On `c190501`, the local `adigun-city-native16k-canvas-opacity.mjs`
+probe logged four alternating six-second samples at the same
+Depot dusk pose in Chrome/D3D11. All kept a 15360 × 8640 buffer.
+Observed fence gaps were 60.0–60.1 ms median and 70.0–70.2 ms
+p95 whether the canvas was visible or CSS-transparent. No GL
+errors or context loss occurred. This fixed-camera result shows
+no measurable pacing benefit from hiding the canvas and does not
+identify the intermittent moving-route stalls. No game code changed.
+
 ## Adigun City pedestrian footsteps
 
 Nearby pedestrians now produce surface-dependent footfalls, timed
