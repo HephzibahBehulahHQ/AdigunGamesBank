@@ -1987,7 +1987,10 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   const dispatchGlazing = dispatchWindowTexture(windowMap);
   const signs = [
     storefront(scene, { name: 'WEST DEPOT', x: DISTRICT.blocks[1].x0 - .07, z: DEPOT.z, direction: -1, color: '#dfb067' }),
-    storefront(scene, { name: 'EAST WORKSHOP', x: DISTRICT.blocks[4].x1 + .07, z: WORKSHOP.z, direction: 1, color: '#86c5ae' }),
+    storefront(scene, {
+      name: 'EAST WORKSHOP', x: DISTRICT.blocks[4].x1 + .07, z: WORKSHOP.z,
+      direction: 1, color: '#86c5ae', glazing: windowMap, framedDoors: true
+    }),
     storefront(scene, {
       name: 'DISTRICT CLINIC', x: DISTRICT.blocks[2].x1 + .07, z: CLINIC.z,
       direction: 1, color: '#a8cfed', glazing: windowMap, framedDoors: true, pushBars: true

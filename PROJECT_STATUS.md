@@ -10,6 +10,13 @@ Chrome at ordinary resolution. Both captures were inspected.
 All 63 district tests and the static build passed. Native 16K
 pacing was not measured for this change.
 
+On `7d8f073` plus the entrance detail, East Workshop has framed
+doors, glazing, pull handles and kick plates. The same Chrome
+probe verified workshop repair and reload, and the inspected dusk
+frame showed the doors and status sign together. All 63 district
+tests and the static build passed at this checkpoint. Native 16K
+pacing was not measured.
+
 ## Adigun City shuttle passenger traffic priority
 
 Traffic now excludes seated shuttle riders from pedestrian yield
