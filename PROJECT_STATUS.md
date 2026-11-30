@@ -1,5 +1,13 @@
 # Adigun Game Bank — current project status
 
+## Adigun City accessibility checks
+
+On `4f4c551`, Windows Chrome axe checks for WCAG 2.0 and 2.1 A/AA
+reported zero violations in play, Help and map at 320 × 568, and in
+active and paused West Depot driving at 568 × 240. The probes were
+`adigun-city-axe.mjs` and `adigun-city-driving-axe.mjs` under local
+test results. Spoken output and physical touch remain untested.
+
 ## Adigun City Park Instrument Recovery verification
 
 On `1025b40`, `node test-results/adigun-city-park-instrument-16k-pacing.mjs`
