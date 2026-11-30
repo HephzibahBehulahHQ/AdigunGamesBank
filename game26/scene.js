@@ -1939,7 +1939,10 @@ function addSouthPlaza(scene) {
   fountain.position.set(fountainX, 0, fountainZ);
   scene.add(fountain);
   function bowlRing(inner, outer, low, high) {
-    const contour = [[inner, low], [outer, low], [outer, high], [inner, high], [inner, low]];
+    const bevel = Math.min(.025, (high - low) / 3, (outer - inner) / 3);
+    const contour = [[inner + bevel, low], [outer - bevel, low], [outer, low + bevel],
+      [outer, high - bevel], [outer - bevel, high], [inner + bevel, high],
+      [inner, high - bevel], [inner, low + bevel], [inner + bevel, low]];
     const rim = new THREE.Mesh(new THREE.LatheGeometry(contour.map(point => new THREE.Vector2(...point)), 64), granite);
     rim.castShadow = rim.receiveShadow = true;
     fountain.add(rim);

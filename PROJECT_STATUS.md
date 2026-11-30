@@ -2,6 +2,12 @@
 
 ## Adigun City fountain animation
 
+On `da0e72c` plus the fountain rim detail, bevels catch light along
+the stone edges while retaining the collision radius. All 69 district
+tests and the static build passed. The Chrome D3D11 fountain probe
+passed at 15360 × 8640, including the reduced-motion check. Frame
+pacing was not measured.
+
 On `c7a968d` plus the fountain change, spray updates reuse jet
 directions and drop scale. The Chrome fountain probe verified spray
 motion and shutdown under reduced motion after updating its render
