@@ -2,6 +2,14 @@
 
 ## Adigun City pedestrian transitions
 
+Workshop extractor is now a wall-mounted fan driven by the service
+circuit. Inspected the fan and bench in a Chrome capture at native
+16K. The WebGL probe confirmed the rotor moved only with power and
+ordinary motion settings, and was stationary with power off or
+reduced motion. No GL errors or context loss. All 48 district tests
+and the static build passed. Native performance was not measured.
+
+
 The workshop bench has a modeled test instrument with a display
 that powers on with the Test bench circuit. Chrome at 15,360 × 8,640
 on Intel Arc 140T verified its rendered state through overload,

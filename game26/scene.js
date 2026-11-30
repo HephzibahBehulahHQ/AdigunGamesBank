@@ -1355,7 +1355,24 @@ function addWorkshopBay(scene) {
   for (const offset of [-.115, 0, .115]) {
     box(scene, [.037, .044, .056], [faceX, .995, stationZ + offset], '#697774', { roughness: .7 });
   }
-  return display.material;
+  const fanZ = z + .93;
+  box(scene, [.16, .69, .69], [x0 + .15, 2.44, fanZ], '#414b4b', { metalness: .42 });
+  const shroud = new THREE.Mesh(new THREE.TorusGeometry(.28, .026, 8, 28), material('#778481', { metalness: .44 }));
+  shroud.position.set(x0 + .247, 2.44, fanZ);
+  shroud.rotation.y = Math.PI / 2;
+  scene.add(shroud);
+  const extractor = new THREE.Group();
+  extractor.position.copy(shroud.position);
+  for (let index = 0; index < 4; index++) {
+    const arm = new THREE.Group();
+    arm.rotation.x = index * Math.PI / 2;
+    box(arm, [.022, .17, .08], [0, .148, 0], '#9da49b', { roughness: .68 });
+    extractor.add(arm);
+  }
+  const hub = cylinder(extractor, .074, .051, [0, 0, 0], '#68736d', { metalness: .4 });
+  hub.rotation.z = Math.PI / 2;
+  scene.add(extractor);
+  return { testBenchDisplay: display.material, extractor };
 }
 
 function addSurveyBench(scene) {
@@ -1573,7 +1590,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   });
   const entranceTransom = addAvenueEntrances(scene, entrances);
   addRooftopEquipment(scene);
-  const testBenchDisplay = addWorkshopBay(scene);
+  const { testBenchDisplay, extractor } = addWorkshopBay(scene);
   const { x: arcadeX, z: arcadeZ } = ARCADE;
   const arcadePaving = parkPavingMap();
   arcadePaving.repeat.set(18, 4);
@@ -1776,6 +1793,9 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     const sameRun = run === lastDrawnRun;
     const poseTime = performance.now();
     const poseElapsed = sameRun ? Math.min(.25, (poseTime - lastPoseTime) / 1000) : undefined;
+    if (circuitLamps[1].emissiveIntensity && !reducedMotion.matches) {
+      extractor.rotation.x = (extractor.rotation.x + 7 * (poseElapsed ?? 0)) % (Math.PI * 2);
+    }
     lastPoseTime = poseTime;
     const movement = sameRun ? Math.hypot(run.x - cargoX, run.z - cargoZ) : 0;
     const cargoTravel = crate.parent === camera && crate.visible && carrying ? movement : 0;
