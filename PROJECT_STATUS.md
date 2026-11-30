@@ -567,6 +567,18 @@ original lighting. Sustained native 16K remains open.
 
 ## Adigun City native 16K local light profiling
 
+Four 12 s arcade dusk passes on b4cd9a8 compared surface costs at
+15,360 × 8,640 in Chrome 158.0.8127.37 on Intel Arc 140T / ANGLE D3D11.
+Unmodified GPU medians were 93.5 and 92.7 ms. Skipping local lighting
+only on the floor measured 85.9 ms, and skipping it only on the roof
+slats measured 85.7 ms. Directional shading and shadows were retained
+in the diagnostic. No GL errors, disjoint queries or context loss.
+Both surfaces visibly rely on local illumination, so the diagnostic
+variants remain local. Candidate work is to retain fixed-lamp shading
+while reducing per-fragment evaluation on those surfaces.
+Local probe: test-results/adigun-city-native16k-arcade-surface-cost.mjs.
+
+
 Five 12 s fixed arcade dusk passes on 6eb4a1f at 15,360 × 8,640
 in Chrome 158 on Intel Arc 140T / ANGLE D3D11 gave baseline GPU
 medians of 94.9 and 92.9 ms. Muting the three arcade point lights
