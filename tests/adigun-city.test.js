@@ -29,6 +29,10 @@ test('pedestrians shift their torso and compensate for shin pitch while walking'
   assert.equal(Math.abs(ankle.rotation.x), 0);
   assert.equal(torso.rotation.x, 0);
   assert.equal(torso.rotation.z, 0);
+  walker.pose({ ...person, walking: false }, false, .25);
+  assert.ok(torso.scale.z > 1);
+  walker.pose({ ...person, walking: false }, true, .25);
+  assert.equal(torso.scale.z, 1);
 });
 
 test('the lower rendered shoe contacts pavement and ramps across a stride', () => {

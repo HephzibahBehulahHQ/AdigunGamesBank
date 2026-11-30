@@ -139,6 +139,14 @@ This covers the district browser suite. The full release gate remains open.
 
 ## Adigun City pedestrian transitions
 
+Idle pedestrians now breathe with staggered timing. The motion fades
+into the walk cycle and stops under reduced motion. A local Chrome
+probe observed the workshop technician's torso change, return to
+neutral when reduced motion was enabled, and resume when it was
+disabled. No page errors. All 53 district tests and the static build
+passed on 8c98de5 plus this change. Native 16K performance was unmeasured.
+
+
 Close pedestrian models now include eyes inset behind the existing
 lids, with separate sclera, iris and pupil colors. They use the head
 detail group and follow its gaze. Inspected the technician close-up

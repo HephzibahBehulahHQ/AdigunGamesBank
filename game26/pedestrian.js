@@ -219,12 +219,17 @@ export function makePedestrians(scene) {
       arms.push({ shoulder: arm, elbow });
     }
     let strideWeight = 0;
+    let breathPhase = index * 1.9;
     return {
       root,
       pose(person, reducedMotion, elapsed, observer) {
         const blend = reducedMotion || elapsed === undefined ? 1 : 1 - Math.exp(-16 * elapsed);
         const strideTarget = person.walking && !reducedMotion ? 1 : 0;
         strideWeight += (strideTarget - strideWeight) * blend;
+        const breathRate = 1.42 + index * .045;
+        if (!reducedMotion) breathPhase = (breathPhase + (elapsed ?? 0) * breathRate) % (Math.PI * 2);
+        const breath = reducedMotion ? 0 : (1 - strideWeight) * (.5 - .5 * Math.cos(breathPhase));
+        torso.scale.z = 1 + breath * .028;
         const phase = person.distance * 5.4;
         const swing = Math.sin(phase) * .29 * strideWeight;
         const swingSpeed = Math.cos(phase);
