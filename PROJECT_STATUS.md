@@ -1,5 +1,15 @@
 # Adigun Game Bank — current project status
 
+## Adigun City West Warehouse loading bays
+
+Both loading bays now have closely spaced steel slats, guide rails,
+roller housings and bottom seals. On `efca2bd` plus the change,
+`node test-results/adigun-city-warehouse-bays.mjs` captured an
+inspected daylight frame with Chrome 158, Intel Arc 140T and
+ANGLE D3D11. The drawing buffer was 15360 × 8640 with no WebGL
+errors or context loss. `node --test tests/adigun-city.test.js`
+passed all 55 tests and `node scripts/build.mjs` built 230 files.
+Dusk visuals and sustained 16K pacing were not tested for this change.
 
 ## Adigun City West Depot driving trial
 

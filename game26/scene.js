@@ -1333,8 +1333,9 @@ function buildWestWarehouse(scene, block, masonry, glazing, apron, streetlights)
   entranceLight.visible = false;
   scene.add(entranceLight);
   streetlights.push({ light: entranceLight, lens: lens.material });
+  const shutterSlats = 27;
   const shutters = new THREE.InstancedMesh(
-    new THREE.BoxGeometry(3.26, .032, .047), material('#788487', { metalness: .36 }), 22
+    new THREE.BoxGeometry(3.26, .096, .047), material('#788487', { metalness: .36, roughness: .63 }), 2 * shutterSlats
   );
   const slatTransform = new THREE.Matrix4();
   let slatIndex = 0;
@@ -1347,9 +1348,14 @@ function buildWestWarehouse(scene, block, masonry, glazing, apron, streetlights)
     for (const edge of [-1, 1]) {
       bayLines.setMatrixAt(lineIndex++, slatTransform.makeTranslation(bay + edge * 1.56, .071, front + 1.56));
     }
-    for (let slat = 0; slat < 11; slat++) {
-      shutters.setMatrixAt(slatIndex++, slatTransform.makeTranslation(bay, .19 + slat * .30, front + .077));
+    for (let slat = 0; slat < shutterSlats; slat++) {
+      shutters.setMatrixAt(slatIndex++, slatTransform.makeTranslation(bay, .25 + slat * .112, front + .077));
     }
+    for (const edge of [-1, 1]) {
+      box(scene, [.105, 3.27, .12], [bay + edge * 1.64, 1.69, front + .086], '#525c60', { metalness: .38 });
+    }
+    box(scene, [3.38, .25, .27], [bay, 3.31, front + .135], '#606a6b', { metalness: .33 });
+    box(scene, [3.26, .14, .095], [bay, .133, front + .11], '#41494a', { metalness: .24 });
     box(scene, [.13, 4.4, .13], [bay + side * 1.8, 2.2, front + 1.93], '#555c58', { metalness: .32 });
   }
   shutters.castShadow = shutters.receiveShadow = true;
