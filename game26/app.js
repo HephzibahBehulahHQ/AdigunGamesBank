@@ -1278,8 +1278,7 @@ function frame(time) {
     if (!run.riding) recordLandmark();
     renderHud();
     if (forward || right || turn || tilt || time - lastTrafficDraw >= 33) {
-      scene.draw(run, yaw, pitch);
-      lastTrafficDraw = time;
+      if (scene.draw(run, yaw, pitch)) lastTrafficDraw = time;
     }
     if (run.mission === 'expired') conclude('Delivery time expired');
     if (run.mission === 'cargo-damaged') conclude('Porcelain damaged');

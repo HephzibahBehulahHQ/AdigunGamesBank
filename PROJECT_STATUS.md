@@ -567,6 +567,17 @@ original lighting. Sustained native 16K remains open.
 
 ## Adigun City native 16K local light profiling
 
+Idle traffic redraws now retry on the next animation callback when a
+native 16K GPU fence blocks submission. The 33 ms interval begins on
+successful draws. All 47 district tests and the 230-file static build passed.
+Chrome ran the fixed dusk scene at 15,360 × 8,640 on Intel Arc 140T without
+errors. Exploratory GPU medians were 119.9 and 116.5 ms for full lighting,
+85.3 ms with street point lights suppressed and 93.8 ms with crossing
+spotlights suppressed. The static build changed redraw cadence during
+this series, so these figures guide investigation without establishing
+a matched performance gain. Sustained 16K remains open.
+
+
 Four 12 s fixed-camera passes at (-37, -7.6) facing east on 8425fd7
 used visible Chrome 158.0.8127.37, Intel Arc 140T / ANGLE D3D11 and a
 15,360 × 8,640 buffer. GPU median/p95 in run order: full scene 116.3/139.9
