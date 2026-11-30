@@ -1,5 +1,5 @@
 import { THREE, box, cylinder, createStage, fitStudioCamera, material } from '../shared/three-stage.js';
-import { activeCrossing, ARCADE, ARCADE_PAVING, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, CLINIC_INSPECTION_SHELF, CROSSINGS, DEPOT, DISTRICT, districtDrivingTarget, districtFollowDistance, districtTarget, districtWalkingHeight, LANDMARKS, PARK, PARK_ACCESS, NORTH_CROSSING, OVERLOOK_PAVING, OVERLOOK_SURVEY_BENCH, PARK_BEDS, PLAZA_BORDER_BEDS, PLAZA_FOUNTAIN, PLAZA_PASSAGE, PLAZA_PAVING, PLAZA_PLANTERS, SOUTH_OVERLOOK, SOUTH_PLAZA, SHUTTLE_ROUTES, SHUTTLE_STOPS, STATION, STATION_PLATFORM, STATION_RAMP, WAREHOUSE, WAREHOUSE_PALLETS, WEST_CORRIDOR_VERGE, WEST_CORRIDOR_WALK, WEST_DEPOT_SHELTER, WORKSHOP, WORKSHOP_BAY, WORKSHOP_BAY_SOLIDS } from './engine.js';
+import { activeCrossing, ARCADE, ARCADE_PAVING, ARCADE_POSTS, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, CLINIC_INSPECTION_SHELF, CROSSINGS, DEPOT, DISTRICT, districtDrivingTarget, districtFollowDistance, districtTarget, districtWalkingHeight, LANDMARKS, PARK, PARK_ACCESS, NORTH_CROSSING, OVERLOOK_PAVING, OVERLOOK_SURVEY_BENCH, PARK_BEDS, PLAZA_BORDER_BEDS, PLAZA_FOUNTAIN, PLAZA_PASSAGE, PLAZA_PAVING, PLAZA_PLANTERS, SOUTH_OVERLOOK, SOUTH_PLAZA, SHUTTLE_ROUTES, SHUTTLE_STOPS, STATION, STATION_PLATFORM, STATION_RAMP, WAREHOUSE, WAREHOUSE_PALLETS, WEST_CORRIDOR_VERGE, WEST_CORRIDOR_WALK, WEST_DEPOT_SHELTER, WORKSHOP, WORKSHOP_BAY, WORKSHOP_BAY_SOLIDS } from './engine.js';
 import { makePedestrians } from './pedestrian.js';
 
 function masonryTexture() {
@@ -2106,16 +2106,15 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   const supportPositions = [-1, 1];
   const roofBeams = new THREE.InstancedMesh(new THREE.BoxGeometry(31.1, .28, .38),
     material('#535753', { metalness: .28 }), supportPositions.length);
-  const postPositions = [-10.8, -.5, 9.5, 19.8];
   const roofPosts = new THREE.InstancedMesh(new THREE.BoxGeometry(.19, 3.1, .22),
-    material('#62625c', { metalness: .24 }), supportPositions.length * postPositions.length);
+    material('#62625c', { metalness: .24 }), ARCADE_POSTS.length);
   const supportMatrix = new THREE.Matrix4();
   for (const [row, side] of supportPositions.entries()) {
     roofBeams.setMatrixAt(row, supportMatrix.makeTranslation(arcadeX, 3.1, arcadeZ + side * 3.4));
-    for (const [column, x] of postPositions.entries()) {
-      roofPosts.setMatrixAt(row * postPositions.length + column,
-        supportMatrix.makeTranslation(x, 1.55, arcadeZ + side * 3.42));
-    }
+
+  }
+  for (const [index, { x0, x1, z0, z1 }] of ARCADE_POSTS.entries()) {
+    roofPosts.setMatrixAt(index, supportMatrix.makeTranslation((x0 + x1) / 2, 1.55, (z0 + z1) / 2));
   }
   roofBeams.castShadow = roofBeams.receiveShadow = true;
   roofPosts.castShadow = roofPosts.receiveShadow = true;

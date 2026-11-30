@@ -16,6 +16,12 @@ sustained native 16K pacing open.
 
 ## Adigun City Arcade paving junction
 
+On `a066448` plus the shared post layout, the Arcade roof supports
+are solid for walking and shuttle movement. Direct engine assertions
+checked blocked and clear neighboring paths for both. The Chrome
+joinery probe, all 67 district tests and static build passed.
+Interactive collision in Chrome and native 16K pacing are NOT TESTED.
+
 On `df3f870` plus the shared paving bounds, the full Arcade floor
 feeds the existing paving surface classification for footsteps and
 shuttle tire audio. Direct engine assertions passed at both arcade

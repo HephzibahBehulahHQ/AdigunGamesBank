@@ -104,6 +104,11 @@ export const ARCADE = Object.freeze({ name: 'Arcade', x: 4.5, z: 30 });
 export const ARCADE_PAVING = Object.freeze({
   x0: ARCADE.x - 15.7, x1: ARCADE.x + 15.7, z0: ARCADE.z - 3.5, z1: ARCADE.z + 3.5
 });
+export const ARCADE_POSTS = Object.freeze([-1, 1].flatMap(side =>
+  [-10.8, -.5, 9.5, 19.8].map(x => {
+    const z = ARCADE.z + side * 3.42;
+    return Object.freeze({ x0: x - .095, x1: x + .095, z0: z - .11, z1: z + .11 });
+  })));
 export const STATION = Object.freeze({ name: 'North Station', x: 26, z: -60 });
 export const STATION_PLATFORM = Object.freeze({ x0: 20, x1: 33, z0: -63, z1: -59.6, height: .117 });
 export const STATION_RAMP = Object.freeze({ x0: STATION.x - 1.35, x1: STATION.x + 1.35, endZ: -58.2 });
@@ -133,7 +138,7 @@ export const WAREHOUSE_PALLETS = Object.freeze([
   { x0: -52, x1: -49.5, z0: -60.5, z1: -58.7 },
   { x0: -38.7, x1: -36, z0: -60.2, z1: -58.35 }
 ].map(Object.freeze));
-const districtSolids = [...DISTRICT.blocks.filter(block => !block.park), ...WAREHOUSE_PALLETS,
+const districtSolids = [...DISTRICT.blocks.filter(block => !block.park), ...WAREHOUSE_PALLETS, ...ARCADE_POSTS,
   ...PLAZA_PLANTERS, ...PLAZA_BORDER_BEDS, ...WORKSHOP_BAY_SOLIDS, OVERLOOK_SURVEY_BENCH,
   WEST_DEPOT_SHELTER.wall, WEST_DEPOT_SHELTER.bench, CLINIC_INSPECTION_SHELF,
   { x0: OVERLOOK_PAVING.x0, x1: OVERLOOK_PAVING.x1, z0: OVERLOOK_PAVING.z1 - .065, z1: OVERLOOK_PAVING.z1 + .065 }];
