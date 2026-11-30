@@ -34,6 +34,30 @@ test('Adigun City keeps the playfield locked and floating controls reachable', a
   }
 });
 
+test('graphics recovery preserves the pause dialog and its keyboard focus', async ({ page }) => {
+  await page.goto('/game26/');
+  const canvas = page.locator('#district');
+  await expect(canvas).toHaveAttribute('data-renderer', 'WebGL2');
+  await page.getByRole('button', { name: 'Pause district' }).click();
+  const pause = page.getByRole('dialog', { name: 'District paused' });
+  const resume = pause.getByRole('button', { name: 'Resume district' });
+  await resume.focus();
+  await canvas.evaluate(element => {
+    window.graphicsLoss = element.getContext('webgl2').getExtension('WEBGL_lose_context');
+    window.graphicsLoss.loseContext();
+  });
+
+  const recovery = page.getByRole('dialog', { name: 'Graphics recovery' });
+  await expect(recovery.getByRole('button', { name: 'Retry graphics' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(recovery).toBeVisible();
+  await page.evaluate(() => window.graphicsLoss.restoreContext());
+  await expect(recovery).toBeHidden();
+  await expect(resume).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(canvas).toBeFocused();
+});
+
 test('Arcade Dispatch restarts facing the keyboard route to pickup', async ({ page }) => {
   await page.setViewportSize({ width: 680, height: 420 });
   await page.addInitScript(() => localStorage.setItem('adigun-city-contract', '3'));
