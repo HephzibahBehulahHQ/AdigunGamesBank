@@ -6,7 +6,10 @@ On `c7a968d` plus the fountain change, spray updates reuse jet
 directions and drop scale. The Chrome fountain probe verified spray
 motion and shutdown under reduced motion after updating its render
 sampling hook. All 69 district tests and the static build passed.
-Native 16K frame pacing for this change is NOT TESTED.
+On `b00607e`, `adigun-city-running-fountain-16k.mjs` verified the
+same motion and reduced-motion behavior at 15360 × 8640 in Chrome
+D3D11. Inspected the South Plaza frame with active spray. No page
+or WebGL errors or context loss. Sustained frame pacing was not measured.
 
 ## Adigun City North Station commuter
 
