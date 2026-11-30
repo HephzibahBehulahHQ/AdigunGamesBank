@@ -2,6 +2,14 @@
 
 ## Adigun City shuttle cabin layout updates
 
+On `f4d0ce8`, `node scripts/benchmark-adigun-city-16k.mjs 4 Dusk vulkan`
+completed the same four shuttle legs at 15,360 × 8,640 in Chrome
+158.0.8127.37 on Intel Arc 140T with ANGLE Vulkan 1.4.335. Across 817
+fence completions, p95/p99 gaps were 75.3/92.2 ms and the maximum was
+315.4 ms, the only gap at or above 250 ms. WebGL and page health
+checks passed. The game code matches the D3D11 run below, but these
+single runs do not establish causality or sustained qualification.
+
 On `956cf09`, `node scripts/benchmark-adigun-city-16k.mjs 4 Dusk d3d11`
 completed four shuttle legs at 15,360 × 8,640 in Windows Chrome
 158.0.8127.37 on Intel Arc 140T/D3D11. Across 772 fence completions,
