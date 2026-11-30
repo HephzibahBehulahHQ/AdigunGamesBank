@@ -68,7 +68,21 @@ export function makePedestrians(scene) {
   const distantHead = distantHeadGeometry();
   const round = new THREE.SphereGeometry(1, 16, 12);
   const shoes = material('#342e2c', { roughness: .83 });
-  const cloth = (points, depth) => new THREE.LatheGeometry(points.map(point => new THREE.Vector2(...point)), 22).scale(1, 1, depth);
+  const cloth = (points, depth) => {
+    const geometry = new THREE.LatheGeometry(points.map(point => new THREE.Vector2(...point)), 22).scale(1, 1, depth);
+    const uv = geometry.getAttribute('uv');
+    const colors = [];
+    for (let index = 0; index < uv.count; index++) {
+      const angle = uv.getX(index) * Math.PI * 2;
+      const height = uv.getY(index);
+      const folds = .05 * Math.cos(angle * 5 + height * 2) + .025 * Math.sin(angle * 3 - height * 5);
+      const hem = .065 * Math.cos(height * Math.PI * 2);
+      const shade = .88 + folds - hem;
+      colors.push(shade, shade, shade);
+    }
+    geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+    return geometry;
+  };
   const jacket = cloth([[.174,.85],[.186,.91],[.163,1.04],[.18,1.25],[.218,1.38],[.171,1.44],[.073,1.47]], .71);
   const thigh = cloth([[.067,-.42],[.073,-.34],[.098,-.122],[.095,.054]], 1.04);
   const shin = cloth([[.055,-.352],[.06,-.291],[.064,-.108],[.071,.039]], 1.04);
@@ -98,8 +112,8 @@ export function makePedestrians(scene) {
     scene.add(root);
     const skinTone = material(skin, { roughness: .9 });
     const faceTone = material(skin, { roughness: .86, vertexColors: true });
-    const fabric = material(top, { roughness: .99 });
-    const denim = material(trousers, { roughness: .97 });
+    const fabric = material(top, { roughness: .99, vertexColors: true });
+    const denim = material(trousers, { roughness: .97, vertexColors: true });
     add(root, jacket, fabric, [0, 0, 0]);
     if (reflective) {
       const tape = material('#bcbd9d', { roughness: .64, metalness: .12 });

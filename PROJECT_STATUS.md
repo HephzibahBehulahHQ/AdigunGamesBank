@@ -2,6 +2,13 @@
 
 ## Adigun City pedestrian transitions
 
+Pedestrian clothing now uses vertex color shading for fabric folds
+and darker hems on the existing meshes. Inspected the workshop
+technician in Chrome WebGL2 with visible fabric shading and reflective
+stripes. All 47 district tests and static build passed. Sustained native
+16K performance for this material change was not tested.
+
+
 The workshop technician now glances toward a nearby player in front
 of the bench. Chrome verified the head turn, a stationary torso and
 neutral pose in reduced-motion mode. All 46 district tests and the
