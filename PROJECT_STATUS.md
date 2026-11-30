@@ -2,6 +2,13 @@
 
 ## Adigun City shuttle driver view
 
+On `0dbec28` plus the display adjustment, the manual cab speed
+display moves inward and upward in portrait mode. The inspected
+320 × 568 Chrome touch capture showed the full readout and wheel.
+The probe verified viewport lock and visible Exit at 320 × 568
+and 568 × 320. District tests and the static build passed.
+Physical mobile hardware remains untested.
+
 On `71bfc1d` plus the responsive cab change, the wheel and
 steering column rise on short viewports. The Chrome touch probe
 checked 320 × 568 and 568 × 320. Both views filled the viewport

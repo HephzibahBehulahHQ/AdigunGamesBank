@@ -1582,7 +1582,7 @@ function makeShuttleCab(camera) {
     }
     texture.needsUpdate = true;
   }
-  return { cab, updateInstruments, texture, wheelPivot, steeringColumn, driverSeatOffset };
+  return { cab, updateInstruments, texture, display, wheelPivot, steeringColumn, driverSeatOffset };
 }
 
 function makeCarriedCargo(camera) {
@@ -1961,7 +1961,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   let nextShadowUpdate = 0;
   if (native16K) sunShadow.autoUpdate = false;
   scene.add(camera);
-  const { cab, updateInstruments, texture: speedometer, wheelPivot, steeringColumn, driverSeatOffset } = makeShuttleCab(camera);
+  const { cab, updateInstruments, texture: speedometer, display: cabDisplay, wheelPivot, steeringColumn, driverSeatOffset } = makeShuttleCab(camera);
   const { crate, updateStraps, timberBox, instrumentCase, updateInstrumentCase,
     calibrationTag, calibrationLamps, sparesTrim, sparesWaybill, surveyCard } = makeCarriedCargo(camera);
   // The camera-centered sky covers every pixel left by opaque geometry.
@@ -2423,6 +2423,10 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
       (reducedMotion.matches || poseTime % 900 < 460) ? run.shuttleTurn ?? 0 : 0;
     if (cab.visible) {
       cab.position.x = run.driving ? -driverSeatOffset : 0;
+      const narrowDriverView = run.driving && canvas.clientWidth < canvas.clientHeight;
+      cabDisplay.position.x = narrowDriverView ? .16 : -.14;
+      cabDisplay.position.y = narrowDriverView ? -.355 : -.385;
+      cabDisplay.scale.setScalar(narrowDriverView ? .73 : 1);
       const wheelLift = Math.min(.08, Math.max(0, (540 - canvas.clientHeight) * .08 / 220));
       wheelPivot.position.y = run.driving ? -.225 + wheelLift : -.42;
       wheelPivot.position.z = run.driving ? -.91 : -.68;
