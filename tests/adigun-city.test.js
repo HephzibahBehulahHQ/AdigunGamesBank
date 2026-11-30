@@ -389,14 +389,32 @@ test('porcelain packing wears while sprinting and does not recover while walking
   Object.assign(run, { x: 5, z: 58 });
   assert.ok(interactInDistrict(run));
   move(run, 0, -1, 12);
-  assert.equal(run.cargoStress, 3);
+  assert.ok(Math.abs(run.cargoStress - 3) < 1e-8);
+  const stress = run.cargoStress;
   moveInDistrict(run, { x: 0, z: -1 }, .25);
-  assert.equal(run.cargoStress, 3);
+  assert.equal(run.cargoStress, stress);
   move(run, 0, 0, 2);
-  assert.equal(run.cargoStress, 3);
+  assert.equal(run.cargoStress, stress);
   move(run, 0, -1, 12);
+  assert.equal(run.mission, 'deliver');
+  move(run, 0, 1, 8);
   assert.equal(run.mission, 'cargo-damaged');
   assert.equal(interactInDistrict(run), false);
+});
+
+test('packing wear tracks distance and stops when blocked or aboard a shuttle', () => {
+  const run = createDistrictRun(16);
+  assert.ok(interactInDistrict(run));
+  Object.assign(run, { x: 5, z: 57 });
+  move(run, 0, 1, 6);
+  assert.ok(run.cargoStress > .4 && run.cargoStress < .5);
+  const stress = run.cargoStress;
+  move(run, 0, 1, 20);
+  assert.equal(run.cargoStress, stress);
+  run.riding = true;
+  move(run, 1, 0, 20);
+  assert.equal(run.cargoStress, stress);
+  assert.equal(run.mission, 'deliver');
 });
 
 test('South Plaza stays reachable while the fountain blocks the central route', () => {

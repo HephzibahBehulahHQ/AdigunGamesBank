@@ -3,6 +3,16 @@
 
 ## Adigun City District Spares Transfer
 
+Packing wear now follows the distance actually covered while sprinting.
+Holding sprint against the fountain or during a shuttle ride adds no
+wear. The regression test checks partial distance before the barrier,
+blocked movement and a ride. All 53 district tests and the 230-file
+build passed. On b22b7ed plus this change, Chrome on Intel Arc 140T at
+native 16K dusk completed Clinic Calibration Relay in 39.0 s, unlocked
+Spares Transfer, sprinted west to trigger packing failure and retried
+with full integrity. No uncaught page errors.
+
+
 The spares crate now has metal corner plates and a West Depot waybill
 on its lid, shown only for spares cargo. In Chrome on Intel Arc 140T,
 the art iteration completed the dusk route in 44.7 s (Gold) at

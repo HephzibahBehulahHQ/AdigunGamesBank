@@ -661,20 +661,24 @@ export function moveInDistrict(run, direction, seconds) {
     }
   }
   const distance = (3.5 * frameTime + 2.5 * sprintTime) / steps;
+  const trackPacking = run.mission === 'deliver' && run.route.cargoSprintLimit && sprintTime;
+  let sprintDistance = 0;
   for (let step = 0; step < steps; step++) {
     if (!run.riding) {
-      const nextX = run.x + x / length * distance;
-      const nextZ = run.z + z / length * distance;
+      const previousX = run.x, previousZ = run.z;
+      const nextX = previousX + x / length * distance;
+      const nextZ = previousZ + z / length * distance;
       if (openAt(nextX, run.z, run)) run.x = nextX;
       if (openAt(run.x, nextZ, run)) run.z = nextZ;
+      if (trackPacking) sprintDistance += Math.hypot(run.x - previousX, run.z - previousZ);
     }
     stepTraffic(run, frameTime / steps);
     stepPedestrians(run, frameTime / steps);
   }
   if (run.mission === 'deliver') {
     run.seconds = Math.min(run.route.time, run.seconds + seconds);
-    if (run.route.cargoSprintLimit && sprintTime && (x || z)) {
-      run.cargoStress += sprintTime;
+    if (sprintDistance) {
+      run.cargoStress += sprintTime * Math.min(1, sprintDistance / (distance * steps));
       if (run.cargoStress + 1e-8 >= run.route.cargoSprintLimit) {
         run.mission = 'cargo-damaged';
         return;
