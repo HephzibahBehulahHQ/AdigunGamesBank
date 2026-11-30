@@ -2,6 +2,12 @@
 
 ## Adigun City delivery playthrough
 
+On `c30505d`, `node test-results/adigun-city-porcelain-gold.mjs`
+completed Porcelain Courier in Chrome at ordinary resolution. The
+keyboard and map-driven route went from South Plaza through Arcade
+check-in to West Depot, earned Gold in 34.7 s, and displayed the
+personal best. No page errors. The test preselected the contract.
+
 On `eb470ff`, `node test-results/adigun-city-park-instrument-full-current.mjs`
 completed Park Instrument Recovery in Chrome at ordinary resolution.
 The instrumented keyboard run completed in 66.1 s, earned Silver and
