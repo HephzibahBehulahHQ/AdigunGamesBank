@@ -449,11 +449,9 @@ export function driveDistrictVehicle(run, heading, throttle, steering, brake, se
       if (!walkable(bodyX, bodyZ, radius)) obstruction = 'Obstacle';
       else if (run.pedestrians.some(person => (person.x - bodyX) ** 2 + (person.z - bodyZ) ** 2 < pedestrianClearanceSquared)) {
         obstruction = 'Pedestrian';
-      } else if (run.traffic.some(car => {
-        const dx = Math.max(0, Math.abs(car.x - bodyX) - CAR.halfLength);
-        const dz = Math.max(0, Math.abs(car.z - bodyZ) - CAR.halfWidth);
-        return dx * dx + dz * dz < radiusSquared;
-      })) obstruction = 'Traffic';
+      } else if (run.traffic.some(car => overlapsVehicle(car.x - bodyX, car.z - bodyZ, radiusSquared))) {
+        obstruction = 'Traffic';
+      }
       if (obstruction) break;
     }
     run.shuttleObstruction = distance ? obstruction : undefined;
@@ -528,18 +526,23 @@ export function restoreDistrictContract(run, checkpoint) {
   return true;
 }
 
+function overlapsVehicle(along, across, radiusSquared) {
+  const dx = Math.max(0, Math.abs(along) - CAR.halfLength);
+  const dz = Math.max(0, Math.abs(across) - CAR.halfWidth);
+  return dx * dx + dz * dz < radiusSquared;
+}
+
 function parkedShuttleOccupies(parkedShuttle, x, z, radius) {
   if (!parkedShuttle) return false;
   const dx = x - parkedShuttle.x, dz = z - parkedShuttle.z;
   const axisX = Math.sin(parkedShuttle.yaw), axisZ = Math.cos(parkedShuttle.yaw);
-  return Math.abs(dx * axisX + dz * axisZ) < CAR.halfLength + radius &&
-    Math.abs(dx * axisZ - dz * axisX) < CAR.halfWidth + radius;
+  return overlapsVehicle(dx * axisX + dz * axisZ, dx * axisZ - dz * axisX, radius ** 2);
 }
 
 function openAt(x, z, { traffic, pedestrians, parkedShuttle }) {
   return walkable(x, z)
     && !parkedShuttleOccupies(parkedShuttle, x, z, RADIUS)
-    && !traffic.some(car => Math.abs(car.x - x) < CAR.halfLength + RADIUS && Math.abs(car.z - z) < CAR.halfWidth + RADIUS)
+    && !traffic.some(car => overlapsVehicle(car.x - x, car.z - z, RADIUS ** 2))
     && !pedestrians.some(person => Math.hypot(person.x - x, person.z - z) < RADIUS + WALKER_RADIUS);
 }
 
@@ -641,7 +644,7 @@ function stepPedestrians(run, seconds, shuttleHeading) {
     const next = person[axis] + person.direction * person.pace * seconds;
     const x = axis === 'x' ? next : person.x, z = axis === 'z' ? next : person.z;
     const vehicleInPath = axis === 'z' && run.traffic.some(car =>
-      Math.abs(car.x - x) < CAR.halfLength + WALKER_RADIUS && Math.abs(car.z - z) < CAR.halfWidth + WALKER_RADIUS);
+      overlapsVehicle(car.x - x, car.z - z, WALKER_RADIUS ** 2));
     const playerInPath = driving ? shuttleBodyOffsets.some(offset =>
       Math.hypot(x - run.x - alongX * offset, z - run.z - alongZ * offset) < CAR.halfWidth + WALKER_RADIUS)
       : Math.hypot(x - run.x, z - run.z) < RADIUS + WALKER_RADIUS;

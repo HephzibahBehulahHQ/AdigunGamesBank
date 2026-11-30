@@ -2,6 +2,12 @@
 
 ## Adigun City delivery playthrough
 
+On `c3deb09` plus the walking collision update, pedestrians and
+players use rounded clearance at vehicle corners. All 72 City unit
+tests and the static build passed. A Windows Chrome probe verified
+a pedestrian waits at a parked shuttle and resumes when it moves.
+The probe ran at ordinary resolution.
+
 On `5027778` plus the traffic update, cars use shuttle heading to
 determine lane overlap while retaining the existing following gap.
 The regression checks angled and parallel parked shuttles. All 71 City

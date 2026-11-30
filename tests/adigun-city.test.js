@@ -225,6 +225,17 @@ test('a pedestrian waits at the parked shuttle and resumes when it moves', () =>
   assert.ok(person.x > -5);
 });
 
+test('walking clears a parked shuttle corner when the player fits', () => {
+  for (const [z, clears] of [[58.22, true], [58.12, false]]) {
+    const run = createDistrictRun();
+    exploreDistrict(run);
+    Object.assign(run, { x: 7.46, z, traffic: [], pedestrians: [],
+      parkedShuttle: { x: 5, z: 57, yaw: Math.PI / 2 } });
+    moveInDistrict(run, { x: -1, z: 0 }, .005);
+    assert.equal(run.x < 7.46, clears);
+  }
+});
+
 test('pedestrian clearance follows the manual shuttle heading', () => {
   const stopPosition = heading => {
     const run = createDistrictRun();
