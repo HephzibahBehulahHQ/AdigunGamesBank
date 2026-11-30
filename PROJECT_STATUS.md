@@ -6,6 +6,7 @@ On `e807c63` plus the West Depot regression, the browser suite checks
 that the driving HUD covers at most 15% at 568 × 240 and has no
 overlapping controls before exercising interruption and reload.
 The focused Windows Chrome trial passed in 22.8 s.
+GitHub Actions run 46514845756 is in progress on `836d714`.
 
 On `1302a84` plus the compact driving layout, the West Depot trial
 HUD occupied 14.5%, 14.3%, 14.8% and 5.3% at 320 × 568, 568 × 320,
@@ -40,6 +41,8 @@ The completed 46508827835 job logs identify Arcade Dispatch pickup as
 the sole failure in its City step. That revision used a wall-clock
 poll during movement. The running 46511411457 job uses the later
 fixed-timestamp test, which passed locally on `4bcad9e`.
+The completed GitHub Actions run 46511411457 passed the Linux City
+gameplay and remaining catalog gameplay stages on `4bcad9e`.
 
 On `8cd6418` plus the field texture update, gross repetition was
 reduced after the first elevated capture showed excessive contrast.
