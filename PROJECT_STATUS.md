@@ -1036,6 +1036,17 @@ original lighting. Sustained native 16K remains open.
 
 ## Adigun City native 16K local light profiling
 
+On 00ada45, a loopback prototype padded the visible local lights
+to four point slots and nine spot slots where possible, retaining
+the full layout as a fallback. At native 16K Vulkan, matched arcade,
+avenue and warehouse captures were pixel-identical at 960 × 540.
+The four-leg dusk shuttle check stayed in the compact layout and
+completed with no GL errors or context loss. Per-leg median GPU
+completion gaps were 64.1–75.9 ms with two long gaps of 719 ms and
+3,515 ms. This run did not exercise the full fallback or establish
+why the stalls occurred. The prototype remains outside game code.
+
+
 On 018f259, a four-leg dusk shuttle probe counted visible local
 lights on native 16K Vulkan. The shader reserves six point and
 13 spot slots plus the conditional warehouse lamp. Across 739
