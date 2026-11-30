@@ -1,5 +1,16 @@
 # Adigun Game Bank — current project status
 
+## Adigun City dusk depth pass
+
+Single-material meshes now use the depth eligibility predicate
+directly, avoiding one temporary array allocation per mesh per dusk
+frame. Multi-material meshes keep the same eligibility checks. On
+`e97b222` plus the change, the local native 16K avenue parity probe
+matched all 518,400 displayed pixels in Chrome/D3D11. All 58
+district tests and the static build passed. Median renderer call
+time inside the depth pass remained 1.5 ms in this sample. That
+timer excludes the eligibility traversal. Sustained 16K remains open.
+
 ## Adigun City crossing clearance
 
 Traffic now uses the same pedestrian radius as pedestrian collision

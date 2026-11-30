@@ -1810,16 +1810,18 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   const gl = stage.renderer.getContext();
   const native16K = start16K && gl.drawingBufferWidth === 15360 && gl.drawingBufferHeight === 8640;
   const depthOnly = native16K ? new THREE.MeshDepthMaterial({ colorWrite: false }) : null;
+  const writesOpaqueDepth = surface =>
+    (surface.isMeshStandardMaterial || surface.isMeshBasicMaterial) &&
+    !surface.transparent && !surface.alphaTest && !surface.displacementMap &&
+    surface.depthWrite && surface.depthTest && surface.side === THREE.FrontSide;
   function renderDusk() {
     const { renderer, scene } = stage;
     const hidden = [];
     scene.traverseVisible(object => {
       if (!object.material) return;
-      const surfaces = Array.isArray(object.material) ? object.material : [object.material];
-      const depthOccluder = object.isMesh && surfaces.every(surface =>
-        (surface.isMeshStandardMaterial || surface.isMeshBasicMaterial) &&
-        !surface.transparent && !surface.alphaTest && !surface.displacementMap &&
-        surface.depthWrite && surface.depthTest && surface.side === THREE.FrontSide);
+      const surface = object.material;
+      const depthOccluder = object.isMesh && (Array.isArray(surface)
+        ? surface.every(writesOpaqueDepth) : writesOpaqueDepth(surface));
       if (depthOccluder) return;
       hidden.push(object);
       object.visible = false;
