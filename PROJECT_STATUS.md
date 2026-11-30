@@ -17,6 +17,13 @@ It verified the corridor checkpoint announcement, the completion
 message, marker removal, saved best time and retry. The WebGL
 buffer was 15360 × 8640 with no errors or context loss.
 
+On `f93585f` plus the final-checkpoint guidance change, Help lists
+both trials and explains the stopped finish. The live region gives
+the same instruction at the final ring. `node test-results/adigun-city-west-drive-final-cue.mjs`
+verified the cue and completed West Depot in 35.5 s in Chrome/Vulkan
+at native 16K. All 55 district tests and the static build passed.
+Physical screen-reader output and sustained 16K pacing remain open.
+
 ## Adigun City pause input
 
 Held-key repeats no longer reactivate movement after pause clears

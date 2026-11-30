@@ -813,7 +813,11 @@ function updateDrivingTrial(elapsed) {
   advanceDistrictDrive(trial, run, elapsed);
   if (!trial.result) {
     if (trial.stop !== previousStop) {
-      showText('delivery-announcement', `Checkpoint cleared. Next checkpoint: ${districtDrivingTarget(run).name}.`);
+      const next = districtDrivingTarget(run).name;
+      const final = trial.stop === trial.route.stops.length - 1;
+      showText('delivery-announcement', final
+        ? `Final checkpoint: ${next}. Stop inside the ring.`
+        : `Checkpoint cleared. Next checkpoint: ${next}.`);
     }
     showText('clock', `${Math.ceil(trial.route.time - trial.seconds)} s`);
     return;
