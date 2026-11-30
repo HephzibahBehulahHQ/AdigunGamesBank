@@ -2,6 +2,15 @@
 
 ## Adigun City pedestrian transitions
 
+Pedestrian contact now samples district height below each shoe
+instead of only below the character center. Node measured rendered
+foot vertices at 24 stride phases each on arcade pavement and
+the North Station ramp. Supporting-shoe clearance stayed within
+4 mm in both sampled poses. Chrome rendered the arcade without
+WebGL errors. All 51 district tests and static build passed.
+Native 16K performance and curb-edge contact were not measured.
+
+
 Pedestrian knee flex now follows the forward swing phase. In a
 96-step straight-line model sample, the stationary-phase shoe
 center moved 2.8 cm per foot versus 13.9 cm on bdafc6e. The
