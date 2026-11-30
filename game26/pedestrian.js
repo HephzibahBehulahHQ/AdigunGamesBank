@@ -157,8 +157,12 @@ export function makePedestrians(scene) {
       knee.position.y = -.39;
       leg.add(knee);
       add(knee, shin, denim, [0, 0, 0]);
-      add(knee, round, shoes, [0, -.368, .052], [.063,.031,.117]);
-      legs.push({ hip: leg, knee });
+      const ankle = new THREE.Group();
+      ankle.name = side < 0 ? 'left-ankle' : 'right-ankle';
+      ankle.position.y = -.35;
+      knee.add(ankle);
+      add(ankle, round, shoes, [0, -.018, .052], [.063,.031,.117]);
+      legs.push({ hip: leg, knee, ankle });
       const arm = new THREE.Group();
       arm.position.set(side * .204, 1.385, 0);
       arm.rotation.z = side * .13;
@@ -194,10 +198,12 @@ export function makePedestrians(scene) {
           }
         }
         headDetail.rotation.y += (glance - headDetail.rotation.y) * blend;
-        for (const [index, { hip, knee }] of legs.entries()) {
+        for (const [index, { hip, knee, ankle }] of legs.entries()) {
           const stride = index === 0 ? swing : -swing;
           hip.rotation.x = stride;
           knee.rotation.x = Math.max(0, -stride) * 1.45;
+          // Counter the shin angle so the sole stays close to level as the foot plants.
+          ankle.rotation.x = -(stride + knee.rotation.x) * .78;
           const { shoulder, elbow } = arms[index];
           shoulder.rotation.x = person.carrying ? -.58 : -stride;
           elbow.rotation.x = person.carrying ? -.62 : -Math.max(0, stride) * .62;

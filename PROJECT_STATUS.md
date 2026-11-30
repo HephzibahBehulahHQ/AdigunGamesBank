@@ -2,6 +2,13 @@
 
 ## Adigun City pedestrian transitions
 
+Pedestrian shoes now pivot at the ankle to reduce the sole pitch
+caused by the swinging shin. Node verified compensation and a
+neutral reduced-motion pose. The covered arcade rendered in Chrome
+without WebGL errors. All 50 district tests and the static build
+passed. Native performance and foot contact accuracy remain untested.
+
+
 Pedestrian faces now have subtle brow and lip vertex shading on
 both head detail levels. Inspected the close workshop technician
 frame in Chrome WebGL2. All 49 district tests and the static build

@@ -15,6 +15,18 @@ test('pedestrian meshes have renderable materials and finite positions', () => {
   });
 });
 
+test('pedestrian ankles compensate for the shin pitch and settle in reduced motion', () => {
+  const [walker] = makePedestrians(new THREE.Scene());
+  const person = { x: 4, z: 30, yaw: 0, distance: Math.PI / 10.8, walking: true };
+  const ankle = walker.root.getObjectByName('left-ankle');
+  walker.pose(person, false);
+  const shinPitch = ankle.parent.rotation.x + ankle.parent.parent.rotation.x;
+  assert.ok(shinPitch > 0 && ankle.rotation.x < 0);
+  assert.ok(Math.abs(shinPitch + ankle.rotation.x) < Math.abs(shinPitch) / 4);
+  walker.pose(person, true);
+  assert.equal(Math.abs(ankle.rotation.x), 0);
+});
+
 test('calibration relay checkpoints carry completed workshop service to the clinic', () => {
   const run = createDistrictRun(15);
   assert.equal(run.route.title, 'Clinic calibration relay');
