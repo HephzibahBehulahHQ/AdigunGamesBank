@@ -2,6 +2,16 @@
 
 ## Adigun City delivery playthrough
 
+On `0624433`, `node test-results/adigun-city-west-depot-fence-trace.mjs`
+completed and restarted the daylight native 16K trial in 33.5 s on
+Windows Chrome 158 and Arc 140T/D3D11. Across 594 submissions, gap p95
+was 76 ms and the maximum was 285.3 ms. A fence near x=-14, z=57
+was still pending 188 ms after submission. Another near x=-65, z=44
+was pending at 214 ms. At x=-13, z=57, polls were 275 ms apart,
+so fence timing alone cannot explain that gap. Shader counts were
+stable for all three draws. Compare GPU timings for the south freight
+approach and west corridor before changing rendering quality.
+
 On `6352094`, the loopback-only `adigun-city-west-depot-render-trace.mjs`
 completed and restarted the native 16K daylight trial in 33.7 s on
 Windows Chrome 158 and Arc 140T/D3D11. Across 599 submissions, gap p95
