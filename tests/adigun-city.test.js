@@ -127,6 +127,26 @@ test('the survey restores each inspection against its own stop and duration', ()
   assert.equal(run.stop, 3);
 });
 
+test('final survey inspection can be retried after leaving and cannot finish after expiry', () => {
+  const run = createDistrictRun(17);
+  assert.ok(restoreDistrictContract(run, { ...PARK, yaw: 0, stop: 3, seconds: run.route.time - 4 }));
+  assert.ok(interactInDistrict(run));
+
+  for (let frame = 0; frame < 4; frame++) moveInDistrict(run, { x: 0, z: 1 }, .25);
+  assert.equal(run.inspection, 0);
+  assert.equal(run.mission, 'deliver');
+  assert.equal(districtDeliveryAction(run), false);
+  for (let frame = 0; frame < 4; frame++) moveInDistrict(run, { x: 0, z: -1 }, .25);
+  assert.ok(interactInDistrict(run));
+  assert.equal(run.inspection, 3);
+
+  moveInDistrict(run, { x: 0, z: 0 }, 3);
+  assert.equal(run.mission, 'expired');
+  assert.equal(run.inspection, 0);
+  assert.equal(run.stop, 3);
+  assert.equal(interactInDistrict(run), false);
+});
+
 test('street traffic and pedestrians advance while the shuttle owns player movement', () => {
   const run = createDistrictRun(5);
   exploreDistrict(run);

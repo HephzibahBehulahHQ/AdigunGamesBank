@@ -2,6 +2,13 @@
 
 ## Adigun City park sensor survey
 
+On `4d780cc` plus the district regression, leaving the park
+checkpoint cancels its final inspection, returning allows a full
+retry, and expiry takes precedence over delivery. The test drives
+movement in quarter-second frames to match the engine's movement
+cap. All 65 district tests passed. This check used the engine
+directly.
+
 On `742b76c` plus the HUD change, the inspection objective pill
 continues to identify the landmark while the adjoining timer shows
 inspection progress. The focused Chrome test passed with Park
