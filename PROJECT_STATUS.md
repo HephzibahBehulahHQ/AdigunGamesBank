@@ -47,6 +47,13 @@ Chrome/Vulkan completed the route in 34.3 s at native 16K. All 55
 district tests and the 230-file static build passed. Portrait
 framing and sustained 16K performance remain unverified here.
 
+On `e36a9b0`, `node test-results/adigun-city-west-drive-finish-portrait.mjs`
+completed West Depot in 33.3 s in Chrome/Vulkan with a 390 × 844
+viewport and native 16K buffer. The inspected dusk frame at seven
+meters showed the finish ring above the controls, with partial
+occlusion by the shelter. This portrait run used desktop keyboard
+input. Physical phone performance and touch driving remain open.
+
 ## Adigun City pause input
 
 Held-key repeats no longer reactivate movement after pause clears
