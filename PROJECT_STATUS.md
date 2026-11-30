@@ -139,6 +139,14 @@ This covers the district browser suite. The full release gate remains open.
 
 ## Adigun City pedestrian transitions
 
+The technician's eyes now turn separately from the head. The eye
+turn is limited so the irises stay within the lids. Chrome verified
+the turn from a close side angle, neutral eyes under reduced motion,
+and restoration after disabling reduced motion. All 53 district
+tests and the static build passed on 1d4482a plus the change. Native
+16K performance was not measured.
+
+
 Idle pedestrians now breathe with staggered timing. The motion fades
 into the walk cycle and stops under reduced motion. A local Chrome
 probe observed the workshop technician's torso change, return to

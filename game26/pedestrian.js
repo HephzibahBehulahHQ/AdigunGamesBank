@@ -73,7 +73,8 @@ export function makePedestrians(scene) {
   const head = headGeometry(headMesh.positions, headMesh.indices);
   const distantHead = distantHeadGeometry();
   const round = new THREE.SphereGeometry(1, 16, 12);
-  const eye = new THREE.SphereGeometry(1, 32, 24).scale(.014, .01, .009);
+  const eye = new THREE.SphereGeometry(1, 32, 24);
+  const eyeSize = [.014, .01, .009];
   const eyeColor = material('#ffffff', { roughness: .55, vertexColors: true });
   const eyeVertices = eye.getAttribute('position');
   const sclera = new THREE.Color('#b7ab99');
@@ -82,7 +83,7 @@ export function makePedestrians(scene) {
   const eyeColors = [];
   for (let vertex = 0; vertex < eyeVertices.count; vertex++) {
     const radius = eyeVertices.getZ(vertex) > 0
-      ? Math.hypot(eyeVertices.getX(vertex), eyeVertices.getY(vertex)) : Infinity;
+      ? Math.hypot(eyeVertices.getX(vertex) * eyeSize[0], eyeVertices.getY(vertex) * eyeSize[1]) : Infinity;
     const color = radius < .0019 ? pupil : radius < .0046 ? iris : sclera;
     eyeColors.push(color.r, color.g, color.b);
   }
@@ -182,9 +183,16 @@ export function makePedestrians(scene) {
     headDetail.position.y = 1.465;
     const closeHead = new THREE.Group();
     add(closeHead, head, [faceTone, shortHair], [0, 0, 0]);
-    for (const side of [-1, 1]) {
-      add(closeHead, eye, eyeColor, [side * .038, .0965, .0755]).castShadow = false;
-    }
+    const eyes = [-1, 1].map(side => {
+      const socket = new THREE.Group();
+      socket.position.set(side * .038, .0965, .0755);
+      socket.scale.fromArray(eyeSize);
+      closeHead.add(socket);
+      const globe = add(socket, eye, eyeColor, [0, 0, 0]);
+      globe.name = side < 0 ? 'left-eye' : 'right-eye';
+      globe.castShadow = false;
+      return globe;
+    });
     headDetail.addLevel(closeHead, 0);
     headDetail.addLevel(add(headDetail, distantHead, [faceTone, shortHair], [0, 0, 0]), 24, .125);
     upperBody.add(headDetail);
@@ -242,15 +250,19 @@ export function makePedestrians(scene) {
         const turn = heading - root.rotation.y;
         root.rotation.y += Math.atan2(Math.sin(turn), Math.cos(turn)) * blend;
         let glance = 0;
+        let gaze = 0;
         if (person.lookTowardPlayer && observer && !reducedMotion) {
           const dx = observer.x - person.x, dz = observer.z - person.z;
           const angle = Math.atan2(dx, dz) - root.rotation.y;
           const relative = Math.atan2(Math.sin(angle), Math.cos(angle));
           if (dx * dx + dz * dz < 3.2 ** 2 && Math.abs(relative) < Math.PI / 2) {
+            gaze = relative;
             glance = THREE.MathUtils.clamp(relative, -.65, .65);
           }
         }
         headDetail.rotation.y += (glance - headDetail.rotation.y) * blend;
+        const eyeTurn = THREE.MathUtils.clamp(gaze - headDetail.rotation.y, -.3, .3);
+        for (const globe of eyes) globe.rotation.y += (eyeTurn - globe.rotation.y) * blend;
         const facingX = Math.sin(root.rotation.y), facingZ = Math.cos(root.rotation.y);
         let bodyHeight = -Infinity;
         for (const [index, { hip, knee, ankle, shoe }] of legs.entries()) {
