@@ -2,6 +2,16 @@
 
 ## Adigun City 16K driving GPU profile
 
+On `abfa5aa`, `node test-results/adigun-city-west-drive-shadow-cost.mjs`
+compared a loopback-only shadow-disabled run against the shipped
+development settings, one native 16K dusk drive per condition on
+Arc 140T/Vulkan. Color GPU median/p95 was 36.9/52.1 ms without
+shadows and 47.0/60.4 ms with shadows. Submission median barely
+moved (119.1 vs 120.3 ms), while p95 improved from 153.4 to 130.2 ms.
+Both runs finished with zero disjoint events, GL errors or context
+loss. Kept shadows enabled. Investigate retaining the shadow
+appearance while reducing color-pass or presentation costs.
+
 On `8fc7784`, `node test-results/adigun-city-west-drive-pass-timing.mjs`
 completed West Depot at dusk in 33.3 s on Chrome 158 and Arc
 140T/ANGLE Vulkan 1.4.335 with a 15360 × 8640 buffer. The
