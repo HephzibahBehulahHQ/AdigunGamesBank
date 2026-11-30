@@ -475,8 +475,7 @@ function carShell(parent, sections, color, roughness) {
   parent.add(shell);
 }
 
-function avenueCar(scene, color) {
-  const group = new THREE.Group();
+function addCarBody(group, color) {
   carShell(group, [
     [-CAR.halfLength, .36, .74, .73], [-1.93, .31, .88, .85], [-1.24, .28, .92, .9],
     [.66, .28, .9, .9], [1.4, .33, .84, .88], [1.94, .37, .73, .82], [CAR.halfLength, .41, .63, .69]
@@ -485,6 +484,31 @@ function avenueCar(scene, color) {
     [.13, .86, 1.45, .75], [.93, .85, .94, .75]], '#283f4a', .17);
   carShell(group, [[-.95, 1.35, 1.37, .59], [-.79, 1.4, 1.47, .6],
     [.13, 1.42, 1.49, .57], [.27, 1.37, 1.4, .58]], color, .3);
+}
+
+function addShuttleBody(group, color) {
+  carShell(group, [
+    [-CAR.halfLength, .35, 1.24, .75], [-1.93, .31, 1.31, .87],
+    [-.96, .29, 1.32, .89], [1.16, .29, 1.31, .89],
+    [1.78, .34, 1.15, .84], [CAR.halfLength, .42, .86, .72]
+  ], color, .34);
+  carShell(group, [[-2.02, 1.22, 1.92, .77], [-1.8, 1.25, 2.05, .84],
+    [-.8, 1.25, 2.09, .84], [.89, 1.25, 2.07, .83], [1.63, 1.16, 1.32, .8]], '#344b5c', .22);
+  carShell(group, [[-1.98, 1.9, 1.99, .61], [-1.74, 1.97, 2.12, .69],
+    [.62, 2.01, 2.13, .67], [1.02, 1.94, 2.03, .63]], '#c5c9c2', .4);
+  for (const side of [-1, 1]) {
+    box(group, [2.86, .12, .023], [-.31, 1.02, side * .893], '#cbbd94', { roughness: .67 });
+    for (const x of [-1.18, -.37, .51]) {
+      box(group, [.035, .54, .023], [x, 1.64, side * .839], '#24323a', { roughness: .57 });
+    }
+    box(group, [.15, .027, .022], [-.58, 1.14, side * .897], '#292f37', { metalness: .42 });
+  }
+}
+
+function avenueCar(scene, color, shuttle = false) {
+  const group = new THREE.Group();
+  if (shuttle) addShuttleBody(group, color);
+  else addCarBody(group, color);
   box(group, [.037, .12, .55], [2.16, .49, 0], '#252a2b', { roughness: .76 });
   box(group, [.043, .09, .31], [-2.16, .52, 0], '#c6c3b4');
   const tailLamp = new THREE.MeshStandardMaterial({ color: '#9e2938', emissive: '#ff192e', emissiveIntensity: .05, roughness: .28 });
@@ -509,8 +533,8 @@ function avenueCar(scene, color) {
     const lamp = new THREE.Mesh(tailLens, tailLamp);
     lamp.position.set(-2.16, .682, side * .55);
     group.add(lamp);
-    box(group, [.24, .12, .14], [.59, 1.04, side * .8], color);
-    box(group, [.042, .39, .023], [-.38, 1.08, side * .769], '#1e262b');
+    box(group, [.24, .12, .14], [shuttle ? 1.33 : .59, shuttle ? 1.29 : 1.04, side * .8], color);
+    if (!shuttle) box(group, [.042, .39, .023], [-.38, 1.08, side * .769], '#1e262b');
     for (const x of [-1.28, 1.3]) {
       const hub = new THREE.Group();
       hub.position.set(x, CAR.wheelRadius, 0);
@@ -1574,7 +1598,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   scene.add(waypointPin);
   let walkingCue;
   const cars = ['#8b333d', '#344a6d', '#b6b8af', '#456658', '#66645b'].map(color => avenueCar(scene, color));
-  const shuttle = avenueCar(scene, '#4c4676');
+  const shuttle = avenueCar(scene, '#4c4676', true);
   const shuttleIndicators = [-1, 1].map(side => {
     const lens = box(shuttle.group, [.049, .071, .16], [-CAR.halfLength - .02, .71, side * .73],
       '#a25b28', { emissive: '#ff9b37', emissiveIntensity: 0, roughness: .35 });

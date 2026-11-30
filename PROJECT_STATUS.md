@@ -242,6 +242,12 @@ Sustained native 16K gameplay and production-quality art remain open.
 
 ## Adigun City western shuttle corridor
 
+The shuttle now has a dedicated minibus body, roof, side window
+frames and trim. The existing wheel and collision dimensions remain.
+Inspected the Chrome overhead frame and completed the depot round
+trip while checking brake lamps and wheel roll. All 47 district
+tests and the static build passed. Native 16K timing is NOT TESTED.
+
 Automatic shuttles now light their brake lamps during deceleration
 and stops. Overhead wheels use the actual movement delta even when
 switching views. Chrome verified braking before the depot corner,
