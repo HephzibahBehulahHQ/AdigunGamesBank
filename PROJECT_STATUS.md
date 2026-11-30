@@ -1,5 +1,14 @@
 # Adigun Game Bank — current project status
 
+## Adigun City shuttle obstruction feedback
+
+On `a15d2ea` plus the obstruction feedback, the manual driving HUD
+identifies a building or other obstacle, a pedestrian, or traffic when
+it stops the shuttle. The warning clears when the shuttle backs away.
+All 67 district tests passed, including the building stop and reverse
+regression. `node --check game26/app.js` and `node scripts/build.mjs`
+passed. Browser HUD interaction and native 16K pacing are NOT TESTED.
+
 ## Adigun City rooflines
 
 On `6254ae7` plus the shared façade layout, window rows clear

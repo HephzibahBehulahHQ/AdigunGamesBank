@@ -431,13 +431,16 @@ export function driveDistrictVehicle(run, heading, throttle, steering, brake, se
     const alongX = Math.sin(nextHeading), alongZ = Math.cos(nextHeading);
     const x = run.x + alongX * distance, z = run.z + alongZ * distance;
     // Overlapping front, centre and rear circles follow the visible body.
-    const blocked = shuttleBodyOffsets.some(offset => {
+    let obstruction;
+    for (const offset of shuttleBodyOffsets) {
       const bodyX = x + alongX * offset, bodyZ = z + alongZ * offset;
-      return !walkable(bodyX, bodyZ, radius) ||
-        run.pedestrians.some(person => Math.hypot(person.x - bodyX, person.z - bodyZ) < radius + WALKER_RADIUS) ||
-        run.traffic.some(car => Math.abs(car.x - bodyX) < radius + CAR.halfLength && Math.abs(car.z - bodyZ) < radius + CAR.halfWidth);
-    });
-    if (blocked) {
+      if (!walkable(bodyX, bodyZ, radius)) obstruction = 'Obstacle';
+      else if (run.pedestrians.some(person => Math.hypot(person.x - bodyX, person.z - bodyZ) < radius + WALKER_RADIUS)) obstruction = 'Pedestrian';
+      else if (run.traffic.some(car => Math.abs(car.x - bodyX) < radius + CAR.halfLength && Math.abs(car.z - bodyZ) < radius + CAR.halfWidth)) obstruction = 'Traffic';
+      if (obstruction) break;
+    }
+    run.shuttleObstruction = distance ? obstruction : undefined;
+    if (obstruction) {
       run.shuttleBraking = true;
       run.shuttleSpeed = 0;
     }

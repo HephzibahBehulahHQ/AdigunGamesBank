@@ -213,10 +213,12 @@ test('manual driving stops at a building and backs away', () => {
   Object.assign(run, { x: 2.6, z: 53, riding: true, shuttleSpeed: 0 });
   for (let frame = 0; frame < 16; frame++) driveDistrictVehicle(run, Math.PI, 1, 0, false, .25);
   assert.equal(run.shuttleSpeed, 0);
+  assert.equal(run.shuttleObstruction, 'Obstacle');
   assert.ok(run.z >= 49.9 && run.z < 50.3);
   const before = run.z;
   const heading = driveDistrictVehicle(run, Math.PI, -1, 1, false, .25);
   assert.ok(run.shuttleSpeed < 0 && run.z > before);
+  assert.equal(run.shuttleObstruction, undefined);
   assert.ok(heading > Math.PI);
 });
 

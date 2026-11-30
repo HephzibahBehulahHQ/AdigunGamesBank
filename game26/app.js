@@ -847,6 +847,7 @@ function finishShuttle(arrival) {
   run.riding = run.driving = false;
   run.drivingTrial = undefined;
   run.shuttleBraking = false;
+  run.shuttleObstruction = undefined;
   run.shuttleTurn = 0;
   byId('vehicle-speed').hidden = true;
   syncShuttleSound();
@@ -904,7 +905,7 @@ byId('walk-view').addEventListener('click', toggleCameraView);
 
 function showVehicleSpeed() {
   const speed = Math.round(Math.abs(run.shuttleSpeed) * 3.6);
-  showText('vehicle-speed', `${run.shuttleSpeed < -.3 ? 'R ' : ''}${speed} km/h`);
+  showText('vehicle-speed', run.shuttleObstruction ?? `${run.shuttleSpeed < -.3 ? 'R ' : ''}${speed} km/h`);
   byId('vehicle-speed').hidden = !run.riding;
 }
 
@@ -969,6 +970,7 @@ function restartDrivingTrial() {
   Object.assign(run, { x: trial.start.x, z: trial.start.z, shuttleSpeed: 0, shuttleSteering: 0, shuttleBraking: false });
   yaw = trial.start.yaw;
   run.drivingTrial = { route: trial.route, start: trial.start, seconds: 0, stop: 0 };
+  run.shuttleObstruction = undefined;
   previousTime = undefined;
   padNeedsNeutral = true;
   pressed.clear();
@@ -1419,7 +1421,11 @@ function frame(time) {
     const right = Number(pressed.has('d')) - Number(pressed.has('a')) || stick(pad?.axes[0]);
     if (run.driving) {
       const brake = sprint || pressed.has('shift') || pressed.has('touch-brake') || pad?.buttons[10]?.pressed;
+      const previousObstruction = run.shuttleObstruction;
       yaw = driveDistrictVehicle(run, yaw, forward, right, brake, elapsed);
+      if (run.shuttleObstruction && run.shuttleObstruction !== previousObstruction) {
+        showText('delivery-announcement', `Shuttle stopped. ${run.shuttleObstruction} in the way.`);
+      }
       updateDrivingTrial(elapsed);
       showVehicleSpeed();
       showDrivingWaypoint();
