@@ -16,6 +16,13 @@ result dialog opened during a later map-based movement attempt
 The probe did not capture the result text, so the exact failure
 reason remains open. Use the current route guidance and capture the
 result state on the next timed run.
+On `40d711d`, the instrumented ordinary-resolution Windows Chrome
+probe `node test-results/adigun-city-warehouse-route-result.mjs`
+completed pickup, North Station shuttle and check-in, and Workshop
+handover in 25.3 s (32 s limit) with no page errors. The last walking
+leg reached the Workshop with 7 s displayed. This verifies one
+successful timed route. The cause of the earlier intermittent route
+failures and the full route at native 16K remain unverified.
 
 On `34175a6` plus the apron texture change, warehouse concrete slabs
 have individual tones and tire wear aligned with both loading bays.
