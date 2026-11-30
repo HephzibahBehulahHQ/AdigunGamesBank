@@ -1,5 +1,14 @@
 # Adigun Game Bank — current project status
 
+## Adigun City pedestrian hair silhouettes
+
+On `e9ab161` plus the head mesh update, three cuts vary in crown
+height and side volume in both close and distant meshes. The change
+adds no meshes. All 74 City unit tests and the static build passed.
+Windows Chrome passed the Park and Depot rig probe at native 16K in
+daylight and dusk. The inspected Park frame still shows a visible
+head-to-neck transition. Production character art remains open.
+
 ## Adigun City pedestrian trouser details
 
 On `37eb1f4` plus the trouser mesh update, the skinned mesh includes

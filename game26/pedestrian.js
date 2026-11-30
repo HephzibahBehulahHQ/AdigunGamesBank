@@ -66,7 +66,7 @@ function closeHeadBase(source) {
 
 const headMesh = closeHeadBase(sourceHead);
 
-function headGeometry(positions, indices, { hairlineOffset, jawWidth, chinDepth }) {
+function headGeometry(positions, indices, { hairlineOffset, jawWidth, chinDepth, crownHeight, sideVolume }) {
   const head = new THREE.BufferGeometry();
   const profile = new Float32Array(positions.length);
   const colors = [], hairBlend = [];
@@ -78,8 +78,11 @@ function headGeometry(positions, indices, { hairlineOffset, jawWidth, chinDepth 
     const cheek = Math.exp(-((x - .05) ** 2 / .00055 + (y - .104) ** 2 / .0006 + (z - .078) ** 2 / .0014));
     const jaw = 1 - THREE.MathUtils.smoothstep(y, .025, .085);
     const lowerFace = jaw * THREE.MathUtils.smoothstep(y, -.006, .022);
-    profile[index] = positions[index] * (1 + lowerFace * jawWidth);
-    profile[index + 1] = y;
+    const hairline = .149 + .37 * z + hairlineOffset + .002 * Math.sin(x * 174 + z * 63);
+    const hair = THREE.MathUtils.smoothstep(y - hairline, -.009, .009);
+    const crown = hair * THREE.MathUtils.smoothstep(y, .14, .21);
+    profile[index] = positions[index] * (1 + lowerFace * jawWidth + hair * sideVolume);
+    profile[index + 1] = y + crown * crownHeight;
     profile[index + 2] = z + lowerFace * chinDepth * THREE.MathUtils.smoothstep(z, .045, .1);
     const warmth = Math.min(1, ear * .55 + cheek * .65);
     const lip = Math.exp(-((x / .028) ** 4 + ((y - .034) / .009) ** 2 + ((z - .107) / .017) ** 2));
@@ -89,8 +92,7 @@ function headGeometry(positions, indices, { hairlineOffset, jawWidth, chinDepth 
     colors.push((1 - jaw * .07 - lip * .05) * shade,
       (1 - warmth * .16 - jaw * .08 - lip * .2) * shade,
       (1 - warmth * .14 - jaw * .08 - lip * .14) * shade);
-    const hairline = .149 + .37 * z + hairlineOffset + .002 * Math.sin(x * 174 + z * 63);
-    hairBlend.push(THREE.MathUtils.smoothstep(y - hairline, -.009, .009));
+    hairBlend.push(hair);
   }
   head.setAttribute('position', new THREE.Float32BufferAttribute(profile, 3));
   head.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
@@ -219,9 +221,9 @@ function makeTrouserGeometry() {
 export function makePedestrians(scene) {
   const distant = distantHeadMesh();
   const heads = [
-    { hairlineOffset: -.009, jawWidth: .12, chinDepth: .003 },
-    { hairlineOffset: 0, jawWidth: -.1, chinDepth: -.004 },
-    { hairlineOffset: .012, jawWidth: .035, chinDepth: .001 }
+    { hairlineOffset: -.009, jawWidth: .12, chinDepth: .003, crownHeight: .009, sideVolume: .065 },
+    { hairlineOffset: 0, jawWidth: -.1, chinDepth: -.004, crownHeight: .016, sideVolume: .035 },
+    { hairlineOffset: .012, jawWidth: .035, chinDepth: .001, crownHeight: .003, sideVolume: .012 }
   ].map(profile => ({
     close: headGeometry(headMesh.positions, headMesh.indices, profile),
     distant: headGeometry(distant.positions, distant.indices, profile)
