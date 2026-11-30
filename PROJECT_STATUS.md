@@ -567,6 +567,15 @@ original lighting. Sustained native 16K remains open.
 
 ## Adigun City native 16K local light profiling
 
+At d084f44, Chrome completed Arcade Dispatch using keyboard movement
+and interactions in 38.7 s against its 42 s deadline. Pickup at the
+arcade, the park stop and depot handover all worked. The first probe
+attempt used an obsolete map depth of 116 m and failed to navigate.
+With the current 144 m depth the route completed without page errors.
+The pickup capture faced down the walkway. The separate frontage
+captures remain the visual evidence for the doors and windows.
+
+
 The Arcade Dispatch frontage now has framed double doors, inset
 glazing, pull handles, kick plates and window sills. Inspected the
 entrance in Chrome at 960 × 540 daylight and 15,360 × 8,640 dusk.
