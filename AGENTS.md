@@ -17,9 +17,11 @@ explicitly; do not silently follow a moving branch.
   It is a cross-division product within the five-brand corporate identity.
 - The owner's requirements are preserved in
   [Adigun Game bank pursuing goals and template.md](<Adigun Game bank pursuing goals and template.md>).
-  The target is **2,000 individually designed games**, each with **10,000 levels**
-  from Beginner to Professional Master. Generated catalog entries, reskins and
-  level counters do not establish that this target is delivered.
+  The owner expanded the target to **approximately 100,000 distinct games**
+  across Elektroniker, Trading, Artificial Intelligence, Evangelism and Politics.
+  Each game targets **10,000 meaningful levels** from Beginner to Professional
+  Master. Generated catalog entries, reskins and level counters do not establish
+  that this target is delivered.
 - All application code, game data, tests, product documentation, checkpoint
   tooling and deployment work stay in this repository. Standards repositories
   are read-only references for this task.

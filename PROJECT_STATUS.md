@@ -2605,7 +2605,7 @@ Unexercised concurrent-writer/interrupted-push and other policy recovery scenari
 
 ## Remaining acceptance and external dependencies
 
-- **Catalog:** nine existing legacy 2D conversions remain; the broader 2,000-title target is open. Level-generator coverage does not establish separate titles or 10,000 human playtests.
+- **Catalog:** nine existing legacy 2D conversions remain; the broader target of approximately 100,000 distinct games remains open. Level-generator coverage does not establish separate titles or 10,000 human playtests.
 - **Bible:** David and Genesis 6–9 do not complete Genesis–Revelation or the requested Moses/Samson/Abimelech coverage.
 - **Live AI:** API host, server-side provider credentials, active model IDs, independent judge configuration and a real Adigun AI endpoint are required. No replay-as-live substitution or client keys.
 - **Native consoles:** platform-holder developer access, approved tooling/SDKs, licensing and certification are required. Browser games and the separate Godot Node2D suite are not native PlayStation releases.
@@ -2615,6 +2615,16 @@ Policy remains **HB-AI-ENGINEERING-001 v2.0**, `d42d4e04ac6ab77ebafa1d4fccb724a4
 
 ## Next bounded action
 
-The 24-title studio layout rollout is complete. Apply the studio release rules
-to future titles. The broader product acceptance items above remain open.
+Adigun City remains the selected game. Keep developing the original
+human characters and district environments toward production art,
+then verify sustained native 16K performance on named hardware.
+The 16 authored contracts alone do not complete the level scope.
+A public release still requires representative end-to-end gameplay,
+accessibility and device checks against the exact candidate.
+
+Verification on 76524fb: the package test command executed directly
+with Node because npm was unavailable on PATH. 326 passed, one
+skipped. Both Adigun City Playwright viewport tests passed against
+the loopback static build, including emulated touch. Physical touch,
+screen-reader output and physical 16K presentation remain untested.
 Full-project finish time is **unknown**, ETA **pending**.
