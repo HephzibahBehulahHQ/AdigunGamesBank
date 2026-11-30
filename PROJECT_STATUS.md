@@ -3782,9 +3782,13 @@ The 19 authored contracts alone do not complete the level scope.
 A public release still requires representative end-to-end gameplay,
 accessibility and device checks against the exact candidate.
 
-Verification on 76524fb: the package test command executed directly
-with Node because npm was unavailable on PATH. 326 passed, one
-skipped. Both Adigun City Playwright viewport tests passed against
-the loopback static build, including emulated touch. Physical touch,
-screen-reader output and physical 16K presentation remain untested.
+Verification on `bf4fadf`: the declared Node test suite passed 335
+with one skip. `node scripts/check-release.mjs` verified 24 catalog
+entries, local links, policy, official artwork and JS syntax.
+`node scripts/build.mjs` built 230 files (SHA256 `4146eec6…`).
+All three Adigun City browser cases passed in 31.0 s through the
+local `test-results/adigun-city-run-browser-independent.mjs` runner
+on Windows Chrome with SwiftShader, including emulated touch.
+Physical touch, screen-reader output and physical 16K presentation
+remain untested. These checks do not qualify Adigun City for release.
 Full-project finish time is **unknown**, ETA **pending**.
