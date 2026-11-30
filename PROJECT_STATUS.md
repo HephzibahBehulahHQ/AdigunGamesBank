@@ -242,6 +242,13 @@ Sustained native 16K gameplay and production-quality art remain open.
 
 ## Adigun City western shuttle corridor
 
+Reduced the shrub geometry from 180 to 80 triangles per instance.
+At native 16K, matched depot color passes stayed at 38 draws and
+dropped from 33,674 to 30,074 triangles. Four fixed dusk runs on
+Intel Arc 140T showed GPU medians of 34.1, 32.5, 31.9 and 32.2 ms
+in run order. Inspected the lower-detail frame. No GL errors or
+context loss occurred. Sustained gameplay remains unverified.
+
 On 6b30475, four alternating fixed dusk depot views measured native
 15,360 × 8,640 on Intel Arc 140T / Chrome ANGLE D3D11. GPU medians
 were 33.9 and 33.0 ms before, and 35.1 and 35.6 ms with the shrubs.

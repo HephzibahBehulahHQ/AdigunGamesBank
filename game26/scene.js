@@ -807,7 +807,7 @@ function addWestCorridor(scene, field) {
   edge.receiveShadow = true;
   scene.add(edge);
 
-  const foliage = new THREE.IcosahedronGeometry(1, 2);
+  const foliage = new THREE.IcosahedronGeometry(1, 1);
   const tips = foliage.attributes.position;
   const leafShades = [];
   for (let index = 0; index < tips.count; index++) {
