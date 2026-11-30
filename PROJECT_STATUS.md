@@ -792,6 +792,15 @@ original lighting. Sustained native 16K remains open.
 
 ## Adigun City native 16K local light profiling
 
+On f1bd0ea, the same fixed arcade dusk view rendered at verified
+3840 × 2160 and 15,360 × 8,640 in Chrome on Intel Arc 140T / ANGLE
+D3D11. Eight-second GPU median/p95 was 20.1/22.7 ms at 4K and
+94.3/102.9 ms at native 16K. No GL errors, disjoint queries or
+context loss. Inspected the browser capture of the 4K render.
+The window capture and GPU timings do not measure delivered display
+frames or qualify sustained native 16K.
+
+
 On 4ecc6cd, Chrome injected a WebGL context loss during the Clinic
 Calibration Relay shuttle to the clinic. The clock stayed frozen for
 1.1 s during loss, and restored WebGL used 15,360 × 8,640. Completed
