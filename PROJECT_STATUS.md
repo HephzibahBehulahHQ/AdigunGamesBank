@@ -830,8 +830,13 @@ integrated implementation restricts the prepass to standard/basic
 opaque front faces. Captured dusk arcade, avenue and depot matched
 5339c16 at every pixel in each 960 × 540 screenshot of the native
 buffer, with no GL errors or context loss. All 52 district tests and
-the 230-file build passed. Integrated sustained performance has
-not been measured yet.
+the 230-file build passed. On ea10a3e, the eight-leg Depot–South Plaza dusk shuttle check in
+Chrome 158.0.8127.37 on Intel Arc 140T completed 1,318 GPU fences over
+107.0 measured seconds at 15,360 × 8,640. Per-leg p95 gaps were
+86.7–98.9 ms, with one 444.5 ms gap on the first leg and no gaps
+at or above 500 ms, page errors, GL errors or context loss.
+This records GPU completions rather than presented display frames.
+Native 16K release qualification remains open.
 
 
 On e23309d, tested medium shader precision on native 16K standard
