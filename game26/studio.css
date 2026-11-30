@@ -34,10 +34,14 @@ body { background: #152331; color: #f2f8fa; font: 15px system-ui, sans-serif; }
   #map-open { left: 8px; }
   #delivery-audio { top: 10px; right: 106px; }
 }
-.controls { left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; gap: 5px; width: max-content; pointer-events: none; }
+.controls { left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; gap: 5px; width: max-content; max-width: calc(100% - 16px); pointer-events: none; }
 .directions { display: flex; gap: 3px; }
 button { min-width: 44px; min-height: 44px; padding: 5px 8px; border-radius: 9px; font: inherit; font-weight: 650; cursor: pointer; pointer-events: auto; touch-action: none; }
 button[aria-pressed="true"], #interact { background: #d2f6ed; color: #102635; }
+#interact { overflow-wrap: anywhere; }
+@media (max-width: 360px) {
+  #interact { padding-inline: 4px; font-size: 13px; line-height: 1.15; }
+}
 button:focus-visible, canvas:focus-visible { outline: 2px solid #f9de91; outline-offset: -3px; }
 dialog { z-index: 20; width: min(28rem, calc(100vw - 56px)); max-height: calc(100dvh - 56px); border-radius: 16px; }
 dialog::backdrop { background: #06121bd9; }

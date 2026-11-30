@@ -2,6 +2,13 @@
 
 ## Adigun City pedestrian transitions
 
+The movement dock now stays within narrow viewports when the service
+panel action appears. Chrome verified a 320 × 568 view with all buttons
+at least 44 × 44 px, no overlap with map and view buttons, and visible
+service action text. The workshop flow also passed at 568 × 320 and
+568 × 240 without scrolling. The static build passed.
+
+
 The workshop panel uses a single circuit row on short landscape
 screens. At 568 × 240, Chrome previously reported 76 px of internal
 overflow. After the change, both stages and overload fit without
