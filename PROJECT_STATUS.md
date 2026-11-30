@@ -2,6 +2,16 @@
 
 ## Adigun City sustained native 16K shuttle check
 
+On `73d2e42`, `node scripts/benchmark-adigun-city-16k.mjs 6 Dusk d3d11 test-results/city-16k-shuttle-trace.json`
+captured all six legs on Windows Chrome 158.0.8127.37 and Intel Arc
+140T/D3D11 at 15,360 × 8,640, with no WebGL errors, context loss or
+page errors. The trace recorded 10 gaps of at least 250 ms. During the
+3.32 s overhead gap, Viz received 390 external begin-frame events but
+recorded no draw, swap or displayed frame. The longest complete GPU
+trace event overlapping the gap was 1.11 ms. These Chrome events do
+not time execution on the GPU hardware. Compare a matched 4K run and
+capture Windows GPU scheduling before attributing the stall.
+
 On `3b996d0`, `node scripts/benchmark-adigun-city-16k.mjs 12 Dusk d3d11`
 completed all 12 shuttle legs with a 15,360 × 8,640 buffer in Windows
 Chrome 158.0.8127.37 on Intel Arc 140T (D3D11). No WebGL errors, context
