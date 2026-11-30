@@ -567,6 +567,18 @@ original lighting. Sustained native 16K remains open.
 
 ## Adigun City native 16K local light profiling
 
+On 71908bb, traced numeric point/spot array lengths in WebGL shader
+source during two dusk deliveries in the same Chrome 158 session.
+The first run linked 220 programs across 15 observed light count pairs.
+The replay linked 64 programs and introduced four new pairs: 3/9,
+2/7, 4/9 and 3/6. Links without matching declarations are unclassified.
+Both runs earned Gold (32.8 and 29.8 s) at 15,360 × 8,640 on Intel
+Arc 140T / ANGLE D3D11 with no GL errors or context loss. The warm
+run still had four gaps between 1.7 and 2.9 s. Test cheaper shader
+evaluation of inactive slots before adopting stable counts for dusk.
+Local probe: test-results/adigun-city-native16k-shader-variants-replay.mjs.
+
+
 A same-page native 16K dusk replay on 431ea68 retained the renderer
 and its shader programs. Chrome 158.0.8127.37 on Intel Arc 140T / ANGLE
 D3D11 ran Clinic Instrument Transfer twice at 15,360 × 8,640. Replay
