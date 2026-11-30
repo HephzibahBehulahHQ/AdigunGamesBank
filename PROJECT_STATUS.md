@@ -12,8 +12,17 @@ both checkpoint markers, a 33.3 s keyboard finish, marker removal,
 retry, and a 15360 × 8640 WebGL drawing buffer with no context
 loss or GL error. `node --test tests/adigun-city.test.js` passed
 all 55 tests. `node scripts/build.mjs` produced 230 files.
-Sustained 16K frame pacing and physical gamepad remain NOT TESTED
-for this candidate. This is a development checkpoint.
+On exact revision `345a15d`, the instrumented local Playwright
+probe `node test-results/adigun-city-native16k-west-drive-pacing.mjs`
+completed the dusk drive in 33.4 s with Chrome 158 on Intel Arc
+140T, ANGLE Vulkan 1.4.335, and a 15360 × 8640 drawing buffer.
+It recorded 298 frame submissions over 33.283 s (about 8.9/s).
+Unfiltered submission gaps were 120.2 ms median, 155.5 ms p95,
+157.8 ms p99, and 226.9 ms maximum. Of 297 gaps, 194 exceeded
+100 ms and zero exceeded 250 ms. The sample includes the camera
+switch and does not measure physical display presentation. Native
+16K performance remains unqualified. Physical gamepad is NOT
+TESTED. This is a development checkpoint.
 
 Free-roam drivers can start a second timed shuttle trial from
 South Plaza. The route requires both freight-road checkpoints
