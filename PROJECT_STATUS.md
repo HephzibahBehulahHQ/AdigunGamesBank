@@ -242,6 +242,12 @@ Sustained native 16K gameplay and production-quality art remain open.
 
 ## Adigun City western shuttle corridor
 
+The depot stop now has a covered shelter with a bench. The shared
+wall and bench footprints stop pedestrians while the boarding area
+remains reachable. Inspected the shelter in Chrome WebGL2, checked
+collision and boarding in Node, and passed all 47 district tests and
+the static build. Native 16K timing is NOT TESTED.
+
 Reduced the shrub geometry from 180 to 80 triangles per instance.
 At native 16K, matched depot color passes stayed at 38 draws and
 dropped from 33,674 to 30,074 triangles. Four fixed dusk runs on

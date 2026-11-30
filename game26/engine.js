@@ -104,6 +104,10 @@ export const SOUTH_OVERLOOK = Object.freeze({ name: 'South Overlook', x: 5, z: 6
 export const OVERLOOK_PAVING = Object.freeze({ x0: -6, x1: 16, z0: 66.3, z1: 71.4 });
 export const WEST_CORRIDOR_WALK = Object.freeze({ x0: -70.7, x1: -68.3, z0: AVENUE_WALK.outerEdge, z1: 55.6, height: .1 });
 export const WEST_CORRIDOR_VERGE = Object.freeze({ x0: -112, x1: WEST_CORRIDOR_WALK.x0, z0: WEST_CORRIDOR_WALK.z0, z1: 67 });
+export const WEST_DEPOT_SHELTER = Object.freeze({
+  wall: Object.freeze({ x0: -70.55, x1: -70.37, z0: 29, z1: 32.8 }),
+  bench: Object.freeze({ x0: -70.37, x1: -69.8, z0: 29.58, z1: 32.22 })
+});
 export const OVERLOOK_SURVEY_BENCH = Object.freeze({ x0: 6.1, x1: 8.05, z0: 69.9, z1: 70.65 });
 export const PLAZA_PAVING = Object.freeze({ x0: -6, x1: 16, z0: 52, z1: 65 });
 export const PLAZA_FOUNTAIN = Object.freeze({ x: 5, z: 62.2, radius: 2.05 });
@@ -121,6 +125,7 @@ export const WAREHOUSE_PALLETS = Object.freeze([
 ].map(Object.freeze));
 const districtSolids = [...DISTRICT.blocks.filter(block => !block.park), ...WAREHOUSE_PALLETS,
   ...PLAZA_PLANTERS, ...PLAZA_BORDER_BEDS, ...WORKSHOP_BAY_SOLIDS, OVERLOOK_SURVEY_BENCH,
+  WEST_DEPOT_SHELTER.wall, WEST_DEPOT_SHELTER.bench,
   { x0: OVERLOOK_PAVING.x0, x1: OVERLOOK_PAVING.x1, z0: OVERLOOK_PAVING.z1 - .065, z1: OVERLOOK_PAVING.z1 + .065 }];
 export const LANDMARKS = Object.freeze([DEPOT, CLINIC, WORKSHOP, PARK, ARCADE, STATION, WAREHOUSE, SOUTH_PLAZA, SOUTH_OVERLOOK]);
 

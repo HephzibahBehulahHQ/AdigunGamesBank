@@ -1,5 +1,5 @@
 import { THREE, box, cylinder, createStage, fitStudioCamera, material } from '../shared/three-stage.js';
-import { activeCrossing, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, CROSSINGS, DEPOT, DISTRICT, districtDrivingTarget, districtFollowDistance, districtTarget, districtWalkingHeight, LANDMARKS, PARK, PARK_ACCESS, NORTH_CROSSING, OVERLOOK_PAVING, OVERLOOK_SURVEY_BENCH, PARK_BEDS, PLAZA_BORDER_BEDS, PLAZA_FOUNTAIN, PLAZA_PASSAGE, PLAZA_PAVING, PLAZA_PLANTERS, SOUTH_OVERLOOK, SOUTH_PLAZA, SHUTTLE_ROUTES, SHUTTLE_STOPS, STATION, STATION_PLATFORM, STATION_RAMP, WAREHOUSE, WAREHOUSE_PALLETS, WEST_CORRIDOR_VERGE, WEST_CORRIDOR_WALK, WORKSHOP, WORKSHOP_BAY, WORKSHOP_BAY_SOLIDS } from './engine.js';
+import { activeCrossing, ARCADE, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, CROSSINGS, DEPOT, DISTRICT, districtDrivingTarget, districtFollowDistance, districtTarget, districtWalkingHeight, LANDMARKS, PARK, PARK_ACCESS, NORTH_CROSSING, OVERLOOK_PAVING, OVERLOOK_SURVEY_BENCH, PARK_BEDS, PLAZA_BORDER_BEDS, PLAZA_FOUNTAIN, PLAZA_PASSAGE, PLAZA_PAVING, PLAZA_PLANTERS, SOUTH_OVERLOOK, SOUTH_PLAZA, SHUTTLE_ROUTES, SHUTTLE_STOPS, STATION, STATION_PLATFORM, STATION_RAMP, WAREHOUSE, WAREHOUSE_PALLETS, WEST_CORRIDOR_VERGE, WEST_CORRIDOR_WALK, WEST_DEPOT_SHELTER, WORKSHOP, WORKSHOP_BAY, WORKSHOP_BAY_SOLIDS } from './engine.js';
 import { makePedestrians } from './pedestrian.js';
 
 function masonryTexture() {
@@ -788,6 +788,27 @@ function addDistrictOutskirts(scene, field) {
   }
 }
 
+function addDepotShelter(scene) {
+  const { wall, bench } = WEST_DEPOT_SHELTER;
+  const base = WEST_CORRIDOR_WALK.height;
+  const wallX = (wall.x0 + wall.x1) / 2;
+  const middleZ = (wall.z0 + wall.z1) / 2;
+  const length = wall.z1 - wall.z0;
+  const steel = '#485759';
+  box(scene, [wall.x1 - wall.x0, 1.83, length], [wallX, base + 1.17, middleZ],
+    '#536d73', { metalness: .31, roughness: .34 });
+  for (const z of [wall.z0 + .09, middleZ, wall.z1 - .09]) {
+    box(scene, [.18, 2.35, .16], [wallX, base + 1.175, z], steel, { metalness: .45 });
+  }
+  box(scene, [1.72, .13, length + .24], [wall.x0 + .86, base + 2.35, middleZ], steel, { metalness: .32 });
+  const benchX = (bench.x0 + bench.x1) / 2;
+  box(scene, [bench.x1 - bench.x0, .09, bench.z1 - bench.z0], [benchX, base + .46, middleZ],
+    '#ac8c6b', { roughness: .84 });
+  for (const z of [bench.z0 + .18, bench.z1 - .18]) {
+    box(scene, [.38, .42, .08], [benchX, base + .21, z], steel, { metalness: .35 });
+  }
+}
+
 function addWestCorridor(scene, field) {
   const walk = WEST_CORRIDOR_WALK;
   const width = walk.x1 - walk.x0, length = walk.z1 - walk.z0;
@@ -806,6 +827,7 @@ function addWestCorridor(scene, field) {
     material('#667254', { roughness: 1, map: field }));
   edge.receiveShadow = true;
   scene.add(edge);
+  addDepotShelter(scene);
 
   const foliage = new THREE.IcosahedronGeometry(1, 1);
   const tips = foliage.attributes.position;
