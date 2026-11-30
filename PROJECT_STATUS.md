@@ -484,6 +484,13 @@ The short runs do not isolate a foliage cost or qualify sustained
 
 ## Adigun City park and depot pedestrians
 
+On `3a2f51a` plus the sleeve change, each sleeve is one
+skinned garment with blended elbow weights. Chrome WebGL2
+patrol checks passed, and the inspected 1280 × 720 side frame
+showed a continuous sleeve through the walking pose. The shoulder
+join is still visible. All 67 district tests and the static
+build passed. Native 16K skinning cost remains unmeasured.
+
 On `186566d` plus the character rig change, one connected,
 skinned trouser mesh replaces the separate seat, thigh and shin
 meshes. Shared crotch vertices and hip and knee weights keep
