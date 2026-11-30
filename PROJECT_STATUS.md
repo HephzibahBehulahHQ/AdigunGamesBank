@@ -54,6 +54,14 @@ meters showed the finish ring above the controls, with partial
 occlusion by the shelter. This portrait run used desktop keyboard
 input. Physical phone performance and touch driving remain open.
 
+On `888b79b`, `node test-results/adigun-city-west-drive-touch.mjs`
+completed West Depot in 44.7 s with Chrome touch emulation at
+390 × 844 and ordinary render resolution. It held reverse and
+steer simultaneously, released both contacts, reapplied reverse,
+and tapped the brake to finish. Marker removal, best-time storage
+and retry passed. Two earlier probes timed out after attempting a
+partial contact release. Physical touch remains untested.
+
 ## Adigun City pause input
 
 Held-key repeats no longer reactivate movement after pause clears
