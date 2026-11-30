@@ -15,6 +15,20 @@ Sustained interactive 16K remains unqualified. Next, correlate
 the long gaps with browser animation callbacks, frame submission,
 and fence polling to locate the stall before tuning scene detail.
 
+On `585caa9`, the local Chrome/D3D11 correlation probe
+`node test-results/adigun-city-shuttle-16k-correlated.mjs` reproduced
+a 14.26-second completion gap on the return to Depot. Only five
+independent animation callbacks occurred inside the gap. The
+trace found no render submission, fence poll, fence creation, or
+flush taking 25 ms or more during the gap. A 356 ms long task
+overlapped its end. WebGL reported no errors or context loss.
+The first probe stopped after this leg because its minimum sample
+assertion rejected the two completions. A six-leg rerun captured
+the same 15360 × 8640 buffer, completed with 1,261 fence events,
+and had no gaps above 500 ms. This narrows one observed stall to
+a gap in browser frame callbacks. The underlying cause remains
+unverified. Keep scene quality changes separate from that diagnosis.
+
 ## Adigun City West Depot shrubs
 
 On `d57431e` plus the scene change, depot shrubs use curved leaf
