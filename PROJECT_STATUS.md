@@ -2,6 +2,12 @@
 
 ## Adigun City shuttle steering input
 
+On `53a090e`, the static build and all ten City browser tests passed
+in Windows Chrome (2.8 min) through `adigun-city-viewport-runner.mjs`.
+This covers keyboard pause during a held drag, graphics recovery,
+driving heading, short-window layout and the saved reload countdown.
+Linux run 46544096628 was pending at the last candidate check.
+
 On `116ae5d` plus the pause coverage, the browser suite starts a
 canvas drag, opens Pause with the keyboard while the pointer is held,
 and checks that browser pointer capture is released. It then verifies
