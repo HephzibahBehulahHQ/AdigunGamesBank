@@ -2683,7 +2683,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     }
     if (currentRun) draw(currentRun, currentYaw, currentPitch);
   }
-  function draw(run, yaw, pitch = 0) {
+  function draw(run, yaw, pitch = 0, speed = 0) {
     currentRun = run;
     currentYaw = yaw;
     currentPitch = pitch;
@@ -2725,7 +2725,6 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
         const shortestTurn = Math.atan2(Math.sin(difference), Math.cos(difference));
         playerYaw += shortestTurn * (reducedMotion.matches ? 1 : 1 - Math.exp(-8 * movement));
       }
-      const speed = poseElapsed > 0 ? movement / poseElapsed : 0;
       player.pose({
         x: run.x, z: run.z, yaw: playerYaw, distance: playerTravel,
         walking: movement > .001, speed, carrying

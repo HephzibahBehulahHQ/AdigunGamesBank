@@ -1495,7 +1495,8 @@ function frame(time) {
       z: forward * Math.cos(yaw) + right * Math.sin(yaw),
       sprint: sprint || pressed.has('shift') || pad?.buttons[10]?.pressed
     }, elapsed);
-    updateFootsteps(Math.hypot(run.x - previousX, run.z - previousZ), elapsed);
+    const travel = Math.hypot(run.x - previousX, run.z - previousZ);
+    updateFootsteps(travel, elapsed);
     if (!packingWasLow && packingWarning()) {
       showText('delivery-announcement', `Packing integrity is low. Walk to protect the ${run.route.packingCargo}.`);
       playDeliveryCue('Packing low');
@@ -1512,7 +1513,8 @@ function frame(time) {
     if (!run.riding) recordLandmark();
     renderHud();
     if (forward || right || turn || tilt || time - lastTrafficDraw >= 33) {
-      if (scene.draw(run, yaw, pitch)) lastTrafficDraw = time;
+      const speed = elapsed > 0 ? travel / Math.min(elapsed, .25) : 0;
+      if (scene.draw(run, yaw, pitch, speed)) lastTrafficDraw = time;
     }
     if (run.mission === 'delivered') {
       playDeliveryCue('Deliver');

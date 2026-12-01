@@ -1,5 +1,19 @@
 # Adigun Game Bank — current project status
 
+## Adigun City third-person sprint
+
+The sprint pose blends deeper knee and elbow flex, a longer stride and
+forward torso lean using speed measured from actual simulation movement.
+The reduced-motion and cargo grip paths retain their existing behavior.
+On `a6c157c` plus the simulation-speed update, all 74 City tests and
+the 230-file static build passed. The Windows Chrome D3D11 loopback
+probe `node test-results/adigun-city-sprint-native16k.mjs` measured
+3.5 m/s walking and 6.0 m/s sprinting, verified the sprint blend and its
+reduced-motion reset, and checked a healthy 15,360 × 8,640 WebGL draw
+buffer. The third-person viewport capture was inspected. The first
+probe attempt also sampled pedestrians and obscured the player's pose.
+Sustained 16K pacing and public release remain open.
+
 ## Adigun City pedestrian arm motion
 
 On `7f8c71a`, `node test-results/adigun-city-carry-pose-native.mjs`
