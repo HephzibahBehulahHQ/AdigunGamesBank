@@ -2,6 +2,13 @@
 
 ## Adigun City narrow landscape HUD
 
+On `a1b6809` plus the breakpoint fix, the compact driving layout
+extends across gaps at 390–419 px and just above 540 px. In Windows
+Chrome, driving HUD coverage fell from 22.2% to 14.6% at 390 × 320
+and from 15.1% to 11.2% at 541 × 320. All seven sampled breakpoint
+sizes had no overlap and stayed within 15%. Static build passed.
+The smallest tested layout uses 32 px controls. Physical touch is open.
+
 On `5756c0e`, Windows Chrome measured three seeded walking delivery
 states across seven narrow landscape sizes. Porcelain, endurance and
 Park inspection had no overlapping HUD controls. The highest coverage
