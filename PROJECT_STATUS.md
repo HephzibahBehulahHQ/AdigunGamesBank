@@ -1,5 +1,15 @@
 # Adigun Game Bank — current project status
 
+## Adigun City shuttle headlamps
+
+The shuttle's blunt front body had buried its low-beam lenses. Its
+lenses now sit at the front surface in fitted dark surrounds.
+On `2264674` plus this change, all 74 City tests and the 230-file build
+passed. The Windows Chrome loopback dusk ride completed Depot to
+South Plaza and back with a healthy 15,360 × 8,640 WebGL draw buffer.
+A front inspection capture showed two lit low beams and one active
+turn indicator. Sustained 16K pacing remains unverified.
+
 ## Adigun City shuttle front indicators
 
 The shuttle now signals at the front and rear using the same lamp

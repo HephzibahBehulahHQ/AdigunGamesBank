@@ -788,7 +788,12 @@ function avenueCar(scene, color, shuttle = false) {
   const spokeTransform = new THREE.Object3D();
   for (const side of [-1, 1]) {
     const frontLens = new THREE.Mesh(headlampLens, headlamp);
-    frontLens.position.set(2.115, .6, side * .5);
+    const lampZ = side * .5;
+    if (shuttle) {
+      // The shuttle's blunt nose extends farther than the passenger car fascia.
+      box(group, [.039, .124, .382], [CAR.halfLength, .6, lampZ], '#273139', { roughness: .65 });
+    }
+    frontLens.position.set(shuttle ? CAR.halfLength + .013 : 2.115, .6, lampZ);
     frontLens.castShadow = frontLens.receiveShadow = true;
     group.add(frontLens);
     const lamp = new THREE.Mesh(tailLens, tailLamp);
