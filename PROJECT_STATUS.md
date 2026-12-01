@@ -1,5 +1,16 @@
 # Adigun Game Bank — current project status
 
+## Adigun City South Plaza sightline
+
+On `4d2e55a`, native 16K renders of both faces of all six shuttle
+signs found that the default parked shuttle obscured the South Plaza
+sign from the southbound approach. The sign now stands on the west
+side of the stop. Windows Chrome D3D11 renders confirmed both faces
+are legible from the two sign-facing camera positions, and an
+ordinary free-roam camera capture confirmed the southbound approach.
+All 74 City tests, the 230-file build, and the Windows Chrome Depot
+to South Plaza round trip passed. Native 16K pacing was not measured.
+
 ## Adigun City named shuttle signs
 
 Street-side shuttle signs show the stop name on both faces using a

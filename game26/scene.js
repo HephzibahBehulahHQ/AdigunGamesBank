@@ -623,7 +623,8 @@ function addShuttleSigns(scene) {
     for (let vertex = 0; vertex < uv.count; vertex++) {
       uv.setY(vertex, (SHUTTLE_STOPS.length - index - 1 + uv.getY(vertex)) / SHUTTLE_STOPS.length);
     }
-    const x = stop.x + (stop === WORKSHOP ? -1.75 : 1.75);
+    // At South Plaza, the default parked shuttle blocks the east-side approach.
+    const x = stop.x + (stop === WORKSHOP || stop === SOUTH_PLAZA ? -1.75 : 1.75);
     // Keep entrance sightlines clear from the boarding checkpoint.
     const z = stop.z + (stop === WORKSHOP || stop === CLINIC || stop === DEPOT ? 1.75 : 0);
     const ground = districtWalkingHeight(x, z);
