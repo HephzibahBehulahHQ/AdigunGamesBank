@@ -2,6 +2,12 @@
 
 ## Adigun City narrow landscape HUD
 
+On `5931c5d`, `node test-results/adigun-city-narrow-driving-touch.mjs`
+verified emulated touch in Windows Chrome at 390 × 320. Holding Reverse
+moved the shuttle, release cleared the held input, and touch pause and
+resume worked. The canvas filled the viewport with no page scrolling
+or errors. Physical touch remains untested.
+
 On `a1b6809` plus the breakpoint fix, the compact driving layout
 extends across gaps at 390–419 px and just above 540 px. In Windows
 Chrome, driving HUD coverage fell from 22.2% to 14.6% at 390 × 320
