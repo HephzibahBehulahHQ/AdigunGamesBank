@@ -247,18 +247,23 @@ test('walking clears a parked shuttle corner when the player fits', () => {
   }
 });
 
-test('pedestrian clearance follows the manual shuttle heading', () => {
-  const stopPosition = heading => {
+test('pedestrian clearance follows the manual and automatic shuttle heading', () => {
+  const stopPosition = (heading, driving) => {
     const run = createDistrictRun();
     exploreDistrict(run);
     const [person] = run.pedestrians;
-    Object.assign(run, { x: -5, z: person.z, driving: true, riding: true, shuttleSpeed: 0 });
-    for (let frame = 0; frame < 16; frame++) driveDistrictVehicle(run, heading, 0, 0, true, .25);
+    Object.assign(run, { x: -5, z: person.z, driving, riding: true, shuttleSpeed: 0 });
+    for (let frame = 0; frame < 16; frame++) {
+      if (driving) driveDistrictVehicle(run, heading, 0, 0, true, .25);
+      else moveInDistrict(run, { x: 0, z: 0 }, .25, heading);
+    }
     assert.equal(person.walking, false);
     return person.x;
   };
-  assert.ok(Math.abs(stopPosition(0) - (-5 - CAR.halfWidth - .3)) < .05);
-  assert.ok(Math.abs(stopPosition(Math.PI / 2) - (-5 - CAR.halfLength - .3)) < .05);
+  for (const driving of [false, true]) {
+    assert.ok(Math.abs(stopPosition(0, driving) - (-5 - CAR.halfWidth - .3)) < .05);
+    assert.ok(Math.abs(stopPosition(Math.PI / 2, driving) - (-5 - CAR.halfLength - .3)) < .05);
+  }
 });
 
 test('manual driving stops at a building and backs away', () => {

@@ -1,5 +1,14 @@
 # Adigun Game Bank — current project status
 
+## Adigun City automatic shuttle clearance
+
+Pedestrians now yield to the full oriented shuttle body during an
+automatic ride, using the same clearance as manual driving.
+On `aff7535` plus this change all 75 City tests passed, including
+both vehicle orientations and modes, and the 230-file build passed.
+Windows Chrome completed the Depot–South Plaza round trip through
+normal boarding controls. Native 16K pacing was not measured.
+
 ## Adigun City cab gauge clearance
 
 Short, wide driving views shift the cab gauge left and up to clear

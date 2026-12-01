@@ -649,16 +649,16 @@ export function districtWalkingRoute(start, destination) {
 }
 
 function stepPedestrians(run, seconds, shuttleHeading) {
-  const driving = Number.isFinite(shuttleHeading);
-  const alongX = driving ? Math.sin(shuttleHeading) : 0;
-  const alongZ = driving ? Math.cos(shuttleHeading) : 0;
+  const inShuttle = run.riding && Number.isFinite(shuttleHeading);
+  const alongX = inShuttle ? Math.sin(shuttleHeading) : 0;
+  const alongZ = inShuttle ? Math.cos(shuttleHeading) : 0;
   for (const person of run.pedestrians) {
     const { axis } = person;
     const next = person[axis] + person.direction * person.pace * seconds;
     const x = axis === 'x' ? next : person.x, z = axis === 'z' ? next : person.z;
     const vehicleInPath = axis === 'z' && run.traffic.some(car =>
       overlapsVehicle(car.x - x, car.z - z, WALKER_RADIUS ** 2));
-    const playerInPath = driving ? shuttleBodyOffsets.some(offset =>
+    const playerInPath = inShuttle ? shuttleBodyOffsets.some(offset =>
       Math.hypot(x - run.x - alongX * offset, z - run.z - alongZ * offset) < CAR.halfWidth + WALKER_RADIUS)
       : Math.hypot(x - run.x, z - run.z) < RADIUS + WALKER_RADIUS;
     person.walking = !vehicleInPath && !parkedShuttleOccupies(run.parkedShuttle, x, z, WALKER_RADIUS) &&

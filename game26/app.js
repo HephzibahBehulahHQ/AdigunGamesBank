@@ -1439,7 +1439,7 @@ function frame(time) {
       const step = elapsed / steps;
       let completedSteps = 0;
       for (; completedSteps < steps && ride && run.mission !== 'expired'; completedSteps++) {
-        moveInDistrict(run, idle, step);
+        moveInDistrict(run, idle, step, yaw);
         if (run.mission !== 'expired') stepShuttle(step);
       }
       moveInDistrict(run, idle, (steps - completedSteps) * step);
