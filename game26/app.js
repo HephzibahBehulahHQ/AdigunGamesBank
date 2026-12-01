@@ -882,7 +882,9 @@ function finishShuttle(arrival) {
   boardingView = undefined;
   run.overhead = false;
   run.chase = false;
-  byId('shuttle-view').hidden = true;
+  const shuttleView = byId('shuttle-view');
+  if (document.activeElement === shuttleView) canvas.focus();
+  shuttleView.hidden = true;
   pauseRide.setAttribute('aria-label', 'Pause district');
   updateShuttleCameraButton();
   byId('map-open').disabled = byId('help-open').disabled = false;
