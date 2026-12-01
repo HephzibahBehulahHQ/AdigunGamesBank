@@ -1,5 +1,15 @@
 # Adigun Game Bank — current project status
 
+## Adigun City native 16K lighting comparison
+
+On `68456f8`, four-leg `benchmark-adigun-city-16k.mjs` runs in
+Windows Chrome 158 on Intel Arc 140T/D3D11 verified 15,360 × 8,640
+in Daylight and Dusk. Daylight recorded 22.5 fence completions/s and
+57.5 ms p95, with one 299.4 ms gap. Dusk recorded 14.6 completions/s
+and 87.0 ms p95, with a 135.2 ms maximum. Both passed WebGL and page
+health checks. This pair measures a lighting-mode difference for the
+same route. It does not isolate a render pass or rule out longer stalls.
+
 ## Adigun City shuttle steering input
 
 On `53a090e`, the static build and all ten City browser tests passed
