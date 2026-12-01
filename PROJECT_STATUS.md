@@ -2,6 +2,11 @@
 
 ## Adigun City shuttle steering input
 
+On `fd286d1`, the West Depot regression was also run with the older
+`81026be` app served locally in place of the fixed app. The test failed
+at the heading assertion as expected: the drag moved the saved yaw
+from 1.571 to −1.885 radians. The fixed app passed the same regression.
+
 On `d1c4802` plus the regression, West Depot verifies identical saved
 headings before and after a canvas drag, then continues through the
 driving checkpoint, interruption and reload checks. The focused
