@@ -1,5 +1,14 @@
 # Adigun Game Bank — current project status
 
+## Adigun City shuttle steering input
+
+On `81026be` plus the pointer guard, canvas look input cannot change
+the shuttle heading outside the driving simulation. Windows Chrome
+verified a canvas drag turns the walking camera, a drag while driving
+leaves the heading fixed, and the steering keys still turn the moving
+shuttle. The local probe was `adigun-city-driving-pointer-guard.mjs`.
+App syntax and static build passed. Physical pointer devices remain open.
+
 ## Adigun City narrow landscape HUD
 
 On `b5fdc29`, the full declared Node test command passed 351 tests

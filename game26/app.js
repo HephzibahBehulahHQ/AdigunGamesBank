@@ -1668,14 +1668,14 @@ function releaseMouse() {
 let mousePointer = false;
 canvas.addEventListener('pointerdown', event => {
   mousePointer = event.pointerType === 'mouse';
-  if (dragging !== null || ride || document.pointerLockElement === canvas) return;
+  if (event.button !== 0 || dragging !== null || run.riding || modalOpen() || document.pointerLockElement === canvas) return;
   dragging = event.pointerId;
   dragX = event.clientX;
   dragY = event.clientY;
   canvas.setPointerCapture(dragging);
 });
 canvas.addEventListener('pointermove', event => {
-  if (event.pointerId !== dragging || !scene) return;
+  if (event.pointerId !== dragging || !scene || run.riding || modalOpen()) return;
   yaw -= (event.clientX - dragX) * .008;
   pitch = clampPitch(pitch + (event.clientY - dragY) * .006);
   dragX = event.clientX;
@@ -1685,12 +1685,12 @@ canvas.addEventListener('pointermove', event => {
 });
 canvas.addEventListener('lostpointercapture', () => { dragging = null; });
 canvas.addEventListener('dblclick', () => {
-  if (!mousePointer || !scene || ride || modalOpen() || document.pointerLockElement) return;
+  if (!mousePointer || !scene || run.riding || modalOpen() || document.pointerLockElement) return;
   try { canvas.requestPointerLock?.()?.catch(() => {}); } catch {}
 });
 document.addEventListener('pointerlockchange', () => { dragging = null; });
 document.addEventListener('mousemove', event => {
-  if (document.pointerLockElement !== canvas || !scene || ride || modalOpen()) return;
+  if (document.pointerLockElement !== canvas || !scene || run.riding || modalOpen()) return;
   yaw -= event.movementX * .004;
   pitch = clampPitch(pitch - event.movementY * .004);
   renderHud();
