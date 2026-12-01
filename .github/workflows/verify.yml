@@ -41,12 +41,3 @@ jobs:
           ADIGUN_BROWSER_OUTPUT: test-results/contracts
       - name: Verify actual rendering and playable game flows
         run: node scripts/run-browser-gate.mjs gameplay
-      - name: Save verification evidence
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: game-verification-${{ github.sha }}
-          path: |
-            test-results/
-            dist/build-evidence.json
-          retention-days: 14
