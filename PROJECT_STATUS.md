@@ -2,6 +2,13 @@
 
 ## Adigun City pedestrian arm motion
 
+On `7f8c71a`, `node test-results/adigun-city-carry-pose-native.mjs`
+verified a seeded Porcelain Courier crate while walking, turning and
+switching between third and first person at 15,360 × 8,640 in Windows
+Chrome/D3D11. The inspected third-person frame shows the hands at the
+crate. WebGL checks passed with no context loss or page errors. This
+check did not measure sustained pacing.
+
 On `886ac9d` plus the elbow update, pedestrians keep a slight resting
 bend and their elbows lag the shoulder swing during a stride. The cargo
 carry pose remains intact. All 74 City tests and the static build passed.
