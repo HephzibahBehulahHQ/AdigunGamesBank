@@ -2,6 +2,11 @@
 
 ## Adigun City shuttle steering input
 
+On `d1c4802` plus the regression, West Depot verifies identical saved
+headings before and after a canvas drag, then continues through the
+driving checkpoint, interruption and reload checks. The focused
+Windows Chrome run passed in 33.5 s. Linux coverage is open.
+
 On `81026be` plus the pointer guard, canvas look input cannot change
 the shuttle heading outside the driving simulation. Windows Chrome
 verified a canvas drag turns the walking camera, a drag while driving

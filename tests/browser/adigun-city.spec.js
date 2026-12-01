@@ -305,6 +305,19 @@ test('West Depot trial survives a frame interruption and reload', async ({ page 
   }
   await page.setViewportSize(normalViewport);
 
+  const savedHeading = () => page.evaluate(() => {
+    window.dispatchEvent(new Event('pagehide'));
+    return JSON.parse(localStorage.getItem('adigun-city-active-driving-trial')).yaw;
+  });
+  const heading = await savedHeading();
+  expect(Number.isFinite(heading)).toBe(true);
+  const { width, height } = normalViewport;
+  await page.mouse.move(width * .35, height * .45);
+  await page.mouse.down();
+  await page.mouse.move(width * .65, height * .55, { steps: 4 });
+  await page.mouse.up();
+  expect(await savedHeading()).toBe(heading);
+
   // A renderer stall deliberately clears held controls. Reapply Reverse
   // if the shuttle still has the first checkpoint after releasing the key.
   const objective = page.locator('#objective');
