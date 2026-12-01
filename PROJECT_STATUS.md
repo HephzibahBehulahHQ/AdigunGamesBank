@@ -2,6 +2,12 @@
 
 ## Adigun City shuttle steering input
 
+On `56f3547` plus the pointer capture fix, pausing, boarding and
+losing focus release an in-progress canvas drag. The Windows Chrome
+`adigun-city-pause-drag-release.mjs` probe held a drag through pause
+and resume and confirmed it did not rotate the camera after resume.
+Walking look, driving steer, app syntax and static build passed.
+
 On `fd286d1`, the West Depot regression was also run with the older
 `81026be` app served locally in place of the fixed app. The test failed
 at the heading assertion as expected: the drag moved the saved yaw

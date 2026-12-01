@@ -627,6 +627,7 @@ function nearParkedShuttle() {
 }
 
 function startManualShuttle(trialRoute) {
+  releaseMouse();
   saveRoam();
   Object.assign(run, { x: parkedShuttle.x, z: parkedShuttle.z, parkedShuttle: undefined, riding: true, driving: true, shuttleSpeed: 0, shuttleSteering: 0 });
   run.drivingTrial = trialRoute ? { route: trialRoute, seconds: 0, stop: 0, start: parkedShuttle } : undefined;
@@ -1637,12 +1638,16 @@ addEventListener('keyup', event => pressed.delete(event.key.toLowerCase()));
 addEventListener('blur', () => {
   pressed.clear();
   resetSprint();
+  releaseMouse();
   padNeedsNeutral = true;
   padHadFocus = false;
 });
 addEventListener('pagehide', saveProgress);
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) saveProgress();
+  if (document.hidden) {
+    releaseMouse();
+    saveProgress();
+  }
   padNeedsNeutral = true;
   syncShuttleSound();
   syncStreetSound();
@@ -1662,6 +1667,9 @@ for (const button of document.querySelectorAll('[data-move]')) {
   }
 }
 function releaseMouse() {
+  const pointer = dragging;
+  dragging = null;
+  if (pointer !== null && canvas.hasPointerCapture(pointer)) canvas.releasePointerCapture(pointer);
   if (document.pointerLockElement === canvas) document.exitPointerLock();
 }
 
@@ -1683,7 +1691,9 @@ canvas.addEventListener('pointermove', event => {
   renderHud();
   scene.draw(run, yaw, pitch);
 });
-canvas.addEventListener('lostpointercapture', () => { dragging = null; });
+canvas.addEventListener('lostpointercapture', event => {
+  if (event.pointerId === dragging) dragging = null;
+});
 canvas.addEventListener('dblclick', () => {
   if (!mousePointer || !scene || run.riding || modalOpen() || document.pointerLockElement) return;
   try { canvas.requestPointerLock?.()?.catch(() => {}); } catch {}
