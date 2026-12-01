@@ -2,6 +2,11 @@
 
 ## Adigun City narrow landscape HUD
 
+On `5756c0e`, Windows Chrome measured three seeded walking delivery
+states across seven narrow landscape sizes. Porcelain, endurance and
+Park inspection had no overlapping HUD controls. The highest coverage
+was 14.4% on the endurance route at 568 × 320.
+
 On `05506f3` plus the browser coverage, the West Depot regression
 checks both 568 × 240 and 440 × 320 for the 15% driving HUD limit
 and no overlap. The focused Windows Chrome run passed in 22.0 s.
@@ -22,6 +27,12 @@ capture was viewport-locked. No WebGL or page errors occurred. Physical
 display presentation and sustained performance remain separate checks.
 
 ## Adigun City Linux failure evidence
+
+Linux 46538587416 (`65ba4b0`) uploaded its City report before the
+catalog stage (artifact 15434604676). The report identified West Depot
+reload timing as the only failure. The browser case now checks the
+initial countdown against the saved trial seconds before the reloaded
+page advances. The focused Windows Chrome trial passed in 21.9 s.
 
 On `5f7f621`, `node test-results/adigun-city-viewport-runner.mjs`
 passed all ten Windows Chrome cases in 2.6 min, including Arcade

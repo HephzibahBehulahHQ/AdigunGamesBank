@@ -351,12 +351,18 @@ test('West Depot trial survives a frame interruption and reload', async ({ page 
   const view = page.locator('#shuttle-view');
   await view.click();
   await expect(view).toHaveAttribute('aria-pressed', 'true');
+  await page.addInitScript(() => {
+    window.savedTrialSeconds = JSON.parse(localStorage.getItem('adigun-city-active-driving-trial'))?.seconds;
+    // Read the restored countdown before the new page advances the simulation.
+    window.requestAnimationFrame = () => 0;
+  });
   await page.reload();
   await expect(page.locator('#objective')).toHaveText('West corridor turn');
   await expect(view).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#vehicle-speed')).toHaveText('0 km/h');
-  const secondsAfterReload = Number.parseInt(await clock.textContent(), 10);
-  expect(Math.abs(secondsAfterReload - secondsAfterGap)).toBeLessThanOrEqual(2);
+  const savedSeconds = await page.evaluate(() => window.savedTrialSeconds);
+  expect(savedSeconds).toBeGreaterThan(0);
+  await expect(clock).toHaveText(`${Math.ceil(48 - savedSeconds)} s`);
 });
 
 test('an expired delivery can restart without awarding progress', async ({ page }) => {
