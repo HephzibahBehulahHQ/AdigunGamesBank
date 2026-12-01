@@ -1874,12 +1874,16 @@ function makeShuttleCab(camera) {
   const display = new THREE.Mesh(new THREE.PlaneGeometry(.338, .133), new THREE.MeshBasicMaterial({ map: texture }));
   display.position.set(-.14, -.385, -.79);
   cab.add(display);
-  let shownSpeed, shownSignal;
-  function updateInstruments(metresPerSecond, signal) {
-    const speed = Math.round(metresPerSecond * 3.6);
-    if (shownSpeed === speed && shownSignal === signal) return;
+  let shownSpeed, shownSignal, shownReverse, shownBrake;
+  function updateInstruments(metresPerSecond, signal, braking) {
+    const speed = Math.round(Math.abs(metresPerSecond) * 3.6);
+    const reversing = metresPerSecond < -.3;
+    if (shownSpeed === speed && shownSignal === signal &&
+      shownReverse === reversing && shownBrake === braking) return;
     shownSpeed = speed;
     shownSignal = signal;
+    shownReverse = reversing;
+    shownBrake = braking;
     ink.fillStyle = '#102629';
     ink.fillRect(0, 0, gauge.width, gauge.height);
     ink.fillStyle = '#b6f1de';
@@ -1887,6 +1891,15 @@ function makeShuttleCab(camera) {
     ink.fillText(String(speed).padStart(2, '0'), 36, 65);
     ink.font = '600 22px system-ui';
     ink.fillText('km/h', 121, 58);
+    ink.font = '700 17px system-ui';
+    if (reversing) {
+      ink.fillStyle = '#b6f1de';
+      ink.fillText('R', 122, 34);
+    }
+    if (braking) {
+      ink.fillStyle = '#ffc4b9';
+      ink.fillText('BRAKE', 121, 79);
+    }
     for (const side of [-1, 1]) {
       const x = side < 0 ? 17 : 207;
       ink.fillStyle = signal === -side ? '#ffd28c' : '#254447';
@@ -2870,7 +2883,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
           steeringColumn.rotation.x = Math.atan2(.13, columnRise);
         }
       }
-      updateInstruments(Math.abs(run.shuttleSpeed), signal);
+      updateInstruments(run.shuttleSpeed, signal, run.driving && run.shuttleBraking);
       wheelPivot.rotation.z = run.shuttleSteering ?? 0;
     }
     shuttleIndicators[0].emissiveIntensity = signal > 0 ? 2.1 : 0;

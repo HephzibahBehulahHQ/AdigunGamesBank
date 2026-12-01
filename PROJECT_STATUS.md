@@ -1,5 +1,16 @@
 # Adigun Game Bank — current project status
 
+## Adigun City shuttle cab indicators
+
+The cab speedometer displays a reverse marker and a service-brake
+indicator. The texture refreshes when either state changes, including
+applying and releasing the brake at zero speed. On `a9d1f71` plus this
+change, all 75 City tests and the 230-file build passed. Windows Chrome
+verified reverse, braking during the direction change, forward travel,
+and pressing and releasing the brake while stopped in the Depot trial.
+The stopped dashboard capture was inspected at 960 × 540. Native 16K
+pacing was not measured.
+
 ## Adigun City shuttle direction changes
 
 Opposite throttle now applies the service brake until the shuttle
