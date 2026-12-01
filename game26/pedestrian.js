@@ -608,7 +608,10 @@ export function makePedestrians(scene) {
           const { shoulder, elbow } = arms[index];
           shoulder.rotation.x = THREE.MathUtils.lerp(-stride, -.58, carryWeight);
           shoulder.rotation.z = Math.sign(shoulder.position.x) * THREE.MathUtils.lerp(.13, .035, carryWeight);
-          elbow.rotation.x = THREE.MathUtils.lerp(-Math.max(0, stride) * .62, -.62, carryWeight);
+          // A lightly bent elbow follows the arm swing with a small phase lag.
+          const armSwing = stride - forwardSwing * .10 * strideWeight;
+          const elbowFlex = -.065 - Math.max(0, armSwing) * .55;
+          elbow.rotation.x = THREE.MathUtils.lerp(elbowFlex, -.62, carryWeight);
         }
         root.position.set(person.x, bodyHeight, person.z);
       }

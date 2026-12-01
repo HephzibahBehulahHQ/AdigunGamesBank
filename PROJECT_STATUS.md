@@ -1,5 +1,14 @@
 # Adigun Game Bank — current project status
 
+## Adigun City pedestrian arm motion
+
+On `886ac9d` plus the elbow update, pedestrians keep a slight resting
+bend and their elbows lag the shoulder swing during a stride. The cargo
+carry pose remains intact. All 74 City tests and the static build passed.
+The Windows Chrome native 16K gait probe on Intel Arc 140T/D3D11
+sampled 52 walking and five reduced-motion poses with healthy WebGL.
+Its walking pose-gap p95 was 69 ms. Sustained pacing remains open.
+
 ## Adigun City Depot shelter rendering
 
 On `628aa51`, `node test-results/adigun-city-depot-shelter-board.mjs`
