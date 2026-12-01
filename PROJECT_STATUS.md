@@ -1,5 +1,15 @@
 # Adigun Game Bank — current project status
 
+## Adigun City named shuttle signs
+
+Street-side shuttle signs show the stop name on both faces using a
+single shared texture atlas. On `e430482` plus this change, all 74
+City tests and the 230-file build passed. Windows Chrome completed
+Depot to South Plaza and back through the normal boarding controls.
+A separate Windows Chrome D3D11 probe confirmed healthy 15,360 ×
+8,640 WebGL and the Depot sign was legible in the viewport capture.
+Other stop names were not individually inspected in the renderer.
+
 ## Adigun City avenue concrete
 
 The avenue slabs and curb ramps share a procedural concrete material

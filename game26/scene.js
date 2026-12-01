@@ -595,23 +595,34 @@ function addLandmarkSign(scene, landmark, eastArcade = false) {
 
 function addShuttleSigns(scene) {
   const label = document.createElement('canvas');
-  label.width = 384;
-  label.height = 128;
+  const rowHeight = 160;
+  label.width = 448;
+  label.height = rowHeight * SHUTTLE_STOPS.length;
   const ink = label.getContext('2d');
   ink.fillStyle = '#372653';
   ink.fillRect(0, 0, label.width, label.height);
   ink.strokeStyle = ink.fillStyle = '#eee2ff';
   ink.lineWidth = 5;
-  ink.strokeRect(8, 8, 368, 112);
-  ink.font = '700 54px system-ui';
   ink.textAlign = 'center';
   ink.textBaseline = 'middle';
-  ink.fillText('SHUTTLE', 192, 66);
+  for (const [index, stop] of SHUTTLE_STOPS.entries()) {
+    const top = index * rowHeight;
+    ink.strokeRect(8, top + 8, label.width - 16, rowHeight - 16);
+    ink.font = '700 37px system-ui';
+    ink.fillText('SHUTTLE', label.width / 2, top + 48);
+    ink.font = '700 56px system-ui';
+    ink.fillText(stop.name, label.width / 2, top + 108, label.width - 40);
+  }
   const texture = new THREE.CanvasTexture(label);
   texture.colorSpace = THREE.SRGBColorSpace;
-  const panel = new THREE.PlaneGeometry(1.27, .46);
+  texture.anisotropy = 4;
   const face = new THREE.MeshBasicMaterial({ map: texture });
-  for (const stop of SHUTTLE_STOPS) {
+  for (const [index, stop] of SHUTTLE_STOPS.entries()) {
+    const panel = new THREE.PlaneGeometry(1.27, .46);
+    const uv = panel.getAttribute('uv');
+    for (let vertex = 0; vertex < uv.count; vertex++) {
+      uv.setY(vertex, (SHUTTLE_STOPS.length - index - 1 + uv.getY(vertex)) / SHUTTLE_STOPS.length);
+    }
     const x = stop.x + (stop === WORKSHOP ? -1.75 : 1.75);
     // Keep entrance sightlines clear from the boarding checkpoint.
     const z = stop.z + (stop === WORKSHOP || stop === CLINIC || stop === DEPOT ? 1.75 : 0);
