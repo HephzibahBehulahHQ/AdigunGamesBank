@@ -1,5 +1,18 @@
 # Adigun Game Bank — current project status
 
+## Adigun City native 16K depth discard comparison
+
+On `e72b703`, `node scripts/benchmark-adigun-city-16k.mjs 4 Dusk d3d11`
+completed four shuttle legs at 15,360 × 8,640 in Windows Chrome 158
+on Intel Arc 140T. The baseline recorded 14.51 fence completions/s,
+88.4 ms p95, 212.5 ms maximum and zero gaps of 250 ms or longer.
+The same probe with a loopback-only `invalidateFramebuffer` call
+discarding default framebuffer depth after each draw recorded 7.85
+completions/s, 96.8 ms p95, a 10.93 s maximum and 14 gaps of at
+least 250 ms. Both runs completed the route and graphics assertions.
+The discard variant stays out of the renderer. These single runs
+do not establish the cause of the long stalls or qualify 16K pacing.
+
 ## Adigun City third-person sprint
 
 The sprint pose blends deeper knee and elbow flex, a longer stride and
