@@ -725,6 +725,16 @@ function addShuttleBody(group, color) {
   ], color, .34);
   carShell(group, [[-2.02, 1.22, 1.92, .77], [-1.8, 1.25, 2.05, .84],
     [-.8, 1.25, 2.09, .84], [.89, 1.25, 2.07, .83], [1.63, 1.16, 1.32, .8]], '#344b5c', .22);
+  const cowl = new THREE.Group();
+  cowl.position.set(1.59, 1.384, 0);
+  cowl.rotation.z = -Math.atan2(.75, .74);
+  group.add(cowl);
+  const wiperRubber = '#22292e';
+  box(cowl, [.045, .023, 1.22], [.02, .014, 0], wiperRubber, { roughness: .8 });
+  for (const z of [-.32, .32]) {
+    box(cowl, [.206, .023, .026], [-.082, .026, z - .095], '#30393d', { roughness: .66 });
+    box(cowl, [.032, .027, .49], [-.175, .024, z], wiperRubber, { roughness: .84 });
+  }
   carShell(group, [[-1.98, 1.9, 1.99, .61], [-1.74, 1.97, 2.12, .69],
     [.62, 2.01, 2.13, .67], [1.02, 1.94, 2.03, .63]], '#c5c9c2', .4);
   box(group, [.027, .50, 1.36], [-2.026, 1.58, 0], '#222c33', { roughness: .76 });

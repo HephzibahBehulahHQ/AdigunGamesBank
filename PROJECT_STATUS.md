@@ -1,5 +1,15 @@
 # Adigun Game Bank — current project status
 
+## Adigun City shuttle windshield
+
+The shuttle windshield now includes a cowl and paired wiper arms
+and blades following the glass slope. On `06a2b7f` plus this change,
+all 74 City tests and the 230-file build passed. Windows Chrome
+completed the daylight Depot–South Plaza round trip with healthy
+15,360 × 8,640 WebGL. A front inspection camera capture showed both
+blades attached at the base of the windshield. Sustained pacing was
+not measured.
+
 ## Adigun City shuttle headlamps
 
 The shuttle's blunt front body had buried its low-beam lenses. Its
