@@ -1,5 +1,15 @@
 # Adigun Game Bank — current project status
 
+## Adigun City North Station traffic crossing
+
+On `e5b80ab`, a Windows Chrome touch probe boarded at North Station,
+selected Clinic, and seeded a lane vehicle approaching the crossing.
+The shuttle stopped before the lane, resumed after the vehicle cleared,
+and saved arrival at Clinic with no page errors. The first probe run
+missed its sampling hook after the renderer gained multiple passes.
+Moving the hook to the end of the draw path recovered the trace
+without changing game code. This was an ordinary-resolution check.
+
 ## Adigun City automatic shuttle clearance
 
 Pedestrians now yield to the full oriented shuttle body during an
