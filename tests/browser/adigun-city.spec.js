@@ -286,7 +286,7 @@ test('West Depot trial survives a frame interruption and reload', async ({ page 
   await expect(page.locator('#objective')).toHaveText('South freight road');
 
   const normalViewport = page.viewportSize();
-  for (const [width, height] of [[568, 240], [440, 320]]) {
+  for (const [width, height] of [[568, 240], [440, 320], [390, 300]]) {
     await page.setViewportSize({ width, height });
     const { coverage, overlap } = await canvas.evaluate(() => {
       const controls = [...document.querySelectorAll('#studio > button, .controls button, .hud > span')]

@@ -2,6 +2,12 @@
 
 ## Adigun City narrow landscape HUD
 
+On `9d325c6` plus the short-window pill sizing, Windows Chrome
+measured 13.9% driving HUD coverage at 390 × 300 and 14.2% at
+440 × 280, down from 15.6% and 15.8%. Both had no overlaps. The
+West Depot regression now includes 390 × 300 and passed in 20.8 s.
+Static build passed. Physical touch remains untested.
+
 On `5931c5d`, `node test-results/adigun-city-narrow-driving-touch.mjs`
 verified emulated touch in Windows Chrome at 390 × 320. Holding Reverse
 moved the shuttle, release cleared the held input, and touch pause and
