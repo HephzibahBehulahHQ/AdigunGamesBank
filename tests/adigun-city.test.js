@@ -276,6 +276,22 @@ test('manual driving stops at a building and backs away', () => {
   assert.ok(heading > Math.PI);
 });
 
+test('opposite throttle activates the brake before the shuttle changes direction', () => {
+  for (const direction of [-1, 1]) {
+    const run = createDistrictRun();
+    exploreDistrict(run);
+    Object.assign(run, { x: 5, z: 0, riding: true, shuttleSpeed: direction * 2 });
+    const heading = Math.PI / 2;
+    driveDistrictVehicle(run, heading, -direction, 0, false, .125);
+    assert.ok(Math.abs(run.shuttleSpeed - direction) < 1e-8);
+    assert.equal(run.shuttleBraking, true);
+    driveDistrictVehicle(run, heading, -direction, 0, false, .25);
+    assert.ok(run.shuttleSpeed * direction < 0);
+    driveDistrictVehicle(run, heading, -direction, 0, false, .025);
+    assert.equal(run.shuttleBraking, false);
+  }
+});
+
 test('a manual driving stall bounds held input while the trial clock keeps running', () => {
   const run = createDistrictRun();
   exploreDistrict(run);

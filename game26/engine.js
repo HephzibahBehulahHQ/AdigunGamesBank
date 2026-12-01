@@ -440,8 +440,10 @@ export function driveDistrictVehicle(run, heading, throttle, steering, brake, se
     moveInDistrict(run, { x: 0, z: 0 }, step, heading);
     const grass = districtSurface(run.x, run.z) === 'grass';
     const grip = grass ? .65 : 1;
-    const targetSpeed = brake ? 0 : throttle * (throttle < 0 ? 3 : grass ? 5 : 10);
-    const acceleration = (brake ? 8 : throttle ? 3.4 : 2.2) * grip;
+    const braking = brake || throttle * run.shuttleSpeed < 0;
+    run.shuttleBraking ||= braking;
+    const targetSpeed = braking ? 0 : throttle * (throttle < 0 ? 3 : grass ? 5 : 10);
+    const acceleration = (braking ? 8 : throttle ? 3.4 : 2.2) * grip;
     run.shuttleSpeed += Math.max(-acceleration * step, Math.min(acceleration * step, targetSpeed - run.shuttleSpeed));
     const distance = run.shuttleSpeed * step;
     const nextHeading = heading - steering * Math.max(-1, Math.min(1, run.shuttleSpeed / 3)) * 1.45 * grip * step;

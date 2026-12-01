@@ -1,5 +1,15 @@
 # Adigun Game Bank — current project status
 
+## Adigun City shuttle direction changes
+
+Opposite throttle now applies the service brake until the shuttle
+stops, then accelerates in the requested direction. The braking state
+also drives the existing rear brake lights. On `85bf335` plus this
+change all 75 City tests passed, including both direction changes,
+and the 230-file build passed. Windows Chrome verified reverse to
+forward through the West Depot trial keyboard controls at ordinary
+resolution. Native 16K pacing was not measured.
+
 ## Adigun City shuttle windshield
 
 The shuttle windshield now includes a cowl and paired wiper arms
