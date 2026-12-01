@@ -6,7 +6,7 @@ body { background: #152331; color: #f2f8fa; font: 15px system-ui, sans-serif; }
 .hud { top: 16px; left: 16px; max-width: calc(100% - 179px); display: flex; flex-wrap: wrap; gap: 5px; pointer-events: none; }
 .hud > span, button, dialog { color: inherit; background: #122534ef; border: 1px solid #91bacb; }
 .hud > span { padding: 5px 8px; border-radius: 999px; font-size: 13px; }
-.hud > .packing-low, .hud > .clock-low { color: #ffe0a1; border-color: #ebba70; }
+.hud > .packing-low, .hud > .clock-low, .hud > .vehicle-blocked { color: #ffe0a1; border-color: #ebba70; }
 #distance[role="timer"] {
   background: linear-gradient(90deg, #285565ef var(--inspection-progress, 0%), #122534ef var(--inspection-progress, 0%));
   font-variant-numeric: tabular-nums;

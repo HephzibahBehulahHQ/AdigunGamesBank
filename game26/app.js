@@ -933,8 +933,11 @@ byId('walk-view').addEventListener('click', toggleCameraView);
 
 function showVehicleSpeed() {
   const speed = Math.round(Math.abs(run.shuttleSpeed) * 3.6);
-  showText('vehicle-speed', run.shuttleObstruction ?? `${run.shuttleSpeed < -.3 ? 'R ' : ''}${speed} km/h`);
+  const reading = `${run.shuttleSpeed < -.3 ? 'R ' : ''}${speed} km/h`;
+  const obstruction = run.shuttleObstruction;
+  showText('vehicle-speed', obstruction ? `${reading} · ${obstruction}` : reading);
   const speedNode = byId('vehicle-speed');
+  speedNode.classList.toggle('vehicle-blocked', Boolean(obstruction));
   if (speedNode.hidden === run.riding) speedNode.hidden = !run.riding;
 }
 

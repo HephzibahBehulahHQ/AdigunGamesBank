@@ -1,5 +1,15 @@
 # Adigun Game Bank — current project status
 
+## Adigun City shuttle obstruction HUD
+
+The existing speed pill retains the speed and adds the obstruction
+with a warning color when the shuttle is blocked. On `0b8b8b1` plus
+this change all 75 City tests and the 230-file build passed. A Windows
+Chrome free-roam drive at 568 × 240 used the normal Drive and keyboard
+controls, reproduced a building obstruction, and confirmed the
+warning cleared on reverse. The inspected capture showed the warning
+and reading in one pill. Native 16K pacing was not measured.
+
 ## Adigun City shuttle cab indicators
 
 The cab speedometer displays a reverse marker and a service-brake
