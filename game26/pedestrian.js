@@ -530,6 +530,7 @@ export function makePedestrians(scene) {
     trousersMesh.bind(skeleton, trousersMesh.matrixWorld);
     for (const { sleeve } of arms) sleeve.bind(skeleton, sleeve.matrixWorld);
     let strideWeight = 0;
+    let sprintWeight = 0;
     let carryWeight = 0;
     let breathPhase = index * 1.9;
     const blinkInterval = 3.6 + index * .31;
@@ -541,6 +542,8 @@ export function makePedestrians(scene) {
         const blend = reducedMotion || elapsed === undefined ? 1 : 1 - Math.exp(-16 * elapsed);
         const strideTarget = person.walking && !reducedMotion ? 1 : 0;
         strideWeight += (strideTarget - strideWeight) * blend;
+        const sprintTarget = strideTarget * THREE.MathUtils.smoothstep(person.speed ?? 0, 3.8, 6);
+        sprintWeight += (sprintTarget - sprintWeight) * blend;
         carryWeight = person.carrying ? 1 : carryWeight * (1 - blend);
         const breathRate = 1.42 + index * .045;
         if (!reducedMotion) breathPhase = (breathPhase + (elapsed ?? 0) * breathRate) % (Math.PI * 2);
@@ -549,9 +552,9 @@ export function makePedestrians(scene) {
         const freeTorso = 1 - carryWeight;
         torso.scale.z = 1 + breath * .028 * freeTorso;
         const phase = person.distance * 5.4;
-        const swing = Math.sin(phase) * .29 * strideWeight;
+        const swing = Math.sin(phase) * (.29 * strideWeight + .16 * sprintWeight);
         const swingSpeed = Math.cos(phase);
-        torso.rotation.x = .035 * strideWeight * freeTorso;
+        torso.rotation.x = (.035 * strideWeight + .13 * sprintWeight) * freeTorso;
         torso.rotation.y = -swing * .25 * freeTorso;
         torso.rotation.z = swing * .1 * freeTorso;
         headDetail.rotation.x = -torso.rotation.x * .7;
@@ -587,7 +590,7 @@ export function makePedestrians(scene) {
           const stride = index === 0 ? swing : -swing;
           hip.rotation.x = stride;
           const forwardSwing = index === 0 ? -swingSpeed : swingSpeed;
-          knee.rotation.x = Math.max(0, forwardSwing) * .36 * strideWeight;
+          knee.rotation.x = Math.max(0, forwardSwing) * (.36 * strideWeight + .23 * sprintWeight);
           // Counter the shin angle so the sole stays close to level as the foot plants.
           const shinPitch = stride + knee.rotation.x;
           ankle.rotation.x = -shinPitch * .78;
@@ -610,7 +613,7 @@ export function makePedestrians(scene) {
           shoulder.rotation.z = Math.sign(shoulder.position.x) * THREE.MathUtils.lerp(.13, .035, carryWeight);
           // A lightly bent elbow follows the arm swing with a small phase lag.
           const armSwing = stride - forwardSwing * .10 * strideWeight;
-          const elbowFlex = -.065 - Math.max(0, armSwing) * .55;
+          const elbowFlex = -.065 - .65 * sprintWeight - Math.max(0, armSwing) * .55;
           elbow.rotation.x = THREE.MathUtils.lerp(elbowFlex, -.62, carryWeight);
         }
         root.position.set(person.x, bodyHeight, person.z);

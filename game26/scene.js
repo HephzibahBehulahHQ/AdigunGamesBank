@@ -2725,7 +2725,11 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
         const shortestTurn = Math.atan2(Math.sin(difference), Math.cos(difference));
         playerYaw += shortestTurn * (reducedMotion.matches ? 1 : 1 - Math.exp(-8 * movement));
       }
-      player.pose({ x: run.x, z: run.z, yaw: playerYaw, distance: playerTravel, walking: movement > .001, carrying }, reducedMotion.matches, poseElapsed);
+      const speed = poseElapsed > 0 ? movement / poseElapsed : 0;
+      player.pose({
+        x: run.x, z: run.z, yaw: playerYaw, distance: playerTravel,
+        walking: movement > .001, speed, carrying
+      }, reducedMotion.matches, poseElapsed);
     }
     lastDrawnRun = run;
     const crossings = [run, ...run.pedestrians].map(activeCrossing);
