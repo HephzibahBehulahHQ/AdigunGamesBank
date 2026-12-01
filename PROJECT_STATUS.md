@@ -2,6 +2,12 @@
 
 ## Adigun City shuttle steering input
 
+On `116ae5d` plus the pause coverage, the browser suite starts a
+canvas drag, opens Pause with the keyboard while the pointer is held,
+and checks that browser pointer capture is released. It then verifies
+graphics recovery and keyboard focus. The Windows Chrome case passed
+in 15.9 s. Exact-candidate Linux verification remains open.
+
 On `56f3547` plus the pointer capture fix, pausing, boarding and
 losing focus release an in-progress canvas drag. The Windows Chrome
 `adigun-city-pause-drag-release.mjs` probe held a drag through pause

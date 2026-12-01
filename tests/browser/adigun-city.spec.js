@@ -112,8 +112,21 @@ test('graphics recovery preserves the pause dialog and its keyboard focus', asyn
   await page.goto('/game26/');
   const canvas = page.locator('#district');
   await expect(canvas).toHaveAttribute('data-renderer', 'WebGL2');
-  await page.getByRole('button', { name: 'Pause district' }).click();
   const pause = page.getByRole('dialog', { name: 'District paused' });
+  await canvas.evaluate(element => {
+    element.addEventListener('pointerdown', event => { window.cityDragPointer = event.pointerId; }, { once: true });
+  });
+  const capturesDrag = () => canvas.evaluate(element => element.hasPointerCapture(window.cityDragPointer));
+  await page.mouse.move(320, 180);
+  await page.mouse.down();
+  try {
+    expect(await capturesDrag()).toBe(true);
+    await page.keyboard.press('p');
+    await expect(pause).toBeVisible();
+    expect(await capturesDrag()).toBe(false);
+  } finally {
+    await page.mouse.up();
+  }
   const resume = pause.getByRole('button', { name: 'Resume district' });
   await resume.focus();
   await canvas.evaluate(element => {
