@@ -1,5 +1,14 @@
 # Adigun Game Bank — current project status
 
+## Adigun City Depot shelter rendering
+
+On `502737d` plus the shelter change, six standing roof seams render
+as instances of one mesh while retaining their material and shadow
+flags. Scene syntax and static build passed. Windows Chrome passed
+the native 16K Park and Depot rig checks and the inspected daylight
+roof capture. Pacing was not measured. Linux City gameplay passed on
+the earlier `fd286d1` candidate (run 46543438686).
+
 ## Adigun City native 16K lighting comparison
 
 On `68456f8`, four-leg `benchmark-adigun-city-16k.mjs` runs in

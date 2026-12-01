@@ -1104,11 +1104,14 @@ function addDepotShelter(scene) {
   // Folded fascia caps the exposed sheet edge, with standing seams across the canopy.
   box(scene, [.045, .15, roofLength - .008], [roof.x1 - .02, base + 2.35, middleZ],
     '#637475', { metalness: .46, roughness: .45 });
-  for (let seam = 1; seam < 7; seam++) {
-    box(scene, [roofWidth - .08, .018, .027],
-      [roofX, base + 2.415, roof.z0 + seam * roofLength / 7], '#5b6b6c',
-      { metalness: .42, roughness: .53 });
+  const roofSeams = new THREE.InstancedMesh(new THREE.BoxGeometry(roofWidth - .08, .018, .027),
+    material('#5b6b6c', { metalness: .42, roughness: .53 }), 6);
+  const seamTransform = new THREE.Matrix4();
+  for (let seam = 0; seam < roofSeams.count; seam++) {
+    roofSeams.setMatrixAt(seam, seamTransform.makeTranslation(roofX, base + 2.415, roof.z0 + (seam + 1) * roofLength / 7));
   }
+  roofSeams.castShadow = roofSeams.receiveShadow = true;
+  scene.add(roofSeams);
   const benchX = (bench.x0 + bench.x1) / 2;
   const seatWidth = (bench.x1 - bench.x0) / 5;
   const seatLength = bench.z1 - bench.z0;
