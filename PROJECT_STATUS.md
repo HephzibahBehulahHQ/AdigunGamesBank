@@ -2,6 +2,12 @@
 
 ## Adigun City Depot shelter rendering
 
+On `628aa51`, `node test-results/adigun-city-depot-shelter-board.mjs`
+boarded at the shelter, reached South Plaza and returned to Depot in
+Windows Chrome with no page errors. This used ordinary resolution.
+Linux run 46543438686 completed successfully on `fd286d1`, including
+the remaining catalog gameplay stage.
+
 On `502737d` plus the shelter change, six standing roof seams render
 as instances of one mesh while retaining their material and shadow
 flags. Scene syntax and static build passed. Windows Chrome passed
