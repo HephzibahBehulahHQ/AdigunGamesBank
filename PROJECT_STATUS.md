@@ -1,5 +1,15 @@
 # Adigun Game Bank — current project status
 
+## Adigun City avenue concrete
+
+The avenue slabs and curb ramps share a procedural concrete material
+mapped at the same scale in world space. On `b82e3e3` plus this change,
+all 74 City tests and the 230-file static build passed. Windows Chrome
+D3D11 rendered both West Depot approaches at 15,360 × 8,640 with
+healthy WebGL. The inspected viewport captures showed visible concrete
+grain and intact tactile pads on both sides. Sustained pacing was not
+measured.
+
 ## Adigun City avenue crosswalks
 
 The three avenue crosswalks use original procedural paint scuffs

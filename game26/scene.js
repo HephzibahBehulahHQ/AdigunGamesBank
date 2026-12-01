@@ -305,7 +305,23 @@ function addAvenueSidewalks(scene) {
   const edge = DISTRICT.halfWidth;
   const { roadEdge, outerEdge, height, rampStart, rampHalfWidth } = AVENUE_WALK;
   const sections = [-edge, ...CROSSINGS.flatMap(x => [x - rampHalfWidth, x + rampHalfWidth]), edge];
-  const concrete = new THREE.MeshStandardMaterial({ color: '#a9a494', roughness: .92, side: THREE.DoubleSide });
+  const grain = aggregateMap(225);
+  grain.repeat.set(1, 1);
+  const concrete = material('#a9a494', { map: grain, roughness: .92 });
+  concrete.addEventListener('dispose', () => grain.dispose());
+  function mapConcrete(geometry, offsetX = 0, offsetZ = 0) {
+    const position = geometry.getAttribute('position');
+    const normal = geometry.getAttribute('normal');
+    const uv = new Float32Array(position.count * 2);
+    for (let vertex = 0; vertex < position.count; vertex++) {
+      const vertical = Math.abs(normal.getY(vertex)) < .5;
+      const x = position.getX(vertex) + offsetX;
+      const z = position.getZ(vertex) + offsetZ;
+      uv[vertex * 2] = vertical && Math.abs(normal.getX(vertex)) > .5 ? z : x;
+      uv[vertex * 2 + 1] = vertical ? position.getY(vertex) : z;
+    }
+    geometry.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  }
   const jointPositions = [];
   for (let x = -edge + 2; x < edge; x += 2) {
     if (CROSSINGS.every(crossing => Math.abs(crossing - x) > rampHalfWidth + .08)) jointPositions.push(x);
@@ -330,7 +346,13 @@ function addAvenueSidewalks(scene) {
     for (let index = 0; index < sections.length; index += 2) {
       const from = sections[index], to = sections[index + 1];
       const center = (from + to) / 2;
-      box(scene, [to - from, .12, outerEdge - roadEdge], [center, height - .06, side * (roadEdge + outerEdge) / 2], '#a9a494', { roughness: .92 });
+      const centerZ = side * (roadEdge + outerEdge) / 2;
+      const slab = new THREE.BoxGeometry(to - from, .12, outerEdge - roadEdge);
+      mapConcrete(slab, center, centerZ);
+      const sidewalk = new THREE.Mesh(slab, concrete);
+      sidewalk.position.set(center, height - .06, centerZ);
+      sidewalk.receiveShadow = true;
+      scene.add(sidewalk);
       box(scene, [to - from, .15, .16], [center, height - .06, side * (roadEdge + .08)], '#c5bba7', { roughness: .92 });
     }
     for (const x of CROSSINGS) {
@@ -341,6 +363,7 @@ function addAvenueSidewalks(scene) {
       ], 3));
       rampGeometry.setIndex(side < 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]);
       rampGeometry.computeVertexNormals();
+      mapConcrete(rampGeometry);
       const ramp = new THREE.Mesh(rampGeometry, concrete);
       ramp.receiveShadow = true;
       scene.add(ramp);
