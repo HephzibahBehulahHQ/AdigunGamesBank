@@ -2587,10 +2587,14 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     '#76212c', { emissive: '#ff2838', emissiveIntensity: 0, roughness: .32 });
   highBrakeLamp.castShadow = false;
   const shuttleIndicators = [-1, 1].map(side => {
-    const lens = box(shuttle.group, [.049, .071, .16], [-CAR.halfLength - .02, .71, side * .73],
+    const rear = box(shuttle.group, [.049, .071, .16], [-CAR.halfLength - .02, .71, side * .73],
       '#a25b28', { emissive: '#ff9b37', emissiveIntensity: 0, roughness: .35 });
-    lens.castShadow = false;
-    return lens.material;
+    rear.castShadow = false;
+    const front = new THREE.Mesh(rear.geometry, rear.material);
+    front.position.set(CAR.halfLength + .004, .73, side * .59);
+    front.receiveShadow = true;
+    shuttle.group.add(front);
+    return rear.material;
   });
   const reverseLamps = [-1, 1].map(side => {
     const lens = box(shuttle.group, [.045, .052, .125], [-CAR.halfLength - .02, .61, side * .47],

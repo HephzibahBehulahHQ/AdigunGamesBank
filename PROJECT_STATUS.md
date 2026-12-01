@@ -1,5 +1,16 @@
 # Adigun Game Bank — current project status
 
+## Adigun City shuttle front indicators
+
+The shuttle now signals at the front and rear using the same lamp
+material for each side. On `93b63bc` plus this change, all 74 City
+tests and the 230-file build passed. A Windows Chrome loopback
+probe boarded at Depot, selected the exterior view, observed a
+single active indicator during automatic travel and completed the
+South Plaza round trip. A front-facing inspection camera held that
+lamp state for capture. The inspected frame showed the lit front
+lens and the opposite unlit lens. Native 16K pacing was not measured.
+
 ## Adigun City South Plaza sightline
 
 On `4d2e55a`, native 16K renders of both faces of all six shuttle
