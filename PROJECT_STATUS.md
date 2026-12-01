@@ -2,6 +2,12 @@
 
 ## Adigun City narrow landscape HUD
 
+On `b5fdc29`, the full declared Node test command passed 351 tests
+with one skip. `npm` was unavailable in the local shell, so the exact
+command from `package.json` was run directly. Release integrity passed
+for the 24-entry catalog. Linux run 46540891675 passed City gameplay
+on `5756c0e` and was running the remaining catalog checks.
+
 On `9d325c6` plus the short-window pill sizing, Windows Chrome
 measured 13.9% driving HUD coverage at 390 × 300 and 14.2% at
 440 × 280, down from 15.6% and 15.8%. Both had no overlaps. The
