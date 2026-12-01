@@ -1,5 +1,15 @@
 # Adigun Game Bank — current project status
 
+## Adigun City avenue crosswalks
+
+The three avenue crosswalks use original procedural paint scuffs
+oriented with traffic and subtle stripe-to-stripe tint variation.
+On `9559ccd` plus this change, all 74 City tests and the 230-file build
+passed. A Windows Chrome D3D11 West Depot loopback probe confirmed
+a healthy 15,360 × 8,640 render buffer with no page errors, and its
+viewport capture showed the wear remained visible against the road.
+This visual check did not measure sustained 16K pacing.
+
 ## Adigun City native 16K depth discard comparison
 
 On `e72b703`, `node scripts/benchmark-adigun-city-16k.mjs 4 Dusk d3d11`

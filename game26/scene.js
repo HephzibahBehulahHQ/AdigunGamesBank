@@ -1416,11 +1416,36 @@ function addAvenueMarkings(scene) {
   scene.add(centerline);
 
   const stripe = new THREE.PlaneGeometry(2.9, .42);
-  const paint = material('#e2d6bf', { roughness: .94 });
+  const wear = document.createElement('canvas');
+  wear.width = 256;
+  wear.height = 64;
+  const ink = wear.getContext('2d');
+  ink.fillStyle = '#f5f5f5';
+  ink.fillRect(0, 0, wear.width, wear.height);
+  let seed = 1937;
+  function grain() {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  }
+  // Stretch scuffs along the direction of avenue traffic.
+  for (let mark = 0; mark < 1000; mark++) {
+    const x = grain() * wear.width;
+    const y = grain() * wear.height;
+    const scuff = grain() > .83;
+    ink.fillStyle = scuff ? 'rgba(55, 55, 55, .24)' : 'rgba(75, 75, 75, .12)';
+    ink.fillRect(x, y, 1 + grain() * (scuff ? 12 : 4), .5 + grain() * 2);
+  }
+  const wearMap = new THREE.CanvasTexture(wear);
+  wearMap.colorSpace = THREE.SRGBColorSpace;
+  wearMap.anisotropy = 4;
+  const paint = material('#e2d6bf', { map: wearMap, roughness: .94 });
+  paint.addEventListener('dispose', () => wearMap.dispose());
+  const stripeTint = new THREE.Color();
   for (const x of CROSSINGS) {
     const crosswalk = new THREE.InstancedMesh(stripe, paint, 16);
     for (let index = 0; index < crosswalk.count; index++) {
       crosswalk.setMatrixAt(index, transform.setPosition(x, .0065, -7.5 + index));
+      crosswalk.setColorAt(index, stripeTint.setScalar(.85 + .15 * grain()));
     }
     crosswalk.receiveShadow = true;
     scene.add(crosswalk);
