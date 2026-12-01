@@ -2868,9 +2868,10 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
         driverViewportWidth = width;
         driverViewportHeight = height;
         const narrow = driving && width < height;
+        const shortLandscape = driving && height <= 300 && width / height >= 2;
         cab.position.x = driving ? -driverSeatOffset : 0;
-        cabDisplay.position.x = narrow ? .16 : -.14;
-        cabDisplay.position.y = narrow ? -.355 : -.385;
+        cabDisplay.position.x = narrow ? .16 : shortLandscape ? -.22 : -.14;
+        cabDisplay.position.y = narrow ? -.355 : shortLandscape ? -.36 : -.385;
         cabDisplay.scale.setScalar(narrow ? .73 : 1);
         const wheelLift = Math.min(.08, Math.max(0, (540 - height) * .08 / 220));
         wheelPivot.position.y = driving ? -.225 + wheelLift : -.42;

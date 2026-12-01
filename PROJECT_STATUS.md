@@ -1,5 +1,16 @@
 # Adigun Game Bank — current project status
 
+## Adigun City cab gauge clearance
+
+Short, wide driving views shift the cab gauge left and up to clear
+the touch controls. On `7007e52` plus this change all 75 City tests
+and the 230-file build passed. Windows Chrome opened the Depot trial
+with touch enabled and confirmed full canvas bounds, no page scroll,
+and visible exit controls at 320 × 568, 568 × 320, 480 × 240 and
+568 × 240. The two 240-pixel captures showed the complete gauge beside
+the controls. A separate 568 × 240 obstruction drive confirmed the
+brake indicator remains visible and the warning clears on reverse.
+
 ## Adigun City shuttle obstruction HUD
 
 The existing speed pill retains the speed and adds the obstruction
