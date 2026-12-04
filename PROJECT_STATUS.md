@@ -1,43 +1,544 @@
 # Adigun Game Bank — current project status
 
-## World Football advantage candidate
+## World Football native 16K chair batching trial
 
-The limited advantage rule now has its own release branch. The static
-build and full JavaScript suite passed with 282 passes and one skip.
+The trial combined each seat and backrest into one indexed chair mesh
+with the same material and triangles. This halved the seat draw calls
+per visible stand where both parts were previously in frame. The static
+build and 54 focused football tests passed. `node test-results/football-native16k-combined-chairs.mjs`
+on Windows Chrome and Intel Arc 140T (ANGLE D3D11) compared the trial
+with `dabab16` across four 12-second international Broadcast runs. Each
+held 15,360 × 8,640 with no GL errors, disjoint timers or context loss.
+Combined GPU median/p95 was 47.0/58.9 and 62.7/70.4 ms. Separate parts
+measured 45.2/66.6 and 48.6/75.8 ms. Callback p95 was 133.4 and 174.9 ms
+combined versus 158.4 ms in both baseline runs. The timing tradeoff did
+not justify changing the draft renderer. Sustained 16K remains unverified.
+
+## World Football native 16K pitch-shadow measurement
+
+On `15b8cee3609007a7d4b67ba5011fdfe9f5e9151f`, the static build passed.
+`node test-results/football-native16k-turf-shadow.mjs` sampled four
+12-second international Broadcast runs in Windows Chrome on Intel Arc
+140T (ANGLE D3D11). The loopback harness toggled shadow reception only on
+the turf in on/off/off/on order. Every run held a 15,360 × 8,640 buffer
+with zero GL errors or context loss. GPU p95 was 54.1 and 53.4 ms with
+turf shadows, and 49.1 and 50.5 ms without. Callback p95 overlapped at
+125.1–166.5 ms with shadows and 116.8–125.4 ms without. Retain pitch
+shadows and investigate the remaining full-resolution rendering cost.
+Sustained 16K performance remains unqualified. No release code changed.
+
+## World Football advantage release
+
+[PR #61](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/pull/61)
+merged at `8885131074dc4c58950b3a349be57ad328e5de60` after
+[candidate verification](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46273897562).
+The static build and full JavaScript suite passed with 282 passes and
+one skip.
 A 390 × 844 Chrome fixture verified the advantage notice, a touch shot
 that uses it, and a quick turnover that recalls a free kick to the
 original foul spot. No page errors or scrolling occurred.
+[Main verification](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46275369242)
+and [Cloudflare publication](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46276612969)
+passed. The live studio, engine and rules matched the published hashes.
+Chrome guest play verified international kickoff and a shot. A fixture
+using the deployed engine verified advantage and recall to the original
+foul spot after a turnover. The realistic-player draft includes the merge.
 
-## World Football ball-roll candidate
+## World Football ball roll and cameras
 
-The match ball rotates around the world-space axis perpendicular to
-its travel direction. The regression test verifies two successive
-quarter turns along different axes. All 39 football tests and the
-static build passed. Chrome at 3840 × 2160 verified international
-kickoff and a shot without page or WebGL errors.
+[PR #58](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/pull/58)
+published at `ebd5ba9b4a8d288066c73937fdbde8d28f72bbdd` after
+[main verification](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46267390086)
+and [Cloudflare publication](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46268478855).
+The live studio and renderer hashes matched the manifest. Chrome guest
+play verified the international fixture and a shot at 390 × 844.
 
-## World Football match-ball candidate
+[PR #59](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/pull/59)
+merged at `594d07f32fea3869be873ece1cd00f355c756f22` after
+[candidate verification](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46267474398).
+Chrome measured Player follow rising from its 9-metre kickoff height
+to over 11 metres after a shot on desktop and portrait. The
+[main workflow](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46268595099)
+and [Cloudflare publication](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46269667222)
+passed. The live studio, style, app and renderer hashes matched the
+published revision. Chrome at 390 × 844 verified both camera choices,
+a guest shot, reduced-motion fallback and no page scrolling.
 
-The twelve pentagonal ball panels now share one instanced draw, with
-the same placement and material. The 38 football tests and static build
-passed. Windows Chrome compared the base and candidate at 3840 × 2160,
-switched to the international fixture, kicked off and registered a shot.
-The candidate issued one instanced call for the twelve panels per draw,
-with no WebGL or page errors. This check verifies draw batching.
+## World Football match-ball release
 
-## World Football match camera candidate
+[PR #57](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/pull/57)
+merged at `f5e2908b6bc0d5257620131d8a6b502bd5073dba` after its
+[candidate checks](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46263658555)
+passed. The twelve ball panels share one instanced draw. In four
+12-second Chrome samples at 3840 × 2160 on Intel Arc 140T (ANGLE
+D3D11), the draw count fell from 968 to 957 per frame. Both versions
+measured GPU medians of 7.3–7.5 ms and callback p95 of 16.8 ms.
+The [main checks](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46264955719)
+and [Cloudflare publication](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46266268923)
+passed. The live manifest reported the exact merge revision, and the
+studio HTML, CSS, app and renderer matched the deployed hashes. Chrome
+at 390 × 844 verified guest access, club-to-international switching,
+WebGL2, kickoff, a shot and no page scrolling.
 
-The release candidate adds Broadcast and Player follow to Full pitch.
-Reduced motion uses the fixed full-pitch camera. All 38 football tests
-and the static build passed. Chrome at 1280 × 720 and 390 × 844 verified
-both camera selections, international kickoff, a shot, the reduced-motion
-fallback and zero page scrolling.
-The first candidate failed the save-resilience fixtures because an empty
-camera value activated follow mode. The replacement defaults unrecognized
-values to Full pitch. The full local JavaScript suite finished with
-279 passed, one skipped and no failures. The browser flow passed again.
+The realistic-player draft integrated the release at `369c1b2`.
+All 49 football tests and the static build passed. A visible 12-second
+Chrome sample on the same adapter held a 15,360 × 8,640 drawing buffer
+at 995 draws per frame. GPU median/p95 was 39.2/185.1 ms and the
+callback p95 was 400.1 ms, with zero WebGL errors or context losses.
+Sustained native 16K remains unverified.
 
-## World Football automatic portrait buffer candidate
+A 30-second Chrome run from `4bafc24` kept the same 15,360 × 8,640
+buffer on the Arc 140T and returned 308 GPU samples. GPU median/p95 was
+42.8/198.9 ms and callback median/p95 was 41.8/358.3 ms. No WebGL
+errors, context losses or timer disjoints occurred. The 1280 × 720
+viewport capture of the native render was inspected. Those frame times
+fall short of sustained 16K on this hardware.
+
+## World Football stadium production releases
+
+[PR #55](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/pull/55)
+batched the existing floodlight masts and deployed at
+`d617c32f29751ced0362038a2a3ac366cd08fa94`.
+[PR #56](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/pull/56)
+removed the hidden ground beneath the turf and deployed at
+`0bf9135ea1b705df8daf2ed3c72a25f97a1b5027`.
+The live WebGL studio and scene files matched both exact production
+revisions. Windows Chrome guest checks verified club-to-international
+switching, kickoff and a shot on each release. On the PR #56 candidate,
+the 4K GPU median measured 8.6–9.1 ms versus 13.2–13.3 ms on its base
+on Intel Arc 140T with ANGLE D3D11.
+
+## World Football draft integration
+
+Careless fouls near goal can now play on for two seconds. A shot or
+five metres of progress uses the advantage. A turnover, stoppage or
+expiry recalls the foul spot. Penalties and card offences still stop
+play. All 54 football tests passed, including recall and shot use.
+The static build and Chrome player camera and shot checks passed.
+
+Shirt textures now include a knit pattern and stitched side panels
+on the existing number map. All 52 football tests and the static build
+passed. Front and side-angle Chrome roster frames were inspected with
+no WebGL errors.
+
+Hair meshes now intersect each edge at the intended hairline to avoid
+jagged cutouts in close views. Close and distant styles retain their
+individual shape. All 52 football tests and the static build passed.
+The 960 × 540 Chrome roster frame showed the smoother hairlines and
+reported no WebGL errors.
+
+The roster now uses three close-cut hair silhouettes and a shaved
+option. Each haircut stays consistent across the close and distant
+head meshes. All 52 football tests and the static build passed. The
+960 × 540 Chrome roster frame was inspected with no WebGL errors.
+
+Fast receptions now angle the trapping pose toward the swept contact
+point and blend back to the player's heading. Reduced motion keeps the
+player's heading. All 52 football tests and the static build passed.
+The inspected 960 × 540 Chrome frame showed the trapping foot beside
+the ball, with no WebGL errors.
+
+Outfield players now briefly lift the trapping foot and lean back
+when receiving a fast ball. Reduced motion softens the pose. All 52
+football tests and the static build passed. The 960 × 540 Chrome
+first-touch fixture rendered without WebGL errors and was inspected.
+
+Each player's eye whites and pupils now share an instanced draw while
+keeping their geometry and colors. The 22-player native 16K match
+measured 973 draws per frame, down from 995. All 51 football tests,
+the static build and the Chrome high-catch render passed. The Arc
+140T 12-second sample reported no WebGL errors or context loss. GPU
+median/p95 was 42.4/56.2 ms. This establishes the draw-count reduction.
+
+Sprint animation now blends into a deeper forward lean, longer stride
+and stronger arm drive as the player accelerates. Reduced motion uses
+the milder gait. All 51 football tests and the static build passed.
+Chrome verified keyboard sprint, reduced-motion fallback and the
+locked viewport in Player follow on desktop and portrait.
+
+Integrated the automatic buffer change from main `8546cc9`. The static
+build passed. Chrome touch verified 780 × 1688 in portrait, 1688 × 780
+after rotation, and explicit 3840 × 2160. A separate Chrome session
+verified kickoff, a shot, pause and resume with the 15,360 × 8,640
+native buffer and low-latency context still active.
+
+At `951ba39`, desktop Chrome on Intel Arc 140T accepted the native
+16K option from the match guide, switched to Player follow, recorded a
+keyboard shot, froze the clock on pause and advanced it on resume. The
+15,360 × 8,640 buffer remained active with low-latency mode and no WebGL
+errors or context loss. This verifies the interactive path on one adapter.
+
+The native 16K context now requests low-latency presentation. A matched
+12-second reference/candidate/candidate/reference comparison on Intel
+Arc 140T (Chrome ANGLE D3D11) held 15,360 × 8,640 and 995 draws. Chrome
+reported the request active. GPU p95 was 56.6–58.5 ms with it and
+180.0–243.3 ms without it. Callback p95 was 141.4–141.7 ms with it and
+341.7–408.3 ms without it. GPU median remained 49.0–51.2 ms across runs.
+A separate 30-second candidate run measured GPU median/p95 of
+42.2/54.7 ms and callback p95 of 133.4 ms. The static build passed and
+the Chrome viewport frame was inspected. The samples reported no
+WebGL errors, context losses or timing disjoints. Sustained 16K remains
+unverified.
+
+An additional 30-second sample from `82068c7` used Chrome ANGLE Vulkan
+1.4.335 on the Arc 140T. Low-latency mode was active at 15,360 × 8,640.
+GPU median/p95 was 34.0/47.3 ms over 447 samples and callback p95 was
+183.3 ms. There were no timer disjoints, context losses or WebGL errors.
+This backend also fell short of sustained native 16K on this adapter.
+
+Integrated main through `594d07f`. Missing camera settings now default
+to Full pitch. The draft retains native 16K, its goalkeeper catch and
+the still-frame rendering behavior. All 62 football and resilience
+tests passed, plus the static build and desktop and portrait Chrome
+camera checks. A visible 12-second Chrome sample on the Intel Arc
+140T held 15,360 × 8,640 with no WebGL errors or context losses.
+GPU median/p95 was 50.2/196.5 ms. Sustained native 16K remains open.
+
+Player follow adds a closer match camera that tracks the controlled
+player and widens with distance to the ball. Reduced motion returns
+to the fixed full-pitch view. The static build passed. Chrome at
+1280 × 720 and 390 × 844 verified camera selection, kickoff, a shot,
+the reduced-motion fallback and a locked viewport. Both views were
+inspected.
+
+Goalkeepers now raise their gloves for high catches and bring the ball
+down to chest height. The animation uses the height at swept contact.
+All 51 football tests and the static build passed. The high and low
+960 × 540 Chrome catch renders were inspected without WebGL errors.
+
+Ball panels now roll around the world-space axis perpendicular to
+travel when a pass changes direction. The rendered ball holds its
+orientation in a keeper catch. All 50 football tests and the static
+build passed. The Chrome keeper catch fixture rendered without WebGL
+errors.
+
+Players now turn through the shortest angle and lean slightly while
+changing direction. Shots hold their facing, and reduced motion
+switches heading immediately. Forty-nine football tests passed,
+including the wraparound turn and grounded boot. The Chrome
+camera/buffer/play test and keeper catch fixture passed.
+
+World Football now uses a 3,855-triangle head beyond the distant
+camera threshold and restores the original 7,748-triangle head for
+close views. The scalp follows the selected mesh and the thresholds
+avoid frequent switches. All 48 football tests passed, including
+head geometry switching. The static build and Chrome roster and
+keeper catch renders passed. After merging the deployed stadium
+changes into the draft at `13211cc`, a 12-second visible sample on
+Intel Arc 140T with ANGLE D3D11 held 15,360 × 8,640 and 1,006 draw
+calls per frame. GPU median/p95 was 50.7/280.1 ms and callback
+p95 was 450.1 ms, with zero errors or context losses. This sample
+does not establish a speed gain. Sustained 16K remains unverified.
+
+The skinned limbs now use 20 radial segments instead of 32. Across
+22 starting players, the limb meshes drop from 37,752 to 24,024
+vertices and from 67,584 to 42,240 indexed triangles. Forty-seven
+football tests, the static build and Chrome roster and catch renders
+passed. A 12-second visible Arc 140T D3D11 sample held 15,360 × 8,640
+with 1,006 draw calls, GPU median/p95 of 42.8/210.1 ms and callback
+p95 of 333.3 ms. It reported no errors or context loss. The sample
+does not establish a repeatable frame-time improvement or sustained 16K.
+
+A matched 12-second repeat on the same Arc 140T ran the 32-segment
+`b6476b3` scene, the 20-segment `214d2d0` scene twice, then the
+32-segment scene again. The reference GPU medians were 41.8 and
+51.2 ms. The smaller mesh measured 48.5 and 44.8 ms. Callback p95
+was 366.7 and 508.4 ms for the reference and 466.7 and 425.0 ms for
+the smaller mesh. All four runs held 15,360 × 8,640 with 1,006 draw
+calls and no WebGL errors, context loss or timer disjoints. The
+results overlap, so this is a verified geometry reduction with no
+repeatable frame-time gain established on this hardware.
+
+The player model now bends a continuous skin mesh through the knee
+and places the sock below the joint. Forty-seven football tests
+passed, including the weighted knee pose and grounded boot. The
+static build and Chrome roster and keeper catch renders passed.
+
+Four native 16K samples compared `b6476b3` against the `994a912`
+scene in current, reference, reference, current order. The same
+Windows Chrome instance on Arc 140T with ANGLE D3D11 and driver
+32.0.101.8508 warmed up for five seconds and sampled for twelve
+seconds per run. All runs held 15,360 × 8,640 and 1,006 reported
+draw calls per frame with zero timer disjoints, WebGL errors or
+context loss. The two skinned-leg runs measured GPU median/p95 of
+59.0/227.6 and 53.6/244.2 ms, and callback p95 of 500.1 and 333.4 ms.
+The two reference runs measured 52.1/217.8 and 50.8/236.2 ms GPU
+median/p95, and 400.0 and 391.4 ms callback p95. The current geometry
+had higher GPU medians in both samples. The callback tails varied
+in both directions. Sustained 16K remains unverified on this adapter.
+
+Draft `a7d403a9793e833a0434bb1cd7e1fc38a1e489ea` uses continuous
+skinned arms and corrected shorts hems. All 46 football tests passed.
+Chrome rendered the roster and keeper catch without WebGL errors and
+both frames were inspected. The change remains on the draft branch.
+
+A 30-second international kickoff benchmark after eight seconds of
+warmup held a 15,360 × 8,640 drawing buffer on Windows Chrome with
+ANGLE D3D11 and Intel Arc 140T (16 GB, driver 32.0.101.8508).
+`node test-results/football-native16k-30s.mjs` recorded 261 GPU samples
+at 52.1 ms median and 216.7 ms p95, and 266 animation intervals at
+58.5 ms median and 383.2 ms p95. A same-session comparison used the
+same build and benchmark with only `game11/scene.js` served from
+`6ceafaea1a10b888be7688cfaf189f5e2a96a730`. It recorded 326 GPU samples
+at 49.6 ms median and 225.1 ms p95, and 329 animation intervals at
+58.4 ms median and 325.0 ms p95. Both had zero WebGL errors, context
+losses and timer disjoints. A single run per scene and the mixed GPU
+and callback results leave the mesh performance effect inconclusive.
+Neither run meets the sustained 16K target on this adapter.
+
+A separate Chrome frame-loop profile on the same Arc 140T used the
+`a7d403a` game assets at native 16K and 4K with eight seconds of warmup
+and an 18-second capture at each resolution. The loopback harness
+`node test-results/football-frame-loop.mjs 16k 4k` added JavaScript
+wall-clock timestamps without GPU timer queries. At 16K, 167 callbacks
+measured 58.4/374.9 ms median/p95 between frames and 6.9/9.9 ms
+inside a callback. At 4K, 1,195 callbacks measured 16.6/24.9 ms
+between frames and 7.1/10.1 ms inside a callback. Pose updates were
+at or below 0.5 ms p95 at both resolutions. Among the slowest 5% of
+16K intervals, the median interval was 466.8 ms and the median time
+outside the preceding game callback was 460.6 ms. Both resolutions
+reported zero WebGL errors or context losses. This narrows the long
+delays to outside the instrumented game callback. It does not isolate
+asynchronous GPU execution from browser scheduling or presentation.
+
+A follow-up on the same Windows Chrome/Arc 140T D3D11 setup ran the
+`a7d403a` football assets with the canvas visible, hidden, hidden,
+then visible. Each trial warmed up for five seconds and sampled for
+twelve seconds. `node test-results/football-native16k-visibility.mjs
+visible hidden hidden visible` retained 15,360 × 8,640 and reported
+1,174 renderer draw calls per sampled frame in each trial. Visible
+frame interval p95 was 417.1 and 650.2 ms, with 104 and 82 completed
+GPU queries. Hidden interval p95 was 24.9 and 25.0 ms, but only 16
+GPU queries completed per run and the eight-query queue filled.
+All four trials reported zero WebGL errors, context losses and timer
+disjoints. Chrome's lower hidden-canvas callback intervals do not
+show sustained GPU throughput. Visibility strongly affects cadence
+and query completion in this test, which cannot quantify compositor
+cost independently of GPU work submission.
+
+The football draft now batches the floodlight masts and roof braces.
+The 12-second visible-canvas check on the same Arc 140T reported
+1,160 renderer draw calls per sampled frame, down from 1,174.
+The 15,360 × 8,640 buffer produced 89 GPU samples at 48.1/235.5 ms
+median/p95 and 90 callback intervals at 58.4/375.0 ms, with zero
+WebGL errors or context losses. Run-to-run variability leaves the
+frame-time effect inconclusive. The static build, 46 football tests
+and Chrome keeper catch render passed.
+
+Instancing both eye whites and both irises per player reduced the
+same visible native 16K sample from 1,160 to 1,072 renderer draw
+calls per frame. Chrome rendered the inspected roster without WebGL
+errors, and all 46 football tests passed. The 12-second Arc 140T
+sample held 15,360 × 8,640 with 112 GPU queries at 50.8/167.7 ms
+median/p95 and 117 animation intervals at 66.8/341.7 ms, with no
+context losses or WebGL errors. One sample does not establish a
+frame-time improvement or sustained 16K.
+
+Using the player head, neck and shirt for the sun-shadow silhouette
+reduced draw calls from 1,072 to 1,006. Eye and collar meshes still
+render and receive shadows. The visible 12-second Arc 140T sample
+held 15,360 × 8,640 with zero WebGL errors or context losses.
+It recorded 131 GPU queries at 40.9/177.2 ms median/p95 and 134
+callback intervals at 58.2/325.0 ms. The static build, Chrome roster
+render and all 46 football tests passed. Sustained 16K is unverified.
+
+If the browser rejects the oversized WebGL context, football retries
+at standard resolution and reports 16K unavailable. Chrome simulated
+the rejected allocation and verified international kickoff and a shot
+after recovery. The static build and camera/redraw checks passed. A
+separate Intel Arc 140T run still reported an actual 15,360 × 8,640
+buffer with zero WebGL errors. Sustained 16K remains unverified.
+
+At draft `8d8ecd2`, a 30-second international match sample after an
+eight-second warmup ran at 15,360 × 8,640 in headful Windows Chrome 158
+on Intel Arc 140T (ANGLE D3D11). The timed scene submitted 339 usable
+GPU samples at 44.1 ms median and 146.5 ms p95. It delivered 344 animation
+callbacks with 50.0 ms median and 274.9 ms p95 callback intervals. The
+buffer stayed native and reported no context loss, WebGL errors or
+disjoint timer results. This hardware does not meet the sustained target.
+Windows reports the Arc 140T and an SMI USB display adapter. The same
+runtime also ran the 30-second workload on Arc 140T through ANGLE Vulkan
+1.4.335. It held 15,360 × 8,640, recorded 356 GPU samples at 41.7 ms
+median and 191.9 ms p95, and produced 358 animation callbacks with 266.7 ms
+p95 intervals. No context loss, WebGL errors or timer disjoints occurred.
+Vulkan also falls short of the sustained target on this adapter.
+
+The player-model draft incorporates main revision
+`0aa19096e1ba24cc15f4b4086013444c196c6ae7` and retains the corner restart
+rules and painted arcs. The shared renderer preserves APEX portrait
+buffers and football's optional native 16K allocation. Thirty-four
+football and resilience tests, the static build, and three targeted
+Chrome tests passed. A short Windows Chrome Intel Arc 140T probe
+reported an actual 15,360 × 8,640 drawing buffer with zero WebGL errors.
+The probe does not establish sustained performance.
+On the exact `78a6219` draft, the package unit command run directly with
+Node reported 284 passing tests and one skipped account-email integration
+check, whose local service was unconfigured. `node scripts/check-release.mjs`
+passed its catalog, local links, pinned policy, artwork and syntax checks.
+
+## World Football pitch corners
+
+The draft adds one-metre painted corner arcs and 1.55 m posts. All 22
+football tests and the static build passed. Windows Chrome rendered an
+inspected 960 × 540 corner fixture with zero WebGL errors.
+Corner restarts now use the same radius as the rendered arc. Opponents
+are placed at least 9.15 m from the arc, measured at the simulated player
+centre. The 22-test football suite passed with a regression case that
+previously satisfied distance from the ball but infringed the arc.
+The expanded 23-test suite then verified both teams at all four corners,
+the ball fully within the arc, and play resuming through the home pass
+control and the away AI.
+
+## World Football running form
+
+The draft varies body build and head proportions across the roster.
+Twenty-seven pose and rules tests passed, including grounded boots
+across all starting players. The static build and Chrome broadcast
+check passed. A 960 × 540 roster fixture showed the proportions clearly
+and still shows rigid silhouettes that need further character work.
+The shirt sleeves now use narrower, rounded profiles with the shoulder
+pivots seated closer to the torso. Twenty-seven pose and rules tests,
+the static build and a 960 × 540 Chrome roster inspection passed.
+The relaxed pose now keeps hands outside the shorts, and the goalkeeper
+spreads both arms when preparing for a loose ball. Twenty-eight pose and
+rules tests passed, and a Chrome roster close-up showed clear hand placement.
+Goalkeepers now wear shaped gloves with wrist cuffs. The rendering
+follows the active goalkeeper role after reassignment. Twenty-nine pose
+and rules tests passed, and the Chrome roster frame showed the new kit.
+A successful save now triggers a short two-handed catch pose. The
+rendered ball follows the gloves before returning to the simulated
+pitch position. Thirty pose and rules tests passed. A 960 × 540 Chrome
+fixture produced a save through the match engine and rendered the catch
+with zero WebGL errors.
+
+The shirt, shoulders and head now share a torso pivot that leans forward
+and counter-rotates with the stride. The existing leg rig still handles
+foot placement. All 22 football rules and rendering tests passed,
+including reduced-motion and paused poses. The static build passed and
+a 1280 × 720 Chrome broadcast running frame was inspected.
+Windows Chrome then completed full club and international matches on the
+same candidate. The club test inspected a 3840 × 2160 drawing buffer before
+playing at adaptive resolution and verified a shot, pause and substitution.
+The international fixture verified a shot and pause, then finished 0–2
+against Merova. That run exercised defeat feedback and did not unlock
+campaign progression.
+
+## World Football idle rendering
+
+Startup and reset now schedule the still pitch through the same frame
+loop. The draft no longer draws immediately and then repeats that work
+on the first scheduled frame. Eleven resilience tests, the static build,
+and Chrome fixture, camera, pause and restart checks passed.
+
+The draft redraws the briefing, paused pitch and final frame only when the
+view, controlled player or render buffer changes. Active play still renders
+each animation frame. On 2026-11-29, Windows Chrome measured stable draw
+counts in the briefing and during an in-match pause, with fresh draws on
+broadcast selection, 1080p buffer change, kickoff and resume. Ten resilience tests and the static build
+passed. This change has no measured effect on live 16K frame rates.
+
+## World Football native 16K performance checkpoint
+
+The pitch now uses an original mipmapped turf texture over the mowing
+stripes. All 21 football rules tests passed, as did the static build and
+Chrome camera check. The inspected native 16K broadcast preview showed
+visible turf detail with intact markings and shadows. One 12-second
+comparison on Intel Arc 140T measured 41.6/46.2 ms GPU median/p95 with
+flat turf and 37.1/47.3 ms with the texture. Both trials had zero WebGL
+errors and no context loss. The single comparison leaves the sustained
+performance impact unverified.
+
+Stadium seat instances are grouped by stand so the broadcast camera can
+cull whole sections outside the frame. The static build and Chrome
+camera/redraw test passed. One native 16K, 12-second broadcast comparison
+on Intel Arc 140T measured 44.8/53.6 ms GPU median/p95 for the single
+batch and 40.7/53.4 ms for stand sections, with no WebGL errors or context
+loss. This single comparison does not establish a sustained frame-rate gain.
+
+Explicit stand bounds reduced the centered broadcast draw from 5,760 to
+1,920 seat instances but regressed GPU timings in both 12-second orderings.
+The default scene bounds measured 37.1/51.3 and 40.8/49.9 ms GPU median/p95.
+Explicit bounds measured 38.7/53.9 and 48.2/54.3 ms on the same native
+16K Intel Arc 140T configuration. All runs had zero WebGL errors or
+context loss. The draft retains the stand batches and their default
+bounds. Sustained native 16K remains unverified.
+
+The stadium runoff now uses a perimeter mesh joined to the pitch edge,
+removing the opaque surface previously drawn beneath the grass. Two
+Windows Chrome fixture and redraw checks passed. At native 15,360 × 8,640,
+an instrumented 12-second kickoff on Intel Arc 140T recorded 31.2 ms GPU
+median and 45.0 ms p95 with the perimeter, against 59.1 and 126.8 ms in a
+loopback trial with the original slab. The inspected 1280 × 720 preview
+showed intact pitch lines, runoff and shadows. Both runs reported zero
+WebGL errors and no context loss. The perimeter's animation-frame p95
+was 131.9 ms, so sustained 16K performance remains unverified.
+Repeating the 12-second comparison in reverse order without screenshot
+capture yielded 48.2/90.5 ms GPU median/p95 for the slab and 30.9/44.7 ms
+for the perimeter. The perimeter kept the same native buffer and reported
+zero WebGL errors or context loss. Its animation-frame p95 was 172.3 ms.
+
+On 2026-11-29, four eight-second international kickoff samples on Windows
+Chrome and Intel Arc 140T (ANGLE D3D11) compared PCF shadows on, off, off,
+and on at the actual 15,360 × 8,640 buffer. Median frame intervals were
+83.3, 50.1, 50.1, and 66.5 ms. The p95 intervals were 191.9, 167.1, 166.8,
+and 216.4 ms. All four runs had zero WebGL errors and no context loss.
+The loopback server disabled shadows in memory for the diagnostic only.
+The live-match frame intervals remain too high; shadows stay enabled in
+the draft. Profile the remaining scene and presentation cost separately.
+
+A second four-run diagnostic kept the lighting and omitted the assembled
+stands only in the two middle trials. At the same native buffer and on the
+same GPU, the eight-second samples returned 73, 104, 24, and 23 frames.
+Median intervals were 66.6, 50.1, 50.1, and 74.9 ms. P95 was 191.4,
+249.9, 258.4, and 1308.3 ms. WebGL reported no errors or context loss.
+The large between-trial variance prevents attributing sustained gains to
+stand removal. The draft retains the stands. A follow-up needs longer,
+warmed samples and separate GPU and presentation timings.
+
+An instrumented loopback run on the same GPU and Chrome 158 used
+`EXT_disjoint_timer_query_webgl2` around the full scene renderer after a
+five-second kickoff warmup. In 12-second trials, native 16K yielded 103 GPU
+samples at 72.1 ms median and 118.5 ms p95. Native 4K yielded 526 samples
+at 11.3 ms median and 15.7 ms p95. Animation-frame p95 was 291.6 ms at 16K
+and 25.0 ms at 4K. Both had zero disjoint flags, WebGL errors or context
+loss. The timer includes shadow and scene draws and excludes browser
+compositing. The large GPU cost is present before presentation. The
+comparison uses the respective standard and experimental context settings.
+A warmed follow-up held native 16K and context settings constant and
+disabled shadows only in the second loopback trial. GPU median/p95 were
+58.8/84.3 ms with shadows and 46.4/55.1 ms without. Both 12-second samples
+reported zero disjoints, WebGL errors or context loss. The remaining GPU
+time still exceeds a 33.3 ms frame interval, even with shadows disabled.
+
+[Draft PR #43](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/pull/43)
+passed [candidate CI](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46223875242)
+at `fe552718fe8fa851a847bb108ca165db29d40c8f`. On 2026-11-29,
+Windows Chrome on Intel Arc 140T (ANGLE D3D11) ran two local
+12-second matches with an exact 15,360 × 8,640 WebGL drawing buffer.
+The existing pitch lighting delivered 157 callbacks, median 60 ms and
+p95 189.5 ms. A diffuse turf and runoff variant delivered 172 callbacks,
+median 50 ms and p95 207.5 ms. Both runs reported zero WebGL errors and
+no context loss. The candidate retains the existing lighting, given the
+slower p95 in the diffuse trial. Sustained 16K performance remains open.
+
+At `01145131216d34ba2d3fd1916e80cc6f03460a32`, Windows Chrome on the
+same Intel Arc 140T ran four 10-second international kickoff trials at
+15,360 × 8,640 in PCF, basic, basic, PCF order. PCF produced 99 and 96
+callbacks, median 66.7 and 66.4 ms, and p95 225.0 and 174.3 ms. Basic
+filtering produced 149 and 109 callbacks, median 58.1 and 58.3 ms, and
+p95 183.4 and 199.8 ms. All four trials completed with zero GL errors
+and no context loss. The results did not show a consistent improvement
+in slow frames, so the candidate retains PCF filtering.
+
+## World Football automatic portrait buffer release
+
+[PR #60](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/pull/60)
+is live at `8546cc9877bce1de8b791d2959524929b9027650`.
+[Main verification](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46270415509)
+and [Cloudflare publication](https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/46271634456)
+passed. The live studio HTML, CSS, app and shared renderer matched the
+published hashes. A Chrome guest session repeated the portrait, rotation
+and 4K checks against the public site, including kickoff and shooting.
 
 Automatic rendering now sizes the drawing buffer to the visible game
 viewport. Chrome touch at device pixel ratio 2 verified 780 × 1688 in

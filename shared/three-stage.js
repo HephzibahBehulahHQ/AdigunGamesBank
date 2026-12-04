@@ -1,6 +1,8 @@
 import * as THREE from '../vendor/three/three.module.js';
 
 export { THREE };
+const UHD16_WIDTH = 15360;
+const UHD16_HEIGHT = 8640;
 
 /** Frame a studio scene for the visible canvas, independent of buffer quality. */
 export function fitStudioCamera(camera, canvas, { verticalFov = 42, minimumAspect = 0.9 } = {}) {
@@ -15,16 +17,34 @@ export function fitStudioCamera(camera, canvas, { verticalFov = 42, minimumAspec
 }
 
 /** A real WebGL render surface. Resolution labels always describe its drawing buffer. */
-export function createStage({ canvas, qualitySelect, status, position = [12, 15, 18], target = [0, 0, 0], shadows = true, matchViewport = false }) {
+export function createStage({ canvas, qualitySelect, status, position = [12, 15, 18], target = [0, 0, 0], shadows = true, matchViewport = false, start16K = false, onResize }) {
+  let nativeContext;
+  if (start16K) {
+    // An existing context can downsize a large resize request. Allocate the
+    // requested backing store before creating the single-sample context.
+    const { width, height } = canvas;
+    canvas.width = UHD16_WIDTH;
+    canvas.height = UHD16_HEIGHT;
+    nativeContext = canvas.getContext('webgl2', {
+      alpha: false, antialias: false, desynchronized: true, powerPreference: 'high-performance'
+    });
+    if (!nativeContext) {
+      canvas.width = width;
+      canvas.height = height;
+    }
+  }
   let renderer;
   try {
-    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
+    renderer = new THREE.WebGLRenderer({
+      canvas, context: nativeContext ?? undefined, antialias: !nativeContext,
+      alpha: false, powerPreference: 'high-performance'
+    });
   } catch {
     const message = 'This 3D game needs WebGL 2. Enable hardware acceleration or use a compatible browser.';
     if (status) status.textContent = message;
     throw new Error(message);
   }
-  renderer.setPixelRatio(1);
+  if (!nativeContext) renderer.setPixelRatio(1);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.15;
@@ -47,6 +67,9 @@ export function createStage({ canvas, qualitySelect, status, position = [12, 15,
   scene.add(light);
   let quality = 'auto', lost = false;
   const gl = renderer.getContext();
+  const native16K = start16K && gl.drawingBufferWidth === UHD16_WIDTH && gl.drawingBufferHeight === UHD16_HEIGHT;
+  const unavailable16K = start16K && !native16K;
+  if (qualitySelect && native16K) qualitySelect.disabled = true;
   const maxBuffer = Math.min(gl.getParameter(gl.MAX_RENDERBUFFER_SIZE), renderer.capabilities.maxTextureSize);
 
   function resize() {
@@ -61,12 +84,15 @@ export function createStage({ canvas, qualitySelect, status, position = [12, 15,
     const height = matchViewport && quality === 'auto' && rect.height
       ? Math.min(maxBuffer, Math.max(1, Math.round(rect.height * density)))
       : Math.round(width * 9 / 16);
-    renderer.setSize(width, height, false);
-    camera.aspect = width / height;
+    if (!native16K) renderer.setSize(width, height, false);
+    const actualWidth = gl.drawingBufferWidth, actualHeight = gl.drawingBufferHeight;
+    camera.aspect = actualWidth / Math.max(1, actualHeight);
     camera.updateProjectionMatrix();
     canvas.dataset.renderer = 'WebGL2';
-    canvas.dataset.resolution = `${gl.drawingBufferWidth}x${gl.drawingBufferHeight}`;
-    if (status) status.textContent = `${gl.drawingBufferWidth.toLocaleString()} × ${gl.drawingBufferHeight.toLocaleString()} · WebGL 2 · ${quality === '4k' ? '4K UHD' : '3D'}`;
+    canvas.dataset.resolution = `${actualWidth}x${actualHeight}`;
+    const mode = native16K ? '16K UHD' : unavailable16K ? '16K unavailable on this setup' : quality === '4k' ? '4K UHD' : '3D';
+    if (status) status.textContent = `${actualWidth.toLocaleString()} × ${actualHeight.toLocaleString()} · WebGL 2 · ${mode}`;
+    onResize?.();
   }
   const setQuality = (value) => { quality = ['auto', '1080', '4k'].includes(value) ? value : 'auto'; resize(); };
   const onQuality = () => setQuality(qualitySelect.value);

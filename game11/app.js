@@ -7,10 +7,18 @@ const $ = id => document.getElementById(id);
 const canvas = $('pitch'), held = new Set();
 const campaignIds = { club: 'football', international: 'football-international' };
 const saves = { club: campaign(campaignIds.club), international: campaign(campaignIds.international) };
-let save = saves.club;
-let match = createMatch(save.unlocked), queued = {}, touchSprint = false, lastTime = null, lastUI = -1, lastTactical = -1, lastEvent = -1, lastRoster = -1, recorded = false;
+const initialRoute = new URL(location.href);
+const requested16K = initialRoute.searchParams.get('render') === '16k';
+const competition = initialRoute.searchParams.get('fixture') === 'international' ? 'international' : 'club';
+let save = saves[competition];
+const requestedLevel = Number(initialRoute.searchParams.get('level'));
+const initialLevel = Number.isInteger(requestedLevel) && requestedLevel >= 1 && requestedLevel <= save.unlocked ? requestedLevel : save.unlocked;
+let match = createMatch(initialLevel, competition), queued = {}, touchSprint = false, lastTime = null, lastUI = -1, lastTactical = -1, lastEvent = -1, lastRoster = -1, recorded = false;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const stage = createStage({canvas,qualitySelect:$('quality'),status:$('render-status'),position:[0,58,65],target:[0,0,0],matchViewport:true});
+let lastStillFrame = '';
+const stage = createStage({canvas,qualitySelect:$('quality'),status:$('render-status'),position:[0,58,65],target:[0,0,0],matchViewport:true,start16K:requested16K,onResize:() => { lastStillFrame = ''; }});
+const renderMode = $('render-mode');
+renderMode.textContent = requested16K ? 'Return to standard rendering' : 'Try native 16K';
 const visual = buildFootballScene(stage), raycaster = new THREE.Raycaster();
 const cameraView = $('match-camera');
 let activeCamera = 'wide', cameraX = 0, cameraZ = 0, playerCameraScale = 1;
@@ -138,6 +146,7 @@ function updateUI(force = false) {
   $('football-ball-controls').hidden=!playing;
   $('load-level').disabled=playing;$('level').disabled=playing;
   $('competition').disabled=playing||paused;
+  renderMode.disabled=playing||paused;
   actionButtons.forEach(id=>$(id).disabled=match.phase!=='live');
   if(match.restartKick) {
     ['switch','tackle','sprint','up','down','left','right'].forEach(id=>$(id).disabled=true);
@@ -161,7 +170,15 @@ function updateUI(force = false) {
   }
   $('next').hidden=!(finished&&match.qualified&&match.config.level<10000&&save.unlocked>match.config.level);
 }
-function reset(level=match.config.level, competition=match.config.competition) { clearInput();match=createMatch(level,competition);lastTime=null;lastUI=-1;lastTactical=-1;lastEvent=-1;lastRoster=-1;recorded=false;$('sub-feedback').textContent='';brief();updateUI(true);visual.update(match,0,reducedMotion.matches);paintPitch(); }
+function reset(level=match.config.level, competition=match.config.competition) {
+  clearInput();
+  match=createMatch(level,competition);
+  lastTime=null;lastUI=-1;lastTactical=-1;lastEvent=-1;lastRoster=-1;recorded=false;
+  lastStillFrame = '';
+  $('sub-feedback').textContent='';
+  brief();
+  updateUI(true);
+}
 function kickOff() { if(startMatch(match)) { lastTime=null;updateUI(true);focusPitch(); } }
 function togglePause() {
   if(match.phase==='paused') resumeMatch(match);else pauseMatch(match);
@@ -180,6 +197,15 @@ $('competition').addEventListener('change',event=>{
   const competition = event.target.value === 'international' ? 'international' : 'club';
   save = saves[competition];
   reset(save.unlocked, competition);
+});
+renderMode.addEventListener('click', () => {
+  if (renderMode.disabled) return;
+  const url = new URL(location.href);
+  if (requested16K) url.searchParams.delete('render');
+  else url.searchParams.set('render', '16k');
+  url.searchParams.set('fixture', match.config.competition);
+  url.searchParams.set('level', match.config.level);
+  location.replace(url);
 });
 $('load-level').addEventListener('click',()=>{
   const level=Number($('level').value);
@@ -241,8 +267,24 @@ function frame(time) {
     sprint:touchSprint||down('shift'),aim:Number($('aim').value),...queued
   },seconds);
   if(seconds>0)queued={};
-  visual.update(match,activePhases.includes(match.phase)?seconds:0,reducedMotion.matches);
-  updateUI(before!==match.phase);paintPitch(seconds);requestAnimationFrame(frame);
+  const playing = activePhases.includes(match.phase);
+  const stillFrame = playing ? '' : [
+    match.phase, match.controlledId, cameraView.value, reducedMotion.matches,
+    canvas.clientWidth, canvas.clientHeight
+  ].join(':');
+  if (playing || stillFrame !== lastStillFrame) {
+    visual.update(match, playing ? seconds : 0, reducedMotion.matches);
+    paintPitch(playing ? seconds : undefined);
+    lastStillFrame = stillFrame;
+  }
+  updateUI(before!==match.phase);
+  requestAnimationFrame(frame);
 }
-brief();updateUI(true);visual.update(match,0,reducedMotion.matches);paintPitch();requestAnimationFrame(frame);
-window.addEventListener('pagehide',event=>{if(!event.persisted)stage.dispose();});
+brief();
+updateUI(true);
+requestAnimationFrame(frame);
+window.addEventListener('pagehide',event=>{
+  if(event.persisted)return;
+  visual.dispose();
+  stage.dispose();
+});

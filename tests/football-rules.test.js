@@ -141,6 +141,8 @@ test('direct throw-in reception is exempt; the receiving player’s next kick cr
   const taker = get(s, s.restartKick.takerId), receiver = s.players.find(p => p.team === 0 && p.id !== taker.id && !p.keeper);
   Object.assign(receiver, { x: 30, y: 15, cooldown: 0 });
   assert.equal(passBall(s, receiver.id, taker.id), true);
+  assert.equal(taker.kickTime, 0);
+  assert.ok(taker.throwTime > 0);
   assert.equal(s.offside.exempt, true); assert.deepEqual(s.offside.candidates, []); assert.equal(s.ball.z, 1.8);
   looseAt(s, receiver.x, receiver.y); stepMatch(s, {}, 1 / 60);
   assert.equal(s.ball.owner, receiver.id); assert.equal(s.stats.offsides[0], 0);
@@ -277,6 +279,24 @@ test('rendered roster hides departed and dismissed players and creates the real 
   assert.equal(view.playerRoots.filter(root => root.visible).length, 22);
   bodyFoul(s, { offenderId: 'h2', victimId: 'a10', reckless: true }); bodyFoul(s, { offenderId: 'h2', victimId: 'a10', reckless: true });
   view.update(s, 0); assert.equal(model('h2').visible, false); assert.equal(view.playerRoots.filter(root => root.visible).length, 21);
+});
+
+test('the running torso leans and counter-rotates without moving the boot hierarchy', () => {
+  const s = isolatedMatch(), scene = new THREE.Scene(), view = buildFootballScene({ scene });
+  const player = get(s, 'h10');
+  Object.assign(player, { vx: 5, vy: 0, running: .4 });
+  view.update(s, 0);
+  const model = view.playerRoots.find(root => root.userData.playerId === player.id);
+  const torso = model.getObjectByName('torso-pivot');
+  assert.ok(torso.rotation.x > .15);
+  assert.ok(torso.rotation.y < -.1);
+  assert.equal(torso.getObjectByName('football-boot'), undefined);
+  const lean = torso.rotation.x;
+  view.update(s, 0, true);
+  assert.ok(torso.rotation.x < lean);
+  s.phase = 'paused';
+  view.update(s, 0);
+  assert.equal(torso.rotation.x, 0);
 });
 
 test('goal-kick placement and opponent separation stay legal at the field boundary', () => {

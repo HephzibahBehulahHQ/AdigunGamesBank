@@ -99,6 +99,70 @@ test('football switches fixture and keeps club and international progression sep
   await expect(page.locator('#level')).toHaveValue('3');
 });
 
+test('football retries a rejected native 16K context at standard resolution', async ({ page }) => {
+  await page.addInitScript(() => {
+    const getContext = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (type, ...args) {
+      if (this.id === 'pitch' && type === 'webgl2' && this.width === 15360 && this.height === 8640) return null;
+      return getContext.call(this, type, ...args);
+    };
+  });
+  await page.goto('/game11/?fixture=international&render=16k');
+  await expect(page.locator('#pitch')).toHaveAttribute('data-renderer', 'WebGL2');
+  await expect(page.locator('#pitch')).not.toHaveAttribute('data-resolution', '15360x8640');
+  await expect(page.locator('#render-status')).toContainText('16K unavailable');
+  await expect(page.locator('#home-team')).toHaveText('Adigun National XI');
+  await page.locator('#start').click();
+  await page.keyboard.press('Space');
+  await expect(page.locator('#home-shots')).not.toHaveText('0');
+});
+
+test('football redraws a still pitch on camera and buffer changes, then animates during play', async ({ page }) => {
+  await page.addInitScript(() => {
+    const draw = WebGL2RenderingContext.prototype.drawElements;
+    window.pitchDraws = 0;
+    WebGL2RenderingContext.prototype.drawElements = function (...args) {
+      if (this.canvas.id === 'pitch') window.pitchDraws++;
+      return draw.apply(this, args);
+    };
+  });
+  const draws = () => page.evaluate(() => window.pitchDraws);
+  await page.goto('/game11/');
+  await expect.poll(draws).toBeGreaterThan(0);
+  await expect.poll(async () => {
+    const before = await draws();
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    return (await draws()) - before;
+  }).toBe(0);
+  const still = await draws();
+  await page.locator('#help-open').click();
+  await page.locator('#match-camera').selectOption('broadcast');
+  await expect(page.locator('#pitch')).toHaveAttribute('data-camera', 'broadcast');
+  await expect.poll(draws).toBeGreaterThan(still);
+  const beforeResize = await draws();
+  await page.locator('#quality').selectOption('1080');
+  await expect(page.locator('#pitch')).toHaveAttribute('data-resolution', '1920x1080');
+  await expect.poll(draws).toBeGreaterThan(beforeResize);
+  await page.locator('#quality').selectOption('auto');
+  await page.keyboard.press('Escape');
+  await page.locator('#start').click();
+  const kickoff = await draws();
+  await expect.poll(draws).toBeGreaterThan(kickoff);
+  await page.locator('#pause').click();
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  const paused = await draws();
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  expect(await draws()).toBe(paused);
+  await page.locator('#pause').click();
+  await expect.poll(draws).toBeGreaterThan(paused);
+  await page.locator('#pause').click();
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  const beforeRestart = await draws();
+  await page.locator('#restart').click();
+  await expect(page.locator('#start')).toBeVisible();
+  await expect.poll(draws).toBeGreaterThan(beforeRestart);
+});
+
 test('football renders 4K, accepts movement/shot input, pauses and reaches a full-time result', async ({ page }) => {
   test.setTimeout(300000);
   const errors = []; page.on('pageerror', error => errors.push(error.message));

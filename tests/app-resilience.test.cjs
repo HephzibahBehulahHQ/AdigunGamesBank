@@ -12,6 +12,7 @@ async function loadApp(game, { writeFails = false, readFails = false, completed 
   const bible = await import('../game23/engine.js');
   const circuits = await import('../game3/circuit.js');
   const nodes = new Map(), values = new Map(Object.entries(savedValues)), listeners = new Map();
+  const location = { href: `http://localhost/${game}/`, replace(url) { this.href = String(url); } };
   let disposed = 0, rendered = 0;
   function node() {
     return { value: '', checked: false, children: [], style: {}, dataset: {}, hidden: false, handlers: new Map(),
@@ -38,7 +39,7 @@ async function loadApp(game, { writeFails = false, readFails = false, completed 
     createMatch(level, competition) { const state = football.createMatch(level, competition); if (completed) { state.phase = 'fulltime'; state.qualified = true; state.winner = 'home'; state.score = [1, 0]; } return state; },
     createGame(level) { const state = bible.createGame(level); if (completed) { state.phase = 'won'; state.hits = 3; state.throws = 3; } return state; },
     campaign: (id, supplied) => campaign(id, supplied || storage),
-    localStorage: storage, window,
+    localStorage: storage, window, URL, location,
     document: { getElementById: get, createElement: node, body: node(), addEventListener() {}, hidden: false },
     matchMedia: () => ({ matches: false, addEventListener() {} }),
     requestAnimationFrame: () => 1, cancelAnimationFrame() {},
@@ -54,7 +55,7 @@ async function loadApp(game, { writeFails = false, readFails = false, completed 
   const source = fs.readFileSync(path.join(__dirname, '..', game, 'app.js'), 'utf8').replace(/^import .*;\r?\n/gm, '');
   vm.runInContext(source, context, { filename: `${game}/app.js` });
   return {
-    get, values,
+    get, values, location,
     trigger(id, type) { const target = get(id); for (const handler of target.handlers.get(type) || []) handler({ target, preventDefault() {} }); },
     get disposed() { return disposed; }, get rendered() { return rendered; },
     dispatch(type, event) {
@@ -81,6 +82,19 @@ test('international football confirms its own save without trusting a club save'
       assert.match(app.get('overlay-copy').textContent, /saved on this device/);
     }
   }
+});
+
+test('football 16K mode reloads the selected unlocked international fixture', async () => {
+  const app = await loadApp('game11', {
+    savedValues: { 'adigun.campaign.v1.football-international': JSON.stringify({ version: 1, completed: 2, unlocked: 3 }) }
+  });
+  app.get('competition').value = 'international';
+  app.trigger('competition', 'change');
+  app.trigger('render-mode', 'click');
+  const route = new URL(app.location.href);
+  assert.equal(route.searchParams.get('render'), '16k');
+  assert.equal(route.searchParams.get('fixture'), 'international');
+  assert.equal(route.searchParams.get('level'), '3');
 });
 
 test('Electronicer retains and redraws its renderer after a cached history return', async () => {
