@@ -455,7 +455,12 @@ gameplay state or scores to the cloud chat service. Existing cloud-chat API and
 floating-window controls remain in place. All four intro locales describe the
 new boundary.
 
-Initial verification: seven focused action/API tests and the static build passed.
-Browser and full-suite verification are pending in this checkpoint. Integration,
-production deployment and live verification are NOT TESTED. The organization's
+Verification: seven focused action/API tests, the static build, and the full
+JavaScript suite (285 passed, one skipped, zero failures) passed. Chromium and
+WebKit exercised real catalogue discovery, navigation to Electronicer, native
+reset, current-guide content, local-command privacy, cloud-response fallback
+(fixture), and the bot panel at 390 × 844. Chromium also verified native World
+Football kickoff hides its overlay and restart restores it. New browser regression
+tests preserve those flows. Production deployment, live model inference and
+live verification are NOT TESTED. The organization's
 Actions artifact-storage quota is a known release dependency; preserve CI gates.
