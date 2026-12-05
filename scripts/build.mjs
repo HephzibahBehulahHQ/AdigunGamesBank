@@ -13,7 +13,7 @@ for (const name of [...files, ...folders]) {
   try { await cp(path.join(root, name), path.join(output, name), { recursive: true }); }
   catch (error) { if (error.code !== 'ENOENT') throw error; }
 }
-for (const asset of ["product-bot-ui.mjs", "product-bot-ui.css"]) {
+for (const asset of ["product-bot-ui.mjs", "product-bot-ui.css", "product-bot-actions.mjs"]) {
   await cp(path.join(root, "cloudflare", asset), path.join(output, asset));
 }
 async function attachBot(directory) {
