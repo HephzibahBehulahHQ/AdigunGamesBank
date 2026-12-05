@@ -455,7 +455,7 @@ gameplay state or scores to the cloud chat service. Existing cloud-chat API and
 floating-window controls remain in place. All four intro locales describe the
 new boundary.
 
-Verification: seven focused action/API tests, the static build, and the full
+Verification: eight focused action/API tests, the static build, and the full
 JavaScript suite (285 passed, one skipped, zero failures) passed. Chromium and
 WebKit exercised real catalogue discovery, navigation to Electronicer, native
 reset, current-guide content, local-command privacy, cloud-response fallback
