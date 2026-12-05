@@ -442,3 +442,20 @@ Policy remains **HB-AI-ENGINEERING-001 v2.0**, `d42d4e04ac6ab77ebafa1d4fccb724a4
 The 24-title studio layout rollout is complete. Apply the studio release rules
 to future titles. The broader product acceptance items above remain open.
 Full-project finish time is **unknown**, ETA **pending**.
+
+## GamesBank product-specific copilot candidate — 2026-12-05
+
+Branch `codex/games-product-copilot` adds browser-local game discovery from
+`data/games.json`, exact title/ID navigation, and controls guidance from the
+current game's real guide. Only separately audited native buttons are available:
+Neon Pulse restart, Electronicer reset, and World Football kickoff/restart.
+Disabled, hidden and unaudited actions return a specific refusal. The copilot
+does not complete levels, fabricate progress or send local action receipts,
+gameplay state or scores to the cloud chat service. Existing cloud-chat API and
+floating-window controls remain in place. All four intro locales describe the
+new boundary.
+
+Initial verification: seven focused action/API tests and the static build passed.
+Browser and full-suite verification are pending in this checkpoint. Integration,
+production deployment and live verification are NOT TESTED. The organization's
+Actions artifact-storage quota is a known release dependency; preserve CI gates.

@@ -1,8 +1,9 @@
+import { publicGames, planGameAction, activateGameControl, readGameHelp } from "./product-bot-actions.mjs";
 const COPY = {
-  en: { title: "Adigun BOT", open: "Open Adigun BOT", close: "Close Adigun BOT", restoreWindow: "Restore Adigun BOT", minimize: "Minimize Adigun BOT", maximize: "Maximize Adigun BOT", restore: "Restore Adigun BOT size", resize: "Resize Adigun BOT", intro: "Ask about games, rules, and learning. The assistant receives your chat messages; it cannot see your game or saved progress.", send: "Send", placeholder: "Ask about a game…", thinking: "Thinking…", error: "Adigun BOT is unavailable right now. Try again shortly.", language: "Assistant language", privacy: "Messages are processed by Cloudflare AI. No gameplay state is sent." },
-  de: { title: "Adigun BOT", open: "Adigun BOT öffnen", close: "Adigun BOT schließen", restoreWindow: "Adigun BOT wiederherstellen", minimize: "Adigun BOT minimieren", maximize: "Adigun BOT maximieren", restore: "Adigun BOT-Größe wiederherstellen", resize: "Größe von Adigun BOT ändern", intro: "Fragen zu Spielen, Regeln und Lernen. Der Assistent sieht weder dein Spiel noch deinen gespeicherten Fortschritt.", send: "Senden", placeholder: "Frage zu einem Spiel…", thinking: "Denkt nach…", error: "Adigun BOT ist gerade nicht verfügbar. Bitte später erneut versuchen.", language: "Sprache des Assistenten", privacy: "Nachrichten werden von Cloudflare AI verarbeitet. Es werden keine Spieldaten gesendet." },
-  yo: { title: "Adigun BOT", open: "Ṣí Adigun BOT", close: "Pa Adigun BOT", restoreWindow: "Padà sí Adigun BOT", minimize: "Dín Adigun BOT kù", maximize: "Mú Adigun BOT tóbi", restore: "Padà sí ìwọ̀n Adigun BOT", resize: "Yí ìwọ̀n Adigun BOT padà", intro: "Beere nipa ere, ofin ere ati ẹkọ. Oluranlọwọ ko le ri ere rẹ tabi ilọsiwaju ti o fipamọ.", send: "Firanṣẹ", placeholder: "Beere nipa ere kan…", thinking: "N ronu…", error: "Adigun BOT ko si lọwọlọwọ. Gbiyanju lẹẹkansi nigbamii.", language: "Ede oluranlọwọ", privacy: "Cloudflare AI n ṣe ilana awọn ifiranṣẹ. A ko firanṣẹ ipo ere." },
-  pcm: { title: "Adigun BOT", open: "Open Adigun BOT", close: "Close Adigun BOT", restoreWindow: "Bring Adigun BOT back", minimize: "Make Adigun BOT small", maximize: "Make Adigun BOT big", restore: "Return Adigun BOT size", resize: "Change Adigun BOT size", intro: "Ask about games, rules and learning. The assistant no fit see your game or saved progress.", send: "Send", placeholder: "Ask about one game…", thinking: "E dey think…", error: "Adigun BOT no dey available now. Try again small time.", language: "Assistant language", privacy: "Messages dey process for Cloudflare AI. No game state dey sent." },
+  en: { title: "Adigun BOT", open: "Open Adigun BOT", close: "Close Adigun BOT", restoreWindow: "Restore Adigun BOT", minimize: "Minimize Adigun BOT", maximize: "Maximize Adigun BOT", restore: "Restore Adigun BOT size", resize: "Resize Adigun BOT", intro: "Find or open a game, ask for its controls, or use supported start and replay commands locally. Other questions go to AI; gameplay and saved progress stay here.", send: "Send", placeholder: "Ask about a game…", thinking: "Thinking…", error: "Adigun BOT is unavailable right now. Try again shortly.", language: "Assistant language", privacy: "Messages are processed by Cloudflare AI. No gameplay state is sent." },
+  de: { title: "Adigun BOT", open: "Adigun BOT öffnen", close: "Adigun BOT schließen", restoreWindow: "Adigun BOT wiederherstellen", minimize: "Adigun BOT minimieren", maximize: "Adigun BOT maximieren", restore: "Adigun BOT-Größe wiederherstellen", resize: "Größe von Adigun BOT ändern", intro: "Spiele finden und öffnen, Steuerung anzeigen und unterstützte Start- und Neustartbefehle lokal ausführen. Andere Fragen gehen an die KI; Spielstand und Fortschritt bleiben hier.", send: "Senden", placeholder: "Frage zu einem Spiel…", thinking: "Denkt nach…", error: "Adigun BOT ist gerade nicht verfügbar. Bitte später erneut versuchen.", language: "Sprache des Assistenten", privacy: "Nachrichten werden von Cloudflare AI verarbeitet. Es werden keine Spieldaten gesendet." },
+  yo: { title: "Adigun BOT", open: "Ṣí Adigun BOT", close: "Pa Adigun BOT", restoreWindow: "Padà sí Adigun BOT", minimize: "Dín Adigun BOT kù", maximize: "Mú Adigun BOT tóbi", restore: "Padà sí ìwọ̀n Adigun BOT", resize: "Yí ìwọ̀n Adigun BOT padà", intro: "Wá ere, ṣí ere, ka ìlànà ìṣàkóso, tàbí lo àṣẹ ìbẹ̀rẹ̀ àti àtúnbẹ̀rẹ̀ tí a ṣe àtìlẹ́yìn fún nínú browser. AI kò gba ipò ere tàbí ìlọsíwájú rẹ.", send: "Firanṣẹ", placeholder: "Beere nipa ere kan…", thinking: "N ronu…", error: "Adigun BOT ko si lọwọlọwọ. Gbiyanju lẹẹkansi nigbamii.", language: "Ede oluranlọwọ", privacy: "Cloudflare AI n ṣe ilana awọn ifiranṣẹ. A ko firanṣẹ ipo ere." },
+  pcm: { title: "Adigun BOT", open: "Open Adigun BOT", close: "Close Adigun BOT", restoreWindow: "Bring Adigun BOT back", minimize: "Make Adigun BOT small", maximize: "Make Adigun BOT big", restore: "Return Adigun BOT size", resize: "Change Adigun BOT size", intro: "Find or open game, ask for controls, or use supported start and replay commands for this browser. Other questions go AI; game state and progress stay here.", send: "Send", placeholder: "Ask about one game…", thinking: "E dey think…", error: "Adigun BOT no dey available now. Try again small time.", language: "Assistant language", privacy: "Messages dey process for Cloudflare AI. No game state dey sent." },
 };
 const root = document.createElement("section");
 root.className = "gamesbank-bot";
@@ -22,6 +23,21 @@ let restoreGeometry = null;
 let dragFrame = 0;
 const geometryKey = "hb:adigun-bot:gamesbank:guest:window:v1";
 const copy = () => COPY[language] || COPY.en;
+const baseURL = new URL('./', import.meta.url);
+const currentGameId = location.pathname.slice(baseURL.pathname.length).split('/')[0];
+let games = [];
+const catalogueReady = fetch(new URL('data/games.json', baseURL), { credentials: 'omit' }).then(response => response.ok ? response.json() : {}).then(document => { games = publicGames(document); }).catch(() => {});
+async function localAction(text) {
+  await catalogueReady;
+  const plan = planGameAction(text, games, currentGameId);
+  if (!plan) return null;
+  if (plan.type === 'list') return { text: plan.games.length ? plan.games.slice(0, 8).map(game => game.title + ' — ' + game.description).join('\n\n') : 'No matching game was found in the published catalogue. Try “list games”.', games: plan.games.slice(0, 8) };
+  if (plan.type === 'open') { location.assign(new URL(plan.game.path, baseURL)); return { text: 'Opening ' + plan.game.title + '.' }; }
+  if (plan.type === 'help') return { text: readGameHelp(plan.game, document) };
+  if (plan.type === 'control') return activateGameControl(plan, document);
+  return null;
+}
+
 
 function updateCopy() {
   const words = copy();
@@ -181,6 +197,20 @@ form.addEventListener("submit", async (event) => {
   const submit = form.querySelector("button[type=submit]");
   submit.disabled = true;
   try {
+    const local = await localAction(text);
+    if (local) {
+      answer.textContent = local.text;
+      if (local.games?.length) {
+        const links = document.createElement('span');
+        for (const game of local.games) {
+          const link = document.createElement('a'); link.href = new URL(game.path, baseURL); link.textContent = 'Open ' + game.title; link.style.display = 'block'; links.append(link);
+        }
+        answer.append(links);
+      }
+      // Local game actions and their receipts never leave this browser.
+      messages.pop();
+      return;
+    }
     const response = await fetch("/api/bot", {
       method: "POST",
       headers: { "content-type": "application/json" },
