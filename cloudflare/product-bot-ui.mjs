@@ -26,11 +26,13 @@ const copy = () => COPY[language] || COPY.en;
 const baseURL = new URL('./', import.meta.url);
 const currentGameId = location.pathname.slice(baseURL.pathname.length).split('/')[0];
 let games = [];
-const catalogueReady = fetch(new URL('data/games.json', baseURL), { credentials: 'omit' }).then(response => response.ok ? response.json() : {}).then(document => { games = publicGames(document); }).catch(() => {});
+let catalogueAvailable = false;
+const catalogueReady = fetch(new URL('data/games.json', baseURL), { credentials: 'omit', signal: AbortSignal.timeout(8000) }).then(response => { if (!response.ok) throw new Error('catalogue unavailable'); return response.json(); }).then(document => { games = publicGames(document); catalogueAvailable = true; }).catch(() => {});
 async function localAction(text) {
   await catalogueReady;
   const plan = planGameAction(text, games, currentGameId);
   if (!plan) return null;
+  if (plan.type === 'list' && !catalogueAvailable) return { text: 'The game catalogue could not load. Retry or use the Game library link.' };
   if (plan.type === 'list') return { text: plan.games.length ? plan.games.slice(0, 8).map(game => game.title + ' — ' + game.description).join('\n\n') : 'No matching game was found in the published catalogue. Try “list games”.', games: plan.games.slice(0, 8) };
   if (plan.type === 'open') { location.assign(new URL(plan.game.path, baseURL)); return { text: 'Opening ' + plan.game.title + '.' }; }
   if (plan.type === 'help') return { text: readGameHelp(plan.game, document) };

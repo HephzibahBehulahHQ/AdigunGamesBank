@@ -21,3 +21,8 @@ test('local controls guidance uses actual game data and does not invent progress
  const doc={getElementById:id=>id==='view-help'?{textContent:'Tap a resistor to connect its lead.'}:null};
  const text=readGameHelp(games.find(game=>game.id==='game3'),doc);assert.match(text,/ELECTRONICER/);assert.match(text,/Tap a resistor/);assert.match(text,/does not play or complete/);
 });
+test('help commands take precedence over a game title and public summaries omit operational metadata',()=>{
+ assert.equal(planGameAction('open help',games,'game11').type,'help');
+ const [game]=publicGames({games:[{id:'game99',title:'Example',path:'game99/',description:'Test',controls:['Mouse'],deployment:{private:'ignore'},testing:'internal'}]});
+ assert.deepEqual(Object.keys(game).sort(),['controls','description','division','genre','id','path','title']);
+});

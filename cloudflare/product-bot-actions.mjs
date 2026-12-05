@@ -37,7 +37,7 @@ export function activateGameControl(plan, document) {
   const id = CONTROL_IDS[plan.gameId]?.[plan.operation];
   if (!id) return { ok: false, text: 'This game has no audited ' + plan.operation + ' action in the copilot. Use its own labelled controls.' };
   const button = document.getElementById(id);
-  if (!button || button.tagName !== 'BUTTON' || button.disabled || button.hidden || button.closest('[hidden]')) return { ok: false, text: 'That control is not ready. Follow the game’s setup and try again when it is enabled.' };
+  if (!button || button.tagName !== 'BUTTON' || button.disabled || button.hidden || button.closest('[hidden]') || (button.getClientRects && !button.getClientRects().length)) return { ok: false, text: 'That control is not ready. Follow the game’s setup and try again when it is enabled.' };
   const label = button.getAttribute('aria-label') || button.textContent.trim();
   button.click();
   return { ok: true, text: 'Pressed “' + label + '” in this game. ' + (document.getElementById('message')?.textContent || '') };
