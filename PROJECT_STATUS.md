@@ -489,3 +489,10 @@ exact main revision. Focused football and APEX flows passed with the real adapti
 The static racing scene observer attaches before changing quality so its one
 dirty frame cannot be missed. Final racing verification passed in 15.4 seconds;
 all original assertions remain. Exact-candidate required remote CI is pending.
+
+The owner directed one combined release to avoid three independent full-browser
+PR/main cycles. This candidate also includes PR66’s exact public metadata change
+from AI to Trading and PR67’s tested backward-compatible catalogue notifier
+(blob da6a97dfd5f8d0f35a01822523820cc18e6143e5). Native gameplay and the
+five-brand collection interface remain unchanged. The notifier has no shared
+runtime dependency; catalogue destination configuration remains Actions-only.
