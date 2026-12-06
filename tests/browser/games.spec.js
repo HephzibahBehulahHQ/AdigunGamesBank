@@ -109,7 +109,10 @@ test('football renders 4K, accepts movement/shot input, pauses and reaches a ful
   expect(await page.locator('#pitch').evaluate(c => { const g = c.getContext('webgl2'); return [g.drawingBufferWidth, g.drawingBufferHeight, g.getError()]; })).toEqual([3840,2160,0]);
   await page.screenshot({ path: 'test-results/football-4k.png', fullPage: true });
   // The full match runs at adaptive resolution: a CPU rasterizer is not a 4K performance benchmark.
-  await page.setViewportSize({width: 800, height: 900});
+  // Use the supported landscape viewport for the complete real-time match.
+  // SwiftShader may drop below four frames/s at 800×900 under CI tracing;
+  // the engine correctly caps each physics step rather than skipping play.
+  await page.setViewportSize({width: 640, height: 360});
   await page.locator('#help-open').click();
   await waitForAdaptiveFrame(page.locator('#pitch'), async () => {
     await page.locator('#quality').selectOption('auto');
@@ -157,7 +160,10 @@ test('football renders 4K, accepts movement/shot input, pauses and reaches a ful
     held = desired;
     if (own && view.x > 29 && Math.abs(view.y) < 15) { await page.keyboard.press('j'); await page.keyboard.press('Space'); }
     else if (!own) await page.keyboard.press('e');
-    await page.waitForTimeout(160);
+    // Sample the human-visible state once per second. Dense traced keyboard
+    // traffic otherwise competes with the software renderer for the same CPU;
+    // the native game keeps running and every completion assertion stays real.
+    await page.waitForTimeout(1000);
   }
   for (const key of held) await page.keyboard.up(key);
   await expect(page.locator('#clock')).toHaveText('00:00');
@@ -283,9 +289,14 @@ test('David chapter renders 4K and completes all targets using real aiming contr
   expect(await page.locator('#valley').evaluate(c=>{ const g=c.getContext('webgl2'); return [g.drawingBufferWidth,g.drawingBufferHeight,g.getError()]; })).toEqual([3840,2160,0]);
   await page.keyboard.press('Escape');
   await page.screenshot({path:'test-results/bible-4k.png',fullPage:true});
+  // Keep the 4K evidence above, then exercise native flight/feedback at the
+  // supported landscape size instead of benchmarking software-raster speed.
+  await page.setViewportSize({ width: 640, height: 360 });
   await page.locator('#help-open').click();
-  await page.locator('#quality').selectOption('auto');
-  await page.keyboard.press('Escape');
+  await waitForAdaptiveFrame(page.locator('#valley'), async () => {
+    await page.locator('#quality').selectOption('auto');
+    await page.keyboard.press('Escape');
+  });
   await page.locator('#start').click();
   async function aimControl(id,value) {
     const slider=page.locator(`#${id}`);

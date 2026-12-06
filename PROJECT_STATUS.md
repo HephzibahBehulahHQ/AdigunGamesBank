@@ -496,3 +496,58 @@ from AI to Trading and PR67’s tested backward-compatible catalogue notifier
 (blob da6a97dfd5f8d0f35a01822523820cc18e6143e5). Native gameplay and the
 five-brand collection interface remain unchanged. The notifier has no shared
 runtime dependency; catalogue destination configuration remains Actions-only.
+
+### 6 December 2026 · bounded full-match CI follow-up (candidate)
+
+PR68 exact head c9151a84e7f3c2ef192e85f86c5482472f3e45b8 passed every required
+PR check and merged as 4a3f47d21cc3faead0e42710131c489d38197abf. Main run
+47708907424 passed core and 85 of 86 gameplay cases; the original aggregate
+correctly blocked publication because the football full-match test exhausted
+its unchanged 300-second budget with nine match seconds remaining. Real 4K,
+keyboard shot, pause and substitution setup had already passed. This is a new
+full-match timing failure, not a missing artifact or repeated input failure.
+
+The follow-up keeps the real 3840×2160 buffer assertion and screenshot, then
+uses the supported 640×360 landscape viewport for the complete adaptive match.
+This reduces software raster work without modifying physics, clock, game state,
+controls, assertions, coverage or any timeout. The native engine's 0.25-second
+step cap stays intact. A traced focused run is pending; required exact-head PR
+and main CI, sole publisher and live acceptance remain pending. The next broad
+landing/studio stage is held until this checkpoint is published and verified.
+
+The first PR69 candidate (30b818a1b1e416b004c380896a1632c463fc6082,
+required run47711094728) passed all actual football full-time, shot,
+substitution, replacement roster and completion-overlay assertions, but the
+final screenshot exhausted the unchanged 300-second budget. Core, all other
+85 gameplay cases and mandatory evidence uploads passed. Its single traced
+local run had also exhausted the budget before full-time; it is not claimed
+as passed.
+
+A saved local trace measured roughly 3,000 browser protocol calls from the
+160ms reactive telemetry/keyboard loop. The follow-up samples the same public
+telemetry and applies the same real keyboard strategy once per second, letting
+the native renderer run between observations. All original gameplay assertions,
+real match duration, 4K capture, trace collection and test/job limits remain
+unchanged. One affected traced local flow and exact-head required CI are pending.
+
+Final football cadence candidate c4e61dafd3a4348ab54679d54e7907931977e7fd
+passed its one traced local focused run in4.2min and passed the complete
+football case in required run47713664130. That run correctly remained blocked
+by two other adaptive-render throughput checks: APEX reached7km/h instead of
+>10 within5s, and David struck all3/3 targets but had not finished its native
+0.85-second feedback animation within the5s next-button wait. Core, shard1 and
+mandatory evidence uploads passed. Native APEX/Valley frame deltas are capped;
+no input, physics or save defect is inferred from this evidence.
+
+The follow-up applies the same supported640×360 post-4K viewport to these two
+affected cases and waits for an actual adaptive draw/GPU completion in David,
+using the existing observational helper. Actual4K evidence, keyboard aiming,
+speed>10, all targets, next-level/save progression and all original deadlines
+remain intact. One traced run of only these two affected cases is pending;
+no blind rerun or native runtime change is included.
+
+The single traced affected-case run passed both original cases: David64s and
+APEX19s, including actual4K captures, all aiming hits, real next-level/save
+progression, speed>10, pause and complete12-gate step-drive result. No page
+errors. Remote checkpoint and exact required CI for this combined follow-up
+remain pending; production publication is still blocked until main passes.
