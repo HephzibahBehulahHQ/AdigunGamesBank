@@ -464,3 +464,35 @@ Football kickoff hides its overlay and restart restores it. New browser regressi
 tests preserve those flows. Production deployment, live model inference and
 live verification are NOT TESTED. The organization's
 Actions artifact-storage quota is a known release dependency; preserve CI gates.
+
+## Bounded browser CI handoff repair candidate — 2026-12-06
+
+The Trading metadata correction is separate from this candidate. On unchanged
+main `7f5ffb54`, the two reported gameplay checks passed locally (football full
+flow 4.1 minutes, APEX 13.9 seconds). No reproducible physics/input defect was
+established, so game physics, input handlers and interfaces are unchanged.
+The candidate adds a genuine post-4K adaptive-frame boundary before keyboard
+checks: observed native WebGL draws, two application animation frames, finished
+GPU work, a real smaller buffer, and no WebGL error. Existing real shot, speed,
+4K, full-time and race-completion assertions remain intact; no sleeps, retries
+or timeout increases were added.
+
+The original verification job's shared 18-minute budget covered backend,
+accessibility, gateway contracts and all 86 gameplay cases. Gameplay now uses
+two independent jobs with one browser worker each; each keeps the 18-minute
+limit. Playwright's actual list inventory proves complete, disjoint, balanced
+43+43 coverage before either job runs. The original `verify` job identity is
+retained as an aggregate that requires both core and the entire gameplay matrix
+to succeed, rejecting failure, cancellation and skipped results. Production
+publication still requires a successful original Verify games workflow for the
+exact main revision. Focused football and APEX flows passed with the real adaptive-frame boundary.
+The static racing scene observer attaches before changing quality so its one
+dirty frame cannot be missed. Final racing verification passed in 15.4 seconds;
+all original assertions remain. Exact-candidate required remote CI is pending.
+
+The owner directed one combined release to avoid three independent full-browser
+PR/main cycles. This candidate also includes PR66’s exact public metadata change
+from AI to Trading and PR67’s tested backward-compatible catalogue notifier
+(blob da6a97dfd5f8d0f35a01822523820cc18e6143e5). Native gameplay and the
+five-brand collection interface remain unchanged. The notifier has no shared
+runtime dependency; catalogue destination configuration remains Actions-only.
