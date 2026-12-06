@@ -1,3 +1,4 @@
+import { waitForAdaptiveFrame } from './adaptive-frame.js';
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 const catalog = JSON.parse(readFileSync(new URL('../../data/games.json', import.meta.url)));
@@ -112,6 +113,8 @@ test('football renders 4K, accepts movement/shot input, pauses and reaches a ful
   await page.locator('#help-open').click();
   await page.locator('#quality').selectOption('auto');
   await page.keyboard.press('Escape');
+  await waitForAdaptiveFrame(page.locator('#pitch'));
+  await expect(page.locator('#start')).toBeEnabled();
   await page.locator('#pitch').focus(); await page.keyboard.press('Enter');
   // Exercise a real shot while the kickoff taker has possession. The later
   // opponent-driven match is not a deterministic strategy benchmark.

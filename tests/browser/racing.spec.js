@@ -1,3 +1,4 @@
+import { waitForAdaptiveFrame } from './adaptive-frame.js';
 import { test, expect } from '@playwright/test';
 
 const SAVE_KEY = 'adigun.campaign.v1.apex-circuit';
@@ -36,6 +37,7 @@ test('APEX renders a real 4K frame and qualifies through keyboard and step drivi
   await page.locator('#help-open').click();
   await page.locator('#quality').selectOption('auto');
   await page.keyboard.press('Escape');
+  await waitForAdaptiveFrame(canvas);
   await page.locator('#start').click();
   await expect(canvas).toBeFocused();
   await page.keyboard.down('ArrowUp'); await page.keyboard.down('ArrowRight');
