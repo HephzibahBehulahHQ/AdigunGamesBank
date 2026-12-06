@@ -529,3 +529,25 @@ telemetry and applies the same real keyboard strategy once per second, letting
 the native renderer run between observations. All original gameplay assertions,
 real match duration, 4K capture, trace collection and test/job limits remain
 unchanged. One affected traced local flow and exact-head required CI are pending.
+
+Final football cadence candidate c4e61dafd3a4348ab54679d54e7907931977e7fd
+passed its one traced local focused run in4.2min and passed the complete
+football case in required run47713664130. That run correctly remained blocked
+by two other adaptive-render throughput checks: APEX reached7km/h instead of
+>10 within5s, and David struck all3/3 targets but had not finished its native
+0.85-second feedback animation within the5s next-button wait. Core, shard1 and
+mandatory evidence uploads passed. Native APEX/Valley frame deltas are capped;
+no input, physics or save defect is inferred from this evidence.
+
+The follow-up applies the same supported640×360 post-4K viewport to these two
+affected cases and waits for an actual adaptive draw/GPU completion in David,
+using the existing observational helper. Actual4K evidence, keyboard aiming,
+speed>10, all targets, next-level/save progression and all original deadlines
+remain intact. One traced run of only these two affected cases is pending;
+no blind rerun or native runtime change is included.
+
+The single traced affected-case run passed both original cases: David64s and
+APEX19s, including actual4K captures, all aiming hits, real next-level/save
+progression, speed>10, pause and complete12-gate step-drive result. No page
+errors. Remote checkpoint and exact required CI for this combined follow-up
+remain pending; production publication is still blocked until main passes.

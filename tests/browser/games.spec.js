@@ -289,9 +289,14 @@ test('David chapter renders 4K and completes all targets using real aiming contr
   expect(await page.locator('#valley').evaluate(c=>{ const g=c.getContext('webgl2'); return [g.drawingBufferWidth,g.drawingBufferHeight,g.getError()]; })).toEqual([3840,2160,0]);
   await page.keyboard.press('Escape');
   await page.screenshot({path:'test-results/bible-4k.png',fullPage:true});
+  // Keep the 4K evidence above, then exercise native flight/feedback at the
+  // supported landscape size instead of benchmarking software-raster speed.
+  await page.setViewportSize({ width: 640, height: 360 });
   await page.locator('#help-open').click();
-  await page.locator('#quality').selectOption('auto');
-  await page.keyboard.press('Escape');
+  await waitForAdaptiveFrame(page.locator('#valley'), async () => {
+    await page.locator('#quality').selectOption('auto');
+    await page.keyboard.press('Escape');
+  });
   await page.locator('#start').click();
   async function aimControl(id,value) {
     const slider=page.locator(`#${id}`);
