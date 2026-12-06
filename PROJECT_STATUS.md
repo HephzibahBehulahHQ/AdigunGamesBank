@@ -496,3 +496,21 @@ from AI to Trading and PR67’s tested backward-compatible catalogue notifier
 (blob da6a97dfd5f8d0f35a01822523820cc18e6143e5). Native gameplay and the
 five-brand collection interface remain unchanged. The notifier has no shared
 runtime dependency; catalogue destination configuration remains Actions-only.
+
+### 6 December 2026 · bounded full-match CI follow-up (candidate)
+
+PR68 exact head c9151a84e7f3c2ef192e85f86c5482472f3e45b8 passed every required
+PR check and merged as 4a3f47d21cc3faead0e42710131c489d38197abf. Main run
+47708907424 passed core and 85 of 86 gameplay cases; the original aggregate
+correctly blocked publication because the football full-match test exhausted
+its unchanged 300-second budget with nine match seconds remaining. Real 4K,
+keyboard shot, pause and substitution setup had already passed. This is a new
+full-match timing failure, not a missing artifact or repeated input failure.
+
+The follow-up keeps the real 3840×2160 buffer assertion and screenshot, then
+uses the supported 640×360 landscape viewport for the complete adaptive match.
+This reduces software raster work without modifying physics, clock, game state,
+controls, assertions, coverage or any timeout. The native engine's 0.25-second
+step cap stays intact. A traced focused run is pending; required exact-head PR
+and main CI, sole publisher and live acceptance remain pending. The next broad
+landing/studio stage is held until this checkpoint is published and verified.

@@ -109,7 +109,10 @@ test('football renders 4K, accepts movement/shot input, pauses and reaches a ful
   expect(await page.locator('#pitch').evaluate(c => { const g = c.getContext('webgl2'); return [g.drawingBufferWidth, g.drawingBufferHeight, g.getError()]; })).toEqual([3840,2160,0]);
   await page.screenshot({ path: 'test-results/football-4k.png', fullPage: true });
   // The full match runs at adaptive resolution: a CPU rasterizer is not a 4K performance benchmark.
-  await page.setViewportSize({width: 800, height: 900});
+  // Use the supported landscape viewport for the complete real-time match.
+  // SwiftShader may drop below four frames/s at 800×900 under CI tracing;
+  // the engine correctly caps each physics step rather than skipping play.
+  await page.setViewportSize({width: 640, height: 360});
   await page.locator('#help-open').click();
   await waitForAdaptiveFrame(page.locator('#pitch'), async () => {
     await page.locator('#quality').selectOption('auto');
