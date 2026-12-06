@@ -514,3 +514,18 @@ controls, assertions, coverage or any timeout. The native engine's 0.25-second
 step cap stays intact. A traced focused run is pending; required exact-head PR
 and main CI, sole publisher and live acceptance remain pending. The next broad
 landing/studio stage is held until this checkpoint is published and verified.
+
+The first PR69 candidate (30b818a1b1e416b004c380896a1632c463fc6082,
+required run47711094728) passed all actual football full-time, shot,
+substitution, replacement roster and completion-overlay assertions, but the
+final screenshot exhausted the unchanged 300-second budget. Core, all other
+85 gameplay cases and mandatory evidence uploads passed. Its single traced
+local run had also exhausted the budget before full-time; it is not claimed
+as passed.
+
+A saved local trace measured roughly 3,000 browser protocol calls from the
+160ms reactive telemetry/keyboard loop. The follow-up samples the same public
+telemetry and applies the same real keyboard strategy once per second, letting
+the native renderer run between observations. All original gameplay assertions,
+real match duration, 4K capture, trace collection and test/job limits remain
+unchanged. One affected traced local flow and exact-head required CI are pending.

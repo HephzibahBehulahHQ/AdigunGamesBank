@@ -160,7 +160,10 @@ test('football renders 4K, accepts movement/shot input, pauses and reaches a ful
     held = desired;
     if (own && view.x > 29 && Math.abs(view.y) < 15) { await page.keyboard.press('j'); await page.keyboard.press('Space'); }
     else if (!own) await page.keyboard.press('e');
-    await page.waitForTimeout(160);
+    // Sample the human-visible state once per second. Dense traced keyboard
+    // traffic otherwise competes with the software renderer for the same CPU;
+    // the native game keeps running and every completion assertion stays real.
+    await page.waitForTimeout(1000);
   }
   for (const key of held) await page.keyboard.up(key);
   await expect(page.locator('#clock')).toHaveText('00:00');
