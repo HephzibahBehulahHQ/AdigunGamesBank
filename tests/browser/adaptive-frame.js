@@ -1,30 +1,39 @@
 import { expect } from '@playwright/test';
 
-// A resized buffer is not evidence that the scene has painted at that size.
-// Observe real WebGL draw calls over the app's next frames, then finish the
-// submitted GPU work before measuring input responsiveness after a 4K capture.
-export async function waitForAdaptiveFrame(canvas) {
-  const frame = await canvas.evaluate(async element => {
+// Observe the transition itself: a static scene can paint during selectOption,
+// before the following Escape/focus calls. Buffer resize alone proves no draw.
+export async function waitForAdaptiveFrame(canvas, switchToAdaptive) {
+  await canvas.evaluate(element => {
     const gl = element.getContext('webgl2');
     if (!gl) throw new Error('Adaptive handoff requires the real WebGL 2 scene.');
-    const methods = ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced'];
-    const original = new Map();
-    let draws = 0;
-    try {
-      for (const name of methods) {
-        original.set(name, gl[name]);
-        gl[name] = function (...args) { draws++; return original.get(name).apply(this, args); };
-      }
+    const observation = { gl, original: new Map(), draws: 0 };
+    for (const name of ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced']) {
+      observation.original.set(name, gl[name]);
+      gl[name] = function (...args) {
+        if (gl.drawingBufferWidth * gl.drawingBufferHeight < 3840 * 2160) observation.draws++;
+        return observation.original.get(name).apply(this, args);
+      };
+    }
+    element.__adaptiveFrameObservation = observation;
+  });
+  try {
+    await switchToAdaptive();
+    const frame = await canvas.evaluate(async element => {
+      const { gl } = element.__adaptiveFrameObservation;
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       gl.finish();
-      return { draws, width: gl.drawingBufferWidth, height: gl.drawingBufferHeight, error: gl.getError() };
-    } finally {
-      for (const [name, method] of original) gl[name] = method;
-    }
-  });
-  expect(frame.draws, 'the application must draw a genuine adaptive scene frame').toBeGreaterThan(0);
-  expect(frame.width).toBeGreaterThan(0);
-  expect(frame.height).toBeGreaterThan(0);
-  expect(frame.width * frame.height, 'the 4K capture must be retired before the real-time input check').toBeLessThan(3840 * 2160);
-  expect(frame.error).toBe(0);
+      return { draws: element.__adaptiveFrameObservation.draws, width: gl.drawingBufferWidth, height: gl.drawingBufferHeight, error: gl.getError() };
+    });
+    expect(frame.draws, 'the application must draw a genuine adaptive scene frame').toBeGreaterThan(0);
+    expect(frame.width).toBeGreaterThan(0);
+    expect(frame.height).toBeGreaterThan(0);
+    expect(frame.width * frame.height, 'the 4K capture must be retired before the real-time input check').toBeLessThan(3840 * 2160);
+    expect(frame.error).toBe(0);
+  } finally {
+    await canvas.evaluate(element => {
+      const observation = element.__adaptiveFrameObservation;
+      for (const [name, method] of observation.original) observation.gl[name] = method;
+      delete element.__adaptiveFrameObservation;
+    });
+  }
 }

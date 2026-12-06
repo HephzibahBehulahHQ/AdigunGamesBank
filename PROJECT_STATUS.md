@@ -485,4 +485,7 @@ limit. Playwright's actual list inventory proves complete, disjoint, balanced
 retained as an aggregate that requires both core and the entire gameplay matrix
 to succeed, rejecting failure, cancellation and skipped results. Production
 publication still requires a successful original Verify games workflow for the
-exact main revision. Candidate focused tests and remote CI are pending.
+exact main revision. Focused football and APEX flows passed with the real adaptive-frame boundary.
+The static racing scene observer attaches before changing quality so its one
+dirty frame cannot be missed. Final racing verification passed in 15.4 seconds;
+all original assertions remain. Exact-candidate required remote CI is pending.
