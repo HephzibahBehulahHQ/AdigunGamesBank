@@ -223,6 +223,13 @@ test('TACTICS GRID renders 4K and wins a mission through real command controls w
   await expect(page.locator('#board')).toHaveAttribute('data-resolution', '3840x2160');
   expect(await page.locator('#board').evaluate(c => { const g = c.getContext('webgl2'); return [g.drawingBufferWidth,g.drawingBufferHeight,g.getError()]; })).toEqual([3840,2160,0]);
   await page.screenshot({ path: 'test-results/tactics-4k.png', fullPage: true });
+  // The actual 4K capture above is evidence, not a software-raster benchmark.
+  await page.setViewportSize({ width: 640, height: 360 });
+  await page.locator('#help-open').click();
+  await waitForAdaptiveFrame(page.locator('#board'), async () => {
+    await page.locator('#quality').selectOption('auto');
+    await page.keyboard.press('Escape');
+  });
   await page.locator('#start').click();
   await page.locator('#map-toggle').click();
   const actions = [
