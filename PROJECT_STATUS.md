@@ -609,3 +609,12 @@ retained iframe state, plus actual dependency fingerprints/warm-cache proof.
 The initial shell and native-gravity trajectory controls are WIP. Game engines,
 physics and input stay unchanged. Account lifecycle, cache delivery and full
 Chromium/WebKit visual/native acceptance are pending; no new deployment claimed.
+
+Account lifecycle WIP now reuses the unchanged server-signed absolute240s
+cookie/session API, scopes locking to the actual Studio, serialises first
+issuance with Web Locks and refreshes on route/focus/tab events. The embedded
+arena receives same-origin access state and pauses through its native Pause
+control; it is retained on expiry/unlock. Copilot actions refuse inert Studio
+controls. Existing server account and local bot tests pass, including the new
+locked-action check. Actual browser lifecycle/expiry/unlock, provider sign-in,
+visual geometry and cache graph remain pending; this is not release-ready.
