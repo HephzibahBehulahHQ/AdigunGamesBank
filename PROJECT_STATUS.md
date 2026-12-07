@@ -592,3 +592,20 @@ buffer+capture first, then native adaptive quality640×360 with a real draw;
 all17 commands, opponent turn transitions, mission completion, next-level/save
 progression and reload persistence passed. No page errors. Remote exact-head
 and main required gates, sole publisher and live acceptance remain pending.
+
+### 7 December 2026 · independent landing/Studio shell (WIP)
+
+Required maina59a92636e0ccc1f3d85b778a67c83ac4539ee53 passed all86 native
+cases/core/evidence; sole publisher47727321129 succeeded. Canonical metadata
+now directly serves Trading and exact clean build SHA. Configured notifier
+47727408505's dispatch path exited successfully without fallback. Live Chromium
+1280×720/390×844 verified local discovery, real Electronicer15mA commissioning,
+bounded arena/back navigation, no page errors or model requests.
+
+New authorised stage: one common company header/footer outside the overview,
+five visible mobile brand icons, real native game picker and viewport arena;
+free educational landing, product-scoped signed240s Studio-entry trial with
+retained iframe state, plus actual dependency fingerprints/warm-cache proof.
+The initial shell and native-gravity trajectory controls are WIP. Game engines,
+physics and input stay unchanged. Account lifecycle, cache delivery and full
+Chromium/WebKit visual/native acceptance are pending; no new deployment claimed.
