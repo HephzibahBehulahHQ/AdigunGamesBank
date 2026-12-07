@@ -107,6 +107,10 @@ html.arena-active .hb-footer .company-links > summary { min-height: 26px; height
 html:not(.arena-active) body > .gamesbank-bot { bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
 html:not(.arena-active) body > .gamesbank-bot .gamesbank-bot-panel:not(.is-maximized) {
   bottom: calc(126px + env(safe-area-inset-bottom, 0px)) !important;
+}
+html:not(.arena-active) body > .gamesbank-bot .gamesbank-bot-panel:not(.is-maximized):not(.is-minimized) {
   max-height: calc(100dvh - 148px);
   min-height: min(400px, calc(100dvh - 148px));
 }
+
+.company-links[open], .hb-header:has(.shell-tools[open]) { z-index: 10020; }
