@@ -8,24 +8,24 @@
       "title": "Commission a real circuit",
       "category": "Electrical commissioning",
       "description": "Connect the circuit, verify 15.000 mA and commission the first level.",
-      "video": "assets/films/electronicer-commissioning-2c994df19ac3.mp4",
+      "video": "assets/films/electronicer-commissioning-048ad6d3a38d.mp4",
       "poster": "assets/films/electronicer-commissioning-c7c4e51e540e.jpg",
-      "captions": "assets/films/electronicer-commissioning-8f6e397e8f28.vtt",
+      "captions": "assets/films/electronicer-commissioning-f2fd53e15a59.vtt",
       "launch": "#studio?game=game3",
       "durationSeconds": 24.24,
-      "sha256": "2c994df19ac3f83503f51d4c5b103a0f157e28a89dc6d02cdc3661f8cc12a493"
+      "sha256": "048ad6d3a38d943146d8f08e97b6c0aba53ae10554bc5b2d3cec3f29b0d04e2b"
     },
     {
       "id": "market-duel-session",
       "title": "Close a fictional 30-day market",
       "category": "Market simulation",
       "description": "Buy fictional shares, advance the simulated market and compare the actual final portfolios.",
-      "video": "assets/films/market-duel-session-812a21e9eb3c.mp4",
+      "video": "assets/films/market-duel-session-0f6ce79be533.mp4",
       "poster": "assets/films/market-duel-session-36f73fb9b6c8.jpg",
-      "captions": "assets/films/market-duel-session-1a3515b07adb.vtt",
+      "captions": "assets/films/market-duel-session-2a0c83a36f0a.vtt",
       "launch": "#studio?game=game20",
       "durationSeconds": 47.88,
-      "sha256": "812a21e9eb3c5046f24edbcce99de43b1e72143c462d33745f695946bfe8609d"
+      "sha256": "0f6ce79be533cdc2302aa78d6bf36b750d5f6c187e30d09180777f6415b5130b"
     }
   ]
 }

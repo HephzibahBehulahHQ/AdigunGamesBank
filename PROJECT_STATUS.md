@@ -723,3 +723,21 @@ six-load wiring/energize/expiry regression reproduced its phase continuing as
 control and the same regression passes with phase `paused` and Resume trial.
 No Fuse Box engine or timing changes. This bounded correction and regression
 require a final replacement-head CI run; no gate is bypassed.
+
+### Lossless film compatibility and footer interaction follow-up
+
+PR72 and MAIN b2e4dcb passed every original gate and the existing sole publisher.
+Canonical Chromium exercised the genuine240s guest expiry, retained draft,
+no-reset reload/direct-game/other-tab behavior and actual MP4 download hashes.
+Final extra mobile footer interaction exposed the floating copilot covering the
+Company links summary; the landing-only launcher/panel clearance now preserves
+access without changing native Studio positioning.
+
+A same-context native WebKit comparison played the known Token control but
+stalled these fully buffered MP4s. Lossless container remuxing to nonnegative
+DTS/start0.080s fixes both films: each advances beyond5s and seeks to its actual
+end in native HTTP playback. Encoded packet SHA256 is identical before/after;
+no resolution, codec, frame, gameplay/physics or native test budget changed.
+Replacement filenames/manifest/VTT keep hashes and captions aligned; old hashes
+remain available for existing downloads. This follow-up branch is not yet a
+release; focused footer checks and complete exact-head gates remain pending.

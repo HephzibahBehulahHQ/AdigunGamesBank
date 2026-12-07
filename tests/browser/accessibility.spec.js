@@ -171,3 +171,24 @@ test('account expiry pauses the actual Fuse Box trial through its native trial c
   await expect(page.locator('#phase')).toHaveAttribute('data-phase','paused');
   await expect(page.locator('#pause-trial')).toHaveAttribute('aria-label','Resume trial');
 });
+
+test('landing footer company links and copilot remain independently reachable at phone and laptop widths', async ({page}) => {
+  await accountFixture(page);
+  for (const viewport of [{width:320,height:568},{width:390,height:844},{width:1280,height:720},{width:1920,height:1080}]) {
+    await page.setViewportSize(viewport); await page.goto('/');
+    await expect(page.locator('#game-grid .game-card')).toHaveCount(24);
+    const summary=page.locator('.company-links > summary');
+    await summary.click(); await expect(page.locator('.company-links nav')).toBeVisible();
+    await expect(page.locator('.company-links nav a')).toHaveCount(9);
+    const menu=await page.locator('.company-links nav').boundingBox();
+    expect(menu.x).toBeGreaterThanOrEqual(0); expect(menu.x+menu.width).toBeLessThanOrEqual(viewport.width+1);
+    expect(menu.y).toBeGreaterThanOrEqual(0); expect(menu.y+menu.height).toBeLessThanOrEqual(viewport.height+1);
+    await summary.click();
+    const bot=page.locator('body > .gamesbank-bot');
+    await bot.locator('.gamesbank-bot-launch').click();await expect(bot.locator('.gamesbank-bot-panel')).toBeVisible();
+    const panel=await bot.locator('.gamesbank-bot-panel').boundingBox();
+    expect(panel.x).toBeGreaterThanOrEqual(0);expect(panel.y).toBeGreaterThanOrEqual(0);
+    expect(panel.x+panel.width).toBeLessThanOrEqual(viewport.width+1);expect(panel.y+panel.height).toBeLessThanOrEqual(viewport.height+1);
+    await bot.locator('[data-close]').click();await expect(bot.locator('.gamesbank-bot-panel')).not.toBeVisible();
+  }
+});
