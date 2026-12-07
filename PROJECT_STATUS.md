@@ -618,3 +618,11 @@ control; it is retained on expiry/unlock. Copilot actions refuse inert Studio
 controls. Existing server account and local bot tests pass, including the new
 locked-action check. Actual browser lifecycle/expiry/unlock, provider sign-in,
 visual geometry and cache graph remain pending; this is not release-ready.
+
+Static delivery WIP now fingerprints the actual post-injection public dependency
+graph: served HTML styles/scripts/media, CSS URLs, ES imports and static fetch/
+URL references receive one deterministic content version. Injected account/bot
+entries and the bot actions import are covered; APIs and external URLs remain
+unchanged. A leaf-change/determinism test passed, and the actual account-enabled
+build references the new version. Warm-old-cache→new-HTML browser proof and
+full visual/native acceptance remain pending. No new publisher/runtime service.

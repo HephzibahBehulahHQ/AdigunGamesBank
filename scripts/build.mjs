@@ -2,6 +2,7 @@ import { cp, mkdir, readFile, readdir, writeFile, rm } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
+import { fingerprintStaticReferences } from './fingerprint-static.mjs';
 const root = path.resolve(import.meta.dirname, '..'), output = path.join(root, 'dist');
 // Preserve the directory inode: the managed preview serves this directory continuously.
 await mkdir(output, { recursive: true });
@@ -55,6 +56,7 @@ if (process.env.GAMESBANK_ACCOUNT_PREVIEW === 'true') {
   }
   await attachAccountInterface(output);
 }
+const { version: assetVersion } = await fingerprintStaticReferences(output);
 const hashes = {};
 async function fingerprint(directory, prefix = '') {
   for (const entry of (await readdir(directory, { withFileTypes: true })).sort((a, b) => a.name.localeCompare(b.name))) {
@@ -68,5 +70,5 @@ await fingerprint(output);
 const fingerprintSha256 = createHash('sha256').update(JSON.stringify(hashes)).digest('hex');
 const baseCommit = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();
 const modified = execFileSync('git', ['status', '--porcelain'], { cwd: root, encoding: 'utf8' }).trim().length > 0;
-await writeFile(path.join(output, 'build-evidence.json'), JSON.stringify({ baseCommit, modified, fingerprintSha256, files: hashes }, null, 2));
+await writeFile(path.join(output, 'build-evidence.json'), JSON.stringify({ baseCommit, modified, fingerprintSha256, assetVersion, files: hashes }, null, 2));
 console.log(`Static build: ${Object.keys(hashes).length} files; SHA256 ${fingerprintSha256}; base ${baseCommit}${modified ? ' + working changes' : ''}`);
