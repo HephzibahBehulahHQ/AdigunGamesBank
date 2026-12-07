@@ -659,3 +659,13 @@ accessible name did not contain its visible label; corrected the actual label
 and both320px dark reflow/focus/audit and light-theme audit passed. Compact
 Chromium geometry now gives mobile Studio a31px footer with no document scroll.
 Final production-build Chromium/WebKit warm-cache and visual checks are next.
+
+WebKit passed all five widths/both routes, old root+native cached assets→new
+HTML/transitive response hashes, retained-draft/two-tab expiry/unlock fixture
+and direct-game enforcement/public JS. Visual screenshots were inspected.
+An audit found the existing guest API limit is10/minute: valid route/focus
+changes now reuse only the already validated monotonic+wall deadline without
+extending it, while account changes/BFCache force server validation. Sign-out
+invalidates that cached grant across tabs. Backend duration/rate/auth policy is
+unchanged. Focused SDK cache/lock tests and final exact-build browser checks
+remain pending; no real-provider sign-in claim is made from UI fixtures.

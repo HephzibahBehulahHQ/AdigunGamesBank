@@ -78,10 +78,11 @@ async function mountAccount(page) {
   await page.addScriptTag({ type: 'module', content: accountSDK });
 }
 async function accountFixture(page) {
-  const state = { issued: 0, expired: false, signedIn: false };
+  const state = { issued: 0, expired: false, signedIn: false, guestReads:0 };
   await page.route('**/api/account', async route => {
     const request = route.request().postDataJSON(); let result;
     if (request.step === 'guest') {
+      state.guestReads++;
       if (request.allowStart && !state.issued && !state.expired) state.issued++;
       result = state.signedIn ? { step:'signed-in', remainingMs:28_800_000 }
         : { step:'guest', remainingMs:state.issued && !state.expired ? 60_000 : 0, trialAvailable:!state.issued && !state.expired };
@@ -101,7 +102,8 @@ test('free landing starts no trial; native Studio locks and authenticated UI res
   const native=page.locator('#arena-game').contentFrame();await expect(native.locator('#circuit-view')).toHaveAttribute('data-renderer','WebGL2');
   await native.locator('#link1').check();let reloads=0;
   page.on('request',request=>{if(request.isNavigationRequest()&&new URL(request.url()).pathname==='/game3/')reloads++;});
-  state.expired=true;await page.evaluate(()=>dispatchEvent(new Event('focus')));
+  const reads=state.guestReads;await page.evaluate(async()=>{for(let i=0;i<4;i++)dispatchEvent(new Event('focus'));await new Promise(r=>requestAnimationFrame(r));});expect(state.guestReads).toBe(reads);
+  state.expired=true;await page.evaluate(()=>{const changed=new BroadcastChannel('adigungamesbank-account');changed.postMessage({type:'access-changed'});changed.close();});
   await expect(page.locator('#studio')).toHaveJSProperty('inert',true);await expect(page.locator('dialog.product-account')).toBeVisible();
   await page.locator('dialog input[name=email]').fill('demo@example.test');await page.locator('dialog input[name=password]').fill('Fixture-only-Password123');
   await page.getByRole('button',{name:'Send email code',exact:true}).click();await page.locator('dialog input[name=code]').fill('123456');
