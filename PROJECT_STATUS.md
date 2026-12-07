@@ -626,3 +626,10 @@ entries and the bot actions import are covered; APIs and external URLs remain
 unchanged. A leaf-change/determinism test passed, and the actual account-enabled
 build references the new version. Warm-old-cache→new-HTML browser proof and
 full visual/native acceptance remain pending. No new publisher/runtime service.
+
+The host route test is adapted to the requested UI contract: the arena fills
+exactly the area between fixed company header/footer, and account unlock must
+retain the iframe/draft without navigation. Existing route/back/focus checks
+remain; no native gameplay assertion or any of86 cases is removed. Desktop
+theme remains visible; the same control moves into mobile Tools. Browser proof
+of shell geometry/account lifecycle/warm-cache remains pending.

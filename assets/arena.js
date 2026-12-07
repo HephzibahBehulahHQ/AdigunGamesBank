@@ -134,3 +134,13 @@ addEventListener('resize', () => { if (reducedMotion.matches || paused) paint(pe
 restartPreview();
 
 speedInput.addEventListener('input', () => { paint(performance.now()); restartPreview(); });
+
+const compactHeader = matchMedia('(max-width: 650px)');
+function placeThemeControl() {
+  const button = document.querySelector('#theme');
+  const focused = document.activeElement === button;
+  document.querySelector(compactHeader.matches ? '#theme-menu-slot' : '#theme-desktop-slot').append(button);
+  if (compactHeader.matches && focused) { document.querySelector('.shell-tools').open = true; button.focus({preventScroll:true}); }
+}
+compactHeader.addEventListener('change', placeThemeControl);
+placeThemeControl();

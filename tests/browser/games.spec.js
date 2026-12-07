@@ -6,31 +6,41 @@ const catalog = JSON.parse(readFileSync(new URL('../../data/games.json', import.
 test('Game Arena launches and returns in the same tab and honors a preset deep link', async ({ page, context }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
-  const entry = page.getByRole('link', { name: 'Launch Game Arena' });
+  const entry = page.getByRole('link', { name: 'Open Studio', exact: true });
   await entry.click();
   await expect(page).toHaveURL(/#studio$/);
   await expect(page.locator('#overview')).toBeHidden();
   await expect(page.locator('#arena-game')).toHaveAttribute('src', /\/game24\/$/);
   await expect(page.locator('#arena-game').contentFrame().locator('#studio')).toBeVisible();
-  expect(await page.locator('#studio').evaluate(element => {
-    const { width, height } = element.getBoundingClientRect();
+  const geometry = await page.locator('#studio').evaluate(element => {
+    const area = element.getBoundingClientRect();
+    const header = document.querySelector('.hb-header').getBoundingClientRect();
+    const footer = document.querySelector('.hb-footer').getBoundingClientRect();
     scrollTo(100, 100);
-    return [width, height, scrollX, scrollY];
-  })).toEqual([390, 844, 0, 0]);
+    return {width:area.width,top:area.top,bottom:area.bottom,headerBottom:header.bottom,footerTop:footer.top,viewportHeight:innerHeight,scrollX,scrollY};
+  });
+  expect(geometry.width).toBe(390);expect(geometry.viewportHeight).toBe(844);
+  expect(geometry.top).toBeCloseTo(geometry.headerBottom,0);
+  expect(geometry.bottom).toBeCloseTo(geometry.footerTop,0);
+  expect([geometry.scrollX,geometry.scrollY]).toEqual([0,0]);
   expect(context.pages()).toHaveLength(1);
-  await page.getByRole('link', { name: 'Back to Overview' }).click();
+  await page.getByRole('link', { name: 'Back to game library' }).click();
   await expect(entry).toBeFocused();
   await page.goto('/#studio?game=game3');
   await expect(page.locator('#arena-game')).toHaveAttribute('src', /\/game3\/$/);
   await expect(page.locator('#arena-game').contentFrame().locator('#studio')).toBeVisible();
-  // The account UI changes the host arena's inert state on authorization.
-  // A game opened before authorization must recheck its session.
-  const reloaded = page.waitForResponse(response => response.url().endsWith('/game3/') && response.request().isNavigationRequest());
-  await page.locator('#studio').evaluate(element => {
-    element.inert = true;
-    element.inert = false;
+  // Unlocking the host must retain the existing native game and unsaved state.
+  const circuit = page.locator('#arena-game').contentFrame().locator('#circuit-view');
+  await circuit.evaluate(element => { element.dataset.retainedDraft = 'account-resume'; });
+  let reloads = 0;
+  page.on('request', request => { if (request.isNavigationRequest() && request.url().endsWith('/game3/')) reloads++; });
+  await page.locator('#studio').evaluate(async element => {
+    element.inert = true; element.inert = false;
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
   });
-  expect((await reloaded).ok()).toBe(true);
+  expect(reloads).toBe(0);
+  await expect(circuit).toHaveAttribute('data-retained-draft','account-resume');
+
 });
 
 test('catalog filters, search, empty results and persistent accessible theme', async ({ page }) => {
