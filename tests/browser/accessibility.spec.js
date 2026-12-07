@@ -88,6 +88,7 @@ async function accountFixture(page) {
         : { step:'guest', remainingMs:state.issued && !state.expired ? 60_000 : 0, trialAvailable:!state.issued && !state.expired };
     } else if (request.step === 'begin') result = { step:'verify' };
     else if (request.step === 'verify') { state.signedIn = true; result = { step:'signed-in',remainingMs:28_800_000 }; }
+    else if (request.step === 'sign-out') { state.signedIn = false; result = { step:'signed-out' }; }
     else throw new Error('Unexpected account fixture request');
     await route.fulfill({ contentType:'application/json', body:JSON.stringify(result) });
   });
@@ -109,6 +110,8 @@ test('free landing starts no trial; native Studio locks and authenticated UI res
   await page.getByRole('button',{name:'Send email code',exact:true}).click();await page.locator('dialog input[name=code]').fill('123456');
   await page.getByRole('button',{name:'Verify email code',exact:true}).click();await expect(page.locator('#studio')).toHaveJSProperty('inert',false);
   await expect(native.locator('#link1')).toBeChecked();expect(reloads).toBe(0);expect(state.issued).toBe(1);
+  await page.getByRole('button',{name:'Account',exact:true}).click();await page.getByRole('button',{name:'Sign out',exact:true}).click();
+  await expect(page.locator('#studio')).toHaveJSProperty('inert',true);await expect(native.locator('#link1')).toBeChecked();expect(reloads).toBe(0);expect(state.issued).toBe(1);
 });
 
 test('direct native game entry starts once and expired reload leaves account and landing navigation accessible', async ({page},testInfo) => {

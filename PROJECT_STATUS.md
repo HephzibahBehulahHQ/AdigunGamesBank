@@ -669,3 +669,10 @@ extending it, while account changes/BFCache force server validation. Sign-out
 invalidates that cached grant across tabs. Backend duration/rate/auth policy is
 unchanged. Focused SDK cache/lock tests and final exact-build browser checks
 remain pending; no real-provider sign-in claim is made from UI fixtures.
+
+Focused account tests passed after caching, including no extra guest reads on
+valid focus events, forced account-change lock, retained-draft credential-response
+unlock and explicit sign-out locking again. One live reserved-address negative
+sign-in reached the configured product-password RPC and returned401 before OTP;
+no email was sent. Successful real-provider sign-in remains unverified. Final
+production-build cross-browser proof and genuine marketing recordings are next.
