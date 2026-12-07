@@ -80,3 +80,15 @@ html.arena-active .hb-footer > small { font-size: 9px; }
   .preview-controls { margin-top: 150px; }
 }
 @media (max-width: 360px) { .hb-header .hb-identity img { width: 48px; max-width: 48px; } .hb-header .hb-brands a { min-width: 26px; } }
+
+/* Reset the old catalogue footer's mobile column layout inside this shell. */
+.hb-footer { flex-direction: row; }
+.hb-footer .hb-identity { margin: 0; }
+.hb-header .hb-brands a { color: var(--ivory); }
+#theme-desktop-slot { display: flex; align-items: center; }
+#theme-desktop-slot:empty { display: none; }
+.hb-header #theme-desktop-slot .theme { height: 36px; line-height: 1; padding-block: 4px; }
+.card-bottom > span:last-child { white-space: nowrap; }
+html.arena-active .hb-footer { padding-block: 2px; padding-bottom: calc(2px + env(safe-area-inset-bottom, 0px)); }
+html.arena-active .hb-footer .hb-brands a { min-height: 24px; padding-block: 0; }
+html.arena-active .hb-footer .company-links > summary { min-height: 26px; height: 26px; padding-block: 2px; line-height: 20px; }

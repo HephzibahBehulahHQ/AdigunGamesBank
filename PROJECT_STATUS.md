@@ -633,3 +633,13 @@ retain the iframe/draft without navigation. Existing route/back/focus checks
 remain; no native gameplay assertion or any of86 cases is removed. Desktop
 theme remains visible; the same control moves into mobile Tools. Browser proof
 of shell geometry/account lifecycle/warm-cache remains pending.
+
+First Chromium browser proof passed all five320/390/1280/1920/2048 widths on
+landing/Studio, actual old-cache→new-HTML asset response hashes, one trial on
+re-entry, and explicitly synthetic8s expiry across tabs/auth-response unlock
+with retained real checkbox/iframe. Direct game entry auto-issued, expired and
+returned to free landing; public game JS stayed fetchable. Visual inspection
+found inherited mobile footer columns wasting84px; reset to a compact row,
+kept intrinsic logos and replaced the new header arrow with an inline SVG.
+Standalone account and copilot launchers now occupy separate corners. Final
+Chromium/WebKit visual/warm-cache/lifecycle checks remain pending.

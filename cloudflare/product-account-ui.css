@@ -21,3 +21,7 @@
 .account-menu .powerlab-account-launch::after { content: ""; position: absolute; left: 50%; transform: translateX(-50%); border: 1.5px solid currentColor; }
 .account-menu .powerlab-account-launch::before { top: 9px; width: 7px; height: 7px; border-radius: 50%; }
 .account-menu .powerlab-account-launch::after { bottom: 9px; width: 14px; height: 6px; border-radius: 8px 8px 3px 3px; }
+
+/* Standalone game accounts stay clear of the separate copilot launcher. */
+body > .powerlab-account-launch { inset: auto auto max(16px, env(safe-area-inset-bottom)) 16px; font-size: 12px; min-height: 36px; }
+.product-account { overflow: auto; }
