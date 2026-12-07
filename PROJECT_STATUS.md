@@ -676,3 +676,29 @@ unlock and explicit sign-out locking again. One live reserved-address negative
 sign-in reached the configured product-password RPC and returned401 before OTP;
 no email was sent. Successful real-provider sign-in remains unverified. Final
 production-build cross-browser proof and genuine marketing recordings are next.
+
+### Games landing, native Studio and workflow-media candidate
+
+Branch `codex/games-landing-studio-shell` retains the 24 actual games and all86
+native gameplay cases (complete/disjoint43+43 shards). Product classification
+remains Trading. The company shell now keeps allfive officialbrand destinations
+visible adjacent to the officiallogo, with native Account/Tools/Studio controls
+and the exact company/socialfooter links. Studio fills the remaining viewport;
+account expiry/unlock preserves the native iframe and game draft. The existing
+signed240s product lease starts on actualStudio/directgame entry; landing stays
+free. Valid focus events reuse only the existingdeadline; explicit signout and
+account changes invalidate the grant across tabs. No gameengine or physics changed.
+
+Actual post-injection HTML/CSS/module dependencies use content-versioned URLs.
+Chromium and WebKit passed seven viewport/rotation checks, oldcachedassets→newHTML
+without clearingcache, two-tab expiry/unlock/signout fixtures, retainedcheckbox
+and zeroiframe reloads. These shortUIfixtures do not claim a real-providerlogin;
+actual Worker tests separately verify signed240000ms leases and OTP policy.
+
+Two downloadable silentcaptioned films record genuine native workflows through
+actual production signed guest issuance: Electronicer commissioning15.000mA and
+Market Duel's complete30-day fictionalmarket. No gameplay-state mutation,
+modelcalls, personaldata or investment-return claim. Inline players stay in their
+cards and pause onStudioentry. Public media manifest and privateprovenance are
+included. Finalmedia-enabled browser checks and fullrequiredPR/main/publisher
+verification remain pending; this candidate is not yet a productionrelease.
