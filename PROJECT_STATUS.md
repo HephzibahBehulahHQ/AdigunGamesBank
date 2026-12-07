@@ -652,3 +652,10 @@ issuance with draft-preserving credential-response unlock, and direct-game
 expired reload with reachable account/library/public script. Real provider
 sign-in is not claimed from these fixtures. Focused core browser checks and
 final Chromium/WebKit visual/warm-cache proof are pending.
+
+Focused core browser checks passed both account fixtures, host route/draft
+retention and catalogue/theme persistence. Axe caught a footer summary whose
+accessible name did not contain its visible label; corrected the actual label
+and both320px dark reflow/focus/audit and light-theme audit passed. Compact
+Chromium geometry now gives mobile Studio a31px footer with no document scroll.
+Final production-build Chromium/WebKit warm-cache and visual checks are next.
