@@ -643,3 +643,12 @@ found inherited mobile footer columns wasting84px; reset to a compact row,
 kept intrinsic logos and replaced the new header arrow with an inline SVG.
 Standalone account and copilot launchers now occupy separate corners. Final
 Chromium/WebKit visual/warm-cache/lifecycle checks remain pending.
+
+Full Node suite passed288 with1 existing skip; release integrity passed and the
+actual original gameplay inventory remains86, complete/disjoint43+43. Added
+two browser account/accessibility fixtures to the existing core accessibility
+suite, so no native case is excluded or weakened: free landing/one Studio
+issuance with draft-preserving credential-response unlock, and direct-game
+expired reload with reachable account/library/public script. Real provider
+sign-in is not claimed from these fixtures. Focused core browser checks and
+final Chromium/WebKit visual/warm-cache proof are pending.

@@ -67,3 +67,57 @@ test('AI campaign specifications and stage evidence remain accessible when expan
   expect(width[0]).toBeLessThanOrEqual(width[1]+1);
   await audit(page,testInfo);
 });
+
+// UI-response fixtures exercise the real SDK's entry/lock/resume behavior.
+// Real signed 240s cookie immutability and password+OTP policy are independently
+// checked against the actual Worker in product-account-worker.test.mjs.
+const accountSDK = readFileSync(new URL('../../cloudflare/product-account-ui.mjs', import.meta.url), 'utf8');
+const accountCSS = readFileSync(new URL('../../cloudflare/product-account-ui.css', import.meta.url), 'utf8');
+async function mountAccount(page) {
+  await page.addStyleTag({ content: accountCSS });
+  await page.addScriptTag({ type: 'module', content: accountSDK });
+}
+async function accountFixture(page) {
+  const state = { issued: 0, expired: false, signedIn: false };
+  await page.route('**/api/account', async route => {
+    const request = route.request().postDataJSON(); let result;
+    if (request.step === 'guest') {
+      if (request.allowStart && !state.issued && !state.expired) state.issued++;
+      result = state.signedIn ? { step:'signed-in', remainingMs:28_800_000 }
+        : { step:'guest', remainingMs:state.issued && !state.expired ? 60_000 : 0, trialAvailable:!state.issued && !state.expired };
+    } else if (request.step === 'begin') result = { step:'verify' };
+    else if (request.step === 'verify') { state.signedIn = true; result = { step:'signed-in',remainingMs:28_800_000 }; }
+    else throw new Error('Unexpected account fixture request');
+    await route.fulfill({ contentType:'application/json', body:JSON.stringify(result) });
+  });
+  return state;
+}
+
+test('free landing starts no trial; native Studio locks and authenticated UI response resumes the retained draft', async ({page}) => {
+  await page.setViewportSize({width:640,height:480});
+  const state=await accountFixture(page);await page.goto('/');await mountAccount(page);
+  await expect(page.locator('dialog.product-account')).not.toBeVisible();expect(state.issued).toBe(0);
+  await page.goto('/#studio?game=game3');await expect(page.locator('#studio')).toHaveJSProperty('inert',false);expect(state.issued).toBe(1);
+  const native=page.locator('#arena-game').contentFrame();await expect(native.locator('#circuit-view')).toHaveAttribute('data-renderer','WebGL2');
+  await native.locator('#link1').check();let reloads=0;
+  page.on('request',request=>{if(request.isNavigationRequest()&&new URL(request.url()).pathname==='/game3/')reloads++;});
+  state.expired=true;await page.evaluate(()=>dispatchEvent(new Event('focus')));
+  await expect(page.locator('#studio')).toHaveJSProperty('inert',true);await expect(page.locator('dialog.product-account')).toBeVisible();
+  await page.locator('dialog input[name=email]').fill('demo@example.test');await page.locator('dialog input[name=password]').fill('Fixture-only-Password123');
+  await page.getByRole('button',{name:'Send email code',exact:true}).click();await page.locator('dialog input[name=code]').fill('123456');
+  await page.getByRole('button',{name:'Verify email code',exact:true}).click();await expect(page.locator('#studio')).toHaveJSProperty('inert',false);
+  await expect(native.locator('#link1')).toBeChecked();expect(reloads).toBe(0);expect(state.issued).toBe(1);
+});
+
+test('direct native game entry starts once and expired reload leaves account and landing navigation accessible', async ({page},testInfo) => {
+  await page.setViewportSize({width:390,height:844});
+  const state=await accountFixture(page);await page.goto('/game3/');await mountAccount(page);
+  await expect(page.locator('#studio')).toHaveJSProperty('inert',false);expect(state.issued).toBe(1);
+  state.expired=true;await page.reload();await mountAccount(page);
+  await expect(page.locator('#studio')).toHaveJSProperty('inert',true);await expect(page.locator('dialog.product-account')).toBeVisible();
+  expect(state.issued).toBe(1);await expect(page.locator('dialog [data-library]')).toBeVisible();
+  await audit(page,testInfo);
+  const publicScript=await page.request.get('/game3/app.js');expect(publicScript.ok()).toBe(true);
+  await page.locator('dialog [data-library]').click();await mountAccount(page);
+  await expect(page.locator('#overview')).toBeVisible();await expect(page.locator('dialog.product-account')).not.toBeVisible();expect(state.issued).toBe(1);
+});

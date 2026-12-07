@@ -146,12 +146,17 @@ export function mountProductAccount() {
   function updateAccess(result) {
     const wasLocked = workspace.inert;
     clearTimeout(timer);
+    const wasSignedIn = signedIn;
     signedIn = result.step === "signed-in";
+    if (signedIn) message.textContent = "";
     if (typeof result.trialAvailable === "boolean") trialAvailable = result.trialAvailable;
     const remaining = Math.max(0, Number(result.remainingMs) || 0);
     deadline = performance.now() + remaining;
     setLocked(studioActive() && remaining <= 0);
-    if (workspace.inert) { showAccount(); return; }
+    if (workspace.inert) {
+      if (result.trialAvailable === false) message.textContent = wasSignedIn ? "Your session ended. Sign in to resume your workspace." : "Your guest trial ended. Sign in to resume your workspace.";
+      showAccount(); return;
+    }
     if (dialog.open && (wasLocked || signedIn)) dialog.close();
     if (remaining > 0) {
       if (!signedIn) trialAvailable = false;
