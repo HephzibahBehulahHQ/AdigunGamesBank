@@ -126,3 +126,29 @@ test('direct native game entry starts once and expired reload leaves account and
   await page.locator('dialog [data-library]').click();await mountAccount(page);
   await expect(page.locator('#overview')).toBeVisible();await expect(page.locator('dialog.product-account')).not.toBeVisible();expect(state.issued).toBe(1);
 });
+
+test('expired direct-game lease prevents a gamepad from starting Last Signal behind account entry', async ({page}) => {
+  const state = await accountFixture(page); state.expired = true;
+  await page.goto('/game21/'); await mountAccount(page);
+  await expect(page.locator('#studio')).toHaveJSProperty('inert', true);
+  await expect(page.locator('dialog.product-account')).toBeVisible();
+  await page.evaluate(() => {
+    const buttons = Array.from({length:10}, (_, index) => ({pressed:index===9,value:index===9?1:0,touched:index===9}));
+    Object.defineProperty(navigator, 'getGamepads', {configurable:true,value:()=>[{buttons,axes:[0,0]}]});
+  });
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  await expect(page.locator('#start')).toBeVisible();
+  await expect(page.locator('#pause')).toBeDisabled();
+  state.signedIn = true;
+  await page.evaluate(() => { const changed = new BroadcastChannel('adigungamesbank-account'); changed.postMessage({type:'access-changed'}); changed.close(); });
+  await expect(page.locator('#studio')).toHaveJSProperty('inert', false);
+  await expect(page.locator('#start')).toBeHidden();
+  await expect(page.locator('#pause')).toHaveAttribute('aria-label', 'Pause');
+  state.signedIn = false;
+  await page.evaluate(() => { const changed = new BroadcastChannel('adigungamesbank-account'); changed.postMessage({type:'access-changed'}); changed.close(); });
+  await expect(page.locator('#studio')).toHaveJSProperty('inert', true);
+  await expect(page.locator('#pause')).toHaveAttribute('aria-label', 'Resume');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#pause')).toHaveAttribute('aria-label', 'Resume');
+  await expect(page.locator('dialog.product-account')).toBeVisible();
+});

@@ -77,9 +77,9 @@ function point(event){
 }
 const held=key=>keys.has(key)||touchKeys.has(key);
 function input(){let p=navigator.getGamepads?.()[0],ax=p?.axes?.[0]||0,ay=p?.axes?.[1]||0;return{left:held("a")||held("arrowleft")||ax<-.25,right:held("d")||held("arrowright")||ax>.25,up:held("w")||held("arrowup")||ay<-.25,down:held("s")||held("arrowdown")||ay>.25,fire:held(" ")||held("enter")||!!(p?.buttons?.[7]?.pressed||p?.buttons?.[0]?.pressed),aim:angle()}}
-function frame(t){let dt=last?Math.min(.05,(t-last)/1000):0;last=t;let p=navigator.getGamepads?.()[0],pressed=!!p?.buttons?.[9]?.pressed;if(pressed&&!startHeld&&!running&&!m.finished&&!help.open)start();startHeld=pressed;if(running&&!paused&&!help.open){step(m,input(),dt);ui();draw()}requestAnimationFrame(frame)}
+function frame(t){if($("#studio").inert){last=0;keys.clear();touchKeys.clear();requestAnimationFrame(frame);return;}let dt=last?Math.min(.05,(t-last)/1000):0;last=t;let p=navigator.getGamepads?.()[0],pressed=!!p?.buttons?.[9]?.pressed;if(pressed&&!startHeld&&!running&&!m.finished&&!help.open)start();startHeld=pressed;if(running&&!paused&&!help.open){step(m,input(),dt);ui();draw()}requestAnimationFrame(frame)}
 window.addEventListener("keydown", e => {
- if (help.open || result.open) return;
+ if ($("#studio").inert || help.open || result.open) return;
  if (e.key === "Escape" && running) { setPaused(!paused); return; }
  if (paused || e.defaultPrevented || e.target instanceof Element && e.target.closest('button, a, summary, input, select, textarea')) return;
  if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].includes(e.key)) e.preventDefault();

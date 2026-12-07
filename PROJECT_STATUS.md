@@ -702,3 +702,16 @@ modelcalls, personaldata or investment-return claim. Inline players stay in thei
 cards and pause onStudioentry. Public media manifest and privateprovenance are
 included. Finalmedia-enabled browser checks and fullrequiredPR/main/publisher
 verification remain pending; this candidate is not yet a productionrelease.
+
+Final media-enabled Chromium and WebKit checks both passed seven viewport sizes,
+old-cache→newHTML/transitive response hashes, actual inline H264 playback without
+scroll jumps, hidden-player pause, retained-draft/two-tab expiry/unlock/signout and
+direct-game entry. No page or asset errors. A subsequent concrete Last Signal
+input audit reproduced gamepad Start starting an idle match behind the expired
+account dialog despite inert Studio. Its native frame/input handlers now honour
+the actual inert workspace before reading gamepad/keyboard input; engine and
+physics are unchanged. The focused real-app regression fails before the fix and
+passes afterward, also proving a valid credential-response unlock permits the
+same gamepad to start and later expiry/Escape cannot resume play. Original native
+inventory remains86, complete/disjoint43+43. PR72 exact replacement-head required
+CI and publication/live acceptance remain pending.
