@@ -95,7 +95,7 @@ html.arena-active .hb-footer .company-links > summary { min-height: 26px; height
 
 .workflow-films { padding: 48px 0; }
 .workflow-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
-.workflow-film { min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); }
+.workflow-film { min-width: 0; overflow: hidden; border: 1px solid var(--border); border-radius: 18px; background: var(--surface); }
 .workflow-film video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #02040e; }
 .workflow-copy { padding: 20px; }
 .workflow-copy h3 { margin: 6px 0 12px; font-size: clamp(20px, 2vw, 27px); }
