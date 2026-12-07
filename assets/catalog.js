@@ -18,7 +18,7 @@ function render() {
     const heading = element('h3'), link = element('a', game.title); link.href = `#studio?game=${game.id}`; heading.append(link);
     body.append(meta, heading, element('p', game.description));
     const bottom = element('div', '', 'card-bottom');
-    bottom.append(element('span', game.status === 'Blocked' ? 'Setup required' : 'Development edition'), element('span', game.status === 'Blocked' ? 'Configure ↗' : 'Play ↗'));
+    bottom.append(element('span', game.status === 'Blocked' ? 'Setup required' : 'Browser game'), element('span', game.status === 'Blocked' ? 'Configure →' : 'Play →'));
     body.append(bottom); card.append(top, body); return card;
   });
   grid.replaceChildren(...nodes);
@@ -40,5 +40,9 @@ try {
   const response = await fetch(new URL('../data/games.json', import.meta.url));
   if (!response.ok) throw new Error('Catalog unavailable');
   const catalog = await response.json(); if (!Array.isArray(catalog.games)) throw new Error('Invalid catalog');
-  games = catalog.games; document.querySelector('#title-count').textContent = games.length; render();
+  games = catalog.games; document.querySelector('#title-count').textContent = games.length;
+  const picker = document.querySelector('#arena-select');
+  picker.replaceChildren(...games.map(game => { const option = document.createElement('option'); option.value = game.id; option.textContent = game.title; return option; }));
+  picker.value = location.hash.match(/game=(game\d+)/)?.[1] || 'game24';
+  render();
 } catch { document.querySelector('#load-error').hidden = false; results.textContent = 'The library could not be loaded.'; }

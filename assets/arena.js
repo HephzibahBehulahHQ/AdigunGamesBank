@@ -1,7 +1,17 @@
+import { GRAVITY } from '../game23/engine.js';
 const overview = document.querySelector('#overview');
 const arena = document.querySelector('#studio');
 const frame = document.querySelector('#arena-game');
 const back = document.querySelector('#arena-back');
+const picker = document.querySelector('#arena-select');
+const speedInput = document.querySelector('#flight-speed');
+const speedValue = document.querySelector('#flight-speed-value');
+const prediction = document.querySelector('#flight-prediction');
+function showStudioChrome(active) {
+  for (const element of document.querySelectorAll('[data-studio-only]')) element.hidden = !active;
+  document.querySelector('[data-open-studio]').hidden = active;
+  document.querySelector('.shell-tools').open = false;
+}
 const canvas = document.querySelector('#flight-preview');
 const timeReadout = document.querySelector('#flight-time');
 const pause = document.querySelector('#flight-pause');
@@ -22,6 +32,9 @@ function updateRoute() {
       returnFocus = document.activeElement;
     }
     const game = match[1] ?? 'game24';
+    showStudioChrome(true);
+    picker.value = game;
+    for (const video of overview.querySelectorAll('video')) video.pause();
     overview.hidden = true;
     arena.hidden = false;
     document.documentElement.classList.add('arena-active');
@@ -32,6 +45,7 @@ function updateRoute() {
   }
 
   if (!selectedGame) return;
+  showStudioChrome(false);
   selectedGame = null;
   frame.removeAttribute('src');
   arena.hidden = true;
@@ -42,13 +56,10 @@ function updateRoute() {
   target.focus({ preventScroll: true });
 }
 
-// A deep link can initialize the game before the visitor signs in or starts
-// the guest trial. Reload that game when the host account UI unlocks.
-new MutationObserver(records => {
-  if (selectedGame && !arena.inert && records.some(record => record.oldValue !== null)) {
-    frame.src = new URL(`../${selectedGame}/`, import.meta.url);
-  }
-}).observe(arena, { attributes: true, attributeFilter: ['inert'], attributeOldValue: true });
+// Account expiry/unlock must preserve the existing iframe and game state.
+picker.addEventListener('change', () => {
+  if (/^game(?:[1-9]|1\d|2[0-4])$/.test(picker.value)) location.hash = '#studio?game=' + picker.value;
+});
 
 back.addEventListener('click', event => {
   if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
@@ -80,23 +91,26 @@ function paint(milliseconds) {
     for (let y = 0; y < height; y += 19) context.fillRect(x, y, 1, 1);
   }
 
-  // Preview a lob with 4.9 m/s vertical speed and 9.8 m/s² gravity.
-  const xAt = seconds => width * (.12 + .76 * seconds);
-  const yAt = seconds => height * (.76 - 1.35 * (4.9 * seconds - 4.9 * seconds ** 2) / 4.9);
+  // Ideal ground-level launch: the native Valley engine's gravity, no drag.
+  const velocity = Number(speedInput.value), duration = 2 * velocity / GRAVITY;
+  const xAt = seconds => width * (.08 + .84 * seconds / (18 / GRAVITY));
+  const yAt = seconds => height * (.48 - .075 * (velocity * seconds - GRAVITY * seconds ** 2 / 2));
+  speedValue.textContent = `${velocity.toFixed(1)} m/s`;
+  prediction.textContent = `Flight: ${duration.toFixed(2)} s · Peak: ${(velocity ** 2 / (2 * GRAVITY)).toFixed(2)} m`;
   context.beginPath();
-  for (let i = 0; i <= 48; i++) context.lineTo(xAt(i / 48), yAt(i / 48));
+  for (let i = 0; i <= 48; i++) context.lineTo(xAt(i / 48 * duration), yAt(i / 48 * duration));
   context.strokeStyle = '#9cf5ffad';
   context.lineWidth = 2;
   context.stroke();
-  if (!reducedMotion.matches && !paused) elapsed = (milliseconds / 2400) % 1;
+  if (!reducedMotion.matches && !paused) elapsed = (milliseconds / (duration * 1000)) % 1;
   context.beginPath();
-  context.arc(xAt(elapsed), yAt(elapsed), 5, 0, 2 * Math.PI);
+  context.arc(xAt(elapsed * duration), yAt(elapsed * duration), 5, 0, 2 * Math.PI);
   context.fillStyle = '#bcfbff';
   context.shadowBlur = 16;
   context.shadowColor = '#66e9ff';
   context.fill();
   context.shadowBlur = 0;
-  timeReadout.textContent = `${elapsed.toFixed(1)} s`;
+  timeReadout.textContent = `${(elapsed * duration).toFixed(2)} s`;
 }
 
 function tick(time) {
@@ -119,3 +133,15 @@ pause.addEventListener('click', () => {
 });
 addEventListener('resize', () => { if (reducedMotion.matches || paused) paint(performance.now()); });
 restartPreview();
+
+speedInput.addEventListener('input', () => { paint(performance.now()); restartPreview(); });
+
+const compactHeader = matchMedia('(max-width: 650px)');
+function placeThemeControl() {
+  const button = document.querySelector('#theme');
+  const focused = document.activeElement === button;
+  document.querySelector(compactHeader.matches ? '#theme-menu-slot' : '#theme-desktop-slot').append(button);
+  if (compactHeader.matches && focused) { document.querySelector('.shell-tools').open = true; button.focus({preventScroll:true}); }
+}
+compactHeader.addEventListener('change', placeThemeControl);
+placeThemeControl();

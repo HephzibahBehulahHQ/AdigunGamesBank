@@ -592,3 +592,134 @@ buffer+capture first, then native adaptive quality640×360 with a real draw;
 all17 commands, opponent turn transitions, mission completion, next-level/save
 progression and reload persistence passed. No page errors. Remote exact-head
 and main required gates, sole publisher and live acceptance remain pending.
+
+### 7 December 2026 · independent landing/Studio shell (WIP)
+
+Required maina59a92636e0ccc1f3d85b778a67c83ac4539ee53 passed all86 native
+cases/core/evidence; sole publisher47727321129 succeeded. Canonical metadata
+now directly serves Trading and exact clean build SHA. Configured notifier
+47727408505's dispatch path exited successfully without fallback. Live Chromium
+1280×720/390×844 verified local discovery, real Electronicer15mA commissioning,
+bounded arena/back navigation, no page errors or model requests.
+
+New authorised stage: one common company header/footer outside the overview,
+five visible mobile brand icons, real native game picker and viewport arena;
+free educational landing, product-scoped signed240s Studio-entry trial with
+retained iframe state, plus actual dependency fingerprints/warm-cache proof.
+The initial shell and native-gravity trajectory controls are WIP. Game engines,
+physics and input stay unchanged. Account lifecycle, cache delivery and full
+Chromium/WebKit visual/native acceptance are pending; no new deployment claimed.
+
+Account lifecycle WIP now reuses the unchanged server-signed absolute240s
+cookie/session API, scopes locking to the actual Studio, serialises first
+issuance with Web Locks and refreshes on route/focus/tab events. The embedded
+arena receives same-origin access state and pauses through its native Pause
+control; it is retained on expiry/unlock. Copilot actions refuse inert Studio
+controls. Existing server account and local bot tests pass, including the new
+locked-action check. Actual browser lifecycle/expiry/unlock, provider sign-in,
+visual geometry and cache graph remain pending; this is not release-ready.
+
+Static delivery WIP now fingerprints the actual post-injection public dependency
+graph: served HTML styles/scripts/media, CSS URLs, ES imports and static fetch/
+URL references receive one deterministic content version. Injected account/bot
+entries and the bot actions import are covered; APIs and external URLs remain
+unchanged. A leaf-change/determinism test passed, and the actual account-enabled
+build references the new version. Warm-old-cache→new-HTML browser proof and
+full visual/native acceptance remain pending. No new publisher/runtime service.
+
+The host route test is adapted to the requested UI contract: the arena fills
+exactly the area between fixed company header/footer, and account unlock must
+retain the iframe/draft without navigation. Existing route/back/focus checks
+remain; no native gameplay assertion or any of86 cases is removed. Desktop
+theme remains visible; the same control moves into mobile Tools. Browser proof
+of shell geometry/account lifecycle/warm-cache remains pending.
+
+First Chromium browser proof passed all five320/390/1280/1920/2048 widths on
+landing/Studio, actual old-cache→new-HTML asset response hashes, one trial on
+re-entry, and explicitly synthetic8s expiry across tabs/auth-response unlock
+with retained real checkbox/iframe. Direct game entry auto-issued, expired and
+returned to free landing; public game JS stayed fetchable. Visual inspection
+found inherited mobile footer columns wasting84px; reset to a compact row,
+kept intrinsic logos and replaced the new header arrow with an inline SVG.
+Standalone account and copilot launchers now occupy separate corners. Final
+Chromium/WebKit visual/warm-cache/lifecycle checks remain pending.
+
+Full Node suite passed288 with1 existing skip; release integrity passed and the
+actual original gameplay inventory remains86, complete/disjoint43+43. Added
+two browser account/accessibility fixtures to the existing core accessibility
+suite, so no native case is excluded or weakened: free landing/one Studio
+issuance with draft-preserving credential-response unlock, and direct-game
+expired reload with reachable account/library/public script. Real provider
+sign-in is not claimed from these fixtures. Focused core browser checks and
+final Chromium/WebKit visual/warm-cache proof are pending.
+
+Focused core browser checks passed both account fixtures, host route/draft
+retention and catalogue/theme persistence. Axe caught a footer summary whose
+accessible name did not contain its visible label; corrected the actual label
+and both320px dark reflow/focus/audit and light-theme audit passed. Compact
+Chromium geometry now gives mobile Studio a31px footer with no document scroll.
+Final production-build Chromium/WebKit warm-cache and visual checks are next.
+
+WebKit passed all five widths/both routes, old root+native cached assets→new
+HTML/transitive response hashes, retained-draft/two-tab expiry/unlock fixture
+and direct-game enforcement/public JS. Visual screenshots were inspected.
+An audit found the existing guest API limit is10/minute: valid route/focus
+changes now reuse only the already validated monotonic+wall deadline without
+extending it, while account changes/BFCache force server validation. Sign-out
+invalidates that cached grant across tabs. Backend duration/rate/auth policy is
+unchanged. Focused SDK cache/lock tests and final exact-build browser checks
+remain pending; no real-provider sign-in claim is made from UI fixtures.
+
+Focused account tests passed after caching, including no extra guest reads on
+valid focus events, forced account-change lock, retained-draft credential-response
+unlock and explicit sign-out locking again. One live reserved-address negative
+sign-in reached the configured product-password RPC and returned401 before OTP;
+no email was sent. Successful real-provider sign-in remains unverified. Final
+production-build cross-browser proof and genuine marketing recordings are next.
+
+### Games landing, native Studio and workflow-media candidate
+
+Branch `codex/games-landing-studio-shell` retains the 24 actual games and all86
+native gameplay cases (complete/disjoint43+43 shards). Product classification
+remains Trading. The company shell now keeps allfive officialbrand destinations
+visible adjacent to the officiallogo, with native Account/Tools/Studio controls
+and the exact company/socialfooter links. Studio fills the remaining viewport;
+account expiry/unlock preserves the native iframe and game draft. The existing
+signed240s product lease starts on actualStudio/directgame entry; landing stays
+free. Valid focus events reuse only the existingdeadline; explicit signout and
+account changes invalidate the grant across tabs. No gameengine or physics changed.
+
+Actual post-injection HTML/CSS/module dependencies use content-versioned URLs.
+Chromium and WebKit passed seven viewport/rotation checks, oldcachedassets→newHTML
+without clearingcache, two-tab expiry/unlock/signout fixtures, retainedcheckbox
+and zeroiframe reloads. These shortUIfixtures do not claim a real-providerlogin;
+actual Worker tests separately verify signed240000ms leases and OTP policy.
+
+Two downloadable silentcaptioned films record genuine native workflows through
+actual production signed guest issuance: Electronicer commissioning15.000mA and
+Market Duel's complete30-day fictionalmarket. No gameplay-state mutation,
+modelcalls, personaldata or investment-return claim. Inline players stay in their
+cards and pause onStudioentry. Public media manifest and privateprovenance are
+included. Finalmedia-enabled browser checks and fullrequiredPR/main/publisher
+verification remain pending; this candidate is not yet a productionrelease.
+
+Final media-enabled Chromium and WebKit checks both passed seven viewport sizes,
+old-cache→newHTML/transitive response hashes, actual inline H264 playback without
+scroll jumps, hidden-player pause, retained-draft/two-tab expiry/unlock/signout and
+direct-game entry. No page or asset errors. A subsequent concrete Last Signal
+input audit reproduced gamepad Start starting an idle match behind the expired
+account dialog despite inert Studio. Its native frame/input handlers now honour
+the actual inert workspace before reading gamepad/keyboard input; engine and
+physics are unchanged. The focused real-app regression fails before the fix and
+passes afterward, also proving a valid credential-response unlock permits the
+same gamepad to start and later expiry/Escape cannot resume play. Original native
+inventory remains86, complete/disjoint43+43. PR72 exact replacement-head required
+CI and publication/live acceptance remain pending.
+
+A final existing-control audit also found Fuse Box names its native pause button
+`pause-trial`. The account adapter previously searched only `pause`. An actual
+six-load wiring/energize/expiry regression reproduced its phase continuing as
+`testing` while locked; the one-line selector fix now invokes that existing
+control and the same regression passes with phase `paused` and Resume trial.
+No Fuse Box engine or timing changes. This bounded correction and regression
+require a final replacement-head CI run; no gate is bypassed.

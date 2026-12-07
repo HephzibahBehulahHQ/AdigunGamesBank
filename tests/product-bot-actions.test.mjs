@@ -26,3 +26,11 @@ test('help commands take precedence over a game title and public summaries omit 
  const [game]=publicGames({games:[{id:'game99',title:'Example',path:'game99/',description:'Test',controls:['Mouse'],deployment:{private:'ignore'},testing:'internal'}]});
  assert.deepEqual(Object.keys(game).sort(),['controls','description','division','genre','id','path','title']);
 });
+
+
+test('native copilot actions cannot bypass a locked Studio',()=>{
+ let clicks=0;
+ const button={tagName:'BUTTON',disabled:false,hidden:false,closest:selector=>selector==='[inert]'?{}:null,getAttribute:()=> 'Restart',click:()=>clicks++,textContent:'Restart'};
+ const result=activateGameControl({gameId:'game3',operation:'restart'},{getElementById:()=>button});
+ assert.equal(result.ok,false);assert.match(result.text,/locked/);assert.equal(clicks,0);
+});
