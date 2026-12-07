@@ -551,3 +551,22 @@ APEX19s, including actual4K captures, all aiming hits, real next-level/save
 progression, speed>10, pause and complete12-gate step-drive result. No page
 errors. Remote checkpoint and exact required CI for this combined follow-up
 remain pending; production publication is still blocked until main passes.
+
+### 7 December 2026 · authenticated production revision guard (candidate)
+
+PR69 final head dba60437f5137ced13d16dc69c81422295bd55a0 passed all required
+checks and merged as1bc57e984997062e67833d269d98e4f0e0a33e04. Exact main
+run47717787824 also passed core, all86 actual gameplay cases, evidence and
+original verify aggregate. Sole publisher47719622457 then stopped before
+Wrangler: git ls-remote had no credentials after the existing checkout
+persist-credentials:false, and mislabeled that read failure as superseded.
+
+This candidate changes only that existing publisher guard to read the main ref
+through gh api using the existing read-only GitHub token. Read failure blocks
+publication with its own message; a different SHA retains the superseded guard.
+Cloudflare target, credentials, build, verification prerequisite and publisher
+identity remain unchanged. Actual authenticated main-ref read matched1bc57e98;
+YAML syntax/read-only permissions and the exact checked-in guard's same-main,
+changed-main and read-denied journeys passed locally. Required exact-head/main
+CI, publication and live metadata/notifier acceptance remain pending. Landing,
+account/trial, cache and marketing stages remain held behind this checkpoint.
