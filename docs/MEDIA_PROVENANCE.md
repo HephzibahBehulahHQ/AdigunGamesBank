@@ -15,3 +15,9 @@ Capture source: bb9a09c9d0375c4032b1478b8062b05c5c5434a4. MP4 SHA-256: 2c994df19
 The second film records a genuine fictional-money session: open Market Duel, buy 10 shares through its actual order form, advance all 30 simulated days with native controls, and compare the resulting portfolios. The displayed outcome belongs to this recorded session and promises no investment return. The same full-viewport capture, visible cursor, real signed guest lease, silent captioned export and privacy restrictions above apply. Duration: 47.88 seconds. MP4 SHA-256: 812a21e9eb3c5046f24edbcce99de43b1e72143c462d33745f695946bfe8609d.
 
 Export captions are aligned to the recorded video timeline, including the measured recorder startup offset; the native viewport is preserved. The public manifest contains only film descriptions and product-local asset/navigation URLs.
+
+## HTTP playback compatibility
+
+The published replacements normalise negative decoding timestamps with a lossless MP4 remux (`-c copy -avoid_negative_ts make_non_negative -movflags +faststart`). This fixes the demonstrated native WebKit HTTP buffering stall while preserving the original H264 packet payloads, dimensions, frame rate and frame pixels. Both normalised films advanced beyond five seconds and sought to their actual end through native HTTP playback. Their track start is 0.080 seconds; optional VTT timestamps move by the same amount to remain aligned with the unchanged burned-in captions. The current public manifest records the replacement container hashes and durations. Older content-hashed files remain available for existing downloads.
+
+Encoded packet SHA-256 stays 65173244350bccfa93f8618639bdd70d87a2fca29f256c92420477acf585da01 for Electronicer and a5a3381ebcb4975463a42431eacfd2eac7a8d6d87dc636bf1aa034d81fc1b8d3 for Market Duel. No new capture, re-encoding, fictional gameplay, resolution reduction or clock/physics mutation was used for this correction.
