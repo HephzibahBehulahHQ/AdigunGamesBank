@@ -34,6 +34,7 @@ function updateRoute() {
     const game = match[1] ?? 'game24';
     showStudioChrome(true);
     picker.value = game;
+    for (const video of overview.querySelectorAll('video')) video.pause();
     overview.hidden = true;
     arena.hidden = false;
     document.documentElement.classList.add('arena-active');

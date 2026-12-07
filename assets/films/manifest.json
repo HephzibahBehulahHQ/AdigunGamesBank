@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "product": "Adigun Game Bank",
+  "division": "Trading",
+  "films": [
+    {
+      "id": "electronicer-commissioning",
+      "title": "Commission a real circuit",
+      "category": "Electrical commissioning",
+      "description": "Connect the circuit, verify 15.000 mA and commission the first level.",
+      "video": "assets/films/electronicer-commissioning-2c994df19ac3.mp4",
+      "poster": "assets/films/electronicer-commissioning-c7c4e51e540e.jpg",
+      "captions": "assets/films/electronicer-commissioning-8f6e397e8f28.vtt",
+      "launch": "#studio?game=game3",
+      "durationSeconds": 24.24,
+      "sha256": "2c994df19ac3f83503f51d4c5b103a0f157e28a89dc6d02cdc3661f8cc12a493"
+    },
+    {
+      "id": "market-duel-session",
+      "title": "Close a fictional 30-day market",
+      "category": "Market simulation",
+      "description": "Buy fictional shares, advance the simulated market and compare the actual final portfolios.",
+      "video": "assets/films/market-duel-session-812a21e9eb3c.mp4",
+      "poster": "assets/films/market-duel-session-36f73fb9b6c8.jpg",
+      "captions": "assets/films/market-duel-session-1a3515b07adb.vtt",
+      "launch": "#studio?game=game20",
+      "durationSeconds": 47.88,
+      "sha256": "812a21e9eb3c5046f24edbcce99de43b1e72143c462d33745f695946bfe8609d"
+    }
+  ]
+}
