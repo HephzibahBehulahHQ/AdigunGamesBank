@@ -570,3 +570,25 @@ YAML syntax/read-only permissions and the exact checked-in guard's same-main,
 changed-main and read-denied journeys passed locally. Required exact-head/main
 CI, publication and live metadata/notifier acceptance remain pending. Landing,
 account/trial, cache and marketing stages remain held behind this checkpoint.
+
+### 7 December 2026 · Tactics adaptive CI handoff (candidate)
+
+PR70 publisher-guard repair passed all original required checks and merged as
+4872950a1f2c1a3b024bbf291992ad6140dec1f0. Main run47721605978 passed core,
+85/86 gameplay cases and mandatory evidence but correctly blocked publication:
+Tactics Grid remained on its real opponent turn beyond the5s wait. Inspection
+found its mission test kept3840×2160 rendering throughout all17 commands after
+the actual4K capture; it never selected native adaptive quality.
+
+This follow-up preserves that real4K buffer assertion/image, then selects the
+supported640×360 adaptive viewport with the existing actual-draw/GPU fence.
+All17 real command actions, opponent-turn, mission completion, next-level/save
+checks and original120s/18min limits remain unchanged. No game runtime, physics,
+clock or release-gate change is included. One affected traced flow is pending;
+next-stage landing/account/cache work remains held behind verified publication.
+
+The single affected traced Tactics flow passed in25.7s: actual3840×2160
+buffer+capture first, then native adaptive quality640×360 with a real draw;
+all17 commands, opponent turn transitions, mission completion, next-level/save
+progression and reload persistence passed. No page errors. Remote exact-head
+and main required gates, sole publisher and live acceptance remain pending.
