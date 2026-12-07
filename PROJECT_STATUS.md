@@ -715,3 +715,11 @@ passes afterward, also proving a valid credential-response unlock permits the
 same gamepad to start and later expiry/Escape cannot resume play. Original native
 inventory remains86, complete/disjoint43+43. PR72 exact replacement-head required
 CI and publication/live acceptance remain pending.
+
+A final existing-control audit also found Fuse Box names its native pause button
+`pause-trial`. The account adapter previously searched only `pause`. An actual
+six-load wiring/energize/expiry regression reproduced its phase continuing as
+`testing` while locked; the one-line selector fix now invokes that existing
+control and the same regression passes with phase `paused` and Resume trial.
+No Fuse Box engine or timing changes. This bounded correction and regression
+require a final replacement-head CI run; no gate is bypassed.

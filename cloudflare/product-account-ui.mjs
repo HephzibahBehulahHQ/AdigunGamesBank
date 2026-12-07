@@ -20,7 +20,7 @@ const errors = {
 };
 
 function pauseNativeWorkspace(workspace) {
-  const pause = workspace.querySelector('#pause');
+  const pause = workspace.querySelector('#pause, #pause-trial');
   if (!pause || pause.disabled || pause.hidden || pause.getAttribute('aria-pressed') === 'true') return;
   const label = pause.getAttribute('aria-label') || pause.textContent.trim();
   if (/^pause/i.test(label) || label === 'Ⅱ') pause.click();

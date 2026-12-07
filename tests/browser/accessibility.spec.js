@@ -152,3 +152,22 @@ test('expired direct-game lease prevents a gamepad from starting Last Signal beh
   await expect(page.locator('#pause')).toHaveAttribute('aria-label', 'Resume');
   await expect(page.locator('dialog.product-account')).toBeVisible();
 });
+
+test('account expiry pauses the actual Fuse Box trial through its native trial control', async ({page}) => {
+  const state = await accountFixture(page);
+  await page.goto('/game8/'); await mountAccount(page);
+  await expect(page.locator('#studio')).toHaveJSProperty('inert', false);
+  await page.locator('#toggle-branches').click();
+  for (const [load, branch] of [0,0,1,1,2,2].entries()) {
+    await page.locator('#load-'+load).click(); await page.locator('#branch-'+branch).click();
+    await page.getByRole('button',{name:'Connect selected load',exact:true}).click();
+  }
+  for (const [branch,rating] of [6,10,16].entries()) await page.getByLabel('Branch '+String.fromCharCode(65+branch)+' breaker',{exact:true}).selectOption(String(rating));
+  await page.getByRole('button',{name:'Energize and test',exact:true}).click();
+  await expect(page.locator('#phase')).toHaveAttribute('data-phase','testing');
+  state.expired = true;
+  await page.evaluate(() => { const changed=new BroadcastChannel('adigungamesbank-account');changed.postMessage({type:'access-changed'});changed.close(); });
+  await expect(page.locator('#studio')).toHaveJSProperty('inert',true);
+  await expect(page.locator('#phase')).toHaveAttribute('data-phase','paused');
+  await expect(page.locator('#pause-trial')).toHaveAttribute('aria-label','Resume trial');
+});
