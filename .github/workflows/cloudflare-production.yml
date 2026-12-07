@@ -49,6 +49,7 @@ jobs:
         run: npm run build
       - name: Publish GamesBank Worker
         env:
+          GH_TOKEN: ${{ github.token }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID || secrets.CLOUDFLARE_ACCOUNT_ID }}
           WRANGLER_SEND_METRICS: 'false'
@@ -57,7 +58,10 @@ jobs:
             echo "::error::Configure the Cloudflare deployment credentials in cloudflare-production."
             exit 1
           }
-          tip=$(git ls-remote --exit-code origin refs/heads/main | cut -f1)
+          if ! tip=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha'); then
+            echo "::error::Unable to verify the current main revision; publication is blocked."
+            exit 1
+          fi
           test "$tip" = "$RELEASE_SHA" || { echo "::error::A newer main revision superseded this release."; exit 1; }
           npm exec --yes --package=wrangler@4.166.0 -- wrangler deploy --config wrangler.toml --env production --keep-vars
       - name: Verify the live revision and account route
