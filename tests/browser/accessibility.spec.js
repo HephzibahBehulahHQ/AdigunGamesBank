@@ -215,13 +215,22 @@ test('interface language and native theme persist while Studio search focuses re
   await page.locator('#interface-language').selectOption('de');
   await page.keyboard.press('Escape');
   await expect(page.locator('.overview-tabs a[href="#home"]')).toHaveText('Entdecken');
+  for(const size of [{width:1440,height:900},{width:390,height:844},{width:320,height:568},{width:568,height:320},{width:844,height:390}]) {
+    await page.setViewportSize(size);
+    const geometry=await page.locator('main').evaluate(main=>({width:document.documentElement.scrollWidth,height:document.documentElement.scrollHeight,visible:main.clientHeight,content:main.scrollHeight}));
+    expect(geometry.width).toBeLessThanOrEqual(size.width);expect(geometry.height).toBeLessThanOrEqual(size.height);
+    expect(geometry.content).toBeLessThanOrEqual(geometry.visible+1);
+  }
+  await page.setViewportSize({width:1440,height:1000});
   await page.locator('[data-open-studio]').click();
   await page.locator('.shell-tools > summary').click();
   await page.locator('#arena-select').selectOption('game20');
   const game=page.locator('#arena-game').contentFrame();
   await expect(game.locator('#start')).toHaveText('Markt öffnen');
+  const nativeColour=await game.locator('#start').evaluate(e=>getComputedStyle(e).backgroundColor);
   await page.locator('#theme').click();
   await expect(game.locator('html')).toHaveAttribute('data-hb-theme','light');
+  await expect.poll(()=>game.locator('#start').evaluate(e=>getComputedStyle(e).backgroundColor)).not.toBe(nativeColour);
   await page.locator('.shell-tools > summary').click();
   await page.locator('#studio-search').fill('Markt öffnen');
   await page.locator('#studio-search-results button').first().click();
@@ -230,6 +239,11 @@ test('interface language and native theme persist while Studio search focuses re
   await game.locator('#advance').click();
   await expect(game.locator('#day')).toHaveText('1');
   await page.locator('.shell-tools > summary').click();
+  await page.locator('#interface-language').selectOption('en');
+  await page.locator('#interface-language').selectOption('de');
+  await page.locator('#theme').click();
+  await page.locator('#theme').click();
+  await expect(game.locator('#day')).toHaveText('1');
   await page.locator('#studio-search').fill('Electronicer');
   await page.locator('#studio-search-results button').filter({hasText:'Electronicer'}).first().click();
   await expect(page.locator('#arena-game')).toHaveAttribute('src',/\/game3\/$/);

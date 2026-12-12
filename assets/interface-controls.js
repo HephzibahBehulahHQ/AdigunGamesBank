@@ -14,7 +14,7 @@ const dictionary = new Map(Object.entries({
   'Studio search results':'Studio-Suchergebnisse',
   'Navigation, lesson controls and common game controls are translated. Game-specific content and films retain their source language.':'Navigation, Lernsteuerung und häufige Spielsteuerungen werden übersetzt. Spielspezifische Inhalte und Filme behalten ihre Ausgangssprache.',
   'Play. Think.':'Spielen. Denken.','Build your edge.':'Entwickle dein Können.',
-  'A game can be a laboratory. Balance a ship, commission a circuit, plan your next move or explore a story. Learn by trying—and see the result.':'Ein Spiel kann ein Labor sein. Balanciere ein Schiff, prüfe eine Schaltung, plane deinen nächsten Zug oder erkunde eine Geschichte. Lerne durch Ausprobieren und beobachte das Ergebnis.',
+  'A game can be a laboratory. Balance a ship, commission a circuit, plan your next move or explore a story. Learn by trying—and see the result.':'Spiele als Labor: Balanciere ein Schiff, prüfe eine Schaltung, plane deinen Zug oder erkunde Geschichten. Probiere es aus und beobachte das Ergebnis.',
   'Enter the Studio':'Studio betreten','Browse games':'Spiele ansehen','Play in your browser':'Im Browser spielen',
   'TRAJECTORY PREVIEW':'FLUGBAHN-VORSCHAU','Vertical speed':'Vertikale Geschwindigkeit','Pause animation':'Animation pausieren',
   'Ideal ground-level launch · horizontal speed 12 m/s · gravity 9.81 m/s² · no air resistance':'Idealer Start auf Bodenhöhe · horizontale Geschwindigkeit 12 m/s · Erdbeschleunigung 9.81 m/s² · kein Luftwiderstand',
