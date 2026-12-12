@@ -45,6 +45,10 @@ test('Game Arena launches and returns in the same tab and honors a preset deep l
 
 test('catalog filters, search, empty results and persistent accessible theme', async ({ page }) => {
   await page.goto('/'); await expect(page.locator('.game-card')).toHaveCount(catalog.games.length);
+  await expect(page.locator('#home')).toBeVisible();
+  await page.locator('.overview-tabs').getByRole('link', {name:'Games', exact:true}).click();
+  await expect(page.locator('#library')).toBeVisible();
+  await expect(page.locator('#home')).toBeHidden();
   await page.getByRole('button', { name: 'Engineering', exact: true }).click();
   await expect(page.locator('.game-card')).toHaveCount(catalog.games.filter(g => g.genre === 'engineering').length);
   await page.locator('#search').fill('electronicer'); await expect(page.locator('.game-card')).toHaveCount(1);
