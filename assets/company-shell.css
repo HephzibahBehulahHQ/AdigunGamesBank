@@ -170,3 +170,7 @@ body { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100d
 .hb-footer .company-links[open] > summary { grid-column: 2; grid-row: 1; }
 .hb-footer .company-links[open] > nav { position: static; grid-row: 2; grid-column: 1 / -1; width: 100%; max-height: 36dvh; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .hb-footer:has(.company-links[open]) > small { display: none; }
+/* The open navigation drawer reserves its own row above the operating view. */
+.hb-header:has(.shell-tools[open]) { flex-wrap: wrap; }
+.hb-header:has(.shell-tools[open])::after { content: ''; flex: 0 0 100%; height: min(250px, 48dvh); }
+.shell-tools[open] .shell-popover { max-height: min(230px, 43dvh); }
