@@ -26,6 +26,7 @@ test('Game Arena launches and returns in the same tab and honors a preset deep l
   expect(context.pages()).toHaveLength(1);
   await page.getByRole('link', { name: 'Back to game library' }).click();
   await expect(entry).toBeFocused();
+  await expect(page.locator('#library')).toBeVisible();
   await page.goto('/#studio?game=game3');
   await expect(page.locator('#arena-game')).toHaveAttribute('src', /\/game3\/$/);
   await expect(page.locator('#arena-game').contentFrame().locator('#studio')).toBeVisible();
@@ -40,11 +41,18 @@ test('Game Arena launches and returns in the same tab and honors a preset deep l
   });
   expect(reloads).toBe(0);
   await expect(circuit).toHaveAttribute('data-retained-draft','account-resume');
+  await page.locator('#arena-back').click();
+  await expect(page.locator('#library')).toBeVisible();
+  await expect(entry).toBeFocused();
 
 });
 
 test('catalog filters, search, empty results and persistent accessible theme', async ({ page }) => {
   await page.goto('/'); await expect(page.locator('.game-card')).toHaveCount(catalog.games.length);
+  await expect(page.locator('#home')).toBeVisible();
+  await page.locator('.overview-tabs').getByRole('link', {name:'Games', exact:true}).click();
+  await expect(page.locator('#library')).toBeVisible();
+  await expect(page.locator('#home')).toBeHidden();
   await page.getByRole('button', { name: 'Engineering', exact: true }).click();
   await expect(page.locator('.game-card')).toHaveCount(catalog.games.filter(g => g.genre === 'engineering').length);
   await page.locator('#search').fill('electronicer'); await expect(page.locator('.game-card')).toHaveCount(1);

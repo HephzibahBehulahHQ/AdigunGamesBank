@@ -50,9 +50,10 @@ function updateRoute() {
   frame.removeAttribute('src');
   arena.hidden = true;
   overview.hidden = false;
+  showOverviewView();
   document.documentElement.classList.remove('arena-active');
   if (!location.hash) scrollTo({ top: overviewScroll, behavior: 'instant' });
-  const target = returnFocus?.matches('a[href^="#studio"]') ? returnFocus : document.querySelector('#headline');
+  const target = returnFocus?.matches('a[href^="#studio"]') && returnFocus.getClientRects().length ? returnFocus : document.querySelector('[data-open-studio]');
   target.focus({ preventScroll: true });
 }
 
@@ -64,7 +65,7 @@ picker.addEventListener('change', () => {
 back.addEventListener('click', event => {
   if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
-  history.pushState(null, '', location.pathname + location.search);
+  history.pushState(null, '', location.pathname + location.search + '#library');
   updateRoute();
 });
 addEventListener('hashchange', updateRoute);
@@ -145,3 +146,35 @@ function placeThemeControl() {
 }
 compactHeader.addEventListener('change', placeThemeControl);
 placeThemeControl();
+
+// Long reference material has an explicit view; the lesson opens without page scrolling.
+function showOverviewView() {
+  const name = location.hash.slice(1);
+  const selected = ['library', 'learning', 'films', 'project'].includes(name) ? name : 'home';
+  for (const section of document.querySelectorAll('#overview main > section')) section.hidden = section.id !== selected;
+  for (const link of document.querySelectorAll('.overview-tabs a')) {
+    if (link.hash === '#' + selected) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  }
+  document.querySelector('#overview main').scrollTop = 0;
+}
+addEventListener('hashchange', showOverviewView);
+addEventListener('popstate', showOverviewView);
+showOverviewView();
+
+addEventListener('keydown', event => {
+  if (event.key !== 'Escape') return;
+  for (const disclosure of document.querySelectorAll('.shell-tools[open], .company-links[open]')) {
+    disclosure.open = false;
+    disclosure.querySelector('summary').focus({preventScroll: true});
+  }
+});
+document.querySelector('.shell-popover').addEventListener('click', event => {
+  if (event.target.closest('a')) document.querySelector('.shell-tools').open = false;
+});
+
+// Keep the product assistant above a footer expanded by real company links.
+const companyFooter = document.querySelector('.hb-footer');
+new ResizeObserver(() => {
+  document.body.style.setProperty('--company-footer-height', companyFooter.getBoundingClientRect().height + 'px');
+}).observe(companyFooter);
