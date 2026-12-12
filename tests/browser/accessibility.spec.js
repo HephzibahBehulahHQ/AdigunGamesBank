@@ -208,3 +208,37 @@ test('all five company brands remain visible and reachable in short landscape', 
     expect(await brand.evaluate(a=>{const r=a.getBoundingClientRect();return a.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))})).toBe(true);
   }
 });
+
+test('interface language and native theme persist while Studio search focuses real controls and opens real games', async ({page}) => {
+  await page.goto('/');
+  await page.locator('.shell-tools > summary').click();
+  await page.locator('#interface-language').selectOption('de');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.overview-tabs a[href="#home"]')).toHaveText('Entdecken');
+  await page.locator('[data-open-studio]').click();
+  await page.locator('.shell-tools > summary').click();
+  await page.locator('#arena-select').selectOption('game20');
+  const game=page.locator('#arena-game').contentFrame();
+  await expect(game.locator('#start')).toHaveText('Markt öffnen');
+  await page.locator('#theme').click();
+  await expect(game.locator('html')).toHaveAttribute('data-hb-theme','light');
+  await page.locator('.shell-tools > summary').click();
+  await page.locator('#studio-search').fill('Markt öffnen');
+  await page.locator('#studio-search-results button').first().click();
+  await expect(game.locator('#start')).toBeFocused();
+  await game.locator('#start').click();
+  await game.locator('#advance').click();
+  await expect(game.locator('#day')).toHaveText('1');
+  await page.locator('.shell-tools > summary').click();
+  await page.locator('#studio-search').fill('Electronicer');
+  await page.locator('#studio-search-results button').filter({hasText:'Electronicer'}).first().click();
+  await expect(page.locator('#arena-game')).toHaveAttribute('src',/\/game3\/$/);
+  await page.locator('#arena-back').click();
+  await page.reload();
+  await expect(page.locator('#library')).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('data-theme','light');
+  await page.locator('.shell-tools > summary').click();
+  await expect(page.locator('#interface-language')).toHaveValue('de');
+  await page.locator('#interface-language').selectOption('en');
+  await page.locator('#theme').click();
+});

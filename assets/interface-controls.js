@@ -103,7 +103,7 @@ localize(document.body);observe(document);applyNative();
 const label = (en,de)=>current==='de'?de:en;
 function controls() {
   try {
-    return [...frame.contentDocument.querySelectorAll('button,input,select,a[href]')].filter(e=>e.isConnected && !e.disabled && !e.closest('[hidden]') && e.getClientRects().length && !['hidden','password'].includes(e.type)).map(element=>({element,name:element.getAttribute('aria-label') || element.getAttribute('title') || [...element.labels || []].map(x=>x.textContent.trim()).join(' ') || element.textContent.trim()})).filter(x=>x.name);
+    return [...frame.contentDocument.querySelectorAll('button,input,select,a[href]')].filter(e=>e.isConnected && !e.disabled && !e.closest('[hidden],[inert]') && e.getClientRects().length && !['hidden','password'].includes(e.type)).map(element=>({element,name:element.getAttribute('aria-label') || element.getAttribute('title') || [...element.labels || []].map(x=>x.textContent.trim()).join(' ') || element.textContent.trim()})).filter(x=>x.name);
   } catch { return []; }
 }
 function renderSearch() {
