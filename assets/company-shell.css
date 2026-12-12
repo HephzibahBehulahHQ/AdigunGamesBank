@@ -181,3 +181,7 @@ body:has(.company-links[open]) > .gamesbank-bot { visibility: hidden; }
 
 /* The old catalogue tab rule must never hide one of the five company brands. */
 .hb-header nav.hb-brands > a:nth-child(n) { display: inline-flex; }
+.shell-popover input { width: 100%; min-height: 36px; padding: 6px; border: 1px solid var(--border); border-radius: 6px; color: var(--ivory); background: var(--navy); }
+.shell-popover .language-coverage { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.4; }
+#studio-search-results { display: grid; gap: 5px; list-style: none; padding: 0; margin: 0; max-height: 160px; overflow: auto; }
+#studio-search-results button { width: 100%; padding: 7px; min-height: 34px; text-align: left; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-2); color: var(--ivory); font-size: 12px; cursor: pointer; }

@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="assets/arena.css">
   <link rel="stylesheet" href="assets/company-shell.css">
   <script type="module" src="assets/arena.js"></script>
+  <script type="module" src="assets/interface-controls.js"></script>
 </head>
 <body>
 <a class="skip" href="#library">Skip to game library</a>
@@ -22,6 +23,10 @@
       <strong>Adigun Game Bank</strong><a href="#library">Discover games</a><a href="#project">How to play and learn</a>
       <label data-studio-only hidden>Choose a game<select id="arena-select" aria-label="Choose a game"><option value="game24">Loading games…</option></select></label>
       <div id="theme-menu-slot"></div>
+      <label for="interface-language">Interface language<select id="interface-language"><option value="en">English</option><option value="de">Deutsch</option></select></label>
+      <p class="language-coverage">Navigation, lesson controls and common game controls are translated. Game-specific content and films retain their source language.</p>
+      <label data-studio-only hidden for="studio-search">Search controls and games<input id="studio-search" type="search" placeholder="Find a current control or game" autocomplete="off"></label>
+      <ul id="studio-search-results" data-studio-only hidden aria-label="Studio search results"></ul>
     </div></details>
     <a class="arena-entry" data-open-studio href="#studio" title="Open Studio" aria-label="Open Studio"><span>Open Studio</span><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></a>
     <a id="arena-back" href="#library" data-studio-only hidden title="Back to game library" aria-label="Back to game library"><b aria-hidden="true">←</b><span>Library</span></a>
