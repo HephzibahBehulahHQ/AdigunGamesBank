@@ -176,3 +176,5 @@ body { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100d
 .shell-tools[open] .shell-popover { max-height: min(230px, 43dvh); }
 html:not(.arena-active) body > .gamesbank-bot { bottom: calc(var(--company-footer-height, 52px) + 12px + env(safe-area-inset-bottom, 0px)); }
 html:not(.arena-active) body > .gamesbank-bot .gamesbank-bot-panel:not(.is-maximized) { bottom: calc(var(--company-footer-height, 52px) + 74px + env(safe-area-inset-bottom, 0px)) !important; }
+/* An explicit company-navigation view takes precedence over the floating launcher. */
+body:has(.company-links[open]) > .gamesbank-bot { visibility: hidden; }
