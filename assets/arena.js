@@ -64,7 +64,7 @@ picker.addEventListener('change', () => {
 back.addEventListener('click', event => {
   if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
-  history.pushState(null, '', location.pathname + location.search);
+  history.pushState(null, '', location.pathname + location.search + '#library');
   updateRoute();
 });
 addEventListener('hashchange', updateRoute);

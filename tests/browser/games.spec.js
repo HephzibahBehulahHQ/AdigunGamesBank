@@ -26,6 +26,7 @@ test('Game Arena launches and returns in the same tab and honors a preset deep l
   expect(context.pages()).toHaveLength(1);
   await page.getByRole('link', { name: 'Back to game library' }).click();
   await expect(entry).toBeFocused();
+  await expect(page.locator('#library')).toBeVisible();
   await page.goto('/#studio?game=game3');
   await expect(page.locator('#arena-game')).toHaveAttribute('src', /\/game3\/$/);
   await expect(page.locator('#arena-game').contentFrame().locator('#studio')).toBeVisible();
