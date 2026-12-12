@@ -145,3 +145,18 @@ function placeThemeControl() {
 }
 compactHeader.addEventListener('change', placeThemeControl);
 placeThemeControl();
+
+// Long reference material has an explicit view; the lesson opens without page scrolling.
+function showOverviewView() {
+  const name = location.hash.slice(1);
+  const selected = ['library', 'learning', 'films', 'project'].includes(name) ? name : 'home';
+  for (const section of document.querySelectorAll('#overview main > section')) section.hidden = section.id !== selected;
+  for (const link of document.querySelectorAll('.overview-tabs a')) {
+    if (link.hash === '#' + selected) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  }
+  document.querySelector('#overview main').scrollTop = 0;
+}
+addEventListener('hashchange', showOverviewView);
+addEventListener('popstate', showOverviewView);
+showOverviewView();
