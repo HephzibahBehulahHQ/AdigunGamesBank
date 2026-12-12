@@ -41,6 +41,9 @@ test('Game Arena launches and returns in the same tab and honors a preset deep l
   });
   expect(reloads).toBe(0);
   await expect(circuit).toHaveAttribute('data-retained-draft','account-resume');
+  await page.locator('#arena-back').click();
+  await expect(page.locator('#library')).toBeVisible();
+  await expect(entry).toBeFocused();
 
 });
 

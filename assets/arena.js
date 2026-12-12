@@ -50,9 +50,10 @@ function updateRoute() {
   frame.removeAttribute('src');
   arena.hidden = true;
   overview.hidden = false;
+  showOverviewView();
   document.documentElement.classList.remove('arena-active');
   if (!location.hash) scrollTo({ top: overviewScroll, behavior: 'instant' });
-  const target = returnFocus?.matches('a[href^="#studio"]') ? returnFocus : document.querySelector('#headline');
+  const target = returnFocus?.matches('a[href^="#studio"]') && returnFocus.getClientRects().length ? returnFocus : document.querySelector('[data-open-studio]');
   target.focus({ preventScroll: true });
 }
 
