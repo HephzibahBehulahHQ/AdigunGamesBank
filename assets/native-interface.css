@@ -1,7 +1,6 @@
-/* Shared controls only: the native scene, models, measurements and saves keep their own colours/data. */
-html[data-hb-theme="light"] { color-scheme: light; --bg: #edf3f8; --surface: #f7fbff; --text: #15283b; --ink: #15283b; }
-html[data-hb-theme="light"] body { background-color: #edf3f8; color: #15283b; }
+/* Light control surfaces; native scene colours, measurements and model palettes are preserved. */
+html[data-hb-theme="light"] { color-scheme: light; }
 html[data-hb-theme="light"] :is(button,input,select,textarea,dialog,.quote,.market-hud > span,.apex-step-panel) { background-color: #f7fbff !important; color: #15283b !important; border-color: #58748b !important; }
-html[data-hb-theme="light"] dialog :is(p,label,h1,h2,h3,li,small) { color: #15283b !important; }
-html[data-hb-theme="light"] label { color: #15283b; }
-html[data-hb-theme="light"] a { color: #075b77; }
+html[data-hb-theme="light"] button :is(span,b,strong,i) { color: inherit !important; }
+html[data-hb-theme="light"] :is(dialog,.quote,.apex-step-panel) :is(p,label,h1,h2,h3,li,small,span,b,strong,output) { color: #15283b !important; }
+html[data-hb-theme="light"] dialog a { color: #075b77 !important; }
