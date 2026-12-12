@@ -185,7 +185,7 @@ test('landing footer company links and copilot remain independently reachable at
     expect(menu.y).toBeGreaterThanOrEqual(0); expect(menu.y+menu.height).toBeLessThanOrEqual(viewport.height+1);
     for(const link of await page.locator('.company-links nav a').all()) expect(await link.evaluate(a=>{const r=a.getBoundingClientRect();return a.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))})).toBe(true);
     await summary.click();
-    const bot=page.locator('body > .gamesbank-bot');
+    const bot=page.locator('#landing-assistant-slot > .gamesbank-bot');
     await bot.locator('.gamesbank-bot-launch').click();await expect(bot.locator('.gamesbank-bot-panel')).toBeVisible();
     const panel=await bot.locator('.gamesbank-bot-panel').boundingBox();
     expect(panel.x).toBeGreaterThanOrEqual(0);expect(panel.y).toBeGreaterThanOrEqual(0);
@@ -196,4 +196,84 @@ test('landing footer company links and copilot remain independently reachable at
     await bot.locator('[data-maximize]').click();await expect(bot.locator('.gamesbank-bot-panel')).not.toHaveClass(/is-maximized/);
     await bot.locator('[data-close]').click();await expect(bot.locator('.gamesbank-bot-panel')).not.toBeVisible();
   }
+});
+
+test('all five company brands remain visible and reachable in short landscape', async ({page}) => {
+  await page.setViewportSize({width:568,height:320});
+  await page.goto('/');
+  const brands=page.locator('.hb-header .hb-brands a');
+  await expect(brands).toHaveCount(5);
+  for(const brand of await brands.all()) {
+    await expect(brand).toBeVisible();
+    expect(await brand.evaluate(a=>{const r=a.getBoundingClientRect();return a.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))})).toBe(true);
+  }
+});
+
+test('interface language and native theme persist while Studio search focuses real controls and opens real games', async ({page}) => {
+  await page.goto('/');
+  await page.locator('.shell-tools > summary').click();
+  await page.locator('#interface-language').selectOption('de');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.overview-tabs a[href="#home"]')).toHaveText('Entdecken');
+  for(const size of [{width:1440,height:900},{width:390,height:844},{width:320,height:568},{width:568,height:320},{width:844,height:390}]) {
+    await page.setViewportSize(size);
+    const geometry=await page.locator('main').evaluate(main=>({width:document.documentElement.scrollWidth,height:document.documentElement.scrollHeight,visible:main.clientHeight,content:main.scrollHeight}));
+    expect(geometry.width).toBeLessThanOrEqual(size.width);expect(geometry.height).toBeLessThanOrEqual(size.height);
+    expect(geometry.content).toBeLessThanOrEqual(geometry.visible+1);
+    expect(await page.locator('#flight-prediction').evaluate(element=>{const range=document.createRange();range.selectNodeContents(element);const r=range.getBoundingClientRect();return [r.left+2,r.right-2].every(x=>element.contains(document.elementFromPoint(x,r.y+r.height/2)))})).toBe(true);
+  }
+  await page.setViewportSize({width:1440,height:1000});
+  await page.locator('[data-open-studio]').click();
+  await page.locator('.shell-tools > summary').click();
+  await page.locator('#arena-select').selectOption('game20');
+  const game=page.locator('#arena-game').contentFrame();
+  await expect(game.locator('#start')).toHaveText('Markt öffnen');
+  const nativeColour=await game.locator('#start').evaluate(e=>getComputedStyle(e).backgroundColor);
+  await page.locator('#theme').click();
+  await expect(game.locator('html')).toHaveAttribute('data-hb-theme','light');
+  await expect.poll(()=>game.locator('#start').evaluate(e=>getComputedStyle(e).backgroundColor)).not.toBe(nativeColour);
+  await page.locator('.shell-tools > summary').click();
+  await page.locator('#studio-search').fill('Markt öffnen');
+  await page.locator('#studio-search-results button').first().click();
+  await expect(game.locator('#start')).toBeFocused();
+  await game.locator('#start').click();
+  await game.locator('#advance').click();
+  await expect(game.locator('#day')).toHaveText('1');
+  await page.locator('.shell-tools > summary').click();
+  await page.locator('#interface-language').selectOption('en');
+  await page.locator('#interface-language').selectOption('de');
+  await page.locator('#theme').click();
+  await page.locator('#theme').click();
+  await expect(game.locator('#day')).toHaveText('1');
+  await page.locator('#studio-search').fill('Electronicer');
+  await page.locator('#studio-search-results button').filter({hasText:'Electronicer'}).first().click();
+  await expect(page.locator('#arena-game')).toHaveAttribute('src',/\/game3\/$/);
+  await page.locator('#arena-back').click();
+  await page.reload();
+  await expect(page.locator('#library')).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('data-theme','light');
+  await page.locator('.shell-tools > summary').click();
+  await expect(page.locator('#interface-language')).toHaveValue('de');
+  await page.locator('#interface-language').selectOption('en');
+  await page.locator('#theme').click();
+});
+
+test('translated pause labels still stop the actual native APEX on account expiry without resuming it', async ({page}) => {
+  const state=await accountFixture(page);
+  await page.goto('/game10/');await mountAccount(page);
+  await expect(page.locator('#studio')).toHaveJSProperty('inert',false);
+  await expect(page.locator('#phase')).toHaveAttribute('data-phase','ready');
+  await page.locator('#start').click();
+  await expect(page.locator('#phase')).toHaveAttribute('data-phase','running');
+  // The UI label is the same German label selected by the interface adapter; no game state is set.
+  await page.locator('#pause').evaluate(button=>button.setAttribute('aria-label','Rennen pausieren'));
+  state.expired=true;await page.evaluate(()=>{const changed=new BroadcastChannel('adigungamesbank-account');changed.postMessage({type:'access-changed'});changed.close();});
+  await expect(page.locator('#studio')).toHaveJSProperty('inert',true);
+  await expect(page.locator('#phase')).toHaveAttribute('data-phase','paused');
+  const elapsed=await page.locator('#elapsed').textContent();
+  await page.locator('#pause').evaluate(button=>button.setAttribute('aria-label','Rennen fortsetzen'));
+  await page.evaluate(()=>{const changed=new BroadcastChannel('adigungamesbank-account');changed.postMessage({type:'access-changed'});changed.close();});
+  await page.waitForTimeout(200);
+  await expect(page.locator('#phase')).toHaveAttribute('data-phase','paused');
+  expect(await page.locator('#elapsed').textContent()).toBe(elapsed);
 });

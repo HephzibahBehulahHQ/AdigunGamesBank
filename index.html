@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="assets/arena.css">
   <link rel="stylesheet" href="assets/company-shell.css">
   <script type="module" src="assets/arena.js"></script>
+  <script type="module" src="assets/interface-controls.js"></script>
 </head>
 <body>
 <a class="skip" href="#library">Skip to game library</a>
@@ -22,6 +23,10 @@
       <strong>Adigun Game Bank</strong><a href="#library">Discover games</a><a href="#project">How to play and learn</a>
       <label data-studio-only hidden>Choose a game<select id="arena-select" aria-label="Choose a game"><option value="game24">Loading games…</option></select></label>
       <div id="theme-menu-slot"></div>
+      <label for="interface-language">Interface language<select id="interface-language"><option value="en">English</option><option value="de">Deutsch</option></select></label>
+      <p class="language-coverage">Navigation, lesson controls and common game controls are translated. Game-specific content and films retain their source language.</p>
+      <label data-studio-only hidden for="studio-search">Search controls and games<input id="studio-search" type="search" placeholder="Find a current control or game" autocomplete="off"></label>
+      <ul id="studio-search-results" data-studio-only hidden aria-label="Studio search results"></ul>
     </div></details>
     <a class="arena-entry" data-open-studio href="#studio" title="Open Studio" aria-label="Open Studio"><span>Open Studio</span><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></a>
     <a id="arena-back" href="#library" data-studio-only hidden title="Back to game library" aria-label="Back to game library"><b aria-hidden="true">←</b><span>Library</span></a>
@@ -34,7 +39,7 @@
     <section id="home" class="hero arena-hero" aria-labelledby="headline">
       <div class="hero-copy">
         <p class="eyebrow">ADIGUN GAME BANK</p>
-        <h1 id="headline" tabindex="-1">Play. Think.<br><em>Build your edge.</em></h1>
+        <h1 id="headline" tabindex="-1">Play. Think.<br> <em>Build your edge.</em></h1>
         <p class="intro">A game can be a laboratory. Balance a ship, commission a circuit, plan your next move or explore a story. Learn by trying—and see the result.</p>
         <div class="hero-actions"><a class="button arena-primary" href="#studio">Enter the Studio <span aria-hidden="true">→</span></a><a class="text-link" href="#library">Browse games</a></div>
         <div class="hero-foot"><span><b id="title-count">24</b> games</span><i></i><span>Play in your browser</span></div>
@@ -64,6 +69,6 @@
 <section id="studio" aria-label="Game Arena" hidden>
   <iframe id="arena-game" title="Game Arena simulator"></iframe>
 </section>
-<footer class="hb-footer"><div class="hb-family"><a class="hb-identity" href="https://hephzibahbehulah.com/" aria-label="Hephzibah Behulah official website"><img src="assets/corporate/hephzibah-behulah-official.jpg" width="180" height="65" alt="Hephzibah Behulah"></a><nav class="hb-brands" aria-label="Company brands"><a href="https://hephzibahbehulah.com/products?brand=Elektroniker" title="Elektroniker" aria-label="Elektroniker"><span aria-hidden="true">⚡</span><span class="brand-name">Elektroniker</span></a><a href="https://hephzibahbehulah.com/products?brand=Trading" title="Trading" aria-label="Trading"><span aria-hidden="true">📈</span><span class="brand-name">Trading</span></a><a href="https://hephzibahbehulah.com/products?brand=AI" title="AI" aria-label="AI"><span aria-hidden="true">🤖</span><span class="brand-name">AI</span></a><a href="https://hephzibahbehulah.com/products?brand=Evangelist" title="Evangelist" aria-label="Evangelist"><span aria-hidden="true">✝️</span><span class="brand-name">Evangelist</span></a><a href="https://hephzibahbehulah.com/products?brand=Politics" title="Politics" aria-label="Politics"><span aria-hidden="true">🏛️</span><span class="brand-name">Politics</span></a></nav></div><details class="company-links"><summary title="Company and social links" aria-label="Company links">Company links <span aria-hidden="true">↑</span></summary><nav aria-label="Company and social links"><a href="https://hephzibahbehulah.com/about">About</a><a href="https://hephzibahbehulah.com/contact">Contact</a><a href="https://hephzibahbehulah.com/">Website</a><a href="https://github.com/HephzibahBehulah">GitHub</a><a href="https://www.facebook.com/Hephzibahbehulah/">Facebook</a><a href="https://x.com/HephzibaBehulah">X</a><a href="https://www.instagram.com/hephzibahbehulah/">Instagram</a><a href="https://www.tiktok.com/@hephzibahbhehulah">TikTok</a><a href="https://www.linkedin.com/in/isaacoluwoleadigun/">LinkedIn</a></nav></details><small>© 2026 Hephzibah Behulah</small></footer>
+<footer class="hb-footer"><div class="hb-family"><a class="hb-identity" href="https://hephzibahbehulah.com/" aria-label="Hephzibah Behulah official website"><img src="assets/corporate/hephzibah-behulah-official.jpg" width="180" height="65" alt="Hephzibah Behulah"></a><nav class="hb-brands" aria-label="Company brands"><a href="https://hephzibahbehulah.com/products?brand=Elektroniker" title="Elektroniker" aria-label="Elektroniker"><span aria-hidden="true">⚡</span><span class="brand-name">Elektroniker</span></a><a href="https://hephzibahbehulah.com/products?brand=Trading" title="Trading" aria-label="Trading"><span aria-hidden="true">📈</span><span class="brand-name">Trading</span></a><a href="https://hephzibahbehulah.com/products?brand=AI" title="AI" aria-label="AI"><span aria-hidden="true">🤖</span><span class="brand-name">AI</span></a><a href="https://hephzibahbehulah.com/products?brand=Evangelist" title="Evangelist" aria-label="Evangelist"><span aria-hidden="true">✝️</span><span class="brand-name">Evangelist</span></a><a href="https://hephzibahbehulah.com/products?brand=Politics" title="Politics" aria-label="Politics"><span aria-hidden="true">🏛️</span><span class="brand-name">Politics</span></a></nav></div><details class="company-links"><summary title="Company and social links" aria-label="Company links">Company links <span aria-hidden="true">↑</span></summary><nav aria-label="Company and social links"><a href="https://hephzibahbehulah.com/about">About</a><a href="https://hephzibahbehulah.com/contact">Contact</a><a href="https://hephzibahbehulah.com/">Website</a><a href="https://github.com/HephzibahBehulah">GitHub</a><a href="https://www.facebook.com/Hephzibahbehulah/">Facebook</a><a href="https://x.com/HephzibaBehulah">X</a><a href="https://www.instagram.com/hephzibahbehulah/">Instagram</a><a href="https://www.tiktok.com/@hephzibahbhehulah">TikTok</a><a href="https://www.linkedin.com/in/isaacoluwoleadigun/">LinkedIn</a></nav></details><small>© 2026 Hephzibah Behulah</small><span id="landing-assistant-slot" aria-label="Assistant tools"></span></footer>
 </body>
 </html>

@@ -752,3 +752,28 @@ are preserved. Chromium checked 1440×900, 390×844, 320×568, 568×320 and 844�
 pending; this is not yet a production release. The first local test invocation
 omitted the vendor directory in a sparse checkout; vendor was restored for the
 rerun. WebKit, final candidate checks and production behavior remain NOT TESTED.
+
+## Owner interface-controls follow-up · 12 December 2026
+
+PR #74 merged at `c891a2a46f42ec285ffc1a4c0f9eeff00cc8ec81` and main
+verification `49021125153` plus sole publisher `49022698289` passed. The clean
+account-enabled 246-asset build and selected production bytes matched exactly.
+Final landscape review then found the legacy catalogue rule hiding Trading at
+561–800px. The product remains open for its scoped correction and the owner's
+new language/theme/account/search gate on `work/interface-language-search`.
+
+The candidate preserves native engines, saved-game data and real signed account
+leases. It adds persistent English/German navigation, lesson controls and common
+native control labels, explicitly distinguishing game-specific prose and films
+that retain their source language. Native light styling changes actual control
+surfaces without recolouring physical scenes or changing models. Studio search
+focuses real visible controls or opens an existing game through the native picker;
+inert account-locked controls are excluded. The account pause adapter recognises
+translated Pause actions and still excludes Resume actions.
+
+Release integrity passes. Responsive language/native preference/search browser
+checks and the complete exact-head gates remain pending. A real-provider signed-in
+session is NOT TESTED; the product's actual guest flow and existing Worker lease
+contracts remain the account boundary. Estimated finish time is unknown; ETA is
+pending. Next: finish the actual browser checks, pass the exact candidate, publish
+only through the existing workflow, and verify final production behavior/bytes.
