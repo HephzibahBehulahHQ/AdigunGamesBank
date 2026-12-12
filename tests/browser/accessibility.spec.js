@@ -266,12 +266,12 @@ test('translated pause labels still stop the actual native APEX on account expir
   await expect(page.locator('#phase')).toHaveAttribute('data-phase','running');
   // The UI label is the same German label selected by the interface adapter; no game state is set.
   await page.locator('#pause').evaluate(button=>button.setAttribute('aria-label','Rennen pausieren'));
-  state.expired=true;await page.evaluate(()=>dispatchEvent(new Event('focus')));
+  state.expired=true;await page.evaluate(()=>{const changed=new BroadcastChannel('adigungamesbank-account');changed.postMessage({type:'access-changed'});changed.close();});
   await expect(page.locator('#studio')).toHaveJSProperty('inert',true);
   await expect(page.locator('#phase')).toHaveAttribute('data-phase','paused');
   const elapsed=await page.locator('#elapsed').textContent();
   await page.locator('#pause').evaluate(button=>button.setAttribute('aria-label','Rennen fortsetzen'));
-  await page.evaluate(()=>dispatchEvent(new Event('focus')));
+  await page.evaluate(()=>{const changed=new BroadcastChannel('adigungamesbank-account');changed.postMessage({type:'access-changed'});changed.close();});
   await page.waitForTimeout(200);
   await expect(page.locator('#phase')).toHaveAttribute('data-phase','paused');
   expect(await page.locator('#elapsed').textContent()).toBe(elapsed);
