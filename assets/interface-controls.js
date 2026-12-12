@@ -45,12 +45,12 @@ function translated(value) {
   return value.replace(trimmed,changed);
 }
 function text(node) {
-  if (!node.parentElement || node.parentElement.closest('script,style,option,textarea,code')) return;
+  if (!node.parentElement || node.parentElement.closest('script,style,option,textarea,code,.gamesbank-bot,.product-account')) return;
   const before=node.nodeValue, after=translated(before);
   if(before!==after) { node.nodeValue=after; node.parentElement.lang=current; }
 }
 function attributes(element) {
-  if(element.nodeType!==1) return;
+  if(element.nodeType!==1 || element.closest('.gamesbank-bot,.product-account')) return;
   for(const name of ['aria-label','title','placeholder']) {
     if(!element.hasAttribute(name)) continue;
     const before=element.getAttribute(name),after=translated(before);
@@ -122,3 +122,12 @@ function renderSearch() {
 }
 search.addEventListener('input',renderSearch);
 menu.addEventListener('toggle',()=> {if(menu.open) renderSearch();});
+
+// Dock the existing assistant unchanged so its closed launcher cannot mask lesson results.
+const assistantSlot=document.querySelector('#landing-assistant-slot');
+function dockAssistant() {
+  const assistant=document.querySelector('body > .gamesbank-bot');
+  if(assistant && assistantSlot) assistantSlot.append(assistant);
+}
+new MutationObserver(dockAssistant).observe(document.body,{childList:true});
+dockAssistant();

@@ -185,7 +185,7 @@ test('landing footer company links and copilot remain independently reachable at
     expect(menu.y).toBeGreaterThanOrEqual(0); expect(menu.y+menu.height).toBeLessThanOrEqual(viewport.height+1);
     for(const link of await page.locator('.company-links nav a').all()) expect(await link.evaluate(a=>{const r=a.getBoundingClientRect();return a.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))})).toBe(true);
     await summary.click();
-    const bot=page.locator('body > .gamesbank-bot');
+    const bot=page.locator('#landing-assistant-slot > .gamesbank-bot');
     await bot.locator('.gamesbank-bot-launch').click();await expect(bot.locator('.gamesbank-bot-panel')).toBeVisible();
     const panel=await bot.locator('.gamesbank-bot-panel').boundingBox();
     expect(panel.x).toBeGreaterThanOrEqual(0);expect(panel.y).toBeGreaterThanOrEqual(0);
@@ -220,6 +220,7 @@ test('interface language and native theme persist while Studio search focuses re
     const geometry=await page.locator('main').evaluate(main=>({width:document.documentElement.scrollWidth,height:document.documentElement.scrollHeight,visible:main.clientHeight,content:main.scrollHeight}));
     expect(geometry.width).toBeLessThanOrEqual(size.width);expect(geometry.height).toBeLessThanOrEqual(size.height);
     expect(geometry.content).toBeLessThanOrEqual(geometry.visible+1);
+    expect(await page.locator('#flight-prediction').evaluate(element=>{const range=document.createRange();range.selectNodeContents(element);const r=range.getBoundingClientRect();return [r.left+2,r.right-2].every(x=>element.contains(document.elementFromPoint(x,r.y+r.height/2)))})).toBe(true);
   }
   await page.setViewportSize({width:1440,height:1000});
   await page.locator('[data-open-studio]').click();

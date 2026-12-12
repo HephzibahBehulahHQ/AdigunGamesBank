@@ -189,3 +189,9 @@ body:has(.company-links[open]) > .gamesbank-bot { visibility: hidden; }
   .overview-tabs a:lang(de) { padding-inline: 7px; }
   #overview h1:lang(de) { font-size: 24px; }
 }
+/* The existing assistant launcher has a reserved footer slot, never a lesson overlay. */
+#landing-assistant-slot { display: flex; align-items: center; flex: 0 0 44px; }
+#landing-assistant-slot > .gamesbank-bot { position: relative; inset: auto; }
+#landing-assistant-slot .gamesbank-bot-launch { width: 44px; height: 28px; min-height: 28px; padding: 0; border-radius: 7px; font-size: 0; box-shadow: none; }
+#landing-assistant-slot .gamesbank-bot-launch::before { content: 'BOT'; font: 600 11px system-ui, sans-serif; }
+html.arena-active #landing-assistant-slot, .hb-footer:has(.company-links[open]) #landing-assistant-slot { display: none; }
