@@ -777,3 +777,9 @@ session is NOT TESTED; the product's actual guest flow and existing Worker lease
 contracts remain the account boundary. Estimated finish time is unknown; ETA is
 pending. Next: finish the actual browser checks, pass the exact candidate, publish
 only through the existing workflow, and verify final production behavior/bytes.
+
+## Four-language owner correction — 12 December 2026
+
+The owner requires English, German, Yoruba and Nigerian Pidgin. The scoped follow-up retains English/German and adds real Yoruba/Pidgin common navigation, lesson, native control and search-result labels, plus stored preference handling across all four codes. Specialist game prose, films, assistant conversation and the original account provider keep their source language; there is no claim of full content translation. Official company brand names stay unchanged.
+
+Translated native Pause labels must still stop APEX on authoritative account expiry, while translated Resume labels never restart a locked game. Native models, deadlines, account grants, saved work, films and publisher remain unchanged. Unit/release checks and actual language/model/search/geometry evidence are recorded in the PR and isolated handoff. Exact-head hosted checks, sole publication and production bytes/live verification remain required; known organization runner payment/spending-limit failures are external blockers, never bypassed.
