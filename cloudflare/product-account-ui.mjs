@@ -23,7 +23,8 @@ function pauseNativeWorkspace(workspace) {
   const pause = workspace.querySelector('#pause, #pause-trial');
   if (!pause || pause.disabled || pause.hidden || pause.getAttribute('aria-pressed') === 'true') return;
   const label = pause.getAttribute('aria-label') || pause.textContent.trim();
-  if (/^pause/i.test(label) || label === 'Ⅱ') pause.click();
+  // The interface supports English/German labels; neither Resume label may restart a locked game.
+  if (/^pause/i.test(label) || /\bpausieren$/i.test(label) || label === 'Ⅱ') pause.click();
 }
 
 function embeddedArena() {

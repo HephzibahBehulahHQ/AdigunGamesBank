@@ -256,3 +256,23 @@ test('interface language and native theme persist while Studio search focuses re
   await page.locator('#interface-language').selectOption('en');
   await page.locator('#theme').click();
 });
+
+test('translated pause labels still stop the actual native APEX on account expiry without resuming it', async ({page}) => {
+  const state=await accountFixture(page);
+  await page.goto('/game10/');await mountAccount(page);
+  await expect(page.locator('#studio')).toHaveJSProperty('inert',false);
+  await expect(page.locator('#phase')).toHaveAttribute('data-phase','ready');
+  await page.locator('#start').click();
+  await expect(page.locator('#phase')).toHaveAttribute('data-phase','running');
+  // The UI label is the same German label selected by the interface adapter; no game state is set.
+  await page.locator('#pause').evaluate(button=>button.setAttribute('aria-label','Rennen pausieren'));
+  state.expired=true;await page.evaluate(()=>dispatchEvent(new Event('focus')));
+  await expect(page.locator('#studio')).toHaveJSProperty('inert',true);
+  await expect(page.locator('#phase')).toHaveAttribute('data-phase','paused');
+  const elapsed=await page.locator('#elapsed').textContent();
+  await page.locator('#pause').evaluate(button=>button.setAttribute('aria-label','Rennen fortsetzen'));
+  await page.evaluate(()=>dispatchEvent(new Event('focus')));
+  await page.waitForTimeout(200);
+  await expect(page.locator('#phase')).toHaveAttribute('data-phase','paused');
+  expect(await page.locator('#elapsed').textContent()).toBe(elapsed);
+});
