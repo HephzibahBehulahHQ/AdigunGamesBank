@@ -160,3 +160,14 @@ function showOverviewView() {
 addEventListener('hashchange', showOverviewView);
 addEventListener('popstate', showOverviewView);
 showOverviewView();
+
+addEventListener('keydown', event => {
+  if (event.key !== 'Escape') return;
+  for (const disclosure of document.querySelectorAll('.shell-tools[open], .company-links[open]')) {
+    disclosure.open = false;
+    disclosure.querySelector('summary').focus({preventScroll: true});
+  }
+});
+document.querySelector('.shell-popover').addEventListener('click', event => {
+  if (event.target.closest('a')) document.querySelector('.shell-tools').open = false;
+});
