@@ -209,12 +209,12 @@ test('all five company brands remain visible and reachable in short landscape', 
   }
 });
 
-test('interface language and native theme persist while Studio search focuses real controls and opens real games', async ({page}) => {
+for(const locale of [{code:'en',explore:'Explore',market:'Open market'},{code:'de',explore:'Entdecken',market:'Markt öffnen'},{code:'yo',explore:'Ṣàwárí',market:'Ṣí ọjà'},{code:'pcm',explore:'Find out',market:'Open di market'}]) test('interface language '+locale.code+' and native theme persist while Studio search focuses real controls and opens real games', async ({page}) => {
   await page.goto('/');
   await page.locator('.shell-tools > summary').click();
-  await page.locator('#interface-language').selectOption('de');
+  await page.locator('#interface-language').selectOption(locale.code);
   await page.keyboard.press('Escape');
-  await expect(page.locator('.overview-tabs a[href="#home"]')).toHaveText('Entdecken');
+  await expect(page.locator('.overview-tabs a[href="#home"]')).toHaveText(locale.explore);
   for(const size of [{width:1440,height:900},{width:390,height:844},{width:320,height:568},{width:568,height:320},{width:844,height:390}]) {
     await page.setViewportSize(size);
     const geometry=await page.locator('main').evaluate(main=>({width:document.documentElement.scrollWidth,height:document.documentElement.scrollHeight,visible:main.clientHeight,content:main.scrollHeight}));
@@ -227,13 +227,13 @@ test('interface language and native theme persist while Studio search focuses re
   await page.locator('.shell-tools > summary').click();
   await page.locator('#arena-select').selectOption('game20');
   const game=page.locator('#arena-game').contentFrame();
-  await expect(game.locator('#start')).toHaveText('Markt öffnen');
+  await expect(game.locator('#start')).toHaveText(locale.market);
   const nativeColour=await game.locator('#start').evaluate(e=>getComputedStyle(e).backgroundColor);
   await page.locator('#theme').click();
   await expect(game.locator('html')).toHaveAttribute('data-hb-theme','light');
   await expect.poll(()=>game.locator('#start').evaluate(e=>getComputedStyle(e).backgroundColor)).not.toBe(nativeColour);
   await page.locator('.shell-tools > summary').click();
-  await page.locator('#studio-search').fill('Markt öffnen');
+  await page.locator('#studio-search').fill(locale.market);
   await page.locator('#studio-search-results button').first().click();
   await expect(game.locator('#start')).toBeFocused();
   await game.locator('#start').click();
@@ -241,7 +241,7 @@ test('interface language and native theme persist while Studio search focuses re
   await expect(game.locator('#day')).toHaveText('1');
   await page.locator('.shell-tools > summary').click();
   await page.locator('#interface-language').selectOption('en');
-  await page.locator('#interface-language').selectOption('de');
+  await page.locator('#interface-language').selectOption(locale.code);
   await page.locator('#theme').click();
   await page.locator('#theme').click();
   await expect(game.locator('#day')).toHaveText('1');
@@ -253,25 +253,25 @@ test('interface language and native theme persist while Studio search focuses re
   await expect(page.locator('#library')).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('data-theme','light');
   await page.locator('.shell-tools > summary').click();
-  await expect(page.locator('#interface-language')).toHaveValue('de');
+  await expect(page.locator('#interface-language')).toHaveValue(locale.code);
   await page.locator('#interface-language').selectOption('en');
   await page.locator('#theme').click();
 });
 
-test('translated pause labels still stop the actual native APEX on account expiry without resuming it', async ({page}) => {
+for(const locale of [{code:'de',pause:'Rennen pausieren',resume:'Rennen fortsetzen'},{code:'yo',pause:'Dá ìdíje dúró',resume:'Tẹ̀síwájú ìdíje'},{code:'pcm',pause:'Pause di race',resume:'Continue di race'}]) test('translated '+locale.code+' pause labels still stop the actual native APEX on account expiry without resuming it', async ({page}) => {
   const state=await accountFixture(page);
   await page.goto('/game10/');await mountAccount(page);
   await expect(page.locator('#studio')).toHaveJSProperty('inert',false);
   await expect(page.locator('#phase')).toHaveAttribute('data-phase','ready');
   await page.locator('#start').click();
   await expect(page.locator('#phase')).toHaveAttribute('data-phase','running');
-  // The UI label is the same German label selected by the interface adapter; no game state is set.
-  await page.locator('#pause').evaluate(button=>button.setAttribute('aria-label','Rennen pausieren'));
+  // Use the actual localized label; only the UI label is changed, never game state.
+  await page.locator('#pause').evaluate((button,label)=>button.setAttribute('aria-label',label),locale.pause);
   state.expired=true;await page.evaluate(()=>{const changed=new BroadcastChannel('adigungamesbank-account');changed.postMessage({type:'access-changed'});changed.close();});
   await expect(page.locator('#studio')).toHaveJSProperty('inert',true);
   await expect(page.locator('#phase')).toHaveAttribute('data-phase','paused');
   const elapsed=await page.locator('#elapsed').textContent();
-  await page.locator('#pause').evaluate(button=>button.setAttribute('aria-label','Rennen fortsetzen'));
+  await page.locator('#pause').evaluate((button,label)=>button.setAttribute('aria-label',label),locale.resume);
   await page.evaluate(()=>{const changed=new BroadcastChannel('adigungamesbank-account');changed.postMessage({type:'access-changed'});changed.close();});
   await page.waitForTimeout(200);
   await expect(page.locator('#phase')).toHaveAttribute('data-phase','paused');

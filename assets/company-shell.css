@@ -186,8 +186,8 @@ body:has(.company-links[open]) > .gamesbank-bot { visibility: hidden; }
 #studio-search-results { display: grid; gap: 5px; list-style: none; padding: 0; margin: 0; max-height: 160px; overflow: auto; }
 #studio-search-results button { width: 100%; padding: 7px; min-height: 34px; text-align: left; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-2); color: var(--ivory); font-size: 12px; cursor: pointer; }
 @media (max-width: 650px) {
-  .overview-tabs a:lang(de) { padding-inline: 7px; }
-  #overview h1:lang(de) { font-size: 24px; }
+  .overview-tabs a:is(:lang(de),:lang(yo),:lang(pcm)) { padding-inline: 7px; }
+  #overview h1:is(:lang(de),:lang(yo),:lang(pcm)) { font-size: 24px; }
 }
 /* The existing assistant launcher has a reserved footer slot, never a lesson overlay. */
 #landing-assistant-slot { display: flex; align-items: center; flex: 0 0 44px; }
