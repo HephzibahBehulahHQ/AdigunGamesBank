@@ -741,3 +741,14 @@ no resolution, codec, frame, gameplay/physics or native test budget changed.
 Replacement filenames/manifest/VTT keep hashes and captions aligned; old hashes
 remain available for existing downloads. This follow-up branch is not yet a
 release; focused footer checks and complete exact-head gates remain pending.
+
+## Fixed landing views candidate · 12 December 2026
+
+PR #74 keeps the actual native-game trajectory lesson and company navigation on
+one viewport. Games, learning notes, existing genuine films and background have
+explicit views with internal scrolling. Native Studio games and account controls
+are preserved. Chromium checked 1440×900, 390×844, 320×568, 568×320 and 844×390;
+8 m/s produces 1.63 s flight and 3.26 m peak. Candidate checks and publication are
+pending; this is not yet a production release. The first local test invocation
+omitted the vendor directory in a sparse checkout; vendor was restored for the
+rerun. WebKit, final candidate checks and production behavior remain NOT TESTED.
