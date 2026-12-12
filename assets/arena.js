@@ -171,3 +171,9 @@ addEventListener('keydown', event => {
 document.querySelector('.shell-popover').addEventListener('click', event => {
   if (event.target.closest('a')) document.querySelector('.shell-tools').open = false;
 });
+
+// Keep the product assistant above a footer expanded by real company links.
+const companyFooter = document.querySelector('.hb-footer');
+new ResizeObserver(() => {
+  document.body.style.setProperty('--company-footer-height', companyFooter.getBoundingClientRect().height + 'px');
+}).observe(companyFooter);
