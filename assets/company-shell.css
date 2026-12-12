@@ -178,3 +178,6 @@ html:not(.arena-active) body > .gamesbank-bot { bottom: calc(var(--company-foote
 html:not(.arena-active) body > .gamesbank-bot .gamesbank-bot-panel:not(.is-maximized) { bottom: calc(var(--company-footer-height, 52px) + 74px + env(safe-area-inset-bottom, 0px)) !important; }
 /* An explicit company-navigation view takes precedence over the floating launcher. */
 body:has(.company-links[open]) > .gamesbank-bot { visibility: hidden; }
+
+/* The old catalogue tab rule must never hide one of the five company brands. */
+.hb-header nav.hb-brands > a:nth-child(n) { display: inline-flex; }

@@ -197,3 +197,14 @@ test('landing footer company links and copilot remain independently reachable at
     await bot.locator('[data-close]').click();await expect(bot.locator('.gamesbank-bot-panel')).not.toBeVisible();
   }
 });
+
+test('all five company brands remain visible and reachable in short landscape', async ({page}) => {
+  await page.setViewportSize({width:568,height:320});
+  await page.goto('/');
+  const brands=page.locator('.hb-header .hb-brands a');
+  await expect(brands).toHaveCount(5);
+  for(const brand of await brands.all()) {
+    await expect(brand).toBeVisible();
+    expect(await brand.evaluate(a=>{const r=a.getBoundingClientRect();return a.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))})).toBe(true);
+  }
+});
