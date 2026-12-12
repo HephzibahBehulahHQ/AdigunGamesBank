@@ -28,7 +28,7 @@ const dictionary = new Map(Object.entries({
   'Company links':'Unternehmenslinks','Company and social links':'Unternehmen und soziale Medien','Contact':'Kontakt','Website':'Website',
   'Switch to light theme':'Helles Design wählen','Switch to dark theme':'Dunkles Design wählen',
   'Help':'Hilfe','Close help':'Hilfe schließen','Close':'Schließen','Account':'Konto','Sign in':'Anmelden','Sign out':'Abmelden','Email':'E-Mail','Email address':'E-Mail-Adresse','Password':'Passwort','Continue':'Weiter',
-  'Open market':'Markt öffnen','Next day':'Nächster Tag','Trade shares':'Aktien handeln','Shares':'Aktien','Buy':'Kaufen','Sell':'Verkaufen','Close trade':'Handel schließen','Portfolio and market log':'Portfolio und Marktprotokoll','Close portfolio':'Portfolio schließen','Market result':'Marktergebnis','Trade again':'Erneut handeln',
+  'Open market':'Markt öffnen','Next day':'Tag weiter','Trade shares':'Aktien handeln','Shares':'Aktien','Buy':'Kaufen','Sell':'Verkaufen','Close trade':'Handel schließen','Portfolio and market log':'Portfolio und Marktprotokoll','Close portfolio':'Portfolio schließen','Market result':'Marktergebnis','Trade again':'Erneut handeln',
   'Power on':'Einschalten','Power off':'Ausschalten','Test':'Prüfen','Test circuit targets':'Schaltungsziele prüfen','Reset':'Zurücksetzen','Restart':'Neu starten','Retry':'Erneut versuchen','Next level →':'Nächste Stufe →',
   'Start race':'Rennen starten','Pause race':'Rennen pausieren','Resume race':'Rennen fortsetzen','Drive ½ second':'½ Sekunde fahren','Steering':'Lenkung','Throttle':'Gas','Quality':'Qualität','Resolution':'Auflösung',
   'Start':'Starten','Pause':'Pausieren','Resume':'Fortsetzen','Undo':'Rückgängig','Hint':'Hinweis','New market':'Neuer Markt'
