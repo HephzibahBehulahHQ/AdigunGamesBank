@@ -1,5 +1,15 @@
 # Adigun Game Bank — current project status
 
+## Adigun City release check
+
+On 2026-12-15, the GitHub development branch was `466d309` and
+`main` was `ab3ebf6`. The repository API reported GitHub Pages
+disabled and the previous Pages URL returned HTTP 404. The repository
+homepage at `adigungamesbank.hephzibahbehulah.com` served a 24-game
+catalog and returned HTTP 404 for `/game26/`. Adigun City remains
+the selected game. Production art, sustained native 16K performance
+and exact-candidate release verification remain open.
+
 ## Adigun City North Station traffic crossing
 
 On `e5b80ab`, a Windows Chrome touch probe boarded at North Station,
