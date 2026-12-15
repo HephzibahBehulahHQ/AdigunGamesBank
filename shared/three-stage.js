@@ -15,16 +15,25 @@ export function fitStudioCamera(camera, canvas, { verticalFov = 42, minimumAspec
 }
 
 /** A real WebGL render surface. Resolution labels always describe its drawing buffer. */
-export function createStage({ canvas, qualitySelect, status, position = [12, 15, 18], target = [0, 0, 0], shadows = true, matchViewport = false }) {
+export function createStage({ canvas, qualitySelect, status, position = [12, 15, 18], target = [0, 0, 0], shadows = true, start16K = false, matchViewport = false }) {
+  const width16K = 15360, height16K = 8640;
+  let nativeContext;
+  if (start16K) {
+    canvas.width = width16K;
+    canvas.height = height16K;
+    nativeContext = canvas.getContext('webgl2', {
+      alpha: false, antialias: false, desynchronized: false, powerPreference: 'high-performance'
+    });
+  }
   let renderer;
   try {
-    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
+    renderer = new THREE.WebGLRenderer({ canvas, context: nativeContext ?? undefined, antialias: !nativeContext, alpha: false, powerPreference: 'high-performance' });
   } catch {
     const message = 'This 3D game needs WebGL 2. Enable hardware acceleration or use a compatible browser.';
     if (status) status.textContent = message;
     throw new Error(message);
   }
-  renderer.setPixelRatio(1);
+  if (!nativeContext) renderer.setPixelRatio(1);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.15;
@@ -47,6 +56,8 @@ export function createStage({ canvas, qualitySelect, status, position = [12, 15,
   scene.add(light);
   let quality = 'auto', lost = false;
   const gl = renderer.getContext();
+  const native16K = start16K && gl.drawingBufferWidth === width16K && gl.drawingBufferHeight === height16K;
+  if (native16K && qualitySelect) qualitySelect.disabled = true;
   const maxBuffer = Math.min(gl.getParameter(gl.MAX_RENDERBUFFER_SIZE), renderer.capabilities.maxTextureSize);
 
   function resize() {
@@ -61,12 +72,13 @@ export function createStage({ canvas, qualitySelect, status, position = [12, 15,
     const height = matchViewport && quality === 'auto' && rect.height
       ? Math.min(maxBuffer, Math.max(1, Math.round(rect.height * density)))
       : Math.round(width * 9 / 16);
-    renderer.setSize(width, height, false);
-    camera.aspect = width / height;
+    if (!native16K) renderer.setSize(width, height, false);
+    camera.aspect = gl.drawingBufferWidth / Math.max(1, gl.drawingBufferHeight);
     camera.updateProjectionMatrix();
     canvas.dataset.renderer = 'WebGL2';
     canvas.dataset.resolution = `${gl.drawingBufferWidth}x${gl.drawingBufferHeight}`;
-    if (status) status.textContent = `${gl.drawingBufferWidth.toLocaleString()} × ${gl.drawingBufferHeight.toLocaleString()} · WebGL 2 · ${quality === '4k' ? '4K UHD' : '3D'}`;
+    const mode = native16K ? '16K UHD' : start16K ? '16K unavailable' : quality === '4k' ? '4K UHD' : '3D';
+    if (status) status.textContent = `${gl.drawingBufferWidth.toLocaleString()} × ${gl.drawingBufferHeight.toLocaleString()} · WebGL 2 · ${mode}`;
   }
   const setQuality = (value) => { quality = ['auto', '1080', '4k'].includes(value) ? value : 'auto'; resize(); };
   const onQuality = () => setQuality(qualitySelect.value);
