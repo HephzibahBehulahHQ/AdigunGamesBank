@@ -266,6 +266,8 @@ for(const locale of [{code:'en',explore:'Explore',market:'Open market'},{code:'d
   await page.locator('#theme').click();
   await page.locator('#theme').click();
   await expect(game.locator('#day')).toHaveText('1');
+  await expect(page.locator('.shell-popover')).toBeHidden();
+  await page.locator('.shell-tools > summary').click();
   await page.locator('#studio-search').fill('Electronicer');
   await page.locator('#studio-search-results button').filter({hasText:'Electronicer'}).first().click();
   await expect(page.locator('#arena-game')).toHaveAttribute('src',/\/game3\/$/);
