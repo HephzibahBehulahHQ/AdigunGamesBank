@@ -1,5 +1,22 @@
 # Adigun Game Bank — current project status
 
+## Adigun City production integration candidate
+
+Development revision `dc24ac4` incorporates Cloudflare production
+revision `ab3ebf6`. The merge resolved three conflicts while retaining
+the production browser shards and City's native 16K context. The
+live Cloudflare build evidence identified `ab3ebf6`. On `dc24ac4`,
+all 75 City unit tests, catalog integrity, 96-test shard coverage,
+the 256-file account-enabled build, and the Chrome shuttle arrival
+focus round trip passed. GitHub Verify games run 49662235732 was in
+progress at the last check.
+
+`node scripts/benchmark-adigun-city-16k.mjs 2 Dusk d3d11` completed
+both legs in Windows Chrome 159 on Intel Arc 140T at 15,360 × 8,640.
+It measured 13.46 fence completions/s and 101.2 ms p95. The result
+leaves sustained 16K performance open. Production art, the authored
+level scope and complete candidate acceptance also remain open.
+
 ## Adigun City release check
 
 On 2026-12-15, the GitHub development branch was `466d309` and
