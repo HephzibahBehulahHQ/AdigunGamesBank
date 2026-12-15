@@ -1,0 +1,197 @@
+/* One independent company shell around the native game arena. */
+body { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+[hidden] { display: none !important; }
+#overview { flex: 1; }
+.hb-header { width: 100%; max-width: none; position: sticky; top: 0; z-index: 40; gap: 18px; padding: 10px clamp(16px, 3vw, 48px); background: color-mix(in srgb, var(--navy) 96%, transparent); backdrop-filter: blur(16px); }
+.hb-family, .hb-actions { display: flex; align-items: center; min-width: 0; gap: 10px; }
+.hb-family { flex-shrink: 0; }
+.hb-identity { display: block; flex: 0 0 auto; line-height: 0; }
+.hb-identity img { display: block; width: 100px; height: auto; max-width: 100px; aspect-ratio: 180 / 65; object-fit: contain; border-radius: 4px; }
+.hb-header nav.hb-brands, .hb-footer nav.hb-brands { display: flex; align-items: center; gap: 3px; margin: 0; padding: 0; width: auto; order: initial; border: 0; }
+.hb-brands a { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-width: 28px; min-height: 32px; padding: 3px 5px; border-radius: 6px; color: var(--ivory); text-decoration: none; white-space: nowrap; font-size: 11px; }
+.hb-brands a:hover { background: var(--surface-2); }
+.hb-brands a > span:first-child { font-size: 17px; line-height: 1; }
+.hb-actions { margin-left: auto; gap: 7px; }
+.hb-header .wordmark { font-size: 12px; padding-left: 15px; letter-spacing: .13em; }
+.hb-header .wordmark span { font-size: 8px; }
+.shell-tools, .company-links { position: relative; }
+.shell-tools > summary { display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--border); border-radius: 9px; cursor: pointer; list-style: none; font-size: 20px; }
+.shell-tools > summary::-webkit-details-marker, .company-links > summary::-webkit-details-marker { display: none; }
+.shell-tools[open] > summary { background: var(--surface-2); }
+.shell-popover { position: absolute; z-index: 45; top: calc(100% + 10px); right: 0; display: grid; gap: 10px; width: min(280px, calc(100vw - 24px)); max-height: 65dvh; overflow: auto; padding: 18px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); box-shadow: 0 14px 40px #0006; }
+.shell-popover a { text-decoration: none; padding-block: 6px; }
+.shell-popover label { display: grid; gap: 6px; font-size: 12px; }
+.shell-popover select { width: 100%; min-height: 38px; background: var(--navy); color: var(--ivory); border: 1px solid var(--border); border-radius: 6px; padding: 6px; }
+.hb-header .shell-popover .theme { margin: 0; border-radius: 8px; text-align: left; }
+.hb-header .shell-popover .theme span { display: inline; }
+.hb-header .arena-entry, .hb-header #arena-back { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 36px; position: static; margin: 0; padding: 6px 12px; font-size: 12px; white-space: nowrap; border-radius: 9px; color: var(--cyan); border: 1px solid var(--cyan); background: transparent; }
+.hb-header .arena-entry b, .hb-header #arena-back b { font-size: 20px; font-weight: 400; }
+.hb-header .account-menu:empty { display: none; }
+.hb-header .account-menu .powerlab-account-launch { width: 36px; height: 36px; }
+.hb-footer { max-width: none; width: 100%; display: flex; align-items: center; gap: 16px; padding: 12px clamp(16px, 3vw, 48px); background: var(--navy); }
+.hb-footer .hb-identity img { width: 68px; max-width: 68px; }
+.hb-footer .hb-brands a { margin: 0; font-size: 10px; }
+.hb-footer > small { margin-left: auto; font-size: 10px; }
+.company-links { flex-shrink: 0; }
+.company-links > summary { padding: 6px 10px; border: 1px solid var(--border); border-radius: 7px; cursor: pointer; list-style: none; color: var(--ivory); white-space: nowrap; font-size: 11px; }
+.company-links nav { position: absolute; z-index: 45; bottom: calc(100% + 10px); right: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; width: min(280px, calc(100vw - 24px)); max-height: 60dvh; overflow: auto; padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); box-shadow: 0 -12px 35px #0005; }
+.hb-footer .company-links nav a { display: block; margin: 0; padding: 7px; color: var(--ivory); font-size: 12px; }
+html.arena-active body { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; width: 100%; height: 100vh; height: 100dvh; overflow: hidden; }
+html.arena-active .hb-header { position: relative; grid-row: 1; }
+html.arena-active #studio { grid-row: 2; position: relative; inset: auto; width: 100%; height: auto; min-width: 0; min-height: 0; overflow: hidden; }
+html.arena-active .hb-footer { grid-row: 3; min-width: 0; padding-block: 3px; gap: 10px; }
+html.arena-active .hb-footer .hb-identity img { width: 48px; max-width: 48px; }
+html.arena-active .hb-footer .brand-name { display: none; }
+html.arena-active .hb-footer > small { font-size: 9px; }
+.arena-hero { position: relative; padding-top: 70px; }
+.arena-hero::before { content: ''; pointer-events: none; position: absolute; inset: 0; background-image: linear-gradient(#71e9ff08 1px, transparent 1px), linear-gradient(90deg, #71e9ff08 1px, transparent 1px); background-size: 44px 44px; mask-image: linear-gradient(#0008, transparent); }
+.hero-copy, .arena-preview { position: relative; }
+.arena-hero h1 { font-weight: 750; }
+.arena-primary { background: linear-gradient(115deg, #a4efff, #b9b1ff); }
+.arena-preview { min-height: 420px; border-radius: 24px; }
+.preview-controls { align-self: stretch; margin-top: 170px; padding: 12px; border: 1px solid #6f9bb65c; border-radius: 12px; background: #071321df; }
+.preview-controls label { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: #e6f9ff; font-size: 12px; }
+.preview-controls output { font: 12px ui-monospace, monospace; color: #a7f3ff; }
+.preview-controls input { width: 100%; accent-color: #9af1ff; margin: 12px 0; min-height: 24px; }
+.arena-preview .preview-controls p { font-size: 10px; }
+.arena-preview #flight-prediction { margin-top: 5px; color: #e0f7ff; }
+@media (max-width: 1100px) { .hb-header .wordmark { display: none; } .hb-footer > small { display: none; } }
+@media (max-width: 900px) { .hb-header .brand-name, .hb-footer .brand-name { display: none; } .hb-header { gap: 12px; } .hb-family { gap: 8px; } .hb-identity img { width: 80px; max-width: 80px; } }
+@media (max-width: 650px) {
+  .hb-header { flex-wrap: nowrap; gap: 6px; padding: 8px; }
+  .hb-family { gap: 6px; }
+  .hb-identity img { width: 64px; max-width: 64px; }
+  .hb-header .hb-brands { gap: 0; }
+  .hb-brands a { padding-inline: 2px; min-width: 28px; }
+  .hb-actions { gap: 4px; }
+  .shell-tools > summary, .hb-header .account-menu .powerlab-account-launch { width: 32px; height: 32px; }
+  .hb-header .arena-entry, .hb-header #arena-back { width: 32px; height: 32px; min-height: 32px; padding: 0; }
+  .hb-header .arena-entry > span, .hb-header #arena-back > span { display: none; }
+  .shell-popover { right: -36px; }
+  .hb-footer { gap: 8px; padding: 8px; justify-content: space-between; }
+  .hb-footer .hb-family { gap: 4px; }
+  .hb-footer .hb-identity img { width: 48px; max-width: 48px; }
+  .hb-footer .hb-brands { gap: 0; }
+  .hb-footer > small { display: none; }
+  .company-links > summary { font-size: 0; padding: 3px 7px; min-height: 28px; min-width: 28px; }
+  .company-links > summary > span { font-size: 17px; }
+  .arena-hero { padding-top: 38px; }
+  .arena-preview { min-height: 390px; padding: 16px; }
+  .preview-controls { margin-top: 150px; }
+}
+@media (max-width: 360px) { .hb-header .hb-identity img { width: 48px; max-width: 48px; } .hb-header .hb-brands a { min-width: 26px; } }
+
+/* Reset the old catalogue footer's mobile column layout inside this shell. */
+.hb-footer { flex-direction: row; }
+.hb-footer .hb-identity { margin: 0; }
+.hb-header .hb-brands a { color: var(--ivory); }
+#theme-desktop-slot { display: flex; align-items: center; }
+#theme-desktop-slot:empty { display: none; }
+.hb-header #theme-desktop-slot .theme { height: 36px; line-height: 1; padding-block: 4px; }
+.card-bottom > span:last-child { white-space: nowrap; }
+html.arena-active .hb-footer { padding-block: 2px; padding-bottom: calc(2px + env(safe-area-inset-bottom, 0px)); }
+html.arena-active .hb-footer .hb-brands a { min-height: 24px; padding-block: 0; }
+html.arena-active .hb-footer .company-links > summary { min-height: 26px; height: 26px; padding-block: 2px; line-height: 20px; }
+
+.workflow-films { padding: 48px 0; }
+.workflow-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.workflow-film { min-width: 0; overflow: hidden; border: 1px solid var(--border); border-radius: 18px; background: var(--surface); }
+.workflow-film video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #02040e; }
+.workflow-copy { padding: 20px; }
+.workflow-copy h3 { margin: 6px 0 12px; font-size: clamp(20px, 2vw, 27px); }
+.workflow-copy > p:not(.eyebrow) { line-height: 1.65; }
+.workflow-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+@media (max-width: 700px) { .workflow-grid { grid-template-columns: minmax(0, 1fr); } .workflow-copy { padding: 16px; } }
+
+/* The free landing's footer remains reachable beneath the assistant launcher. */
+html:not(.arena-active) body > .gamesbank-bot { bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
+html:not(.arena-active) body > .gamesbank-bot .gamesbank-bot-panel:not(.is-maximized) {
+  bottom: calc(126px + env(safe-area-inset-bottom, 0px)) !important;
+}
+html:not(.arena-active) body > .gamesbank-bot .gamesbank-bot-panel:not(.is-maximized):not(.is-minimized) {
+  max-height: calc(100dvh - 148px);
+  min-height: min(400px, calc(100dvh - 148px));
+}
+
+.company-links[open], .hb-header:has(.shell-tools[open]) { z-index: 10020; }
+
+/* Explicit overview views keep the native lesson and company chrome together. */
+html, body { height: 100%; overflow: hidden; }
+body { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100dvh; }
+#overview { min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); }
+#overview[hidden] { display: none; }
+.overview-tabs { display: flex; justify-content: center; gap: 8px; padding: 5px 8px; }
+.overview-tabs a { padding: 4px 12px; min-height: 32px; border-radius: 6px; text-decoration: none; font-size: 12px; }
+.overview-tabs a[aria-current] { background: var(--surface-2); color: var(--cyan); }
+#overview main { width: 100%; min-height: 0; overflow: auto; }
+#overview main > [hidden] { display: none; }
+#overview .arena-hero { height: 100%; min-height: 0; padding: 16px 0; gap: 24px; }
+#overview .arena-preview { min-height: 0; height: 100%; max-height: 480px; }
+#overview .preview-controls { margin-top: 40px; }
+#overview .hero-foot { margin-top: 10px; }
+#overview .hero-actions { margin-top: 14px; }
+#overview .arena-learning, #overview .library, #overview .workflow-films, #overview .project { padding-block: 20px; margin-top: 0; }
+@media (max-width: 650px) {
+ #overview main { padding-inline: 12px; }
+ #overview .arena-hero { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); gap: 8px; padding-block: 8px; }
+ #overview h1 { font-size: 28px; margin-bottom: 4px; }
+ #overview h1 br { display: none; }
+ #overview .hero-copy > .eyebrow, #overview .hero-foot { display: none; }
+ #overview .intro { font-size: 12px; line-height: 1.4; margin: 4px 0; }
+ #overview .hero-actions { margin-top: 5px; }
+ #overview .hero-actions .button { padding: 7px 12px; }
+ #overview .arena-preview { padding: 8px; border-radius: 12px; }
+ #overview .preview-controls { padding: 6px; margin-top: 20px; }
+ #overview .preview-controls input { margin: 3px 0; }
+ #overview .arena-preview figcaption { font-size: 9px; gap: 4px; }
+ .overview-tabs { gap: 0; }
+ .overview-tabs a { padding-inline: 10px; }
+}
+@media (max-height: 430px) and (min-width: 500px) {
+ #overview .arena-hero { grid-template-columns: 1fr 1.25fr; grid-template-rows: 1fr; gap: 16px; padding: 4px 0; }
+ #overview h1 { font-size: 26px; margin-bottom: 4px; }
+ #overview .hero-copy > .eyebrow, #overview .hero-foot { display: none; }
+ #overview .intro { font-size: 11px; line-height: 1.3; margin: 4px 0; }
+ #overview .hero-actions { margin-top: 4px; gap: 8px; }
+ #overview .hero-actions .button { padding: 6px 9px; font-size: 11px; }
+ #overview .arena-preview { padding: 6px; border-radius: 10px; }
+ #overview .preview-controls { margin-top: 8px; padding: 4px; }
+ #overview .preview-controls input { margin: 0; }
+ #overview #flight-pause { min-height: 28px; font-size: 10px; }
+ .overview-tabs { padding-block: 0; }
+ .overview-tabs a { min-height: 26px; padding-block: 0; }
+ .hb-header { padding-block: 4px; }
+ .hb-footer { padding-block: 3px; }
+}
+#overview main { margin: 0 auto; height: 100%; }
+/* Expanded company links occupy a footer row instead of covering the lesson. */
+.hb-footer:has(.company-links[open]) { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+.hb-footer .company-links[open] { display: contents; }
+.hb-footer .company-links[open] > summary { grid-column: 2; grid-row: 1; }
+.hb-footer .company-links[open] > nav { position: static; grid-row: 2; grid-column: 1 / -1; width: 100%; max-height: 36dvh; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.hb-footer:has(.company-links[open]) > small { display: none; }
+/* The open navigation drawer reserves its own row above the operating view. */
+.hb-header:has(.shell-tools[open]) { flex-wrap: wrap; }
+.hb-header:has(.shell-tools[open])::after { content: ''; flex: 0 0 100%; height: min(250px, 48dvh); }
+.shell-tools[open] .shell-popover { max-height: min(230px, 43dvh); }
+html:not(.arena-active) body > .gamesbank-bot { bottom: calc(var(--company-footer-height, 52px) + 12px + env(safe-area-inset-bottom, 0px)); }
+html:not(.arena-active) body > .gamesbank-bot .gamesbank-bot-panel:not(.is-maximized) { bottom: calc(var(--company-footer-height, 52px) + 74px + env(safe-area-inset-bottom, 0px)) !important; }
+/* An explicit company-navigation view takes precedence over the floating launcher. */
+body:has(.company-links[open]) > .gamesbank-bot { visibility: hidden; }
+
+/* The old catalogue tab rule must never hide one of the five company brands. */
+.hb-header nav.hb-brands > a:nth-child(n) { display: inline-flex; }
+.shell-popover input { width: 100%; min-height: 36px; padding: 6px; border: 1px solid var(--border); border-radius: 6px; color: var(--ivory); background: var(--navy); }
+.shell-popover .language-coverage { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.4; }
+#studio-search-results { display: grid; gap: 5px; list-style: none; padding: 0; margin: 0; max-height: 160px; overflow: auto; }
+#studio-search-results button { width: 100%; padding: 7px; min-height: 34px; text-align: left; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-2); color: var(--ivory); font-size: 12px; cursor: pointer; }
+@media (max-width: 650px) {
+  .overview-tabs a:is(:lang(de),:lang(yo),:lang(pcm)) { padding-inline: 7px; }
+  #overview h1:is(:lang(de),:lang(yo),:lang(pcm)) { font-size: 24px; }
+}
+/* The existing assistant launcher has a reserved footer slot, never a lesson overlay. */
+#landing-assistant-slot { display: flex; align-items: center; flex: 0 0 44px; }
+#landing-assistant-slot > .gamesbank-bot { position: relative; inset: auto; }
+#landing-assistant-slot .gamesbank-bot-launch { width: 44px; height: 28px; min-height: 28px; padding: 0; border-radius: 7px; font-size: 0; box-shadow: none; }
+#landing-assistant-slot .gamesbank-bot-launch::before { content: 'BOT'; font: 600 11px system-ui, sans-serif; }
+html.arena-active #landing-assistant-slot, .hb-footer:has(.company-links[open]) #landing-assistant-slot { display: none; }

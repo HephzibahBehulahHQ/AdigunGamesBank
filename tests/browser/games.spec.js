@@ -1,3 +1,4 @@
+import { waitForAdaptiveFrame } from './adaptive-frame.js';
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 const catalog = JSON.parse(readFileSync(new URL('../../data/games.json', import.meta.url)));
@@ -5,35 +6,53 @@ const catalog = JSON.parse(readFileSync(new URL('../../data/games.json', import.
 test('Game Arena launches and returns in the same tab and honors a preset deep link', async ({ page, context }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
-  const entry = page.getByRole('link', { name: 'Launch Game Arena' });
+  const entry = page.getByRole('link', { name: 'Open Studio', exact: true });
   await entry.click();
   await expect(page).toHaveURL(/#studio$/);
   await expect(page.locator('#overview')).toBeHidden();
   await expect(page.locator('#arena-game')).toHaveAttribute('src', /\/game24\/$/);
   await expect(page.locator('#arena-game').contentFrame().locator('#studio')).toBeVisible();
-  expect(await page.locator('#studio').evaluate(element => {
-    const { width, height } = element.getBoundingClientRect();
+  const geometry = await page.locator('#studio').evaluate(element => {
+    const area = element.getBoundingClientRect();
+    const header = document.querySelector('.hb-header').getBoundingClientRect();
+    const footer = document.querySelector('.hb-footer').getBoundingClientRect();
     scrollTo(100, 100);
-    return [width, height, scrollX, scrollY];
-  })).toEqual([390, 844, 0, 0]);
+    return {width:area.width,top:area.top,bottom:area.bottom,headerBottom:header.bottom,footerTop:footer.top,viewportHeight:innerHeight,scrollX,scrollY};
+  });
+  expect(geometry.width).toBe(390);expect(geometry.viewportHeight).toBe(844);
+  expect(geometry.top).toBeCloseTo(geometry.headerBottom,0);
+  expect(geometry.bottom).toBeCloseTo(geometry.footerTop,0);
+  expect([geometry.scrollX,geometry.scrollY]).toEqual([0,0]);
   expect(context.pages()).toHaveLength(1);
-  await page.getByRole('link', { name: 'Back to Overview' }).click();
+  await page.getByRole('link', { name: 'Back to game library' }).click();
   await expect(entry).toBeFocused();
+  await expect(page.locator('#library')).toBeVisible();
   await page.goto('/#studio?game=game3');
   await expect(page.locator('#arena-game')).toHaveAttribute('src', /\/game3\/$/);
   await expect(page.locator('#arena-game').contentFrame().locator('#studio')).toBeVisible();
-  // The account UI changes the host arena's inert state on authorization.
-  // A game opened before authorization must recheck its session.
-  const reloaded = page.waitForResponse(response => response.url().endsWith('/game3/') && response.request().isNavigationRequest());
-  await page.locator('#studio').evaluate(element => {
-    element.inert = true;
-    element.inert = false;
+  // Unlocking the host must retain the existing native game and unsaved state.
+  const circuit = page.locator('#arena-game').contentFrame().locator('#circuit-view');
+  await circuit.evaluate(element => { element.dataset.retainedDraft = 'account-resume'; });
+  let reloads = 0;
+  page.on('request', request => { if (request.isNavigationRequest() && request.url().endsWith('/game3/')) reloads++; });
+  await page.locator('#studio').evaluate(async element => {
+    element.inert = true; element.inert = false;
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
   });
-  expect((await reloaded).ok()).toBe(true);
+  expect(reloads).toBe(0);
+  await expect(circuit).toHaveAttribute('data-retained-draft','account-resume');
+  await page.locator('#arena-back').click();
+  await expect(page.locator('#library')).toBeVisible();
+  await expect(entry).toBeFocused();
+
 });
 
 test('catalog filters, search, empty results and persistent accessible theme', async ({ page }) => {
   await page.goto('/'); await expect(page.locator('.game-card')).toHaveCount(catalog.games.length);
+  await expect(page.locator('#home')).toBeVisible();
+  await page.locator('.overview-tabs').getByRole('link', {name:'Games', exact:true}).click();
+  await expect(page.locator('#library')).toBeVisible();
+  await expect(page.locator('#home')).toBeHidden();
   await page.getByRole('button', { name: 'Engineering', exact: true }).click();
   await expect(page.locator('.game-card')).toHaveCount(catalog.games.filter(g => g.genre === 'engineering').length);
   await page.locator('#search').fill('electronicer'); await expect(page.locator('.game-card')).toHaveCount(1);
@@ -108,10 +127,16 @@ test('football renders 4K, accepts movement/shot input, pauses and reaches a ful
   expect(await page.locator('#pitch').evaluate(c => { const g = c.getContext('webgl2'); return [g.drawingBufferWidth, g.drawingBufferHeight, g.getError()]; })).toEqual([3840,2160,0]);
   await page.screenshot({ path: 'test-results/football-4k.png', fullPage: true });
   // The full match runs at adaptive resolution: a CPU rasterizer is not a 4K performance benchmark.
-  await page.setViewportSize({width: 800, height: 900});
+  // Use the supported landscape viewport for the complete real-time match.
+  // SwiftShader may drop below four frames/s at 800×900 under CI tracing;
+  // the engine correctly caps each physics step rather than skipping play.
+  await page.setViewportSize({width: 640, height: 360});
   await page.locator('#help-open').click();
-  await page.locator('#quality').selectOption('auto');
-  await page.keyboard.press('Escape');
+  await waitForAdaptiveFrame(page.locator('#pitch'), async () => {
+    await page.locator('#quality').selectOption('auto');
+    await page.keyboard.press('Escape');
+  });
+  await expect(page.locator('#start')).toBeEnabled();
   await page.locator('#pitch').focus(); await page.keyboard.press('Enter');
   // Exercise a real shot while the kickoff taker has possession. The later
   // opponent-driven match is not a deterministic strategy benchmark.
@@ -153,7 +178,10 @@ test('football renders 4K, accepts movement/shot input, pauses and reaches a ful
     held = desired;
     if (own && view.x > 29 && Math.abs(view.y) < 15) { await page.keyboard.press('j'); await page.keyboard.press('Space'); }
     else if (!own) await page.keyboard.press('e');
-    await page.waitForTimeout(160);
+    // Sample the human-visible state once per second. Dense traced keyboard
+    // traffic otherwise competes with the software renderer for the same CPU;
+    // the native game keeps running and every completion assertion stays real.
+    await page.waitForTimeout(1000);
   }
   for (const key of held) await page.keyboard.up(key);
   await expect(page.locator('#clock')).toHaveText('00:00');
@@ -213,6 +241,13 @@ test('TACTICS GRID renders 4K and wins a mission through real command controls w
   await expect(page.locator('#board')).toHaveAttribute('data-resolution', '3840x2160');
   expect(await page.locator('#board').evaluate(c => { const g = c.getContext('webgl2'); return [g.drawingBufferWidth,g.drawingBufferHeight,g.getError()]; })).toEqual([3840,2160,0]);
   await page.screenshot({ path: 'test-results/tactics-4k.png', fullPage: true });
+  // The actual 4K capture above is evidence, not a software-raster benchmark.
+  await page.setViewportSize({ width: 640, height: 360 });
+  await page.locator('#help-open').click();
+  await waitForAdaptiveFrame(page.locator('#board'), async () => {
+    await page.locator('#quality').selectOption('auto');
+    await page.keyboard.press('Escape');
+  });
   await page.locator('#start').click();
   await page.locator('#map-toggle').click();
   const actions = [
@@ -279,9 +314,14 @@ test('David chapter renders 4K and completes all targets using real aiming contr
   expect(await page.locator('#valley').evaluate(c=>{ const g=c.getContext('webgl2'); return [g.drawingBufferWidth,g.drawingBufferHeight,g.getError()]; })).toEqual([3840,2160,0]);
   await page.keyboard.press('Escape');
   await page.screenshot({path:'test-results/bible-4k.png',fullPage:true});
+  // Keep the 4K evidence above, then exercise native flight/feedback at the
+  // supported landscape size instead of benchmarking software-raster speed.
+  await page.setViewportSize({ width: 640, height: 360 });
   await page.locator('#help-open').click();
-  await page.locator('#quality').selectOption('auto');
-  await page.keyboard.press('Escape');
+  await waitForAdaptiveFrame(page.locator('#valley'), async () => {
+    await page.locator('#quality').selectOption('auto');
+    await page.keyboard.press('Escape');
+  });
   await page.locator('#start').click();
   async function aimControl(id,value) {
     const slider=page.locator(`#${id}`);

@@ -1,4 +1,5 @@
 async function accountRequest(data) {
+  const began = performance.now();
   const response = await fetch("/api/account", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -6,6 +7,7 @@ async function accountRequest(data) {
   });
   const result = await response.json();
   if (!response.ok) throw new Error(result.error);
+  if (typeof result.remainingMs === "number") result.remainingMs = Math.max(0, result.remainingMs - (performance.now() - began));
   return result;
 }
 
@@ -17,12 +19,36 @@ const errors = {
   "wait-and-retry": "Too many requests. Wait a minute and try again.",
 };
 
+function pauseNativeWorkspace(workspace) {
+  const pause = workspace.querySelector('#pause, #pause-trial');
+  if (!pause || pause.disabled || pause.hidden || pause.getAttribute('aria-pressed') === 'true') return;
+  const label = pause.getAttribute('aria-label') || pause.textContent.trim();
+  // The four supported interface languages must pause a running game; translated Resume labels never restart a locked game.
+  if (/^pause/i.test(label) || /\bpausieren$/i.test(label) || /dúró$/iu.test(label) || /^sinmi$/iu.test(label) || label === 'Ⅱ') pause.click();
+}
+
+function embeddedArena() {
+  try { return parent !== window && parent.location.origin === location.origin && parent.document.querySelector('#arena-game')?.contentWindow === window; }
+  catch { return false; }
+}
+
+function mountEmbeddedAccess(workspace) {
+  workspace.inert = true;
+  addEventListener('message', event => {
+    if (event.source !== parent || event.origin !== location.origin || event.data?.type !== 'gamesbank:access') return;
+    if (!event.data.allowed) pauseNativeWorkspace(workspace);
+    workspace.inert = !event.data.allowed;
+  });
+  parent.postMessage({ type: 'gamesbank:access-sync' }, location.origin);
+}
+
 export function mountProductAccount() {
-  const content = [...document.body.children];
-  const workspace = {
-    get inert() { return content.some((element) => element.inert); },
-    set inert(value) { for (const element of content) element.inert = value; },
-  };
+  const workspace = document.querySelector('#studio');
+  if (!workspace) return;
+  if (embeddedArena()) { mountEmbeddedAccess(workspace); return; }
+  const standaloneGame = /^\/game\d+(?:\/(?:index\.html)?)?$/.test(location.pathname);
+  const studioActive = () => standaloneGame || /^#studio(?:\?game=game(?:[1-9]|1\d|2[0-4]))?$/.test(location.hash);
+  const channel = typeof BroadcastChannel === 'function' ? new BroadcastChannel('adigungamesbank-account') : null;
   const accountButton = document.createElement("button");
   accountButton.type = "button";
   accountButton.className = "powerlab-account-launch";
@@ -42,7 +68,7 @@ export function mountProductAccount() {
   dialog.setAttribute("aria-labelledby", "product-account-title");
   dialog.innerHTML = `
     <h2 id="product-account-title">AdigunGamesBank account</h2>
-    <p>Use your own GamesBank account, or try the tools for four minutes.</p>
+    <p>Use your GamesBank account to continue. Browse the library free; entering the Studio starts one four-minute guest trial.</p>
     <form>
       <div data-credentials>
         <label>Action <select name="mode">
@@ -62,7 +88,8 @@ export function mountProductAccount() {
     <p role="status"></p>
     <div class="product-account-actions">
       <button type="button" data-guest>Start four-minute trial</button>
-      <button type="button" data-close hidden>Back to tools</button>
+      <button type="button" data-close hidden>Continue</button>
+      <a href="/#library" data-library>Back to game library</a>
       <button type="button" data-signout hidden>Sign out</button>
     </div>`;
   document.body.append(dialog);
@@ -80,6 +107,22 @@ export function mountProductAccount() {
   let trialAvailable = true;
   let signedIn = false;
   let verifying = false;
+  let deadline = 0;
+  let wallDeadline = 0;
+  let checkedAt = 0;
+  const leaseActive = () => deadline > performance.now() && wallDeadline > Date.now();
+  let refreshPending;
+  const announce = (reason = 'changed') => channel?.postMessage({ type: 'access-changed', reason });
+  function publishAccess() {
+    const frame = document.querySelector('#arena-game');
+    frame?.contentWindow?.postMessage({ type: 'gamesbank:access', allowed: !workspace.inert }, location.origin);
+  }
+  function setLocked(locked) {
+    if (locked) pauseNativeWorkspace(workspace);
+    workspace.inert = locked;
+    publishAccess();
+  }
+
 
   function setVerification(active) {
     verifying = active;
@@ -99,29 +142,39 @@ export function mountProductAccount() {
   function showAccount() {
     form.hidden = signedIn;
     signout.hidden = !signedIn;
-    guest.hidden = !trialAvailable || !workspace.inert;
-    close.hidden = workspace.inert;
+    guest.hidden = !studioActive() || !trialAvailable || !workspace.inert;
+    close.hidden = studioActive() && workspace.inert;
     if (!dialog.open) dialog.showModal();
   }
 
   function updateAccess(result) {
+    const wasLocked = workspace.inert;
     clearTimeout(timer);
+    const wasSignedIn = signedIn;
     signedIn = result.step === "signed-in";
+    if (signedIn) message.textContent = "";
     if (typeof result.trialAvailable === "boolean") trialAvailable = result.trialAvailable;
-    const remaining = Number(result.remainingMs) || 0;
-    workspace.inert = !signedIn && remaining <= 0;
+    const remaining = Math.max(0, Number(result.remainingMs) || 0);
+    deadline = performance.now() + remaining;
+    wallDeadline = Date.now() + remaining;
+    checkedAt = performance.now();
+    setLocked(studioActive() && remaining <= 0);
     if (workspace.inert) {
-      showAccount();
-      return;
+      if (result.trialAvailable === false) message.textContent = wasSignedIn ? "Your session ended. Sign in to resume your workspace." : "Your guest trial ended. Sign in to resume your workspace.";
+      showAccount(); return;
     }
-    if (dialog.open) dialog.close();
+    if (dialog.open && (wasLocked || signedIn)) dialog.close();
     if (remaining > 0) {
       if (!signedIn) trialAvailable = false;
       timer = setTimeout(() => {
         message.textContent = signedIn
           ? "Your session ended. Sign in to continue."
           : "Your guest trial ended. Sign in to continue.";
-        updateAccess({ step: "guest", remainingMs: 0 });
+        signedIn = false;
+        trialAvailable = false;
+        setLocked(studioActive());
+        if (studioActive()) showAccount();
+        announce();
       }, remaining);
     }
   }
@@ -137,14 +190,68 @@ export function mountProductAccount() {
     }
   }
 
-  workspace.inert = true;
+  async function refreshAccess(force = false) {
+    if (!force && leaseActive()) { setLocked(false); return; }
+    if (!force && checkedAt && performance.now() - checkedAt < 30_000 && (!studioActive() || (!signedIn && !trialAvailable))) {
+      setLocked(studioActive());
+      if (studioActive()) showAccount();
+      return;
+    }
+    if (refreshPending) return refreshPending;
+    refreshPending = (async () => {
+      try {
+        let result;
+        const check = async () => {
+          let state = await accountRequest({ step: 'guest', allowStart: false });
+          if (studioActive() && state.step === 'guest' && state.remainingMs <= 0 && state.trialAvailable) {
+            state = await accountRequest({ step: 'guest', allowStart: true });
+            announce();
+          }
+          return state;
+        };
+        // Web Locks serialises first issuance across same-origin tabs/frames.
+        result = navigator.locks?.request
+          ? await navigator.locks.request('adigungamesbank-guest-lease', check)
+          : await check();
+        updateAccess(result);
+      } catch {
+        message.textContent = 'Account service unavailable. Your workspace is preserved; try again.';
+        setLocked(studioActive());
+        if (studioActive()) showAccount();
+      } finally { refreshPending = null; }
+    })();
+    return refreshPending;
+  }
+  setLocked(studioActive());
+  document.querySelector('#arena-game')?.addEventListener('load', publishAccess);
+  addEventListener('message', event => {
+    if (event.origin === location.origin && event.source === document.querySelector('#arena-game')?.contentWindow && event.data?.type === 'gamesbank:access-sync') publishAccess();
+  });
+  addEventListener('hashchange', () => {
+    if (studioActive()) setLocked(!leaseActive());
+    else { setLocked(false); if (dialog.open) dialog.close(); return; }
+    void refreshAccess();
+  });
+  addEventListener('pageshow', () => { void refreshAccess(true); });
+  addEventListener('focus', () => { if (!dialog.open) void refreshAccess(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible') return;
+    if (studioActive() && !leaseActive()) setLocked(true);
+    void refreshAccess();
+  });
+  channel?.addEventListener('message', event => {
+    if (event.data?.type !== 'access-changed') return;
+    if (event.data.reason === 'signed-out') { deadline = 0; wallDeadline = 0; signedIn = false; setLocked(studioActive()); }
+    void refreshAccess(true);
+  });
+  addEventListener('pagehide', event => { if (!event.persisted) channel?.close(); });
   mode.addEventListener("change", () => {
     password.autocomplete = mode.value === "sign-in" ? "current-password" : "new-password";
   });
   accountButton.addEventListener("click", showAccount);
   close.addEventListener("click", () => dialog.close());
   dialog.addEventListener("cancel", (event) => {
-    if (workspace.inert) event.preventDefault();
+    if (studioActive() && workspace.inert) event.preventDefault();
   });
   restart.addEventListener("click", () => {
     setVerification(false);
@@ -152,14 +259,15 @@ export function mountProductAccount() {
     email.focus();
   });
   guest.addEventListener("click", () => run(guest, async () => {
-    const result = await accountRequest({ step: "guest", allowStart: true });
-    trialAvailable = false;
-    if (!result.remainingMs) message.textContent = "Your guest trial ended. Sign in to continue.";
-    updateAccess(result);
+    await refreshAccess(true);
+    if (workspace.inert) message.textContent = "Your guest trial is unavailable. Sign in to continue.";
+    announce();
   }));
   signout.addEventListener("click", () => run(signout, async () => {
     await accountRequest({ step: "sign-out" });
-    updateAccess(await accountRequest({ step: "guest" }));
+    deadline = 0; wallDeadline = 0; signedIn = false;
+    await refreshAccess(true);
+    announce("signed-out");
   }));
   form.addEventListener("submit", (event) => {
     event.preventDefault();
@@ -177,6 +285,7 @@ export function mountProductAccount() {
       if (result.step === "signed-in") {
         message.textContent = "";
         updateAccess(result);
+        announce();
       } else {
         message.textContent = result.step === "registered"
           ? "Account verified. Sign in with your password and a new email code."
@@ -184,10 +293,7 @@ export function mountProductAccount() {
       }
     });
   });
-  void accountRequest({ step: "guest" }).then(updateAccess, () => {
-    message.textContent = "Account service unavailable. Try again.";
-    showAccount();
-  });
+  void refreshAccess();
 }
 
 mountProductAccount();

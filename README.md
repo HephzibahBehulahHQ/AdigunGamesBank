@@ -71,3 +71,20 @@ GitHub Pages publishes the existing main/root site and retains its CNAME. Work i
 ### Historical second-wave public milestone
 
 The earlier source milestone `88c3035320044b254ed719ef840f527aa5520e2c` passed **142 JavaScript, 52 API and 23 browser checks**, including actual 4K on all five rebuilt routes, full-game completion, automated accessibility and explicit test-only AI contract regressions. **61 public files matched the deployed source exactly.** [Retained test/deployment evidence](docs/evidence/2026-11-04-wave2/README.md). Live AI configuration, full production/device qualification, the nine remaining legacy rewrites (eighteen at that historical milestone) and the wider 2,000-game/Bible/console scope are still unfinished.
+
+### GamesBank copilot actions
+
+Adigun BOT can use the published game catalogue locally: `list games`,
+`find games engineering`, and `open World Football` (or an exact game ID).
+`show controls` reads the current title's real controls and guide. Links in a
+local search result open the actual game route. These commands do not call AI
+and their local results are not added to the cloud conversation.
+
+The audited action set is deliberately game-specific: `restart board` in Neon
+Pulse, `reset level` in Electronicer, and `kick off` / `restart match` in World
+Football press those games' native buttons. A disabled or unaudited action is
+refused. These are control actions, not proof of a win, a solved puzzle or saved
+progress. Other titles keep their own labelled controls. Local command phrases
+are currently English; the existing four-language cloud assistant remains
+available for other questions. Gameplay, scores and saved progress are not sent
+to the cloud assistant.

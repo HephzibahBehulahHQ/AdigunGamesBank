@@ -1,14 +1,31 @@
 import { THREE, material, box, cylinder, line3 } from '../shared/three-stage.js';
 import { FIELD } from './engine.js';
 
+function buildRunoff(scene) {
+  const pitchX = FIELD.length / 2, pitchZ = FIELD.width / 2;
+  const vertices = [
+    [-67, -.04, -48], [-67, -.04, 48], [67, -.04, 48], [67, -.04, -48],
+    [-pitchX, .0125, -pitchZ], [-pitchX, .0125, pitchZ],
+    [pitchX, .0125, pitchZ], [pitchX, .0125, -pitchZ]
+  ];
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices.flat(), 3));
+  geometry.setIndex([0, 1, 5, 0, 5, 4, 1, 2, 6, 1, 6, 5, 2, 3, 7, 2, 7, 6, 3, 0, 4, 3, 4, 7]);
+  geometry.computeVertexNormals();
+  const runoff = new THREE.Mesh(geometry, material('#31573a'));
+  runoff.receiveShadow = true;
+  scene.add(runoff);
+}
+
 /** All geometry and kit designs are original procedural artwork for this game. */
 export function buildFootballScene(stage) {
   const { scene } = stage;
   scene.background = new THREE.Color('#8fa6b3');
   scene.fog = new THREE.Fog('#8fa6b3', 150, 290);
-  box(scene, [134, 0.4, 96], [0, -0.24, 0], '#31573a');
+  buildRunoff(scene);
   instancedBoxes(scene, Array.from({length:21},(_,i)=>({size:[5,0.035,68],position:[-50+i*5,-0.005,0],color:i%2?'#326b42':'#39794a'})), {roughness:1,metalness:0});
   const white = '#e7eedb', lineY = 0.035;
+  const arcMaterial = material(white);
   const markings = points => line3(scene, points.map(([x, z]) => [x, lineY, z]), white);
   markings([[-52.5,-34],[52.5,-34],[52.5,34],[-52.5,34],[-52.5,-34]]);
   markings([[0,-34],[0,34]]);
@@ -27,9 +44,20 @@ export function buildFootballScene(stage) {
     }
     markings(arc);
     buildGoal(scene, sign);
-    for (const z of [-34, 34]) {
-      cylinder(scene, 0.035, 1.45, [edge, 0.73, z], white);
-      box(scene, [0.45, 0.3, 0.025], [edge+sign*0.2, 1.3, z], '#D4AF37');
+    for (const side of [-1, 1]) {
+      const z = side * FIELD.width / 2;
+      const quadrant = sign > 0 ? (side > 0 ? 1 : 2) : (side > 0 ? 0 : 3);
+      const radius = FIELD.cornerRadius;
+      const corner = new THREE.Mesh(
+        new THREE.RingGeometry(radius - .06, radius + .06, 16, 1, quadrant * Math.PI / 2, Math.PI / 2),
+        arcMaterial
+      );
+      corner.position.set(edge, lineY, z);
+      corner.rotation.x = -Math.PI / 2;
+      corner.receiveShadow = true;
+      scene.add(corner);
+      cylinder(scene, 0.035, 1.55, [edge, 0.775, z], white);
+      box(scene, [0.45, 0.3, 0.025], [edge+sign*0.2, 1.4, z], '#D4AF37');
     }
   }
   buildStands(scene);
@@ -40,19 +68,29 @@ export function buildFootballScene(stage) {
     scene.add(model.root); models.set(id, model);
   }
   const football = new THREE.Group();
+  football.name = 'match-ball';
+  const rollAxis = new THREE.Vector3(), rollStep = new THREE.Quaternion();
   const sphere = new THREE.Mesh(new THREE.SphereGeometry(FIELD.ballRadius, 24, 16), material('#f4f1df', { roughness: 0.82, metalness: 0 }));
   sphere.castShadow = true; football.add(sphere);
   const panelMaterial = material('#152031', { roughness: 0.9, metalness: 0, side: THREE.DoubleSide });
-  const ico = new THREE.IcosahedronGeometry(1, 0).getAttribute('position'), vertices = new Set();
-  for (let i = 0; i < ico.count; i++) {
-    const direction = new THREE.Vector3().fromBufferAttribute(ico, i).normalize();
+  const ico = new THREE.IcosahedronGeometry(1, 0);
+  const corners = ico.getAttribute('position'), directions = new Map();
+  for (let i = 0; i < corners.count; i++) {
+    const direction = new THREE.Vector3().fromBufferAttribute(corners, i).normalize();
     const key = direction.toArray().map(n => n.toFixed(3)).join(',');
-    if (vertices.has(key)) continue; vertices.add(key);
-    const panel = new THREE.Mesh(new THREE.CircleGeometry(0.033, 5), panelMaterial);
-    panel.position.copy(direction).multiplyScalar(FIELD.ballRadius + 0.002);
-    panel.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1), direction);
-    football.add(panel);
+    if (!directions.has(key)) directions.set(key, direction);
   }
+  ico.dispose();
+  const panels = new THREE.InstancedMesh(new THREE.CircleGeometry(0.033, 5), panelMaterial, directions.size);
+  const panel = new THREE.Object3D(), forward = new THREE.Vector3(0, 0, 1);
+  let instance = 0;
+  for (const direction of directions.values()) {
+    panel.position.copy(direction).multiplyScalar(FIELD.ballRadius + 0.002);
+    panel.quaternion.setFromUnitVectors(forward, direction);
+    panel.updateMatrix();
+    panels.setMatrixAt(instance++, panel.matrix);
+  }
+  football.add(panels);
   scene.add(football);
   const indicator = new THREE.Mesh(new THREE.RingGeometry(0.9, 1.07, 48), new THREE.MeshBasicMaterial({ color: '#f3d471', side: THREE.DoubleSide }));
   indicator.rotation.x = -Math.PI / 2; indicator.position.y = 0.06; scene.add(indicator);
@@ -91,8 +129,12 @@ export function buildFootballScene(stage) {
       }
       football.position.set(state.ball.x, state.ball.z, state.ball.y);
       const owner = state.players.find(p => p.id === state.ball.owner);
-      football.rotation.z -= (owner?.vx ?? state.ball.vx) * dt / FIELD.ballRadius;
-      football.rotation.x += (owner?.vy ?? state.ball.vy) * dt / FIELD.ballRadius;
+      rollAxis.set(owner?.vy ?? state.ball.vy, 0, -(owner?.vx ?? state.ball.vx));
+      const speed = rollAxis.length();
+      if (speed > 0 && dt > 0) {
+        rollStep.setFromAxisAngle(rollAxis.multiplyScalar(1 / speed), speed * dt / FIELD.ballRadius);
+        football.quaternion.premultiply(rollStep).normalize();
+      }
       ballMarker.position.set(state.ball.x, 0.04, state.ball.y);
       const selected = state.players.find(p => p.id === state.controlledId);
       indicator.position.x = selected.x; indicator.position.z = selected.y;
@@ -147,11 +189,18 @@ function buildStands(scene) {
     seats.setColorAt(index,new THREE.Color(col%22<2?'#D4AF37':row%3===0?'#243b61':'#25518c'));
   });
   seats.receiveShadow=true; scene.add(seats);
+  const masts = new THREE.InstancedMesh(
+    new THREE.CylinderGeometry(.12, .12, 18, 20),
+    material('#526778', { metalness: .7 }), 4
+  );
+  let mastIndex = 0;
   for (const x of [-57,57]) for (const z of [-39,39]) {
-    cylinder(scene,0.12,18,[x,9,z],'#526778',{metalness:0.7});
+    masts.setMatrixAt(mastIndex++, new THREE.Matrix4().makeTranslation(x, 9, z));
     addBox([3.3,1.7,0.35],[x,18,z],'#27384a');
     for(let i=0;i<5;i++) for(let j=0;j<2;j++) addBox([0.46,0.46,0.06],[x-1.3+i*0.65,17.6+j*0.7,z-Math.sign(z)*0.22],'#e8f2fa',{emissive:'#d7e9ff',emissiveIntensity:0.35,roughness:0.2});
   }
+  masts.castShadow = masts.receiveShadow = true;
+  scene.add(masts);
   for(const {items,options} of groups.values()) instancedBoxes(scene,items,options);
 }
 function makePlayer(team, number, keeper = number === 1) {

@@ -14,6 +14,12 @@
     if (value) noticeTimer = setTimeout(() => message.classList.add("studio-sr"), 3400);
   }
   let mode = "sequence", solution = 0, streak = 0, solved = 0, seed = 0, pending = false;
+  const canvas = document.getElementById("cortex-scene");
+  let renderPuzzle, currentRows;
+  function displayRows(rows) {
+    currentRows = rows;
+    renderPuzzle?.(rows);
+  }
   function random() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
   function generate() {
     const level = window.HBGameLevels.current;
@@ -34,6 +40,7 @@
       const sequence = Array.from({ length: 5 }, (_, i) => start + i * step);
       solution = start + 5 * step;
       puzzle.textContent = sequence.join("  ·  ") + "  ·  ?";
+      displayRows([sequence.concat("?")]);
     } else if (mode === "matrix") {
       title.textContent = "MATRIX VAULT";
       instruction.textContent = "Each row and column follows the same additive rule. Find the missing corner.";
@@ -42,6 +49,7 @@
       const column = 1 + Math.floor(random() * (3 + Math.min(30, Math.floor(level / 100))));
       solution = base + 2 * row + 2 * column;
       puzzle.innerHTML = '<span>' + base + '　' + (base + column) + '　' + (base + 2 * column) + '<br>' + (base + row) + '　' + (base + row + column) + '　' + (base + row + 2 * column) + '<br>' + (base + 2 * row) + '　' + (base + 2 * row + column) + '　<strong style="color:#ff718d">?</strong></span>';
+      displayRows([[base, base + column, base + 2 * column], [base + row, base + row + column, base + row + 2 * column], [base + 2 * row, base + 2 * row + column, "?"]]);
     } else {
       title.textContent = "RULE DECODER";
       instruction.textContent = "A machine transforms every input using one hidden rule. Infer its output.";
@@ -50,6 +58,7 @@
       const first = 2 + Math.floor(random() * 5), second = first + 3, requested = second + 2;
       solution = requested * multiply + add;
       puzzle.innerHTML = 'INPUT ' + first + ' → ' + (first * multiply + add) + '　|　INPUT ' + second + ' → ' + (second * multiply + add) + '<br>INPUT ' + requested + ' → <strong style="color:#ff718d">?</strong>';
+      displayRows([[first, "→", first * multiply + add], [second, "→", second * multiply + add], [requested, "→", "?"]]);
     }
   }
   modes.forEach(button => {
@@ -67,6 +76,7 @@
       return;
     }
     if (Number(answer.value) === solution) {
+      if (currentRows) displayRows(currentRows.map(row => row.map(value => value === "?" ? solution : value)));
       pending = true;
       submit.disabled = answer.disabled = true;
       modes.forEach(button => { button.disabled = true; });
@@ -88,4 +98,17 @@
   };
   answer.addEventListener("keydown", event => { if (event.key === "Enter" && !submit.disabled) submit.click(); });
   generate();
+  if (currentRows && window.WebGL2RenderingContext) {
+    import("../game12/scene.js").then(({ createCortexScene }) => {
+      canvas.hidden = false;
+      renderPuzzle = createCortexScene(canvas);
+      renderPuzzle(currentRows);
+      puzzle.classList.add("studio-sr");
+    }).catch(() => { canvas.hidden = true; });
+    canvas.addEventListener("stage-lost", () => {
+      renderPuzzle = undefined;
+      canvas.hidden = true;
+      puzzle.classList.remove("studio-sr");
+    });
+  }
 })();

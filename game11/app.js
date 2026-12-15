@@ -5,18 +5,55 @@ import { buildFootballScene } from './scene.js';
 
 const $ = id => document.getElementById(id);
 const canvas = $('pitch'), held = new Set();
-const saves = { club: campaign('football'), international: campaign('football-international') };
+const campaignIds = { club: 'football', international: 'football-international' };
+const saves = { club: campaign(campaignIds.club), international: campaign(campaignIds.international) };
 let save = saves.club;
 let match = createMatch(save.unlocked), queued = {}, touchSprint = false, lastTime = null, lastUI = -1, lastTactical = -1, lastEvent = -1, lastRoster = -1, recorded = false;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const stage = createStage({canvas,qualitySelect:$('quality'),status:$('render-status'),position:[0,58,65],target:[0,0,0]});
+const stage = createStage({canvas,qualitySelect:$('quality'),status:$('render-status'),position:[0,58,65],target:[0,0,0],matchViewport:true});
 const visual = buildFootballScene(stage), raycaster = new THREE.Raycaster();
+const cameraView = $('match-camera');
+let activeCamera = 'wide', cameraX = 0, cameraZ = 0, playerCameraScale = 1;
+canvas.dataset.camera = activeCamera;
 const activePhases = ['live','goal','restart'];
 const actionButtons = ['pass','shoot','switch','tackle','sprint','up','down','left','right'];
 
 function clearInput() { held.clear(); queued = {}; touchSprint = false; $('sprint').setAttribute('aria-pressed','false'); }
 function focusPitch() { if (!$('studio-help').open) canvas.focus({preventScroll:true}); }
-function paintPitch() { fitStudioCamera(stage.camera, canvas); stage.render(); }
+function paintPitch(seconds) {
+  const camera = stage.camera;
+  const selectedView = cameraView.value;
+  const view = !reducedMotion.matches && (selectedView === 'broadcast' || selectedView === 'player')
+    ? selectedView : 'wide';
+  if (view !== 'wide') {
+    const player = match.players.find(candidate => candidate.id === match.controlledId) ?? match.ball;
+    const playerView = view === 'player';
+    const ballWeight = playerView ? .42 : .66;
+    const limitX = playerView ? 49 : 39, limitZ = playerView ? 30 : 23;
+    const x = THREE.MathUtils.clamp(THREE.MathUtils.lerp(player.x, match.ball.x, ballWeight), -limitX, limitX);
+    const z = THREE.MathUtils.clamp(THREE.MathUtils.lerp(player.y, match.ball.y, ballWeight), -limitZ, limitZ);
+    const blend = activeCamera === view && seconds !== undefined ? 1 - Math.exp(-5 * seconds) : 1;
+    cameraX += (x - cameraX) * blend;
+    cameraZ += (z - cameraZ) * blend;
+    if (playerView) {
+      const separation = Math.hypot(player.x - match.ball.x, player.y - match.ball.y);
+      const scale = THREE.MathUtils.clamp(1 + (separation - 9) / 17, 1, 3);
+      playerCameraScale += (scale - playerCameraScale) * blend;
+      camera.position.set(cameraX, 9 * playerCameraScale, cameraZ + 16 * playerCameraScale);
+      camera.lookAt(cameraX, .85, cameraZ);
+    } else {
+      camera.position.set(cameraX, 20, cameraZ + 28);
+      camera.lookAt(cameraX, .4, cameraZ);
+    }
+  } else if (activeCamera !== view) {
+    camera.position.set(0, 58, 65);
+    camera.lookAt(0, 0, 0);
+  }
+  if (activeCamera !== view) canvas.dataset.camera = view;
+  activeCamera = view;
+  fitStudioCamera(camera, canvas);
+  stage.render();
+}
 let noticeTimer;
 function message(text) {
   const notice = $('message');
@@ -28,7 +65,8 @@ function message(text) {
 }
 function progressSaved() {
   try {
-    const stored = JSON.parse(globalThis.localStorage.getItem('adigun.campaign.v1.football') || 'null');
+    const id = campaignIds[match.config.competition];
+    const stored = JSON.parse(globalThis.localStorage.getItem(`adigun.campaign.v1.${id}`) || 'null');
     return validCampaignSave(stored) && stored.completed >= save.completed;
   } catch { return false; }
 }
@@ -204,7 +242,7 @@ function frame(time) {
   },seconds);
   if(seconds>0)queued={};
   visual.update(match,activePhases.includes(match.phase)?seconds:0,reducedMotion.matches);
-  updateUI(before!==match.phase);paintPitch();requestAnimationFrame(frame);
+  updateUI(before!==match.phase);paintPitch(seconds);requestAnimationFrame(frame);
 }
 brief();updateUI(true);visual.update(match,0,reducedMotion.matches);paintPitch();requestAnimationFrame(frame);
 window.addEventListener('pagehide',event=>{if(!event.persisted)stage.dispose();});

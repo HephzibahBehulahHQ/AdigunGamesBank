@@ -84,3 +84,213 @@ test('AI campaign specifications and stage evidence remain accessible when expan
   expect(width[0]).toBeLessThanOrEqual(width[1]+1);
   await audit(page,testInfo);
 });
+
+// UI-response fixtures exercise the real SDK's entry/lock/resume behavior.
+// Real signed 240s cookie immutability and password+OTP policy are independently
+// checked against the actual Worker in product-account-worker.test.mjs.
+const accountSDK = readFileSync(new URL('../../cloudflare/product-account-ui.mjs', import.meta.url), 'utf8');
+const accountCSS = readFileSync(new URL('../../cloudflare/product-account-ui.css', import.meta.url), 'utf8');
+async function mountAccount(page) {
+  await page.addStyleTag({ content: accountCSS });
+  await page.addScriptTag({ type: 'module', content: accountSDK });
+}
+async function accountFixture(page) {
+  const state = { issued: 0, expired: false, signedIn: false, guestReads:0 };
+  await page.route('**/api/account', async route => {
+    const request = route.request().postDataJSON(); let result;
+    if (request.step === 'guest') {
+      state.guestReads++;
+      if (request.allowStart && !state.issued && !state.expired) state.issued++;
+      result = state.signedIn ? { step:'signed-in', remainingMs:28_800_000 }
+        : { step:'guest', remainingMs:state.issued && !state.expired ? 60_000 : 0, trialAvailable:!state.issued && !state.expired };
+    } else if (request.step === 'begin') result = { step:'verify' };
+    else if (request.step === 'verify') { state.signedIn = true; result = { step:'signed-in',remainingMs:28_800_000 }; }
+    else if (request.step === 'sign-out') { state.signedIn = false; result = { step:'signed-out' }; }
+    else throw new Error('Unexpected account fixture request');
+    await route.fulfill({ contentType:'application/json', body:JSON.stringify(result) });
+  });
+  return state;
+}
+
+test('free landing starts no trial; native Studio locks and authenticated UI response resumes the retained draft', async ({page}) => {
+  await page.setViewportSize({width:640,height:480});
+  const state=await accountFixture(page);await page.goto('/');await mountAccount(page);
+  await expect(page.locator('dialog.product-account')).not.toBeVisible();expect(state.issued).toBe(0);
+  await page.goto('/#studio?game=game3');await expect(page.locator('#studio')).toHaveJSProperty('inert',false);expect(state.issued).toBe(1);
+  const native=page.locator('#arena-game').contentFrame();await expect(native.locator('#circuit-view')).toHaveAttribute('data-renderer','WebGL2');
+  await native.locator('#link1').check();let reloads=0;
+  page.on('request',request=>{if(request.isNavigationRequest()&&new URL(request.url()).pathname==='/game3/')reloads++;});
+  const reads=state.guestReads;await page.evaluate(async()=>{for(let i=0;i<4;i++)dispatchEvent(new Event('focus'));await new Promise(r=>requestAnimationFrame(r));});expect(state.guestReads).toBe(reads);
+  state.expired=true;await page.evaluate(()=>{const changed=new BroadcastChannel('adigungamesbank-account');changed.postMessage({type:'access-changed'});changed.close();});
+  await expect(page.locator('#studio')).toHaveJSProperty('inert',true);await expect(page.locator('dialog.product-account')).toBeVisible();
+  await page.locator('dialog input[name=email]').fill('demo@example.test');await page.locator('dialog input[name=password]').fill('Fixture-only-Password123');
+  await page.getByRole('button',{name:'Send email code',exact:true}).click();await page.locator('dialog input[name=code]').fill('123456');
+  await page.getByRole('button',{name:'Verify email code',exact:true}).click();await expect(page.locator('#studio')).toHaveJSProperty('inert',false);
+  await expect(native.locator('#link1')).toBeChecked();expect(reloads).toBe(0);expect(state.issued).toBe(1);
+  await page.getByRole('button',{name:'Account',exact:true}).click();await page.getByRole('button',{name:'Sign out',exact:true}).click();
+  await expect(page.locator('#studio')).toHaveJSProperty('inert',true);await expect(native.locator('#link1')).toBeChecked();expect(reloads).toBe(0);expect(state.issued).toBe(1);
+});
+
+test('direct native game entry starts once and expired reload leaves account and landing navigation accessible', async ({page},testInfo) => {
+  await page.setViewportSize({width:390,height:844});
+  const state=await accountFixture(page);await page.goto('/game3/');await mountAccount(page);
+  await expect(page.locator('#studio')).toHaveJSProperty('inert',false);expect(state.issued).toBe(1);
+  state.expired=true;await page.reload();await mountAccount(page);
+  await expect(page.locator('#studio')).toHaveJSProperty('inert',true);await expect(page.locator('dialog.product-account')).toBeVisible();
+  expect(state.issued).toBe(1);await expect(page.locator('dialog [data-library]')).toBeVisible();
+  await audit(page,testInfo);
+  const publicScript=await page.request.get('/game3/app.js');expect(publicScript.ok()).toBe(true);
+  await page.locator('dialog [data-library]').click();await mountAccount(page);
+  await expect(page.locator('#overview')).toBeVisible();await expect(page.locator('dialog.product-account')).not.toBeVisible();expect(state.issued).toBe(1);
+});
+
+test('expired direct-game lease prevents a gamepad from starting Last Signal behind account entry', async ({page}) => {
+  const state = await accountFixture(page); state.expired = true;
+  await page.goto('/game21/'); await mountAccount(page);
+  await expect(page.locator('#studio')).toHaveJSProperty('inert', true);
+  await expect(page.locator('dialog.product-account')).toBeVisible();
+  await page.evaluate(() => {
+    const buttons = Array.from({length:10}, (_, index) => ({pressed:index===9,value:index===9?1:0,touched:index===9}));
+    Object.defineProperty(navigator, 'getGamepads', {configurable:true,value:()=>[{buttons,axes:[0,0]}]});
+  });
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  await expect(page.locator('#start')).toBeVisible();
+  await expect(page.locator('#pause')).toBeDisabled();
+  state.signedIn = true;
+  await page.evaluate(() => { const changed = new BroadcastChannel('adigungamesbank-account'); changed.postMessage({type:'access-changed'}); changed.close(); });
+  await expect(page.locator('#studio')).toHaveJSProperty('inert', false);
+  await expect(page.locator('#start')).toBeHidden();
+  await expect(page.locator('#pause')).toHaveAttribute('aria-label', 'Pause');
+  state.signedIn = false;
+  await page.evaluate(() => { const changed = new BroadcastChannel('adigungamesbank-account'); changed.postMessage({type:'access-changed'}); changed.close(); });
+  await expect(page.locator('#studio')).toHaveJSProperty('inert', true);
+  await expect(page.locator('#pause')).toHaveAttribute('aria-label', 'Resume');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#pause')).toHaveAttribute('aria-label', 'Resume');
+  await expect(page.locator('dialog.product-account')).toBeVisible();
+});
+
+test('account expiry pauses the actual Fuse Box trial through its native trial control', async ({page}) => {
+  const state = await accountFixture(page);
+  await page.goto('/game8/'); await mountAccount(page);
+  await expect(page.locator('#studio')).toHaveJSProperty('inert', false);
+  await page.locator('#toggle-branches').click();
+  for (const [load, branch] of [0,0,1,1,2,2].entries()) {
+    await page.locator('#load-'+load).click(); await page.locator('#branch-'+branch).click();
+    await page.getByRole('button',{name:'Connect selected load',exact:true}).click();
+  }
+  for (const [branch,rating] of [6,10,16].entries()) await page.getByLabel('Branch '+String.fromCharCode(65+branch)+' breaker',{exact:true}).selectOption(String(rating));
+  await page.getByRole('button',{name:'Energize and test',exact:true}).click();
+  await expect(page.locator('#phase')).toHaveAttribute('data-phase','testing');
+  state.expired = true;
+  await page.evaluate(() => { const changed=new BroadcastChannel('adigungamesbank-account');changed.postMessage({type:'access-changed'});changed.close(); });
+  await expect(page.locator('#studio')).toHaveJSProperty('inert',true);
+  await expect(page.locator('#phase')).toHaveAttribute('data-phase','paused');
+  await expect(page.locator('#pause-trial')).toHaveAttribute('aria-label','Resume trial');
+});
+
+test('landing footer company links and copilot remain independently reachable at phone and laptop widths', async ({page}) => {
+  await accountFixture(page);
+  for (const viewport of [{width:320,height:568},{width:390,height:844},{width:844,height:390},{width:1280,height:720},{width:1920,height:1080}]) {
+    await page.setViewportSize(viewport); await page.goto('/');
+    await expect(page.locator('#game-grid .game-card')).toHaveCount(24);
+    const summary=page.locator('.company-links > summary');
+    await summary.click(); await expect(page.locator('.company-links nav')).toBeVisible();
+    await expect(page.locator('.company-links nav a')).toHaveCount(9);
+    const menu=await page.locator('.company-links nav').boundingBox();
+    expect(menu.x).toBeGreaterThanOrEqual(0); expect(menu.x+menu.width).toBeLessThanOrEqual(viewport.width+1);
+    expect(menu.y).toBeGreaterThanOrEqual(0); expect(menu.y+menu.height).toBeLessThanOrEqual(viewport.height+1);
+    for(const link of await page.locator('.company-links nav a').all()) expect(await link.evaluate(a=>{const r=a.getBoundingClientRect();return a.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))})).toBe(true);
+    await summary.click();
+    const bot=page.locator('#landing-assistant-slot > .gamesbank-bot');
+    await bot.locator('.gamesbank-bot-launch').click();await expect(bot.locator('.gamesbank-bot-panel')).toBeVisible();
+    const panel=await bot.locator('.gamesbank-bot-panel').boundingBox();
+    expect(panel.x).toBeGreaterThanOrEqual(0);expect(panel.y).toBeGreaterThanOrEqual(0);
+    expect(panel.x+panel.width).toBeLessThanOrEqual(viewport.width+1);expect(panel.y+panel.height).toBeLessThanOrEqual(viewport.height+1);
+    await bot.locator('[data-minimize]').click();expect((await bot.locator('.gamesbank-bot-panel').boundingBox()).height).toBeLessThanOrEqual(55);
+    await bot.locator('.gamesbank-bot-launch').click();await expect(bot.locator('.gamesbank-bot-panel')).not.toHaveClass(/is-minimized/);
+    await bot.locator('[data-maximize]').click();await expect(bot.locator('.gamesbank-bot-panel')).toHaveClass(/is-maximized/);
+    await bot.locator('[data-maximize]').click();await expect(bot.locator('.gamesbank-bot-panel')).not.toHaveClass(/is-maximized/);
+    await bot.locator('[data-close]').click();await expect(bot.locator('.gamesbank-bot-panel')).not.toBeVisible();
+  }
+});
+
+test('all five company brands remain visible and reachable in short landscape', async ({page}) => {
+  await page.setViewportSize({width:568,height:320});
+  await page.goto('/');
+  const brands=page.locator('.hb-header .hb-brands a');
+  await expect(brands).toHaveCount(5);
+  for(const brand of await brands.all()) {
+    await expect(brand).toBeVisible();
+    expect(await brand.evaluate(a=>{const r=a.getBoundingClientRect();return a.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))})).toBe(true);
+  }
+});
+
+for(const locale of [{code:'en',explore:'Explore',market:'Open market'},{code:'de',explore:'Entdecken',market:'Markt öffnen'},{code:'yo',explore:'Ṣàwárí',market:'Ṣí ọjà'},{code:'pcm',explore:'Find out',market:'Open di market'}]) test('interface language '+locale.code+' and native theme persist while Studio search focuses real controls and opens real games', async ({page}) => {
+  await page.goto('/');
+  await page.locator('.shell-tools > summary').click();
+  await page.locator('#interface-language').selectOption(locale.code);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.overview-tabs a[href="#home"]')).toHaveText(locale.explore);
+  for(const size of [{width:1440,height:900},{width:390,height:844},{width:320,height:568},{width:568,height:320},{width:844,height:390}]) {
+    await page.setViewportSize(size);
+    const geometry=await page.locator('main').evaluate(main=>({width:document.documentElement.scrollWidth,height:document.documentElement.scrollHeight,visible:main.clientHeight,content:main.scrollHeight}));
+    expect(geometry.width).toBeLessThanOrEqual(size.width);expect(geometry.height).toBeLessThanOrEqual(size.height);
+    expect(geometry.content).toBeLessThanOrEqual(geometry.visible+1);
+    expect(await page.locator('#flight-prediction').evaluate(element=>{const range=document.createRange();range.selectNodeContents(element);const r=range.getBoundingClientRect();return [r.left+2,r.right-2].every(x=>element.contains(document.elementFromPoint(x,r.y+r.height/2)))})).toBe(true);
+  }
+  await page.setViewportSize({width:1440,height:1000});
+  await page.locator('[data-open-studio]').click();
+  await page.locator('.shell-tools > summary').click();
+  await page.locator('#arena-select').selectOption('game20');
+  const game=page.locator('#arena-game').contentFrame();
+  await expect(game.locator('#start')).toHaveText(locale.market);
+  const nativeColour=await game.locator('#start').evaluate(e=>getComputedStyle(e).backgroundColor);
+  await page.locator('#theme').click();
+  await expect(game.locator('html')).toHaveAttribute('data-hb-theme','light');
+  await expect.poll(()=>game.locator('#start').evaluate(e=>getComputedStyle(e).backgroundColor)).not.toBe(nativeColour);
+  await page.locator('.shell-tools > summary').click();
+  await page.locator('#studio-search').fill(locale.market);
+  await page.locator('#studio-search-results button').first().click();
+  await expect(game.locator('#start')).toBeFocused();
+  await game.locator('#start').click();
+  await game.locator('#advance').click();
+  await expect(game.locator('#day')).toHaveText('1');
+  await page.locator('.shell-tools > summary').click();
+  await page.locator('#interface-language').selectOption('en');
+  await page.locator('#interface-language').selectOption(locale.code);
+  await page.locator('#theme').click();
+  await page.locator('#theme').click();
+  await expect(game.locator('#day')).toHaveText('1');
+  await page.locator('#studio-search').fill('Electronicer');
+  await page.locator('#studio-search-results button').filter({hasText:'Electronicer'}).first().click();
+  await expect(page.locator('#arena-game')).toHaveAttribute('src',/\/game3\/$/);
+  await page.locator('#arena-back').click();
+  await page.reload();
+  await expect(page.locator('#library')).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('data-theme','light');
+  await page.locator('.shell-tools > summary').click();
+  await expect(page.locator('#interface-language')).toHaveValue(locale.code);
+  await page.locator('#interface-language').selectOption('en');
+  await page.locator('#theme').click();
+});
+
+for(const locale of [{code:'de',pause:'Rennen pausieren',resume:'Rennen fortsetzen'},{code:'yo',pause:'Dá ìdíje dúró',resume:'Tẹ̀síwájú ìdíje'},{code:'pcm',pause:'Pause di race',resume:'Continue di race'}]) test('translated '+locale.code+' pause labels still stop the actual native APEX on account expiry without resuming it', async ({page}) => {
+  const state=await accountFixture(page);
+  await page.goto('/game10/');await mountAccount(page);
+  await expect(page.locator('#studio')).toHaveJSProperty('inert',false);
+  await expect(page.locator('#phase')).toHaveAttribute('data-phase','ready');
+  await page.locator('#start').click();
+  await expect(page.locator('#phase')).toHaveAttribute('data-phase','running');
+  // Use the actual localized label; only the UI label is changed, never game state.
+  await page.locator('#pause').evaluate((button,label)=>button.setAttribute('aria-label',label),locale.pause);
+  state.expired=true;await page.evaluate(()=>{const changed=new BroadcastChannel('adigungamesbank-account');changed.postMessage({type:'access-changed'});changed.close();});
+  await expect(page.locator('#studio')).toHaveJSProperty('inert',true);
+  await expect(page.locator('#phase')).toHaveAttribute('data-phase','paused');
+  const elapsed=await page.locator('#elapsed').textContent();
+  await page.locator('#pause').evaluate((button,label)=>button.setAttribute('aria-label',label),locale.resume);
+  await page.evaluate(()=>{const changed=new BroadcastChannel('adigungamesbank-account');changed.postMessage({type:'access-changed'});changed.close();});
+  await page.waitForTimeout(200);
+  await expect(page.locator('#phase')).toHaveAttribute('data-phase','paused');
+  expect(await page.locator('#elapsed').textContent()).toBe(elapsed);
+});

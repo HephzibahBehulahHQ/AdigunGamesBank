@@ -1,3 +1,4 @@
+import { waitForAdaptiveFrame } from './adaptive-frame.js';
 import { test, expect } from '@playwright/test';
 
 const SAVE_KEY = 'adigun.campaign.v1.apex-circuit';
@@ -32,10 +33,12 @@ test('APEX renders a real 4K frame and qualifies through keyboard and step drivi
   await testInfo.attach('apex-4k-drawing-buffer', { body: JSON.stringify(buffer), contentType: 'application/json' });
 
   // Software rendering verifies the drawing buffer, not physical-device frame rate.
-  await page.setViewportSize({ width: 800, height: 900 });
+  await page.setViewportSize({ width: 640, height: 360 });
   await page.locator('#help-open').click();
-  await page.locator('#quality').selectOption('auto');
-  await page.keyboard.press('Escape');
+  await waitForAdaptiveFrame(canvas, async () => {
+    await page.locator('#quality').selectOption('auto');
+    await page.keyboard.press('Escape');
+  });
   await page.locator('#start').click();
   await expect(canvas).toBeFocused();
   await page.keyboard.down('ArrowUp'); await page.keyboard.down('ArrowRight');
