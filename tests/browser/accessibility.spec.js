@@ -33,10 +33,14 @@ for (const route of routes) {
     const focus = await page.evaluate(() => {
       const element = document.activeElement;
       const rect = element.getBoundingClientRect();
-      return { tag: element.tagName, outline: getComputedStyle(element).outlineStyle,
+      const outline = element.id === 'district'
+        ? getComputedStyle(element.closest('#studio'), '::after').borderTopStyle
+        : getComputedStyle(element).outlineStyle;
+      return { tag: element.tagName, id: element.id, outline,
         top: rect.top, left: rect.left, right: rect.right };
     });
-    expect(focus.tag).toBe('A');
+    if (route === '/game26/') expect(focus.id).toBe('district');
+    else expect(focus.tag).toBe('A');
     expect(focus.outline).not.toBe('none');
     expect(focus.top).toBeGreaterThanOrEqual(0);
     expect(focus.left).toBeGreaterThanOrEqual(0);
@@ -193,7 +197,7 @@ test('landing footer company links and copilot remain independently reachable at
   await accountFixture(page);
   for (const viewport of [{width:320,height:568},{width:390,height:844},{width:844,height:390},{width:1280,height:720},{width:1920,height:1080}]) {
     await page.setViewportSize(viewport); await page.goto('/');
-    await expect(page.locator('#game-grid .game-card')).toHaveCount(24);
+    await expect(page.locator('#game-grid .game-card')).toHaveCount(catalog.games.length);
     const summary=page.locator('.company-links > summary');
     await summary.click(); await expect(page.locator('.company-links nav')).toBeVisible();
     await expect(page.locator('.company-links nav a')).toHaveCount(9);
