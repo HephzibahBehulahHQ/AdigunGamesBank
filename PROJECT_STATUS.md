@@ -5,8 +5,17 @@
 The owner approved 20 authored contracts as the v1 cap and requested
 publication of the current browser build on Cloudflare. The catalog
 entry and validation rule apply that cap to Adigun City. Native 16K
-remains an experimental option in Help. Production verification is
-pending the release workflow and a live gameplay check.
+remains an experimental option in Help.
+
+PR 77 merged as `dd919c1`. Its main verification (49668073191) and
+Cloudflare publication (49670372872) passed. The live manifest
+reported 25 titles and 20 City contracts. Chrome completed Cold-chain
+Audit through the standalone route. PR 78 merged as `02bf81e` to
+enable City in the Arena and guest access flow. On 2026-12-16 Berlin
+time, production build evidence matched `02bf81e`. Windows Chrome
+opened City from the public library and completed both shuttle legs
+and timed inspections with no page errors, using
+`node test-results/adigun-city-production-arena-smoke.mjs`.
 
 ## Adigun City Cold-chain audit
 
