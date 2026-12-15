@@ -9,7 +9,8 @@ for (const game of catalog.games) {
   if (ids.has(game.id) || routes.has(game.path)) failures.push(`Duplicate game identity: ${game.id}`);
   ids.add(game.id); routes.add(game.path);
   for (const field of ['title','genre','platforms','rendering','levels','controls','accessibility','performance','assetRights','testing','deployment','status','policy','design']) if (!(field in game)) failures.push(`${game.id}: missing ${field}`);
-  if (game.levels.target !== 10000 || game.policy.commit !== 'd42d4e04ac6ab77ebafa1d4fccb724a4dde8d02e') failures.push(`${game.id}: incorrect requirements or policy adoption`);
+  const levelTarget = game.id === 'game26' ? 20 : 10000;
+  if (game.levels.target !== levelTarget || game.policy.commit !== 'd42d4e04ac6ab77ebafa1d4fccb724a4dde8d02e') failures.push(`${game.id}: incorrect requirements or policy adoption`);
   try { await access(path.join(root, game.path, 'index.html')); } catch { failures.push(`Missing game entry: ${game.path}`); }
 }
 for (const file of ['index.html', ...catalog.games.map(g => `${g.path}index.html`)]) {

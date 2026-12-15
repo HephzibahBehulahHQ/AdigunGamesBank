@@ -1,5 +1,13 @@
 # Adigun Game Bank — current project status
 
+## Adigun City v1 publication
+
+The owner approved 20 authored contracts as the v1 cap and requested
+publication of the current browser build on Cloudflare. The catalog
+entry and validation rule apply that cap to Adigun City. Native 16K
+remains an experimental option in Help. Production verification is
+pending the release workflow and a live gameplay check.
+
 ## Adigun City Cold-chain audit
 
 Added the twentieth authored contract, with a fragile Clinic pickup,

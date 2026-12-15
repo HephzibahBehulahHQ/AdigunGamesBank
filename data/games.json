@@ -1678,6 +1678,26 @@
           "ivory"
         ]
       }
+    },
+    {
+      "id": "game26",
+      "title": "Adigun City",
+      "description": "Explore an original 3D district, drive or ride the shuttle, and complete 20 authored delivery contracts.",
+      "genre": "simulation",
+      "division": "Elektroniker",
+      "path": "game26/",
+      "platforms": ["Browser"],
+      "status": "In progress",
+      "rendering": { "engine": "Three.js WebGL 2", "is3D": true, "verified4K": false, "native16K": "Experimental" },
+      "levels": { "target": 20, "implemented": 20, "method": "Authored delivery contracts" },
+      "controls": ["Keyboard", "Mouse", "Touch controls", "Gamepad"],
+      "accessibility": { "status": "Keyboard and emulated touch checks. Physical device and screen-reader qualification pending." },
+      "performance": { "measured": "Experimental native 16K dusk ride measured 13.46 fence completions/s on Intel Arc 140T." },
+      "assetRights": { "status": "Original district assets and CC0 pedestrian head derivative documented in game26/PLAYER_ASSETS.md." },
+      "testing": { "unit": "76 City tests passed.", "browser": "Chrome completed both Cold-chain Audit rides and timed inspections." },
+      "deployment": { "productionPath": "/game26/", "verifiedUrl": null },
+      "policy": { "version": "2.0", "commit": "d42d4e04ac6ab77ebafa1d4fccb724a4dde8d02e" },
+      "design": { "commit": "52f01f9986d97088413ca9785bc7a2d3f2967123" }
     }
   ]
 }
