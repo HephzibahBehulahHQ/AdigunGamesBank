@@ -243,7 +243,11 @@ export const CONTRACTS = Object.freeze([
     stops: [PARK, CLINIC, WORKSHOP, WAREHOUSE], time: 90, cargo: 'instrument-case', fragile: true,
     inspections: [0, 2], workshopService: true, shuttleLegs: Object.freeze([2, 3]),
     medalTimes: Object.freeze({ gold: 65, silver: 78 }),
-    instructions: 'Collect the instruments at the park. Wait for traffic to yield at the central crossing, then walk to the clinic for inspection. Take the shuttle to East Workshop and service the instruments in the covered bay. Return to the workshop entrance for the West Warehouse shuttle and deliver the case.' }
+    instructions: 'Collect the instruments at the park. Wait for traffic to yield at the central crossing, then walk to the clinic for inspection. Take the shuttle to East Workshop and service the instruments in the covered bay. Return to the workshop entrance for the West Warehouse shuttle and deliver the case.' },
+  { title: 'Cold-chain audit', start: { x: CLINIC.x, z: CLINIC.z }, startYaw: Math.PI,
+    stops: [CLINIC, STATION, WAREHOUSE], time: 52, fragile: true, cargo: 'instrument-case',
+    inspections: [0, 3, 5], shuttleLegs: Object.freeze([1, 2]),
+    instructions: 'Collect the sealed monitoring case at the clinic. Ride or walk to North Station and stay at the register for the three-second seal check. Transfer to West Warehouse and stay at the receiving checkpoint until the five-second temperature audit finishes. The case must travel at walking pace off the shuttle.' }
 ].map(({ inspectionSeconds, inspections = inspectionSeconds ? [0, inspectionSeconds] : [], ...route }) =>
   Object.freeze({ ...route, inspections: Object.freeze(inspections), start: Object.freeze(route.start), stops: Object.freeze(route.stops) })));
 

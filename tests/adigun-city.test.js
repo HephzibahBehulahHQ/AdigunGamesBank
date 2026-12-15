@@ -429,6 +429,27 @@ test('the shuttle fits through the plaza passage using its actual width', () => 
   assert.ok(run.z < 34 && run.x > 3.39 && run.x < 3.41);
 });
 
+test('cold-chain audit requires both timed checks before closing delivery', () => {
+  const run = createDistrictRun(19);
+  const wait = seconds => moveInDistrict(run, { x: 0, z: 0 }, seconds);
+  assert.equal(run.route.title, 'Cold-chain audit');
+  assert.ok(interactInDistrict(run));
+  assert.equal(districtCanSprint(run), false);
+  assert.ok(districtShuttleRoutes(run).some(route => route.at(-1) === STATION));
+  Object.assign(run, STATION);
+  assert.ok(interactInDistrict(run));
+  wait(2);
+  assert.equal(run.stop, 1);
+  wait(1);
+  assert.ok(districtShuttleRoutes(run).some(route => route.at(-1) === WAREHOUSE));
+  Object.assign(run, WAREHOUSE);
+  assert.ok(interactInDistrict(run));
+  wait(4);
+  assert.equal(run.mission, 'deliver');
+  wait(1);
+  assert.equal(run.mission, 'delivered');
+});
+
 test('grass reduces shuttle acceleration, traction and braking', () => {
   const start = x => Object.assign(createDistrictRun(), { x, z: 15, riding: true, driving: true, shuttleSpeed: 0 });
   const paved = start(26), grass = start(36);

@@ -1,5 +1,16 @@
 # Adigun Game Bank — current project status
 
+## Adigun City Cold-chain audit
+
+Added the twentieth authored contract, with a fragile Clinic pickup,
+two optional shuttle legs, a North Station seal check and a final
+West Warehouse temperature audit. On `83cd48b` plus this change,
+`node --test --test-reporter=dot tests/adigun-city.test.js` passed
+all 76 tests and `node scripts/build.mjs` passed. Windows Chrome
+completed both rides and both timed checks using the normal game
+controls via `node test-results/adigun-city-cold-chain.mjs`.
+The 10,000-level scope, production art, and native 16K pacing remain open.
+
 ## Adigun City production integration candidate
 
 Development revision `dc24ac4` incorporates Cloudflare production
