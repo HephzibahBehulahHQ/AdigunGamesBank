@@ -3,6 +3,19 @@ import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 const catalog = JSON.parse(readFileSync(new URL('../../data/games.json', import.meta.url)));
 
+test('Adigun City opens from the public catalog and Arena picker', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Adigun City', exact: true }).click();
+  const stage = page.locator('#arena-game');
+  await expect(stage).toHaveAttribute('src', /\/game26\/$/);
+  await expect(stage.contentFrame().locator('#district')).toBeVisible();
+  const picker = page.getByRole('combobox', { name: 'Choose a game' });
+  await picker.selectOption('game24');
+  await picker.selectOption('game26');
+  await expect(page).toHaveURL(/#studio\?game=game26$/);
+  await expect(stage).toHaveAttribute('src', /\/game26\/$/);
+});
+
 test('Game Arena launches and returns in the same tab and honors a preset deep link', async ({ page, context }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');

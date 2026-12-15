@@ -25,7 +25,7 @@ let paused = false;
 let elapsed = .5;
 
 function updateRoute() {
-  const match = location.hash.match(/^#studio(?:\?game=(game(?:[1-9]|1\d|2[0-4])))?$/);
+  const match = location.hash.match(/^#studio(?:\?game=(game(?:[1-9]|1\d|2[0-4]|26)))?$/);
   if (match) {
     if (!selectedGame) {
       overviewScroll = scrollY;
@@ -59,7 +59,7 @@ function updateRoute() {
 
 // Account expiry/unlock must preserve the existing iframe and game state.
 picker.addEventListener('change', () => {
-  if (/^game(?:[1-9]|1\d|2[0-4])$/.test(picker.value)) location.hash = '#studio?game=' + picker.value;
+  if (/^game(?:[1-9]|1\d|2[0-4]|26)$/.test(picker.value)) location.hash = '#studio?game=' + picker.value;
 });
 
 back.addEventListener('click', event => {

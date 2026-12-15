@@ -47,7 +47,7 @@ export function mountProductAccount() {
   if (!workspace) return;
   if (embeddedArena()) { mountEmbeddedAccess(workspace); return; }
   const standaloneGame = /^\/game\d+(?:\/(?:index\.html)?)?$/.test(location.pathname);
-  const studioActive = () => standaloneGame || /^#studio(?:\?game=game(?:[1-9]|1\d|2[0-4]))?$/.test(location.hash);
+  const studioActive = () => standaloneGame || /^#studio(?:\?game=game(?:[1-9]|1\d|2[0-4]|26))?$/.test(location.hash);
   const channel = typeof BroadcastChannel === 'function' ? new BroadcastChannel('adigungamesbank-account') : null;
   const accountButton = document.createElement("button");
   accountButton.type = "button";
