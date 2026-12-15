@@ -34,6 +34,23 @@ test('Arena menu overlays the game and opens a title-specific tour', async ({ pa
   await expect(trigger).toBeFocused();
 });
 
+test('Adigun City opens from the public catalog and Arena picker', async ({ page }) => {
+  await page.goto('/#library');
+  await page.getByRole('link', { name: 'Adigun City', exact: true }).click();
+  const stage = page.locator('#arena-game');
+  await expect(stage).toHaveAttribute('src', /\/game26\/$/);
+  await expect(stage.contentFrame().locator('#district')).toBeVisible();
+  const menu = page.locator('.shell-tools > summary');
+  const picker = page.getByRole('combobox', { name: 'Choose a game' });
+  await menu.click();
+  await picker.selectOption('game24');
+  await expect(stage).toHaveAttribute('src', /\/game24\/$/);
+  await menu.click();
+  await picker.selectOption('game26');
+  await expect(page).toHaveURL(/#studio\?game=game26$/);
+  await expect(stage).toHaveAttribute('src', /\/game26\/$/);
+});
+
 test('Game Arena launches and returns in the same tab and honors a preset deep link', async ({ page, context }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
