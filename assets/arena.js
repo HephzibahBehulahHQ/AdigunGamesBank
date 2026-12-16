@@ -67,7 +67,11 @@ function closeMenuForMouse(event) {
 shellMenu.addEventListener('pointerleave', closeMenuForMouse);
 // Pointer events inside the game do not bubble through the host page.
 frame.addEventListener('load', () => {
-  frame.contentDocument?.addEventListener('pointermove', closeMenuForMouse, { capture: true });
+  frame.contentDocument?.addEventListener('pointermove', event => {
+    // A native select can cause pointer events at the old game coordinates.
+    // Only dismiss for a physical mouse move in the game.
+    if (event.movementX || event.movementY) closeMenuForMouse(event);
+  }, { capture: true });
 });
 
 function updateRoute() {
