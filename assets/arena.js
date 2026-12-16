@@ -61,8 +61,13 @@ tourNext.addEventListener('click', () => {
 tour.addEventListener('close', () => {
   if (!arena.hidden) shellMenu.querySelector('summary').focus({ preventScroll: true });
 });
-shellMenu.addEventListener('pointerleave', event => {
+function closeMenuForMouse(event) {
   if (event.pointerType === 'mouse') shellMenu.open = false;
+}
+shellMenu.addEventListener('pointerleave', closeMenuForMouse);
+// Pointer events inside the game do not bubble through the host page.
+frame.addEventListener('load', () => {
+  frame.contentDocument?.addEventListener('pointermove', closeMenuForMouse, { capture: true });
 });
 
 function updateRoute() {
