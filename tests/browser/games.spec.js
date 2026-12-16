@@ -15,6 +15,9 @@ test('Arena menu overlays the game and opens a title-specific tour', async ({ pa
   const popover = menu.locator('.shell-popover');
   await expect(popover).toBeVisible();
   expect(await stage.boundingBox()).toEqual(original);
+  await page.mouse.move(2, original.y + 10);
+  await expect(popover).toBeHidden();
+  await trigger.click();
   const help = menu.getByRole('button', { name: 'How to play this game' });
   await help.hover();
   await expect(popover).toBeVisible();

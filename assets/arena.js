@@ -61,8 +61,22 @@ tourNext.addEventListener('click', () => {
 tour.addEventListener('close', () => {
   if (!arena.hidden) shellMenu.querySelector('summary').focus({ preventScroll: true });
 });
-shellMenu.addEventListener('pointerleave', event => {
-  if (event.pointerType === 'mouse') shellMenu.open = false;
+let mouseX, mouseY;
+function trackMenuMouse(event, outside) {
+  if (event.pointerType !== 'mouse') return;
+  const moved = mouseX !== event.screenX || mouseY !== event.screenY;
+  mouseX = event.screenX;
+  mouseY = event.screenY;
+  if (moved && outside && shellMenu.open) shellMenu.open = false;
+}
+// Screen coordinates stay stable when language changes move the header
+// and when the pointer first crosses into the game's coordinate space.
+document.addEventListener('pointerdown', event => trackMenuMouse(event, false), { capture: true });
+document.addEventListener('pointermove', event => {
+  trackMenuMouse(event, !shellMenu.contains(event.target));
+}, { capture: true });
+frame.addEventListener('load', () => {
+  frame.contentDocument?.addEventListener('pointermove', event => trackMenuMouse(event, true), { capture: true });
 });
 
 function updateRoute() {
