@@ -1,9 +1,14 @@
 import { GRAVITY } from '../game23/engine.js';
+import { gameTours } from './game-tours.js';
 const overview = document.querySelector('#overview');
 const arena = document.querySelector('#studio');
 const frame = document.querySelector('#arena-game');
 const back = document.querySelector('#arena-back');
 const picker = document.querySelector('#arena-select');
+const shellMenu = document.querySelector('.shell-tools');
+const tour = document.querySelector('#arena-tour');
+const tourBack = document.querySelector('#arena-tour-back');
+const tourNext = document.querySelector('#arena-tour-next');
 const speedInput = document.querySelector('#flight-speed');
 const speedValue = document.querySelector('#flight-speed-value');
 const prediction = document.querySelector('#flight-prediction');
@@ -23,8 +28,45 @@ let returnFocus;
 let previewFrame = 0;
 let paused = false;
 let elapsed = .5;
+let tourIndex = 0;
+
+function showTourStep() {
+  const steps = gameTours[selectedGame];
+  document.querySelector('#arena-tour-step').textContent = steps[tourIndex];
+  tourBack.disabled = tourIndex === 0;
+  tourNext.textContent = tourIndex === steps.length - 1 ? 'Done' : 'Next';
+}
+
+document.querySelector('#arena-tour-open').addEventListener('click', () => {
+  if (arena.inert || !gameTours[selectedGame]) return;
+  shellMenu.open = false;
+  tourIndex = 0;
+  document.querySelector('#arena-tour-title').textContent = picker.selectedOptions[0]?.textContent || 'How to play';
+  showTourStep();
+  tour.showModal();
+  tourNext.focus();
+});
+tourBack.addEventListener('click', () => {
+  tourIndex--;
+  showTourStep();
+  if (tourBack.disabled) tourNext.focus();
+});
+tourNext.addEventListener('click', () => {
+  if (tourIndex === gameTours[selectedGame].length - 1) tour.close();
+  else {
+    tourIndex++;
+    showTourStep();
+  }
+});
+tour.addEventListener('close', () => {
+  if (!arena.hidden) shellMenu.querySelector('summary').focus({ preventScroll: true });
+});
+shellMenu.addEventListener('pointerleave', event => {
+  if (event.pointerType === 'mouse') shellMenu.open = false;
+});
 
 function updateRoute() {
+  if (tour.open) tour.close();
   const match = location.hash.match(/^#studio(?:\?game=(game(?:[1-9]|1\d|2[0-4]|26)))?$/);
   if (match) {
     if (!selectedGame) {

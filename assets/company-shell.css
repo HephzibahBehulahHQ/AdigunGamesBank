@@ -18,7 +18,7 @@ body { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: col
 .shell-tools > summary { display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--border); border-radius: 9px; cursor: pointer; list-style: none; font-size: 20px; }
 .shell-tools > summary::-webkit-details-marker, .company-links > summary::-webkit-details-marker { display: none; }
 .shell-tools[open] > summary { background: var(--surface-2); }
-.shell-popover { position: absolute; z-index: 45; top: calc(100% + 10px); right: 0; display: grid; gap: 10px; width: min(280px, calc(100vw - 24px)); max-height: 65dvh; overflow: auto; padding: 18px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); box-shadow: 0 14px 40px #0006; }
+.shell-popover { position: absolute; z-index: 45; top: 100%; right: 0; display: grid; gap: 10px; width: min(280px, calc(100vw - 24px)); max-height: 65dvh; overflow: auto; padding: 18px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); box-shadow: 0 14px 40px #0006; }
 .shell-popover a { text-decoration: none; padding-block: 6px; }
 .shell-popover label { display: grid; gap: 6px; font-size: 12px; }
 .shell-popover select { width: 100%; min-height: 38px; background: var(--navy); color: var(--ivory); border: 1px solid var(--border); border-radius: 6px; padding: 6px; }
@@ -171,9 +171,6 @@ body { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100d
 .hb-footer .company-links[open] > nav { position: static; grid-row: 2; grid-column: 1 / -1; width: 100%; max-height: 36dvh; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .hb-footer:has(.company-links[open]) > small { display: none; }
 /* The open navigation drawer reserves its own row above the operating view. */
-.hb-header:has(.shell-tools[open]) { flex-wrap: wrap; }
-.hb-header:has(.shell-tools[open])::after { content: ''; flex: 0 0 100%; height: min(250px, 48dvh); }
-.shell-tools[open] .shell-popover { max-height: min(230px, 43dvh); }
 html:not(.arena-active) body > .gamesbank-bot { bottom: calc(var(--company-footer-height, 52px) + 12px + env(safe-area-inset-bottom, 0px)); }
 html:not(.arena-active) body > .gamesbank-bot .gamesbank-bot-panel:not(.is-maximized) { bottom: calc(var(--company-footer-height, 52px) + 74px + env(safe-area-inset-bottom, 0px)) !important; }
 /* An explicit company-navigation view takes precedence over the floating launcher. */

@@ -3,6 +3,37 @@ import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 const catalog = JSON.parse(readFileSync(new URL('../../data/games.json', import.meta.url)));
 
+test('Arena menu overlays the game and opens a title-specific tour', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/#studio?game=game26');
+  const stage = page.locator('#arena-game');
+  await expect(stage.contentFrame().locator('#district')).toBeVisible();
+  const menu = page.locator('.shell-tools');
+  const trigger = menu.locator('summary');
+  const original = await stage.boundingBox();
+  await trigger.click();
+  const popover = menu.locator('.shell-popover');
+  await expect(popover).toBeVisible();
+  expect(await stage.boundingBox()).toEqual(original);
+  const help = menu.getByRole('button', { name: 'How to play this game' });
+  await help.hover();
+  await expect(popover).toBeVisible();
+  await page.mouse.move(2, original.y + 10);
+  await expect(popover).toBeHidden();
+  expect(await stage.boundingBox()).toEqual(original);
+  await trigger.click();
+  await help.click();
+  const tour = page.getByRole('dialog', { name: 'Adigun City' });
+  await expect(tour).toContainText('Workshop delivery');
+  await tour.getByRole('button', { name: 'Next' }).click();
+  await expect(tour).toContainText('Pick up');
+  await tour.getByRole('button', { name: 'Back' }).click();
+  await expect(tour).toContainText('Workshop delivery');
+  await page.keyboard.press('Escape');
+  await expect(tour).toBeHidden();
+  await expect(trigger).toBeFocused();
+});
+
 test('Adigun City opens from the public catalog and Arena picker', async ({ page }) => {
   await page.goto('/#library');
   await page.getByRole('link', { name: 'Adigun City', exact: true }).click();
