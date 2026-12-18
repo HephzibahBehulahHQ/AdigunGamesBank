@@ -1,0 +1,54 @@
+{
+  "product": "Adigun Game Bank",
+  "sourceProvenance": "docs/MEDIA_PROVENANCE.md",
+  "scope": "Additional local VP9/WebM browser-compatibility copies of both existing full native workflow films. Original H264/MP4 files, posters, downloadable assets and aligned English captions remain byte-identical and available in the original Films controls. These re-encoded720p films are not new captures or1080p/4K footage. The originals and copies are silent.",
+  "adaptation": "ffmpeg libvpx-vp9, native1280x720 at25fps, no interpolation/upscaling or game-state/physics changes; video re-encoding, audio absent in the source.",
+  "files": [
+    {
+      "id": "electronicer",
+      "original": "assets/films/electronicer-commissioning-048ad6d3a38d.mp4",
+      "originalSHA256": "048ad6d3a38d943146d8f08e97b6c0aba53ae10554bc5b2d3cec3f29b0d04e2b",
+      "compatibilityCopy": "assets/cinema/electronicer-native.webm",
+      "sha256": "210296c2191eea7abff4ffe69c1d54a701c695e770a5f6f4a5bbbe9bd83be092",
+      "bytes": 632042,
+      "probe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "vp9",
+            "width": 1280,
+            "height": 720,
+            "r_frame_rate": "25/1"
+          }
+        ],
+        "format": {
+          "duration": "24.240000"
+        }
+      }
+    },
+    {
+      "id": "market",
+      "original": "assets/films/market-duel-session-0f6ce79be533.mp4",
+      "originalSHA256": "0f6ce79be533cdc2302aa78d6bf36b750d5f6c187e30d09180777f6415b5130b",
+      "compatibilityCopy": "assets/cinema/market-native.webm",
+      "sha256": "a48ce7142b51c945e2c974b00c5b7908c5e7aac9b933f8d85f717c657cd32372",
+      "bytes": 866705,
+      "probe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "vp9",
+            "width": 1280,
+            "height": 720,
+            "r_frame_rate": "25/1"
+          }
+        ],
+        "format": {
+          "duration": "47.880000"
+        }
+      }
+    }
+  ]
+}
