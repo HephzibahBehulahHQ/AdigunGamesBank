@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#081622">
+  <title>Market Duel | Game Bank</title>
+  <link rel="stylesheet" href="studio.css">
+</head>
+<body>
+<a class="market-skip" href="#market-controls">Skip to market controls</a>
+<main id="studio" class="game-viewport" aria-label="Market Duel">
+  <section class="market-field" aria-label="Simulated stock price history">
+    <canvas id="market-scene" aria-hidden="true" hidden></canvas>
+    <canvas id="chart" role="img" aria-label="Selected stock price history" aria-describedby="change"></canvas>
+    <div class="quote"><b id="stock-name"></b> <span id="price"></span> <span id="change"></span></div>
+  </section>
+  <div class="market-hud" aria-label="Market progress">
+    <span><i aria-hidden="true">⚑</i><span class="sr-only">Trading day</span> <b id="day">0</b>/30</span>
+    <span><i aria-hidden="true">◇</i><span class="sr-only">Your portfolio</span> <b id="player-value"></b></span>
+    <span><i aria-hidden="true">◎</i><span class="sr-only">Opponent portfolio</span> <b id="ai-value"></b></span>
+  </div>
+  <div class="market-menu">
+    <button id="book-open" type="button" aria-label="Portfolio and market log" title="Portfolio and market log" aria-haspopup="dialog">▤</button>
+    <button id="help-open" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+  </div>
+  <div id="market-controls" class="market-controls" tabindex="-1">
+    <div id="stocks" aria-label="Select stock"></div>
+    <button id="start" type="button">Open market</button>
+    <button id="trade-open" type="button" aria-label="Trade shares" title="Trade shares" aria-haspopup="dialog" hidden>⇄</button>
+    <button id="advance" type="button" hidden>Next day</button>
+    <button id="results-open" type="button" hidden>Market result</button>
+  </div>
+  <p id="message" class="sr-only" role="status"></p>
+  <dialog id="trade" aria-labelledby="trade-title">
+    <form method="dialog"><button class="close" aria-label="Close trade">×</button></form>
+    <h2 id="trade-title">Trade shares</h2>
+    <p id="order-quote"></p>
+    <label for="quantity">Shares</label>
+    <input id="quantity" type="number" min="1" step="1" value="10" autofocus>
+    <div class="order-actions"><button id="buy" type="button">Buy</button><button id="sell" type="button">Sell</button></div>
+    <p id="order-status" role="status"></p>
+  </dialog>
+  <dialog id="book" aria-labelledby="book-title">
+    <form method="dialog"><button class="close" aria-label="Close portfolio" autofocus>×</button></form>
+    <h2 id="book-title">Portfolio and market log</h2>
+    <p>Your cash <b id="player-cash"></b> · Opponent cash <b id="ai-cash"></b></p>
+    <div id="holdings"></div>
+    <h3>Market log</h3>
+    <ol id="log"></ol>
+  </dialog>
+  <dialog id="end-screen" aria-labelledby="end-title">
+    <h2 id="end-title"></h2>
+    <p id="end-copy"></p>
+    <button id="again" type="button" autofocus>Trade again</button>
+  </dialog>
+  <dialog id="studio-help" aria-labelledby="help-title">
+    <form method="dialog"><button class="close" aria-label="Close help" autofocus>×</button></form>
+    <h2 id="help-title">Market Duel</h2>
+    <p>Trade five fictional stocks with $10,000. Select a ticker, place an order, then advance the day. The opponent trades on a 3-day and 6-day moving-average crossover. The highest portfolio value after 30 days wins.</p>
+    <p>Company news and seeded price changes drive the simulation. All prices and funds are fictional.</p>
+    <button id="restart" type="button">New market</button>
+    <a href="../">Game library</a>
+  </dialog>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

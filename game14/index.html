@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080916">
+  <title>Billionaire Challenge | Game Bank</title>
+  <link rel="stylesheet" href="studio.css">
+</head>
+<body>
+<a class="quiz-skip" href="#question">Skip to question</a>
+<main id="studio" class="game-viewport" aria-label="Billionaire Challenge">
+  <canvas id="prize-stage" aria-hidden="true" hidden></canvas>
+  <section class="quiz-field" aria-label="Question and answers">
+    <h1 id="question" tabindex="-1"></h1>
+    <div id="answers" aria-label="Answer choices"></div>
+    <p id="msg" role="status"></p>
+  </section>
+  <div class="quiz-hud" aria-label="Challenge progress">
+    <span title="Stage"><span aria-hidden="true">⚑</span><span class="sr-only">Stage</span> <b id="level">1</b></span>
+    <span title="Question"><span aria-hidden="true">?</span><span class="sr-only">Question</span> <b id="qno">1</b>/15</span>
+    <span title="Current prize"><span aria-hidden="true">◈</span><span class="sr-only">Current prize</span> <b id="prize">£0</b></span>
+    <span title="Best bank"><span aria-hidden="true">★</span><span class="sr-only">Best bank</span> <b id="best">£0</b></span>
+  </div>
+  <button id="help-open" class="quiz-help" type="button" aria-label="Help and prize ladder" aria-haspopup="dialog">?</button>
+  <div class="quiz-controls" aria-label="Lifelines and prize actions">
+    <button id="fifty" type="button" aria-label="Remove two wrong answers" title="Remove two wrong answers">½</button>
+    <button id="audience" type="button" aria-label="Ask the audience" title="Ask the audience">▥</button>
+    <button id="switch" type="button" aria-label="Switch question" title="Switch question">⇄</button>
+    <button id="bank" class="quiz-action" type="button">Bank prize</button>
+    <button id="next" class="quiz-action" type="button" hidden>New challenge</button>
+  </div>
+  <dialog id="studio-help" aria-labelledby="help-title">
+    <form method="dialog"><button class="quiz-close" aria-label="Close help" autofocus>×</button></form>
+    <h2 id="help-title">Help and prize ladder</h2>
+    <p>Answer 15 questions to advance. Bank your current prize at any time after your first correct answer. A wrong answer pays only the last safety net you reached.</p>
+    <p>Each lifeline can be used once per challenge. The audience poll is a simulated hint. Your best prize and unlocked stage are saved on this device.</p>
+    <h3>Prize ladder</h3>
+    <div id="rungs"></div>
+    <a href="../">Game library</a>
+  </dialog>
+</main>
+<script src="../assets/game-levels.js"></script>
+<script src="../assets/game14.js"></script>
+<script type="module" src="scene.js"></script>
+</body>
+</html>

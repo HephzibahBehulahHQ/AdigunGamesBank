@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0B1220">
+  <meta name="description" content="Adigun Game Bank by Hephzibah Behulah. Engineering, sport, strategy and intelligent play, with real 3D development builds.">
+  <title>Adigun Game Bank · Hephzibah Behulah</title>
+  <link rel="stylesheet" href="shared/tokens.css"><link rel="stylesheet" href="assets/catalog.css">
+  <script type="module" src="assets/catalog.js"></script>
+  <link rel="stylesheet" href="assets/arena.css">
+  <link rel="stylesheet" href="assets/company-shell.css">
+  <script type="module" src="assets/arena.js"></script>
+  <script type="module" src="assets/interface-controls.js"></script>
+  <link rel="stylesheet" href="assets/cinema.css">
+  <script type="module" src="assets/cinema.js"></script>
+</head>
+<body>
+<a class="skip" href="#library">Skip to game library</a>
+<header class="header hb-header">
+  <div class="hb-family"><a class="hb-identity" href="https://hephzibahbehulah.com/" aria-label="Hephzibah Behulah official website"><img src="assets/corporate/hephzibah-behulah-official.jpg" width="180" height="65" alt="Hephzibah Behulah"></a><nav class="hb-brands" aria-label="Five connected brands"><a href="https://hephzibahbehulah.com/products?brand=Elektroniker" title="Elektroniker" aria-label="Elektroniker"><span aria-hidden="true">⚡</span><span class="brand-name">Elektroniker</span></a><a href="https://hephzibahbehulah.com/products?brand=Trading" title="Trading" aria-label="Trading"><span aria-hidden="true">📈</span><span class="brand-name">Trading</span></a><a href="https://hephzibahbehulah.com/products?brand=AI" title="AI" aria-label="AI"><span aria-hidden="true">🤖</span><span class="brand-name">AI</span></a><a href="https://hephzibahbehulah.com/products?brand=Evangelist" title="Evangelist" aria-label="Evangelist"><span aria-hidden="true">✝️</span><span class="brand-name">Evangelist</span></a><a href="https://hephzibahbehulah.com/products?brand=Politics" title="Politics" aria-label="Politics"><span aria-hidden="true">🏛️</span><span class="brand-name">Politics</span></a></nav></div>
+  <a class="wordmark" href="./">ADIGUN<span>GAME BANK</span></a>
+  <div class="hb-actions"><span id="theme-desktop-slot"><button id="theme" class="theme" type="button" aria-label="Switch to light theme" aria-pressed="false">◐ <span>Theme</span></button></span>
+    <div class="account-menu" data-account-menu></div>
+    <details class="shell-tools"><summary aria-label="Game Bank menu" title="Game Bank menu">☰</summary><div class="shell-popover">
+      <strong>Adigun Game Bank</strong><a href="#library">Discover games</a><a href="#project">How to play and learn</a>
+      <label data-studio-only hidden>Choose a game<select id="arena-select" aria-label="Choose a game"><option value="game24">Loading games…</option></select></label>
+      <button id="arena-tour-open" data-studio-only hidden type="button" aria-haspopup="dialog">How to play this game</button>
+      <div id="theme-menu-slot"></div>
+      <label for="interface-language">Interface language<select id="interface-language"><option value="en">English</option><option value="de">Deutsch</option><option value="yo">Yorùbá</option><option value="pcm">Nigerian Pidgin</option></select></label>
+      <p class="language-coverage">Navigation, lesson controls and common game controls are translated. Game-specific content and films retain their source language.</p>
+      <label data-studio-only hidden for="studio-search">Search controls and games<input id="studio-search" type="search" placeholder="Find a current control or game" autocomplete="off"></label>
+      <ul id="studio-search-results" data-studio-only hidden aria-label="Studio search results"></ul>
+    </div></details>
+    <a class="arena-entry" data-open-studio href="#studio" title="Open Studio" aria-label="Open Studio"><span>Open Studio</span><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></a>
+    <a id="arena-back" href="#library" data-studio-only hidden title="Back to game library" aria-label="Back to game library"><b aria-hidden="true">←</b><span>Library</span></a>
+  </div>
+</header>
+<div id="overview">
+
+  <nav class="overview-tabs" aria-label="Game Bank views"><a href="#home">Explore</a><a href="#library">Games</a><a href="#learning">Lessons</a><a href="#films">Films</a><a href="#project">About</a></nav>
+  <main>
+    <section id="home" class="hero arena-hero" aria-labelledby="headline">
+      <div class="hero-copy">
+        <p class="eyebrow">ADIGUN GAME BANK</p>
+        <h1 id="headline" tabindex="-1">Play. Think.<br> <em>Build your edge.</em></h1>
+        <p class="intro">A game can be a laboratory. Balance a ship, commission a circuit, plan your next move or explore a story. Learn by trying—and see the result.</p>
+        <div class="hero-actions"><a class="button arena-primary" href="#studio">Enter the Studio <span aria-hidden="true">→</span></a><a class="text-link" href="#library">Browse games</a></div>
+        <div class="hero-foot"><span><b id="title-count">24</b> games</span><i></i><span>Play in your browser</span></div>
+      </div>
+      <figure class="arena-preview">
+        <canvas id="flight-preview" aria-hidden="true"></canvas>
+        <figcaption><span>TRAJECTORY PREVIEW</span><span id="flight-time" aria-hidden="true">0.0 s</span><button id="flight-pause" type="button" aria-pressed="false">Pause animation</button></figcaption>
+        <div class="preview-controls"><label for="flight-speed">Vertical speed <output id="flight-speed-value">4.9 m/s</output></label><input id="flight-speed" type="range" min="2" max="9" step="0.1" value="4.9"><p>Ideal ground-level launch · horizontal speed 12 m/s · gravity 9.81 m/s² · no air resistance</p><p id="flight-prediction" role="status">Change the speed. Predict how long the flight lasts.</p></div>
+      </figure>
+    </section>
+    <section id="learning" class="arena-learning" aria-labelledby="learning-title">
+      <div class="section-heading"><h2 id="learning-title">What happens under the hood?</h2></div>
+      <div class="arena-lessons">
+        <article><h3>Weight changes the voyage</h3><p>Move a heavy load off center and the hull leans. Spread the cargo to keep enough of the hull above water before you launch.</p><a href="#studio?game=game24">Try cargo balance →</a></article>
+        <article><h3>A circuit responds immediately</h3><p>Close a path and current flows. Draw too much through a fuse and the circuit opens. Use the readings to find the fault.</p><a href="#studio?game=game3">Try the circuit lab →</a></article>
+        <article><h3>Read the field as you play</h3><p>The canvas shows the action. Small readouts track the current state, and the controls float along the edges. Open Help when you need the key or touch controls.</p><a href="#studio?game=game23">Try projectile aiming →</a></article>
+      </div>
+    </section>
+    <section id="library" class="library" aria-labelledby="library-title"><div class="section-heading"><div><p class="eyebrow">FIND YOUR PLAYING FIELD</p><h2 id="library-title">The game library<span>.</span></h2></div><p>Every title shows its current build format.</p></div><div class="library-tools"><div class="filters" role="group" aria-label="Filter by game genre"><button data-filter="all" aria-pressed="true">All games</button><button data-filter="engineering" aria-pressed="false">Engineering</button><button data-filter="sports" aria-pressed="false">Sport & racing</button><button data-filter="strategy" aria-pressed="false">AI & strategy</button><button data-filter="thinking" aria-pressed="false">Mind games</button><button data-filter="trading" aria-pressed="false">Trading</button><button data-filter="bible" aria-pressed="false">Bible stories</button></div><label class="search"><span aria-hidden="true">⌕</span><span class="sr-only">Search games</span><input id="search" type="search" placeholder="Search a title or skill…" autocomplete="off"></label></div><p id="results" role="status" class="result-count">Loading the library…</p><div id="game-grid" class="game-grid"></div><p id="load-error" hidden>Unable to load the library. Reload or open <a href="game3/">Electronicer</a>, <a href="game11/">World Football</a> or <a href="game15/">Tactics Grid</a> directly.</p><noscript><p>JavaScript powers these games. Open <a href="game3/">Electronicer</a>, <a href="game11/">World Football</a> or <a href="game15/">Tactics Grid</a> after enabling it.</p></noscript></section>
+    <section id="films" class="workflow-films" aria-labelledby="workflow-title"><div class="section-heading"><div><p class="eyebrow">WATCH. TRY. DISCOVER.</p><h2 id="workflow-title">See a challenge through<span>.</span></h2></div><p>Real controls. Complete sessions. Your next move.</p></div><div class="workflow-grid"><article class="workflow-film"><video controls playsinline preload="none" width="1280" height="720" poster="assets/films/electronicer-commissioning-c7c4e51e540e.jpg" aria-label="Commission a real circuit"><source src="assets/films/electronicer-commissioning-048ad6d3a38d.mp4" type="video/mp4"><track kind="captions" srclang="en" label="English" src="assets/films/electronicer-commissioning-f2fd53e15a59.vtt">Your browser cannot play this film. Download the MP4 below.</video><div class="workflow-copy"><p class="eyebrow">Electrical commissioning</p><h3>Commission a real circuit</h3><p>Connect the circuit, verify 15.000 mA and commission the first level.</p><div class="workflow-actions"><a class="button" href="#studio?game=game3">Try it yourself →</a><a href="assets/films/electronicer-commissioning-048ad6d3a38d.mp4" download>Download MP4 ↓</a></div></div></article>
+<article class="workflow-film"><video controls playsinline preload="none" width="1280" height="720" poster="assets/films/market-duel-session-36f73fb9b6c8.jpg" aria-label="Close a fictional 30-day market"><source src="assets/films/market-duel-session-0f6ce79be533.mp4" type="video/mp4"><track kind="captions" srclang="en" label="English" src="assets/films/market-duel-session-2a0c83a36f0a.vtt">Your browser cannot play this film. Download the MP4 below.</video><div class="workflow-copy"><p class="eyebrow">Market simulation</p><h3>Close a fictional 30-day market</h3><p>Buy fictional shares, advance the simulated market and compare the actual final portfolios.</p><div class="workflow-actions"><a class="button" href="#studio?game=game20">Try it yourself →</a><a href="assets/films/market-duel-session-0f6ce79be533.mp4" download>Download MP4 ↓</a></div></div></article></div></section>
+    <section id="project" class="project"><div><p class="eyebrow">BUILT TO KEEP GETTING BETTER</p><h2>Different challenges.<br><span>One Studio.</span></h2></div><div><p>Start with a question. Choose a game. Try a control, read the feedback and improve your next attempt. This collection connects engineering, markets, strategy, faith and civic thinking through practical play.</p><p class="muted">Each card names its format and availability. Explore real 3D browser games with working controls and clear feedback. AI Arena needs its own configured service; opening a card does not invent an AI result. Your game progress stays with this product.</p><a href="#library">Choose your first challenge →</a></div></section>
+
+  </main>
+
+</div>
+<section id="studio" aria-label="Game Arena" hidden>
+  <iframe id="arena-game" title="Game Arena simulator"></iframe>
+  <dialog id="arena-tour" aria-labelledby="arena-tour-title" aria-describedby="arena-tour-step">
+    <h2 id="arena-tour-title"></h2>
+    <p id="arena-tour-step" aria-live="polite"></p>
+    <form method="dialog">
+      <button type="submit">Close</button>
+      <button id="arena-tour-back" type="button">Back</button>
+      <button id="arena-tour-next" type="button" autofocus>Next</button>
+    </form>
+  </dialog>
+</section>
+<footer class="hb-footer"><div class="hb-family"><a class="hb-identity" href="https://hephzibahbehulah.com/" aria-label="Hephzibah Behulah official website"><img src="assets/corporate/hephzibah-behulah-official.jpg" width="180" height="65" alt="Hephzibah Behulah"></a><nav class="hb-brands" aria-label="Company brands"><a href="https://hephzibahbehulah.com/products?brand=Elektroniker" title="Elektroniker" aria-label="Elektroniker"><span aria-hidden="true">⚡</span><span class="brand-name">Elektroniker</span></a><a href="https://hephzibahbehulah.com/products?brand=Trading" title="Trading" aria-label="Trading"><span aria-hidden="true">📈</span><span class="brand-name">Trading</span></a><a href="https://hephzibahbehulah.com/products?brand=AI" title="AI" aria-label="AI"><span aria-hidden="true">🤖</span><span class="brand-name">AI</span></a><a href="https://hephzibahbehulah.com/products?brand=Evangelist" title="Evangelist" aria-label="Evangelist"><span aria-hidden="true">✝️</span><span class="brand-name">Evangelist</span></a><a href="https://hephzibahbehulah.com/products?brand=Politics" title="Politics" aria-label="Politics"><span aria-hidden="true">🏛️</span><span class="brand-name">Politics</span></a></nav></div><details class="company-links"><summary title="Company and social links" aria-label="Company links">Company links <span aria-hidden="true">↑</span></summary><nav aria-label="Company and social links"><a href="https://hephzibahbehulah.com/about">About</a><a href="https://hephzibahbehulah.com/contact">Contact</a><a href="https://hephzibahbehulah.com/">Website</a><a href="https://github.com/HephzibahBehulah">GitHub</a><a href="https://www.facebook.com/Hephzibahbehulah/">Facebook</a><a href="https://x.com/HephzibaBehulah">X</a><a href="https://www.instagram.com/hephzibahbehulah/">Instagram</a><a href="https://www.tiktok.com/@hephzibahbhehulah">TikTok</a><a href="https://www.linkedin.com/in/isaacoluwoleadigun/">LinkedIn</a></nav></details><small>© 2026 Hephzibah Behulah</small><span id="landing-assistant-slot" aria-label="Assistant tools"></span></footer>
+</body>
+</html>

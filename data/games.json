@@ -1,0 +1,1703 @@
+{
+  "schemaVersion": 1,
+  "targetGames": 2000,
+  "games": [
+    {
+      "id": "game1",
+      "title": "NEON PULSE",
+      "description": "Route coupled pulses through a 3D LED matrix. Match the target, manage your pulse budget and undo mistakes.",
+      "genre": "engineering",
+      "division": "Elektroniker",
+      "path": "game1/",
+      "platforms": [
+        "Browser"
+      ],
+      "status": "In progress",
+      "rendering": {
+        "engine": "Three.js WebGL 2",
+        "is3D": true,
+        "verified4K": true,
+        "evidence": "docs/evidence/2026-11-04-nine-games/verification-5547a53.json; actual 3840 × 2160 WebGL 2 checks passed. Original inspected scene frames retained with their exact 10e3b16 provenance."
+      },
+      "levels": {
+        "target": 10000,
+        "implemented": 10000,
+        "method": "10,000 unique deterministic matrices; every board solved through the actual engine within budget",
+        "tierStart": "Beginner",
+        "tierEnd": "Professional Master"
+      },
+      "controls": [
+        "Keyboard",
+        "Mouse",
+        "Touch; equivalent labelled signal controls"
+      ],
+      "accessibility": {
+        "status": "18/18 route, theme, focus and reflow audits passed at 5547a53; advanced Circuit Rush/Binary Flash fixtures passed at 390px and 320px. Full physical assistive-technology play remains open."
+      },
+      "performance": {
+        "initialLoadTargetMs": 3000,
+        "measured": null,
+        "lazy3DAssets": true
+      },
+      "assetRights": {
+        "status": "Original procedural geometry and game text; unchanged official corporate artwork; vendored Three.js MIT license; see ASSETS.md"
+      },
+      "testing": {
+        "unit": "269/269 repository JavaScript checks passed at 5547a53; per-game domain coverage in README.",
+        "integration": "Exact 5547a53 release gate passed: 269 JavaScript, 52 API and 69 browser checks; CI 41934609881.",
+        "browser": "18 accessibility + 15 contract/fallback + 36 rendered gameplay checks passed, including actual 4K, true-control completion, save/reload and advanced mobile layouts. See verification-5547a53.json and PROJECT_STATUS.md for limits."
+      },
+      "deployment": {
+        "pagesPath": "/AdigunGamesBank/game1/",
+        "previousVerifiedUrl": "https://adigungamesbank.hephzibahbehulah.com/game1/",
+        "previousVerifiedCommit": "b3844bff8775b509ddda6f9002726bf4ec1dc89b",
+        "verifiedUrl": "https://adigungamesbank.hephzibahbehulah.com/game1/",
+        "status": "Published 3D conversion; exact public bytes verified against 5547a53. Broader production qualification remains open.",
+        "checkedAt": "2026-11-04T23:51:27+00:00",
+        "publicationEvidence": "docs/evidence/2026-11-04-nine-games/publication-5547a53.json",
+        "verifiedCommit": "5547a5362bfb2edbddf3f922a918e05c14de6b18",
+        "verifiedAt": "2026-11-04T23:51:27+00:00",
+        "evidence": "docs/evidence/2026-11-04-nine-games/deployment-5547a53.json"
+      },
+      "blockers": [],
+      "policy": {
+        "version": "2.0",
+        "commit": "d42d4e04ac6ab77ebafa1d4fccb724a4dde8d02e"
+      },
+      "design": {
+        "commit": "52f01f9986d97088413ca9785bc7a2d3f2967123",
+        "tokens": [
+          "navy",
+          "royalBlue",
+          "gold",
+          "ivory"
+        ]
+      }
+    },
+    {
+      "id": "game2",
+      "title": "CIRCUIT RUSH",
+      "description": "Rotate real conductors, wire every load and commission a 3D circuit without shorts or overloads.",
+      "genre": "engineering",
+      "division": "Elektroniker",
+      "path": "game2/",
+      "platforms": [
+        "Browser"
+      ],
+      "status": "In progress",
+      "rendering": {
+        "engine": "Three.js WebGL 2",
+        "is3D": true,
+        "verified4K": true,
+        "evidence": "docs/evidence/2026-11-04-nine-games/verification-5547a53.json; actual 3840 × 2160 WebGL 2 checks passed. Original inspected scene frames retained with their exact 10e3b16 provenance."
+      },
+      "levels": {
+        "target": 10000,
+        "implemented": 10000,
+        "method": "10,000 unique reciprocal-terminal topologies solved through actual rotation and commissioning commands",
+        "tierStart": "Beginner",
+        "tierEnd": "Professional Master"
+      },
+      "controls": [
+        "Keyboard",
+        "Mouse",
+        "Touch; equivalent labelled command controls"
+      ],
+      "accessibility": {
+        "status": "18/18 route, theme, focus and reflow audits passed at 5547a53; advanced Circuit Rush/Binary Flash fixtures passed at 390px and 320px. Full physical assistive-technology play remains open."
+      },
+      "performance": {
+        "initialLoadTargetMs": 3000,
+        "measured": null,
+        "lazy3DAssets": true
+      },
+      "assetRights": {
+        "status": "Original procedural geometry and game text; unchanged official corporate artwork; vendored Three.js MIT license; see ASSETS.md"
+      },
+      "testing": {
+        "unit": "269/269 repository JavaScript checks passed at 5547a53; per-game domain coverage in README.",
+        "integration": "Exact 5547a53 release gate passed: 269 JavaScript, 52 API and 69 browser checks; CI 41934609881.",
+        "browser": "18 accessibility + 15 contract/fallback + 36 rendered gameplay checks passed, including actual 4K, true-control completion, save/reload and advanced mobile layouts. See verification-5547a53.json and PROJECT_STATUS.md for limits."
+      },
+      "deployment": {
+        "pagesPath": "/AdigunGamesBank/game2/",
+        "previousVerifiedUrl": "https://adigungamesbank.hephzibahbehulah.com/game2/",
+        "previousVerifiedCommit": "b3844bff8775b509ddda6f9002726bf4ec1dc89b",
+        "verifiedUrl": "https://adigungamesbank.hephzibahbehulah.com/game2/",
+        "status": "Published 3D conversion; exact public bytes verified against 5547a53. Broader production qualification remains open.",
+        "checkedAt": "2026-11-04T23:51:27+00:00",
+        "publicationEvidence": "docs/evidence/2026-11-04-nine-games/publication-5547a53.json",
+        "verifiedCommit": "5547a5362bfb2edbddf3f922a918e05c14de6b18",
+        "verifiedAt": "2026-11-04T23:51:27+00:00",
+        "evidence": "docs/evidence/2026-11-04-nine-games/deployment-5547a53.json"
+      },
+      "blockers": [],
+      "policy": {
+        "version": "2.0",
+        "commit": "d42d4e04ac6ab77ebafa1d4fccb724a4dde8d02e"
+      },
+      "design": {
+        "commit": "52f01f9986d97088413ca9785bc7a2d3f2967123",
+        "tokens": [
+          "navy",
+          "royalBlue",
+          "gold",
+          "ivory"
+        ]
+      }
+    },
+    {
+      "id": "game3",
+      "title": "ELECTRONICER",
+      "description": "Wire a real DC circuit. Read the meters, protect the fuse and deliver the exact output.",
+      "genre": "engineering",
+      "division": "Elektroniker",
+      "path": "game3/",
+      "platforms": [
+        "Browser"
+      ],
+      "status": "In progress",
+      "rendering": {
+        "engine": "WebGL 2 / Three.js",
+        "is3D": true,
+        "verified4K": true,
+        "verification": {
+          "drawingBuffer": "3840x2160",
+          "renderer": "WebGL2",
+          "environment": "Chromium / Ubuntu 24.04 / SwiftShader software rendering",
+          "commit": "88c3035320044b254ed719ef840f527aa5520e2c",
+          "workflow": "https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/41791946076",
+          "scope": "Actual framebuffer dimensions, zero WebGL error and inspected original scene evidence; not hardware performance, full production acceptance or live AI availability."
+        }
+      },
+      "levels": {
+        "target": 10000,
+        "implemented": 10000,
+        "method": "Game-specific DC networks; all 10,000 challenges validated for solvability and distinctness",
+        "tierStart": "Beginner",
+        "tierEnd": "Professional Master"
+      },
+      "controls": [
+        "Keyboard",
+        "Mouse / touch where implemented"
+      ],
+      "accessibility": {
+        "status": "CI 41791946076: 320px reflow, visible keyboard entry focus, reduced-motion preference and WCAG 2.1 A/AA automated checks passed; 390px layouts passed. Full screen-reader and physical touch/device qualification remain unfinished."
+      },
+      "performance": {
+        "initialLoadTargetMs": 3000,
+        "measured": null,
+        "lazy3DAssets": true
+      },
+      "assetRights": {
+        "status": "Original procedural geometry; Three.js under MIT. No real club or player likenesses."
+      },
+      "testing": {
+        "unit": "7 tests, including 10,000 distinct solvable networks and independent equations",
+        "integration": "All 10,000 DC networks independently checked for solvability, conservation and distinctness",
+        "browser": "CI 41772713488 passed: real 15 mA circuit completion, fuse trip/repair, next level and reload; inspected 4K frame and mobile layout. Five app-resilience checks additionally cover history/storage cases."
+      },
+      "deployment": {
+        "pagesPath": "/AdigunGamesBank/game3/",
+        "verifiedUrl": "https://adigungamesbank.hephzibahbehulah.com/game3/",
+        "verifiedCommit": "b3844bff8775b509ddda6f9002726bf4ec1dc89b",
+        "evidence": "docs/evidence/2026-11-04-ark/deployment-b3844bf.json",
+        "verifiedAt": "2026-11-04T18:41:10+00:00"
+      },
+      "blockers": [],
+      "policy": {
+        "version": "2.0",
+        "commit": "d42d4e04ac6ab77ebafa1d4fccb724a4dde8d02e"
+      },
+      "design": {
+        "commit": "52f01f9986d97088413ca9785bc7a2d3f2967123",
+        "tokens": [
+          "navy",
+          "royalBlue",
+          "gold",
+          "ivory"
+        ]
+      }
+    },
+    {
+      "id": "game4",
+      "title": "VOLT DODGE",
+      "description": "Drive a shielded rover through a 3D factory maze. Collect every core, dodge moving sparks and reach the exit before time runs out.",
+      "genre": "engineering",
+      "division": "Elektroniker",
+      "path": "game4/",
+      "platforms": [
+        "Browser"
+      ],
+      "status": "In progress",
+      "rendering": {
+        "engine": "Three.js WebGL 2",
+        "is3D": true,
+        "verified4K": true,
+        "evidence": "docs/evidence/2026-11-04-nine-games/verification-5547a53.json; actual 3840 × 2160 WebGL 2 checks passed. Original inspected scene frames retained with their exact 10e3b16 provenance."
+      },
+      "levels": {
+        "target": 10000,
+        "implemented": 10000,
+        "method": "10,000 distinct sectors completed through the swept-collision engine using an independent safe-route search",
+        "tierStart": "Beginner",
+        "tierEnd": "Professional Master"
+      },
+      "controls": [
+        "Keyboard",
+        "Mouse",
+        "Touch; equivalent labelled command controls"
+      ],
+      "accessibility": {
+        "status": "18/18 route, theme, focus and reflow audits passed at 5547a53; advanced Circuit Rush/Binary Flash fixtures passed at 390px and 320px. Full physical assistive-technology play remains open."
+      },
+      "performance": {
+        "initialLoadTargetMs": 3000,
+        "measured": null,
+        "lazy3DAssets": true
+      },
+      "assetRights": {
+        "status": "Original procedural geometry and game text; unchanged official corporate artwork; vendored Three.js MIT license; see ASSETS.md"
+      },
+      "testing": {
+        "unit": "269/269 repository JavaScript checks passed at 5547a53; per-game domain coverage in README.",
+        "integration": "Exact 5547a53 release gate passed: 269 JavaScript, 52 API and 69 browser checks; CI 41934609881.",
+        "browser": "18 accessibility + 15 contract/fallback + 36 rendered gameplay checks passed, including actual 4K, true-control completion, save/reload and advanced mobile layouts. See verification-5547a53.json and PROJECT_STATUS.md for limits."
+      },
+      "deployment": {
+        "pagesPath": "/AdigunGamesBank/game4/",
+        "previousVerifiedUrl": "https://adigungamesbank.hephzibahbehulah.com/game4/",
+        "previousVerifiedCommit": "b3844bff8775b509ddda6f9002726bf4ec1dc89b",
+        "verifiedUrl": "https://adigungamesbank.hephzibahbehulah.com/game4/",
+        "status": "Published 3D conversion; exact public bytes verified against 5547a53. Broader production qualification remains open.",
+        "checkedAt": "2026-11-04T23:51:27+00:00",
+        "publicationEvidence": "docs/evidence/2026-11-04-nine-games/publication-5547a53.json",
+        "verifiedCommit": "5547a5362bfb2edbddf3f922a918e05c14de6b18",
+        "verifiedAt": "2026-11-04T23:51:27+00:00",
+        "evidence": "docs/evidence/2026-11-04-nine-games/deployment-5547a53.json"
+      },
+      "blockers": [],
+      "policy": {
+        "version": "2.0",
+        "commit": "d42d4e04ac6ab77ebafa1d4fccb724a4dde8d02e"
+      },
+      "design": {
+        "commit": "52f01f9986d97088413ca9785bc7a2d3f2967123",
+        "tokens": [
+          "navy",
+          "royalBlue",
+          "gold",
+          "ivory"
+        ]
+      }
+    },
+    {
+      "id": "game5",
+      "title": "RESISTOR MATCH",
+      "description": "Open 3D component trays, read resistance and tolerance bands, and match pairs within a finite move budget.",
+      "genre": "engineering",
+      "division": "Elektroniker",
+      "path": "game5/",
+      "platforms": [
+        "Browser"
+      ],
+      "status": "In progress",
+      "rendering": {
+        "engine": "Three.js WebGL 2",
+        "is3D": true,
+        "verified4K": true,
+        "evidence": "docs/evidence/2026-11-04-nine-games/verification-5547a53.json; actual 3840 × 2160 WebGL 2 checks passed. Original inspected scene frames retained with their exact 10e3b16 provenance."
+      },
+      "levels": {
+        "target": 10000,
+        "implemented": 10000,
+        "method": "10,000 unique decks completed through 160,000 reveals and 80,000 actual comparisons",
+        "tierStart": "Beginner",
+        "tierEnd": "Professional Master"
+      },
+      "controls": [
+        "Keyboard",
+        "Mouse",
+        "Touch; equivalent labelled command controls"
+      ],
+      "accessibility": {
+        "status": "18/18 route, theme, focus and reflow audits passed at 5547a53; advanced Circuit Rush/Binary Flash fixtures passed at 390px and 320px. Full physical assistive-technology play remains open."
+      },
+      "performance": {
+        "initialLoadTargetMs": 3000,
+        "measured": null,
+        "lazy3DAssets": true
+      },
+      "assetRights": {
+        "status": "Original procedural geometry and game text; unchanged official corporate artwork; vendored Three.js MIT license; see ASSETS.md"
+      },
+      "testing": {
+        "unit": "269/269 repository JavaScript checks passed at 5547a53; per-game domain coverage in README.",
+        "integration": "Exact 5547a53 release gate passed: 269 JavaScript, 52 API and 69 browser checks; CI 41934609881.",
+        "browser": "18 accessibility + 15 contract/fallback + 36 rendered gameplay checks passed, including actual 4K, true-control completion, save/reload and advanced mobile layouts. See verification-5547a53.json and PROJECT_STATUS.md for limits."
+      },
+      "deployment": {
+        "pagesPath": "/AdigunGamesBank/game5/",
+        "previousVerifiedUrl": "https://adigungamesbank.hephzibahbehulah.com/game5/",
+        "previousVerifiedCommit": "b3844bff8775b509ddda6f9002726bf4ec1dc89b",
+        "verifiedUrl": "https://adigungamesbank.hephzibahbehulah.com/game5/",
+        "status": "Published 3D conversion; exact public bytes verified against 5547a53. Broader production qualification remains open.",
+        "checkedAt": "2026-11-04T23:51:27+00:00",
+        "publicationEvidence": "docs/evidence/2026-11-04-nine-games/publication-5547a53.json",
+        "verifiedCommit": "5547a5362bfb2edbddf3f922a918e05c14de6b18",
+        "verifiedAt": "2026-11-04T23:51:27+00:00",
+        "evidence": "docs/evidence/2026-11-04-nine-games/deployment-5547a53.json"
+      },
+      "blockers": [],
+      "policy": {
+        "version": "2.0",
+        "commit": "d42d4e04ac6ab77ebafa1d4fccb724a4dde8d02e"
+      },
+      "design": {
+        "commit": "52f01f9986d97088413ca9785bc7a2d3f2967123",
+        "tokens": [
+          "navy",
+          "royalBlue",
+          "gold",
+          "ivory"
+        ]
+      }
+    },
+    {
+      "id": "game6",
+      "title": "CAPACITOR CHARGE",
+      "description": "Choose RC components, capture stored energy, hold charge and discharge safely on a 3D commissioning bench.",
+      "genre": "engineering",
+      "division": "Elektroniker",
+      "path": "game6/",
+      "platforms": [
+        "Browser"
+      ],
+      "status": "In progress",
+      "rendering": {
+        "engine": "Three.js WebGL 2",
+        "is3D": true,
+        "verified4K": true,
+        "evidence": "docs/evidence/2026-11-04-nine-games/verification-5547a53.json; actual 3840 × 2160 WebGL 2 checks passed. Original inspected scene frames retained with their exact 10e3b16 provenance."
+      },
+      "levels": {
+        "target": 10000,
+        "implemented": 10000,
+        "method": "10,000 distinct physical RC procedures completed through the numerical engine and independently checked against KCL",
+        "tierStart": "Beginner",
+        "tierEnd": "Professional Master"
+      },
+      "controls": [
+        "Keyboard",
+        "Mouse",
+        "Touch; equivalent labelled command controls"
+      ],
+      "accessibility": {
+        "status": "18/18 route, theme, focus and reflow audits passed at 5547a53; advanced Circuit Rush/Binary Flash fixtures passed at 390px and 320px. Full physical assistive-technology play remains open."
+      },
+      "performance": {
+        "initialLoadTargetMs": 3000,
+        "measured": null,
+        "lazy3DAssets": true
+      },
+      "assetRights": {
+        "status": "Original procedural geometry and game text; unchanged official corporate artwork; vendored Three.js MIT license; see ASSETS.md"
+      },
+      "testing": {
+        "unit": "269/269 repository JavaScript checks passed at 5547a53; per-game domain coverage in README.",
+        "integration": "Exact 5547a53 release gate passed: 269 JavaScript, 52 API and 69 browser checks; CI 41934609881.",
+        "browser": "18 accessibility + 15 contract/fallback + 36 rendered gameplay checks passed, including actual 4K, true-control completion, save/reload and advanced mobile layouts. See verification-5547a53.json and PROJECT_STATUS.md for limits."
+      },
+      "deployment": {
+        "pagesPath": "/AdigunGamesBank/game6/",
+        "previousVerifiedUrl": "https://adigungamesbank.hephzibahbehulah.com/game6/",
+        "previousVerifiedCommit": "b3844bff8775b509ddda6f9002726bf4ec1dc89b",
+        "verifiedUrl": "https://adigungamesbank.hephzibahbehulah.com/game6/",
+        "status": "Published 3D conversion; exact public bytes verified against 5547a53. Broader production qualification remains open.",
+        "checkedAt": "2026-11-04T23:51:27+00:00",
+        "publicationEvidence": "docs/evidence/2026-11-04-nine-games/publication-5547a53.json",
+        "verifiedCommit": "5547a5362bfb2edbddf3f922a918e05c14de6b18",
+        "verifiedAt": "2026-11-04T23:51:27+00:00",
+        "evidence": "docs/evidence/2026-11-04-nine-games/deployment-5547a53.json"
+      },
+      "blockers": [],
+      "policy": {
+        "version": "2.0",
+        "commit": "d42d4e04ac6ab77ebafa1d4fccb724a4dde8d02e"
+      },
+      "design": {
+        "commit": "52f01f9986d97088413ca9785bc7a2d3f2967123",
+        "tokens": [
+          "navy",
+          "royalBlue",
+          "gold",
+          "ivory"
+        ]
+      }
+    },
+    {
+      "id": "game7",
+      "title": "BINARY FLASH",
+      "description": "Operate a 3D digital register: set bits, clock serial data, shift and rotate values, verify parity, then transmit each ordered frame.",
+      "genre": "engineering",
+      "division": "Elektroniker",
+      "path": "game7/",
+      "platforms": [
+        "Browser"
+      ],
+      "status": "In progress",
+      "rendering": {
+        "engine": "Three.js WebGL 2",
+        "is3D": true,
+        "verified4K": true,
+        "evidence": "docs/evidence/2026-11-04-nine-games/verification-5547a53.json; actual 3840 × 2160 WebGL 2 checks passed. Original inspected scene frames retained with their exact 10e3b16 provenance."
+      },
+      "levels": {
+        "target": 10000,
+        "implemented": 10000,
+        "method": "10,000 distinct 4–16 bit missions completed through public toggle, latch, parity and transmit commands",
+        "tierStart": "Beginner",
+        "tierEnd": "Professional Master"
+      },
+      "controls": [
+        "Keyboard",
+        "Mouse",
+        "Touch; equivalent labelled command controls"
+      ],
+      "accessibility": {
+        "status": "18/18 route, theme, focus and reflow audits passed at 5547a53; advanced Circuit Rush/Binary Flash fixtures passed at 390px and 320px. Full physical assistive-technology play remains open."
+      },
+      "performance": {
+        "initialLoadTargetMs": 3000,
+        "measured": null,
+        "lazy3DAssets": true
+      },
+      "assetRights": {
+        "status": "Original procedural geometry and game text; unchanged official corporate artwork; vendored Three.js MIT license; see ASSETS.md"
+      },
+      "testing": {
+        "unit": "269/269 repository JavaScript checks passed at 5547a53; per-game domain coverage in README.",
+        "integration": "Exact 5547a53 release gate passed: 269 JavaScript, 52 API and 69 browser checks; CI 41934609881.",
+        "browser": "18 accessibility + 15 contract/fallback + 36 rendered gameplay checks passed, including actual 4K, true-control completion, save/reload and advanced mobile layouts. See verification-5547a53.json and PROJECT_STATUS.md for limits."
+      },
+      "deployment": {
+        "pagesPath": "/AdigunGamesBank/game7/",
+        "previousVerifiedUrl": "https://adigungamesbank.hephzibahbehulah.com/game7/",
+        "previousVerifiedCommit": "b3844bff8775b509ddda6f9002726bf4ec1dc89b",
+        "verifiedUrl": "https://adigungamesbank.hephzibahbehulah.com/game7/",
+        "status": "Published 3D conversion; exact public bytes verified against 5547a53. Broader production qualification remains open.",
+        "checkedAt": "2026-11-04T23:51:27+00:00",
+        "publicationEvidence": "docs/evidence/2026-11-04-nine-games/publication-5547a53.json",
+        "verifiedCommit": "5547a5362bfb2edbddf3f922a918e05c14de6b18",
+        "verifiedAt": "2026-11-04T23:51:27+00:00",
+        "evidence": "docs/evidence/2026-11-04-nine-games/deployment-5547a53.json"
+      },
+      "blockers": [],
+      "policy": {
+        "version": "2.0",
+        "commit": "d42d4e04ac6ab77ebafa1d4fccb724a4dde8d02e"
+      },
+      "design": {
+        "commit": "52f01f9986d97088413ca9785bc7a2d3f2967123",
+        "tokens": [
+          "navy",
+          "royalBlue",
+          "gold",
+          "ivory"
+        ]
+      }
+    },
+    {
+      "id": "game8",
+      "title": "FUSE BOX",
+      "description": "Commission a DC distribution cabinet: assign loads, choose protective devices and clear three real operating trials.",
+      "genre": "engineering",
+      "division": "Elektroniker",
+      "path": "game8/",
+      "platforms": [
+        "Browser"
+      ],
+      "status": "In progress",
+      "rendering": {
+        "engine": "Three.js WebGL 2",
+        "is3D": true,
+        "verified4K": true,
+        "evidence": "docs/evidence/2026-11-04-nine-games/verification-5547a53.json; actual 3840 × 2160 WebGL 2 checks passed. Original inspected scene frames retained with their exact 10e3b16 provenance."
+      },
+      "levels": {
+        "target": 10000,
+        "implemented": 10000,
+        "method": "10,000 deterministic cabinet configurations; solvability and trial verification recorded in the release receipt",
+        "tierStart": "Beginner",
+        "tierEnd": "Professional Master"
+      },
+      "controls": [
+        "Keyboard",
+        "Mouse",
+        "Touch; equivalent labelled cabinet controls"
+      ],
+      "accessibility": {
+        "status": "18/18 route, theme, focus and reflow audits passed at 5547a53; advanced Circuit Rush/Binary Flash fixtures passed at 390px and 320px. Full physical assistive-technology play remains open."
+      },
+      "performance": {
+        "initialLoadTargetMs": 3000,
+        "measured": null,
+        "lazy3DAssets": true
+      },
+      "assetRights": {
+        "status": "Original procedural geometry and game text; unchanged official corporate artwork; vendored Three.js MIT license; see ASSETS.md"
+      },
+      "testing": {
+        "unit": "269/269 repository JavaScript checks passed at 5547a53; per-game domain coverage in README.",
+        "integration": "Exact 5547a53 release gate passed: 269 JavaScript, 52 API and 69 browser checks; CI 41934609881.",
+        "browser": "18 accessibility + 15 contract/fallback + 36 rendered gameplay checks passed, including actual 4K, true-control completion, save/reload and advanced mobile layouts. See verification-5547a53.json and PROJECT_STATUS.md for limits."
+      },
+      "deployment": {
+        "pagesPath": "/AdigunGamesBank/game8/",
+        "previousVerifiedUrl": "https://adigungamesbank.hephzibahbehulah.com/game8/",
+        "previousVerifiedCommit": "b3844bff8775b509ddda6f9002726bf4ec1dc89b",
+        "verifiedUrl": "https://adigungamesbank.hephzibahbehulah.com/game8/",
+        "status": "Published 3D conversion; exact public bytes verified against 5547a53. Broader production qualification remains open.",
+        "checkedAt": "2026-11-04T23:51:27+00:00",
+        "publicationEvidence": "docs/evidence/2026-11-04-nine-games/publication-5547a53.json",
+        "verifiedCommit": "5547a5362bfb2edbddf3f922a918e05c14de6b18",
+        "verifiedAt": "2026-11-04T23:51:27+00:00",
+        "evidence": "docs/evidence/2026-11-04-nine-games/deployment-5547a53.json"
+      },
+      "blockers": [],
+      "policy": {
+        "version": "2.0",
+        "commit": "d42d4e04ac6ab77ebafa1d4fccb724a4dde8d02e"
+      },
+      "design": {
+        "commit": "52f01f9986d97088413ca9785bc7a2d3f2967123",
+        "tokens": [
+          "navy",
+          "royalBlue",
+          "gold",
+          "ivory"
+        ]
+      }
+    },
+    {
+      "id": "game9",
+      "title": "GOAL LINE",
+      "description": "Intercept incoming balls at the goalmouth and redirect them through safe clearance gates in 10,000 3D drills.",
+      "genre": "sports",
+      "division": "Artificial Intelligence",
+      "path": "game9/",
+      "platforms": [
+        "Browser"
+      ],
+      "status": "In progress",
+      "rendering": {
+        "engine": "Three.js / WebGL 2",
+        "is3D": true,
+        "verified4K": false
+      },
+      "levels": {
+        "target": 10000,
+        "implemented": 10000,
+        "method": "Deterministic rolling-ball feeds, contact timing and clearance channels",
+        "tierStart": "Beginner",
+        "tierEnd": "Professional Master"
+      },
+      "controls": [
+        "Keyboard",
+        "Mouse",
+        "Touch"
+      ],
+      "accessibility": {
+        "status": "Keyboard and numerical command play available; audit pending"
+      },
+      "performance": {
+        "initialLoadTargetMs": 3000,
+        "measured": null,
+        "lazy3DAssets": true
+      },
+      "assetRights": {
+        "status": "Original geometry, official corporate identity and MIT-licensed Three.js"
+      },
+      "testing": {
+        "unit": "Goal Line clearance engine suite",
+        "integration": "All drills covered by the engine solver",
+        "browser": "Release verification pending"
+      },
+      "deployment": {
+        "pagesPath": "/AdigunGamesBank/game9/",
+        "verifiedUrl": null,
+        "verifiedCommit": null,
+        "evidence": null,
+        "verifiedAt": null
+      },
+      "blockers": [],
+      "policy": {
+        "version": "2.0",
+        "commit": "d42d4e04ac6ab77ebafa1d4fccb724a4dde8d02e"
+      },
+      "design": {
+        "commit": "52f01f9986d97088413ca9785bc7a2d3f2967123",
+        "tokens": [
+          "navy",
+          "royalBlue",
+          "gold",
+          "ivory"
+        ]
+      }
+    },
+    {
+      "id": "game10",
+      "title": "APEX CIRCUIT",
+      "description": "Drive a closed 3D circuit, brake for changing bends and cross every timing gate to complete a clean time trial.",
+      "genre": "sports",
+      "division": "Artificial Intelligence",
+      "path": "game10/",
+      "platforms": [
+        "Browser"
+      ],
+      "status": "In progress",
+      "rendering": {
+        "engine": "Three.js WebGL 2",
+        "is3D": true,
+        "verified4K": true,
+        "evidence": "docs/evidence/2026-11-04-nine-games/verification-5547a53.json; actual 3840 × 2160 WebGL 2 checks passed. Original inspected scene frames retained with their exact 10e3b16 provenance."
+      },
+      "levels": {
+        "target": 10000,
+        "implemented": 10000,
+        "method": "10,000 deterministic circuit and vehicle configurations; ordered gates and clean-sector validation",
+        "tierStart": "Beginner",
+        "tierEnd": "Professional Master"
+      },
+      "controls": [
+        "Keyboard steering/throttle/brake",
+        "Mouse controls",
+        "Touch controls"
+      ],
+      "accessibility": {
+        "status": "18/18 route, theme, focus and reflow audits passed at 5547a53; advanced Circuit Rush/Binary Flash fixtures passed at 390px and 320px. Full physical assistive-technology play remains open."
+      },
+      "performance": {
+        "initialLoadTargetMs": 3000,
+        "measured": null,
+        "lazy3DAssets": true
+      },
+      "assetRights": {
+        "status": "Original procedural geometry and game text; unchanged official corporate artwork; vendored Three.js MIT license; see ASSETS.md"
+      },
+      "testing": {
+        "unit": "269/269 repository JavaScript checks passed at 5547a53; per-game domain coverage in README.",
+        "integration": "Exact 5547a53 release gate passed: 269 JavaScript, 52 API and 69 browser checks; CI 41934609881.",
+        "browser": "18 accessibility + 15 contract/fallback + 36 rendered gameplay checks passed, including actual 4K, true-control completion, save/reload and advanced mobile layouts. See verification-5547a53.json and PROJECT_STATUS.md for limits."
+      },
+      "deployment": {
+        "pagesPath": "/AdigunGamesBank/game10/",
+        "previousVerifiedUrl": "https://adigungamesbank.hephzibahbehulah.com/game10/",
+        "previousVerifiedCommit": "b3844bff8775b509ddda6f9002726bf4ec1dc89b",
+        "verifiedUrl": "https://adigungamesbank.hephzibahbehulah.com/game10/",
+        "status": "Published 3D conversion; exact public bytes verified against 5547a53. Broader production qualification remains open.",
+        "checkedAt": "2026-11-04T23:51:27+00:00",
+        "publicationEvidence": "docs/evidence/2026-11-04-nine-games/publication-5547a53.json",
+        "verifiedCommit": "5547a5362bfb2edbddf3f922a918e05c14de6b18",
+        "verifiedAt": "2026-11-04T23:51:27+00:00",
+        "evidence": "docs/evidence/2026-11-04-nine-games/deployment-5547a53.json"
+      },
+      "blockers": [],
+      "policy": {
+        "version": "2.0",
+        "commit": "d42d4e04ac6ab77ebafa1d4fccb724a4dde8d02e"
+      },
+      "design": {
+        "commit": "52f01f9986d97088413ca9785bc7a2d3f2967123",
+        "tokens": [
+          "navy",
+          "royalBlue",
+          "gold",
+          "ivory"
+        ]
+      }
+    },
+    {
+      "id": "game11",
+      "title": "WORLD FOOTBALL",
+      "description": "Play an original 11v11 3D match with offside, fouls, cards, penalties and tactical substitutions.",
+      "genre": "sports",
+      "division": "Artificial Intelligence",
+      "path": "game11/",
+      "platforms": [
+        "Browser"
+      ],
+      "status": "In progress",
+      "rendering": {
+        "engine": "WebGL 2 / Three.js",
+        "is3D": true,
+        "verified4K": true,
+        "verification": {
+          "drawingBuffer": "3840x2160",
+          "renderer": "WebGL2",
+          "environment": "Chromium / Ubuntu 24.04 / SwiftShader software rendering",
+          "commit": "88c3035320044b254ed719ef840f527aa5520e2c",
+          "workflow": "https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/41791946076",
+          "scope": "Actual framebuffer dimensions, zero WebGL error and inspected original scene evidence; not hardware performance, full production acceptance or live AI availability."
+        }
+      },
+      "levels": {
+        "target": 10000,
+        "implemented": 10000,
+        "method": "Game-specific match AI, formations and objectives; 10,000 configs validated, not 10,000 manual matches",
+        "tierStart": "Beginner",
+        "tierEnd": "Professional Master"
+      },
+      "controls": [
+        "Keyboard",
+        "Mouse / touch where implemented"
+      ],
+      "accessibility": {
+        "status": "CI 41791946076: 320px reflow, visible keyboard entry focus, reduced-motion preference and WCAG 2.1 A/AA automated checks passed; 390px layouts passed. Full screen-reader and physical touch/device qualification remain unfinished."
+      },
+      "performance": {
+        "initialLoadTargetMs": 3000,
+        "measured": null,
+        "lazy3DAssets": true
+      },
+      "assetRights": {
+        "status": "Original procedural geometry; Three.js under MIT. No real club or player likenesses."
+      },
+      "testing": {
+        "unit": "37 football engine/rules tests passed locally, including 10,000 distinct match configurations",
+        "integration": "Input-only winning match; offside touch/save/rebound, restart exemptions, penalties, cards, send-offs and five-substitute/three-window limits.",
+        "browser": "CI 41791946076 passed: actual 4K buffer, real-input full 3–0 match, queued/cancelled/applied substitution, visible roster replacement and responsive/automated accessibility checks."
+      },
+      "deployment": {
+        "pagesPath": "/AdigunGamesBank/game11/",
+        "verifiedUrl": "https://adigungamesbank.hephzibahbehulah.com/game11/",
+        "verifiedCommit": "b3844bff8775b509ddda6f9002726bf4ec1dc89b",
+        "evidence": "docs/evidence/2026-11-04-ark/deployment-b3844bf.json",
+        "verifiedAt": "2026-11-04T18:41:10+00:00"
+      },
+      "blockers": [],
+      "policy": {
+        "version": "2.0",
+        "commit": "d42d4e04ac6ab77ebafa1d4fccb724a4dde8d02e"
+      },
+      "design": {
+        "commit": "52f01f9986d97088413ca9785bc7a2d3f2967123",
+        "tokens": [
+          "navy",
+          "royalBlue",
+          "gold",
+          "ivory"
+        ]
+      }
+    },
+    {
+      "id": "game12",
+      "title": "CORTEX PRIME",
+      "description": "Crack number sequences, matrix patterns and hidden-rule puzzles across three reasoning arenas.",
+      "genre": "thinking",
+      "division": "Artificial Intelligence",
+      "path": "game12/",
+      "platforms": [
+        "Browser"
+      ],
+      "status": "In progress",
+      "rendering": {
+        "engine": "Three.js / WebGL 2 with an accessible text fallback",
+        "is3D": true,
+        "verified4K": false
+      },
+      "levels": {
+        "target": 10000,
+        "implemented": null,
+        "method": "Legacy progression requires redesign and verification",
+        "tierStart": "Beginner",
+        "tierEnd": "Professional Master"
+      },
+      "controls": [
+        "Keyboard",
+        "Mouse / touch where implemented"
+      ],
+      "accessibility": {
+        "status": "Needs per-game audit"
+      },
+      "performance": {
+        "initialLoadTargetMs": 3000,
+        "measured": null,
+        "lazy3DAssets": true
+      },
+      "assetRights": {
+        "status": "Legacy asset review incomplete"
+      },
+      "testing": {
+        "unit": "Historical tests exist for game15–21; see PROJECT_STATUS.md",
+        "integration": "NOT TESTED against new quality bar",
+        "browser": "NOT TESTED against new quality bar"
+      },
+      "deployment": {
+        "pagesPath": "/AdigunGamesBank/game12/",
+        "verifiedUrl": "https://adigungamesbank.hephzibahbehulah.com/game12/",
+        "verifiedCommit": "b3844bff8775b509ddda6f9002726bf4ec1dc89b",
+        "evidence": "docs/evidence/2026-11-04-ark/deployment-b3844bf.json",
+        "verifiedAt": "2026-11-04T18:41:10+00:00"
+      },
+      "blockers": [],
+      "policy": {
+        "version": "2.0",
+        "commit": "d42d4e04ac6ab77ebafa1d4fccb724a4dde8d02e"
+      },
+      "design": {
+        "commit": "52f01f9986d97088413ca9785bc7a2d3f2967123",
+        "tokens": [
+          "navy",
+          "royalBlue",
+          "gold",
+          "ivory"
+        ]
+      }
+    },
+    {
+      "id": "game13",
+      "title": "SYNAPSE SPRINT",
+      "description": "Memorize a sequence of numbered 3D pulses, then recall the digits in order.",
+      "genre": "thinking",
+      "division": "Artificial Intelligence",
+      "path": "game13/",
+      "platforms": [
+        "Browser"
+      ],
+      "status": "In progress",
+      "rendering": {
+        "engine": "Three.js / WebGL 2 with numbered DOM fallback",
+        "is3D": true,
+        "verified4K": false
+      },
+      "levels": {
+        "target": 10000,
+        "implemented": null,
+        "method": "Legacy progression requires redesign and verification",
+        "tierStart": "Beginner",
+        "tierEnd": "Professional Master"
+      },
+      "controls": [
+        "Keyboard",
+        "Mouse / touch where implemented"
+      ],
+      "accessibility": {
+        "status": "Needs per-game audit"
+      },
+      "performance": {
+        "initialLoadTargetMs": 3000,
+        "measured": null,
+        "lazy3DAssets": false
+      },
+      "assetRights": {
+        "status": "Original procedural 3D pulse modules and interface"
+      },
+      "testing": {
+        "unit": "Historical tests exist for game15–21; see PROJECT_STATUS.md",
+        "integration": "Numbered recall, stage clear and progress reload verified in Chrome",
+        "browser": "WebGL pulse synchronization and recall completion without WebGL or after context loss"
+      },
+      "deployment": {
+        "pagesPath": "/AdigunGamesBank/game13/",
+        "verifiedUrl": "https://adigungamesbank.hephzibahbehulah.com/game13/",
+        "verifiedCommit": "b3844bff8775b509ddda6f9002726bf4ec1dc89b",
+        "evidence": "docs/evidence/2026-11-04-ark/deployment-b3844bf.json",
+        "verifiedAt": "2026-11-04T18:41:10+00:00"
+      },
+      "blockers": [],
+      "policy": {
+        "version": "2.0",
+        "commit": "d42d4e04ac6ab77ebafa1d4fccb724a4dde8d02e"
+      },
+      "design": {
+        "commit": "52f01f9986d97088413ca9785bc7a2d3f2967123",
+        "tokens": [
+          "navy",
+          "royalBlue",
+          "gold",
+          "ivory"
+        ]
+      }
+    },
+    {
+      "id": "game14",
+      "title": "BILLIONAIRE CHALLENGE",
+      "description": "Climb a 15-question prize ladder through original science, logic and general-knowledge questions.",
+      "genre": "thinking",
+      "division": "Artificial Intelligence",
+      "path": "game14/",
+      "platforms": [
+        "Browser"
+      ],
+      "status": "In progress",
+      "rendering": {
+        "engine": "Three.js / WebGL 2 with an accessible HTML prize ladder",
+        "is3D": true,
+        "verified4K": false
+      },
+      "levels": {
+        "target": 10000,
+        "implemented": null,
+        "method": "Legacy progression requires redesign and verification",
+        "tierStart": "Beginner",
+        "tierEnd": "Professional Master"
+      },
+      "controls": [
+        "Keyboard",
+        "Mouse / touch where implemented"
+      ],
+      "accessibility": {
+        "status": "Needs per-game audit"
+      },
+      "performance": {
+        "initialLoadTargetMs": 3000,
+        "measured": null,
+        "lazy3DAssets": true
+      },
+      "assetRights": {
+        "status": "Legacy asset review incomplete"
+      },
+      "testing": {
+        "unit": "Historical tests exist for game15–21; see PROJECT_STATUS.md",
+        "integration": "NOT TESTED against new quality bar",
+        "browser": "NOT TESTED against new quality bar"
+      },
+      "deployment": {
+        "pagesPath": "/AdigunGamesBank/game14/",
+        "verifiedUrl": "https://adigungamesbank.hephzibahbehulah.com/game14/",
+        "verifiedCommit": "b3844bff8775b509ddda6f9002726bf4ec1dc89b",
+        "evidence": "docs/evidence/2026-11-04-ark/deployment-b3844bf.json",
+        "verifiedAt": "2026-11-04T18:41:10+00:00"
+      },
+      "blockers": [],
+      "policy": {
+        "version": "2.0",
+        "commit": "d42d4e04ac6ab77ebafa1d4fccb724a4dde8d02e"
+      },
+      "design": {
+        "commit": "52f01f9986d97088413ca9785bc7a2d3f2967123",
+        "tokens": [
+          "navy",
+          "royalBlue",
+          "gold",
+          "ivory"
+        ]
+      }
+    },
+    {
+      "id": "game15",
+      "title": "TACTICS GRID",
+      "description": "Command three original drones across connected 3D terrain. Eliminate opponents, hold uplinks and recover data cores.",
+      "genre": "strategy",
+      "division": "Artificial Intelligence",
+      "path": "game15/",
+      "platforms": [
+        "Browser"
+      ],
+      "status": "In progress",
+      "rendering": {
+        "engine": "WebGL 2 / Three.js",
+        "is3D": true,
+        "verified4K": true,
+        "verification": {
+          "drawingBuffer": "3840x2160",
+          "renderer": "WebGL2",
+          "environment": "Chromium / Ubuntu 24.04 / SwiftShader software rendering",
+          "commit": "88c3035320044b254ed719ef840f527aa5520e2c",
+          "workflow": "https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/41791946076",
+          "scope": "Actual framebuffer dimensions, zero WebGL error and inspected original scene evidence; not hardware performance, full production acceptance or live AI availability."
+        }
+      },
+      "levels": {
+        "target": 10000,
+        "implemented": 10000,
+        "method": "10,000 unique connected terrain layouts; elimination, uplink and retrieval objectives with five difficulty tiers. Generator validity and selected complete playthroughs tested; not 10,000 manual wins.",
+        "tierStart": "Beginner",
+        "tierEnd": "Professional Master"
+      },
+      "controls": [
+        "Keyboard commands and focusable sector board",
+        "Mouse / touch command controls",
+        "3D pointer picking"
+      ],
+      "accessibility": {
+        "status": "CI 41791946076: 320px reflow, visible keyboard entry focus, reduced-motion preference and WCAG 2.1 A/AA automated checks passed; 390px layouts passed. Full screen-reader and physical touch/device qualification remain unfinished."
+      },
+      "performance": {
+        "initialLoadTargetMs": 3000,
+        "measured": null,
+        "lazy3DAssets": true
+      },
+      "assetRights": {
+        "status": "Original procedural drones, industrial terrain and materials; Three.js MIT. No external character, photo, music or faction assets."
+      },
+      "testing": {
+        "unit": "25 tactical engine/campaign/save/interaction tests passed locally",
+        "integration": "All 10,000 maps unique/connected/reachable; complete elimination, uplink, retrieval and master-level sequences; losses and storage failures",
+        "browser": "CI 41791946076 passed: actual 4K buffer, 17 real command inputs to mission victory, level 2 unlock/reload, visible keyboard command fallback without WebGL, and responsive/automated accessibility checks."
+      },
+      "deployment": {
+        "pagesPath": "/AdigunGamesBank/game15/",
+        "verifiedUrl": "https://adigungamesbank.hephzibahbehulah.com/game15/",
+        "verifiedCommit": "b3844bff8775b509ddda6f9002726bf4ec1dc89b",
+        "verifiedAt": "2026-11-04T18:41:10+00:00",
+        "evidence": "docs/evidence/2026-11-04-ark/deployment-b3844bf.json"
+      },
+      "blockers": [],
+      "policy": {
+        "version": "2.0",
+        "commit": "d42d4e04ac6ab77ebafa1d4fccb724a4dde8d02e"
+      },
+      "design": {
+        "commit": "52f01f9986d97088413ca9785bc7a2d3f2967123",
+        "tokens": [
+          "navy",
+          "royalBlue",
+          "gold",
+          "ivory"
+        ]
+      }
+    },
+    {
+      "id": "game16",
+      "title": "APEX STRATEGY",
+      "description": "Call tyres, fuel and aggression for three drivers, then follow the ten-lap race on a 3D circuit.",
+      "genre": "sports",
+      "division": "Artificial Intelligence",
+      "path": "game16/",
+      "platforms": [
+        "Browser"
+      ],
+      "status": "In progress",
+      "rendering": {
+        "engine": "Three.js / WebGL 2 with Canvas 2D fallback",
+        "is3D": true,
+        "verified4K": true
+      },
+      "levels": {
+        "target": 10000,
+        "implemented": null,
+        "method": "Seeded ten-lap races; structured campaign progression remains in development",
+        "tierStart": "Beginner",
+        "tierEnd": "Professional Master"
+      },
+      "controls": [
+        "Keyboard",
+        "Mouse / touch where implemented"
+      ],
+      "accessibility": {
+        "status": "Needs per-game audit"
+      },
+      "performance": {
+        "initialLoadTargetMs": 3000,
+        "measured": null,
+        "lazy3DAssets": false
+      },
+      "assetRights": {
+        "status": "Original procedural circuit, cars and fictional teams"
+      },
+      "testing": {
+        "unit": "Seven game16 race-engine checks",
+        "integration": "Complete ten-lap race and restart verified in Chrome",
+        "browser": "Actual 4K and portrait WebGL buffers, lap replay and chart fallback verified in Chrome"
+      },
+      "deployment": {
+        "pagesPath": "/AdigunGamesBank/game16/",
+        "verifiedUrl": "https://adigungamesbank.hephzibahbehulah.com/game16/",
+        "verifiedCommit": "b3844bff8775b509ddda6f9002726bf4ec1dc89b",
+        "evidence": "docs/evidence/2026-11-04-ark/deployment-b3844bf.json",
+        "verifiedAt": "2026-11-04T18:41:10+00:00"
+      },
+      "blockers": [],
+      "policy": {
+        "version": "2.0",
+        "commit": "d42d4e04ac6ab77ebafa1d4fccb724a4dde8d02e"
+      },
+      "design": {
+        "commit": "52f01f9986d97088413ca9785bc7a2d3f2967123",
+        "tokens": [
+          "navy",
+          "royalBlue",
+          "gold",
+          "ivory"
+        ]
+      }
+    },
+    {
+      "id": "game17",
+      "title": "PENALTY PRO",
+      "description": "Take five ballistic penalties, then defend five shots with your own dives. Read the wind, goalkeeper and striker to win.",
+      "genre": "sports",
+      "division": "Artificial Intelligence",
+      "path": "game17/",
+      "platforms": [
+        "Browser"
+      ],
+      "status": "In progress",
+      "rendering": {
+        "engine": "Three.js WebGL 2",
+        "is3D": true,
+        "verified4K": true,
+        "evidence": "docs/evidence/2026-11-04-nine-games/verification-5547a53.json; actual 3840 × 2160 WebGL 2 checks passed. Original inspected scene frames retained with their exact 10e3b16 provenance."
+      },
+      "levels": {
+        "target": 10000,
+        "implemented": 10000,
+        "method": "10,000 deterministic ten-turn campaigns; 50,000 physical shots and 50,000 physical saves validated through the actual engine",
+        "tierStart": "Beginner",
+        "tierEnd": "Professional Master"
+      },
+      "controls": [
+        "Keyboard",
+        "Mouse",
+        "Touch; labelled shot controls"
+      ],
+      "accessibility": {
+        "status": "18/18 route, theme, focus and reflow audits passed at 5547a53; advanced Circuit Rush/Binary Flash fixtures passed at 390px and 320px. Full physical assistive-technology play remains open."
+      },
+      "performance": {
+        "initialLoadTargetMs": 3000,
+        "measured": null,
+        "lazy3DAssets": true
+      },
+      "assetRights": {
+        "status": "Original procedural geometry and game text; unchanged official corporate artwork; vendored Three.js MIT license; see ASSETS.md"
+      },
+      "testing": {
+        "unit": "269/269 repository JavaScript checks passed at 5547a53; per-game domain coverage in README.",
+        "integration": "Exact 5547a53 release gate passed: 269 JavaScript, 52 API and 69 browser checks; CI 41934609881.",
+        "browser": "18 accessibility + 15 contract/fallback + 36 rendered gameplay checks passed, including actual 4K, true-control completion, save/reload and advanced mobile layouts. See verification-5547a53.json and PROJECT_STATUS.md for limits."
+      },
+      "deployment": {
+        "pagesPath": "/AdigunGamesBank/game17/",
+        "previousVerifiedUrl": "https://adigungamesbank.hephzibahbehulah.com/game17/",
+        "previousVerifiedCommit": "b3844bff8775b509ddda6f9002726bf4ec1dc89b",
+        "verifiedUrl": "https://adigungamesbank.hephzibahbehulah.com/game17/",
+        "status": "Published 3D conversion; exact public bytes verified against 5547a53. Broader production qualification remains open.",
+        "checkedAt": "2026-11-04T23:51:27+00:00",
+        "publicationEvidence": "docs/evidence/2026-11-04-nine-games/publication-5547a53.json",
+        "verifiedCommit": "5547a5362bfb2edbddf3f922a918e05c14de6b18",
+        "verifiedAt": "2026-11-04T23:51:27+00:00",
+        "evidence": "docs/evidence/2026-11-04-nine-games/deployment-5547a53.json"
+      },
+      "blockers": [],
+      "policy": {
+        "version": "2.0",
+        "commit": "d42d4e04ac6ab77ebafa1d4fccb724a4dde8d02e"
+      },
+      "design": {
+        "commit": "52f01f9986d97088413ca9785bc7a2d3f2967123",
+        "tokens": [
+          "navy",
+          "royalBlue",
+          "gold",
+          "ivory"
+        ]
+      }
+    },
+    {
+      "id": "game18",
+      "title": "DEBATE ARENA",
+      "description": "Argue five current topics against curated replay counterarguments and a transparent logic, evidence and rhetoric rubric.",
+      "genre": "strategy",
+      "division": "Artificial Intelligence",
+      "path": "game18/",
+      "platforms": [
+        "Browser"
+      ],
+      "status": "In progress",
+      "rendering": {
+        "engine": "Three.js / WebGL 2 with accessible HTML score review",
+        "is3D": true,
+        "verified4K": false
+      },
+      "levels": {
+        "target": 10000,
+        "implemented": null,
+        "method": "Legacy progression requires redesign and verification",
+        "tierStart": "Beginner",
+        "tierEnd": "Professional Master"
+      },
+      "controls": [
+        "Keyboard",
+        "Mouse / touch where implemented"
+      ],
+      "accessibility": {
+        "status": "Needs per-game audit"
+      },
+      "performance": {
+        "initialLoadTargetMs": 3000,
+        "measured": null,
+        "lazy3DAssets": true
+      },
+      "assetRights": {
+        "status": "Legacy asset review incomplete"
+      },
+      "testing": {
+        "unit": "Historical tests exist for game15–21; see PROJECT_STATUS.md",
+        "integration": "NOT TESTED against new quality bar",
+        "browser": "NOT TESTED against new quality bar"
+      },
+      "deployment": {
+        "pagesPath": "/AdigunGamesBank/game18/",
+        "verifiedUrl": "https://adigungamesbank.hephzibahbehulah.com/game18/",
+        "verifiedCommit": "b3844bff8775b509ddda6f9002726bf4ec1dc89b",
+        "evidence": "docs/evidence/2026-11-04-ark/deployment-b3844bf.json",
+        "verifiedAt": "2026-11-04T18:41:10+00:00"
+      },
+      "blockers": [],
+      "policy": {
+        "version": "2.0",
+        "commit": "d42d4e04ac6ab77ebafa1d4fccb724a4dde8d02e"
+      },
+      "design": {
+        "commit": "52f01f9986d97088413ca9785bc7a2d3f2967123",
+        "tokens": [
+          "navy",
+          "royalBlue",
+          "gold",
+          "ivory"
+        ]
+      }
+    },
+    {
+      "id": "game19",
+      "title": "CASEFILE",
+      "description": "Investigate three mysteries, question consistent suspect accounts and identify the culprit within ten questions.",
+      "genre": "thinking",
+      "division": "Artificial Intelligence",
+      "path": "game19/",
+      "platforms": [
+        "Browser"
+      ],
+      "status": "In progress",
+      "rendering": {
+        "engine": "Three.js / WebGL 2 with an accessible text briefing fallback",
+        "is3D": true,
+        "verified4K": false
+      },
+      "levels": {
+        "target": 10000,
+        "implemented": null,
+        "method": "Legacy progression requires redesign and verification",
+        "tierStart": "Beginner",
+        "tierEnd": "Professional Master"
+      },
+      "controls": [
+        "Keyboard",
+        "Mouse / touch where implemented"
+      ],
+      "accessibility": {
+        "status": "Needs per-game audit"
+      },
+      "performance": {
+        "initialLoadTargetMs": 3000,
+        "measured": null,
+        "lazy3DAssets": true
+      },
+      "assetRights": {
+        "status": "Legacy asset review incomplete"
+      },
+      "testing": {
+        "unit": "Historical tests exist for game15–21; see PROJECT_STATUS.md",
+        "integration": "NOT TESTED against new quality bar",
+        "browser": "NOT TESTED against new quality bar"
+      },
+      "deployment": {
+        "pagesPath": "/AdigunGamesBank/game19/",
+        "verifiedUrl": "https://adigungamesbank.hephzibahbehulah.com/game19/",
+        "verifiedCommit": "b3844bff8775b509ddda6f9002726bf4ec1dc89b",
+        "evidence": "docs/evidence/2026-11-04-ark/deployment-b3844bf.json",
+        "verifiedAt": "2026-11-04T18:41:10+00:00"
+      },
+      "blockers": [],
+      "policy": {
+        "version": "2.0",
+        "commit": "d42d4e04ac6ab77ebafa1d4fccb724a4dde8d02e"
+      },
+      "design": {
+        "commit": "52f01f9986d97088413ca9785bc7a2d3f2967123",
+        "tokens": [
+          "navy",
+          "royalBlue",
+          "gold",
+          "ivory"
+        ]
+      }
+    },
+    {
+      "id": "game20",
+      "title": "MARKET DUEL",
+      "description": "Trade five fictional stocks against a moving-average AI over a 30-day market simulation.",
+      "genre": "trading",
+      "division": "Trading",
+      "path": "game20/",
+      "platforms": [
+        "Browser"
+      ],
+      "status": "In progress",
+      "rendering": {
+        "engine": "Three.js / WebGL 2 with a Canvas 2D chart fallback",
+        "is3D": true,
+        "verified4K": false
+      },
+      "levels": {
+        "target": 10000,
+        "implemented": null,
+        "method": "Legacy progression requires redesign and verification",
+        "tierStart": "Beginner",
+        "tierEnd": "Professional Master"
+      },
+      "controls": [
+        "Keyboard",
+        "Mouse / touch where implemented"
+      ],
+      "accessibility": {
+        "status": "Needs per-game audit"
+      },
+      "performance": {
+        "initialLoadTargetMs": 3000,
+        "measured": null,
+        "lazy3DAssets": true
+      },
+      "assetRights": {
+        "status": "Legacy asset review incomplete"
+      },
+      "testing": {
+        "unit": "Historical tests exist for game15–21; see PROJECT_STATUS.md",
+        "integration": "NOT TESTED against new quality bar",
+        "browser": "NOT TESTED against new quality bar"
+      },
+      "deployment": {
+        "pagesPath": "/AdigunGamesBank/game20/",
+        "verifiedUrl": "https://adigungamesbank.hephzibahbehulah.com/game20/",
+        "verifiedCommit": "b3844bff8775b509ddda6f9002726bf4ec1dc89b",
+        "evidence": "docs/evidence/2026-11-04-ark/deployment-b3844bf.json",
+        "verifiedAt": "2026-11-04T18:41:10+00:00"
+      },
+      "blockers": [],
+      "policy": {
+        "version": "2.0",
+        "commit": "d42d4e04ac6ab77ebafa1d4fccb724a4dde8d02e"
+      },
+      "design": {
+        "commit": "52f01f9986d97088413ca9785bc7a2d3f2967123",
+        "tokens": [
+          "navy",
+          "royalBlue",
+          "gold",
+          "ivory"
+        ]
+      }
+    },
+    {
+      "id": "game22",
+      "title": "AI ARENA",
+      "description": "Forecast the winner of real live AI challenges. Compare concurrent answers, measured speed and independent judging in a 3D arena.",
+      "genre": "strategy",
+      "division": "Artificial Intelligence",
+      "path": "game22/",
+      "platforms": [
+        "Browser"
+      ],
+      "status": "Blocked",
+      "rendering": {
+        "engine": "WebGL 2 / Three.js",
+        "is3D": true,
+        "verified4K": true,
+        "verification": {
+          "drawingBuffer": "3840x2160",
+          "renderer": "WebGL2",
+          "environment": "Chromium / Ubuntu 24.04 / SwiftShader software rendering",
+          "commit": "88c3035320044b254ed719ef840f527aa5520e2c",
+          "workflow": "https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/41791946076",
+          "scope": "Actual framebuffer dimensions, zero WebGL error and inspected original scene evidence; not hardware performance, full production acceptance or live AI availability."
+        }
+      },
+      "levels": {
+        "target": 10000,
+        "implemented": 10000,
+        "method": "20 original restricted-Python problem families × 500 substantive parameterizations, five tiers; live scoring required for completion. Authored references are tests, never model output.",
+        "tierStart": "Beginner",
+        "tierEnd": "Professional Master"
+      },
+      "controls": [
+        "Keyboard",
+        "Mouse / touch controls",
+        "Optional supported-browser voice input"
+      ],
+      "accessibility": {
+        "status": "CI 41791946076: 320px reflow, visible keyboard entry focus, reduced-motion preference and WCAG 2.1 A/AA automated checks passed; 390px layouts passed. Full screen-reader and physical touch/device qualification remain unfinished."
+      },
+      "performance": {
+        "initialLoadTargetMs": 3000,
+        "measured": null,
+        "lazy3DAssets": true
+      },
+      "assetRights": {
+        "status": "Original procedural arena, podiums and materials; text-only platform identifiers; Three.js MIT. No provider logos or likenesses."
+      },
+      "testing": {
+        "unit": "14 frontend/curriculum tests plus 52 backend tests; all 10,000 reference solutions executed by the actual restricted evaluator",
+        "integration": "Deterministic challenge uniqueness, real restricted-evaluator oracle contract and adversarial live-result grading. Provider transport doubles are explicit tests; real provider calls NOT TESTED.",
+        "browser": "CI 41791946076 passed: actual 4K, unconfigured/preview states, expanded 320px accessibility, and an explicitly TEST-ONLY gateway contract for bound awards, stale-result clearing and account isolation. No real provider or microphone-permission test."
+      },
+      "deployment": {
+        "pagesPath": "/AdigunGamesBank/game22/",
+        "verifiedUrl": "https://adigungamesbank.hephzibahbehulah.com/game22/",
+        "verifiedCommit": "b3844bff8775b509ddda6f9002726bf4ec1dc89b",
+        "evidence": "docs/evidence/2026-11-04-ark/deployment-b3844bf.json",
+        "verifiedAt": "2026-11-04T18:41:10+00:00"
+      },
+      "blockers": [
+        "Configured API host, provider keys/model IDs and judge"
+      ],
+      "policy": {
+        "version": "2.0",
+        "commit": "d42d4e04ac6ab77ebafa1d4fccb724a4dde8d02e"
+      },
+      "design": {
+        "commit": "52f01f9986d97088413ca9785bc7a2d3f2967123",
+        "tokens": [
+          "navy",
+          "royalBlue",
+          "gold",
+          "ivory"
+        ]
+      }
+    },
+    {
+      "id": "game21",
+      "title": "LAST SIGNAL",
+      "description": "Outlast nine tactical bot contestants, collect field supplies, use cover and escape the closing storm.",
+      "genre": "strategy",
+      "division": "Artificial Intelligence",
+      "path": "game21/",
+      "platforms": [
+        "Browser"
+      ],
+      "status": "In progress",
+      "rendering": {
+        "engine": "Three.js / WebGL 2 terrain with Canvas 2D tactical markers and fallback",
+        "is3D": true,
+        "verified4K": false
+      },
+      "levels": {
+        "target": 10000,
+        "implemented": null,
+        "method": "Legacy progression requires redesign and verification",
+        "tierStart": "Beginner",
+        "tierEnd": "Professional Master"
+      },
+      "controls": [
+        "Keyboard",
+        "Mouse / touch where implemented"
+      ],
+      "accessibility": {
+        "status": "Needs per-game audit"
+      },
+      "performance": {
+        "initialLoadTargetMs": 3000,
+        "measured": null,
+        "lazy3DAssets": true
+      },
+      "assetRights": {
+        "status": "Legacy asset review incomplete"
+      },
+      "testing": {
+        "unit": "Historical tests exist for game15–21; see PROJECT_STATUS.md",
+        "integration": "NOT TESTED against new quality bar",
+        "browser": "NOT TESTED against new quality bar"
+      },
+      "deployment": {
+        "pagesPath": "/AdigunGamesBank/game21/",
+        "verifiedUrl": "https://adigungamesbank.hephzibahbehulah.com/game21/",
+        "verifiedCommit": "b3844bff8775b509ddda6f9002726bf4ec1dc89b",
+        "evidence": "docs/evidence/2026-11-04-ark/deployment-b3844bf.json",
+        "verifiedAt": "2026-11-04T18:41:10+00:00"
+      },
+      "blockers": [],
+      "policy": {
+        "version": "2.0",
+        "commit": "d42d4e04ac6ab77ebafa1d4fccb724a4dde8d02e"
+      },
+      "design": {
+        "commit": "52f01f9986d97088413ca9785bc7a2d3f2967123",
+        "tokens": [
+          "navy",
+          "royalBlue",
+          "gold",
+          "ivory"
+        ]
+      }
+    },
+    {
+      "id": "game23",
+      "title": "VALLEY OF ELAH",
+      "description": "Master the sling: read the wind, set your aim and clear a David-inspired precision challenge.",
+      "genre": "bible",
+      "division": "Evangelism",
+      "path": "game23/",
+      "platforms": [
+        "Browser"
+      ],
+      "status": "In progress",
+      "rendering": {
+        "engine": "WebGL 2 / Three.js",
+        "is3D": true,
+        "verified4K": true,
+        "verification": {
+          "drawingBuffer": "3840x2160",
+          "renderer": "WebGL2",
+          "environment": "Chromium / Ubuntu 24.04 / SwiftShader software rendering",
+          "commit": "88c3035320044b254ed719ef840f527aa5520e2c",
+          "workflow": "https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/41791946076",
+          "scope": "Actual framebuffer dimensions, zero WebGL error and inspected original scene evidence; not hardware performance, full production acceptance or live AI availability."
+        }
+      },
+      "levels": {
+        "target": 10000,
+        "implemented": 10000,
+        "method": "Deterministic ballistic challenges; all 10,000 complete wins verified in engine tests",
+        "tierStart": "Beginner",
+        "tierEnd": "Professional Master"
+      },
+      "controls": [
+        "Keyboard",
+        "Mouse / touch where implemented"
+      ],
+      "accessibility": {
+        "status": "CI 41791946076: 320px reflow, visible keyboard entry focus, reduced-motion preference and WCAG 2.1 A/AA automated checks passed; 390px layouts passed. Full screen-reader and physical touch/device qualification remain unfinished."
+      },
+      "performance": {
+        "initialLoadTargetMs": 3000,
+        "measured": null,
+        "lazy3DAssets": true
+      },
+      "assetRights": {
+        "status": "Original procedural terrain, sling, shields and character; original adaptation of 1 Samuel 17; Three.js MIT"
+      },
+      "testing": {
+        "unit": "7 tests, including 10,000 complete wins and all 30,000 target shots",
+        "integration": "All 30,000 target shots across 10,000 distinct levels pass at 0.1-unit input precision",
+        "browser": "CI 41772713488 passed: actual 4K framebuffer, three hits through keyboard aiming controls, level 2 unlock and reload persistence; inspected 4K and 390px frames"
+      },
+      "deployment": {
+        "pagesPath": "/AdigunGamesBank/game23/",
+        "verifiedUrl": "https://adigungamesbank.hephzibahbehulah.com/game23/",
+        "verifiedCommit": "b3844bff8775b509ddda6f9002726bf4ec1dc89b",
+        "evidence": "docs/evidence/2026-11-04-ark/deployment-b3844bf.json",
+        "verifiedAt": "2026-11-04T18:41:10+00:00"
+      },
+      "blockers": [],
+      "policy": {
+        "version": "2.0",
+        "commit": "d42d4e04ac6ab77ebafa1d4fccb724a4dde8d02e"
+      },
+      "design": {
+        "commit": "52f01f9986d97088413ca9785bc7a2d3f2967123",
+        "tokens": [
+          "navy",
+          "royalBlue",
+          "gold",
+          "ivory"
+        ]
+      }
+    },
+    {
+      "id": "game24",
+      "title": "ARK: THE WATERLINE COMMISSION",
+      "description": "Load and balance an original timber ark, manage ballast and prove its stability through a numerical water trial.",
+      "genre": "bible",
+      "division": "Evangelism",
+      "path": "game24/",
+      "platforms": [
+        "Browser"
+      ],
+      "status": "In progress",
+      "rendering": {
+        "engine": "WebGL 2 / Three.js",
+        "is3D": true,
+        "verified4K": true,
+        "verification": {
+          "drawingBuffer": "3840x2160",
+          "renderer": "WebGL2",
+          "environment": "Chromium / Ubuntu 24.04 / SwiftShader software rendering",
+          "commit": "b3844bff8775b509ddda6f9002726bf4ec1dc89b",
+          "workflow": "https://github.com/HephzibahBehulahHQ/AdigunGamesBank/actions/runs/41887296841",
+          "scope": "Actual drawing buffer plus inspected scene. No gaming-GPU performance or manual device qualification claimed."
+        }
+      },
+      "levels": {
+        "target": 10000,
+        "implemented": 10000,
+        "method": "Distinct deterministic cargo, hull, ballast, wind and wave configurations; all 10,000 complete launches verified through public engine controls",
+        "tierStart": "Beginner",
+        "tierEnd": "Professional Master"
+      },
+      "controls": [
+        "Keyboard",
+        "Mouse",
+        "Touch controls"
+      ],
+      "accessibility": {
+        "status": "320px/390px reflow, visible keyboard focus, reduced-motion handling and WCAG 2.1 A/AA automated checks passed. Physical touch, full screen-reader and localization qualification remain open."
+      },
+      "performance": {
+        "initialLoadTargetMs": 3000,
+        "measured": null,
+        "lazy3DAssets": true
+      },
+      "assetRights": {
+        "status": "Original procedural ark, cargo, pier, water and materials; original gameplay adaptation of Genesis 6–9; no copied Bible translation or third-party likenesses; Three.js MIT"
+      },
+      "testing": {
+        "unit": "7 domain tests passed, including all 10,000 complete numerical launch trials; not manual playtesting",
+        "integration": "All 10,000 complete engine trials; browser controls prove failure/retry, successful completion and persisted progression.",
+        "browser": "CI 41887296841 passed all three ark checks: actual 4K, cargo/ballast commands, 100% completion, save/reload, loss/retry/rebalance, keyboard fallback and 320/390px reflow. Aggregate gate: 27 browser checks passed with zero failed/skipped/flaky."
+      },
+      "deployment": {
+        "pagesPath": "/AdigunGamesBank/game24/",
+        "verifiedUrl": "https://adigungamesbank.hephzibahbehulah.com/game24/",
+        "verifiedCommit": "b3844bff8775b509ddda6f9002726bf4ec1dc89b",
+        "evidence": "docs/evidence/2026-11-04-ark/deployment-b3844bf.json",
+        "verifiedAt": "2026-11-04T18:41:10+00:00"
+      },
+      "blockers": [],
+      "policy": {
+        "version": "2.0",
+        "commit": "d42d4e04ac6ab77ebafa1d4fccb724a4dde8d02e"
+      },
+      "design": {
+        "commit": "52f01f9986d97088413ca9785bc7a2d3f2967123",
+        "tokens": [
+          "navy",
+          "royalBlue",
+          "gold",
+          "ivory"
+        ]
+      }
+    },
+    {
+      "id": "game26",
+      "title": "Adigun City",
+      "description": "Explore an original 3D district, drive or ride the shuttle, and complete 20 authored delivery contracts.",
+      "genre": "simulation",
+      "division": "Elektroniker",
+      "path": "game26/",
+      "platforms": ["Browser"],
+      "status": "In progress",
+      "rendering": { "engine": "Three.js WebGL 2", "is3D": true, "verified4K": false, "native16K": "Experimental" },
+      "levels": { "target": 20, "implemented": 20, "method": "Authored delivery contracts" },
+      "controls": ["Keyboard", "Mouse", "Touch controls", "Gamepad"],
+      "accessibility": { "status": "Keyboard and emulated touch checks. Physical device and screen-reader qualification pending." },
+      "performance": { "measured": "Experimental native 16K dusk ride measured 13.46 fence completions/s on Intel Arc 140T." },
+      "assetRights": { "status": "Original district assets and CC0 pedestrian head derivative documented in game26/PLAYER_ASSETS.md." },
+      "testing": { "unit": "76 City tests passed.", "browser": "Chrome completed both Cold-chain Audit rides and timed inspections." },
+      "deployment": { "productionPath": "/game26/", "verifiedUrl": null },
+      "policy": { "version": "2.0", "commit": "d42d4e04ac6ab77ebafa1d4fccb724a4dde8d02e" },
+      "design": { "commit": "52f01f9986d97088413ca9785bc7a2d3f2967123" }
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#07111f">
+  <title>Debate Arena | Game Bank</title>
+  <link rel="stylesheet" href="studio.css">
+</head>
+<body>
+<a class="debate-skip" href="#debate-controls">Skip to debate controls</a>
+<main id="studio" class="game-viewport" aria-label="Debate Arena">
+  <canvas id="score-stage" aria-hidden="true" hidden></canvas>
+  <section class="debate-field" aria-label="Debate">
+    <h1 id="start">Debate Arena</h1>
+    <form id="play" hidden>
+      <label class="sr-only" for="topic">Debate topic</label>
+      <select id="topic" aria-describedby="question"></select>
+      <p id="question"></p>
+      <label class="sr-only" for="argument">Your argument, at least 20 characters</label>
+      <textarea id="argument" maxlength="1200" placeholder="Write your argument" aria-describedby="validation"></textarea>
+      <p id="validation" role="status"></p>
+    </form>
+  </section>
+  <div class="debate-hud" aria-label="Debate score">
+    <span><i aria-hidden="true">⚑</i><span class="sr-only">Round</span> <b id="round">0</b>/3</span>
+    <span><i aria-hidden="true">◇</i><span class="sr-only">Your wins</span> <b id="player-wins">0</b></span>
+    <span><i aria-hidden="true">◎</i><span class="sr-only">Opponent wins</span> <b id="ai-wins">0</b></span>
+  </div>
+  <button class="debate-help" id="help-open" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+  <div id="debate-controls" class="debate-controls" tabindex="-1">
+    <button id="begin" type="button">Begin debate</button>
+    <button id="submit" type="submit" form="play" hidden>Submit argument</button>
+    <button id="review" type="button" hidden>Review result</button>
+  </div>
+  <dialog id="result" aria-labelledby="round-result">
+    <h2 id="round-result"></h2>
+    <div class="comparison">
+      <article><h3>Your case</h3><div id="player-score"></div></article>
+      <article><h3>Opponent counterargument</h3><p id="ai-text"></p><div id="ai-score"></div></article>
+    </div>
+    <button id="next" type="button" autofocus>Next round</button>
+  </dialog>
+  <dialog id="finish" aria-labelledby="finish-title">
+    <h2 id="finish-title"></h2>
+    <p id="finish-copy"></p>
+    <button id="again" type="button" autofocus>Play again</button>
+  </dialog>
+  <dialog id="studio-help" aria-labelledby="help-title">
+    <form method="dialog"><button class="close" aria-label="Close help" autofocus>×</button></form>
+    <h2 id="help-title">How to debate</h2>
+    <p>Pick a topic and make a case in at least 20 characters. Play three rounds against curated opponent responses. The local rubric scores logic, evidence and rhetoric from 0 to 100. It does not fact-check either argument.</p>
+    <p>After a round, the stage compares logic, evidence and rhetoric from left to right. Blue is your case and amber is your opponent’s. Review result opens the exact scores.</p>
+    <h3>Round history</h3>
+    <ol id="history"></ol>
+    <button id="restart" type="button">New debate</button>
+    <a href="../">Game library</a>
+  </dialog>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

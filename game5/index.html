@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0B1220">
+  <meta name="description" content="Resistor Match: a 3D electrical component memory game. Reveal four-band resistors, read their values and find every pair within your move budget.">
+  <title>Resistor Match · Adigun Game Bank</title><link rel="stylesheet" href="style.css"><script type="module" src="app.js"></script>
+<link rel="stylesheet" href="../shared/game-viewport.css">
+  <link rel="stylesheet" href="studio.css">
+</head>
+<body>
+<a class="skip-link" href="#tray-view">Skip to tray controls</a>
+<main class="game-viewport" id="studio">
+  <h1 class="sr-only">Resistor Match</h1>
+  <div class="game-play-surface viewport"><canvas id="resistor-canvas" tabindex="0" aria-label="Resistor tray. Arrow keys select a tray. Enter or Space reveals it. C resolves the comparison. R retries the challenge."></canvas><div class="tray-grid-stage" id="tray-grid-stage" hidden><div id="component-grid" class="component-grid" role="group" aria-label="Numbered component trays" tabindex="-1"></div></div></div>
+  <div class="tray-readouts" aria-label="Tray readings">
+    <span title="Matching pairs"><i aria-hidden="true">▣</i><span class="sr-only">Pairs:</span> <strong id="pairs">0</strong></span>
+    <span title="Moves"><i aria-hidden="true">◷</i><span class="sr-only">Moves:</span> <strong id="moves">0</strong></span>
+    <span title="Moves remaining"><i aria-hidden="true">◇</i><span class="sr-only">Remaining:</span> <strong id="remaining">0</strong></span>
+  </div>
+  <div class="tray-tools">
+    <button id="tray-view" type="button" aria-label="Numbered trays" aria-pressed="false" title="Numbered trays">▦</button>
+    <button id="help-open" type="button" aria-label="Help and challenge settings" aria-haspopup="dialog">?</button>
+  </div>
+  <div class="tray-controls">
+    <p id="message" role="status" aria-live="polite"></p>
+    <div class="tray-comparison" role="group" aria-label="Revealed components">
+      <article id="inspection-a" hidden></article><article id="inspection-b" hidden></article>
+    </div>
+    <div class="tray-orders">
+      <button id="resolve" type="button" hidden>Compare pair</button>
+      <button id="next-level" type="button" hidden>Next challenge →</button>
+      <button id="retry" type="button" aria-label="Retry challenge" title="Retry challenge">⟳</button>
+    </div>
+  </div>
+  <span id="phase" class="sr-only" data-phase="ready"></span>
+  <p id="save-status" class="sr-only" role="status"></p>
+  <p id="graphics-status" class="sr-only" role="status">Loading the 3D component bench…</p>
+  <p id="graphics-fallback" class="sr-only" hidden>Graphics unavailable. Numbered trays remain playable.</p>
+  <dialog id="studio-help" aria-labelledby="help-title">
+    <form method="dialog"><button class="tray-close" aria-label="Close help" autofocus>×</button></form>
+    <h2 id="help-title">Component guide</h2>
+    <div class="campaign-bar"><label for="level">Challenge <input id="level" type="number" min="1" max="1" value="1" step="1" inputmode="numeric"></label><button id="load-level" type="button">Load challenge</button><span id="unlock-status">Challenge 1 of 10,000 unlocked</span><label for="quality">Graphics <select id="quality"><option value="auto">Adaptive 3D</option><option value="1080">1080p</option><option value="4k">4K UHD</option></select></label></div>
+    <p id="tier"></p><p id="components-count"></p><p id="minimum-moves"></p><p id="comparison"></p>
+    <section class="help-grid" aria-label="Instructions and component reference"><article class="panel"><h2>One bench. A sharper memory.</h2><ol><li>Reveal two different covered trays. The first two bands give digits, the third gives a multiplier and the separated fourth band gives tolerance.</li><li>Read the value and pattern. A successful comparison uses matching nominal resistance <strong>and</strong> tolerance.</li><li>Select <strong>Store matched pair</strong> or <strong>Cover mismatched pair</strong>. Both components remain visible until you choose.</li><li>Store every pair within the move budget to unlock the next challenge. A retry keeps the same layout so you can learn it.</li></ol><p class="keyboard-help">Tab reaches each tray and command. Within the trays or focused 3D bench, use <kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> to select a tray, <kbd>Enter</kbd> or <kbd>Space</kbd> to reveal, <kbd>C</kbd> to store/cover and <kbd>R</kbd> to retry. All commands also work with visible buttons.</p><p class="hint">There is no countdown. Cover movement respects reduced-motion settings. Revealed values, text patterns and colour names make colour recognition optional.</p><details><summary>Campaign and rendering limits</summary><p>10,000 deterministic layouts progress from four pairs to twelve, with wider nominal-value ranges and smaller mistake allowances. These are procedural identification exercises, not 10,000 separately authored games.</p><p>Adaptive, 1080p and 4K select the actual WebGL drawing buffer when available. This development build does not claim gaming-GPU qualification, physical touch certification, console support or complete screen-reader testing. English is implemented; full German, Yoruba and Nigerian Pidgin translations remain in progress.</p></details></article><article id="band-reference" class="panel"><h2>The four-band reference</h2><p class="formula">(10 × digit 1 + digit 2)<br>× multiplier = resistance in Ω</p><div id="band-legend" class="legend" aria-label="Digit colour reference"></div><p class="small-note">Multiplier: black ×1, brown ×10, red ×100, then one extra power of ten per colour. Gold ×0.1; silver ×0.01. This game uses red ±2%, gold ±5% and silver ±10% tolerance bands.</p><p class="small-note">Example: yellow · violet · red · gold = <strong>4.7 kΩ ±5%</strong>. The nominal tolerance interval is 4.465–4.935 kΩ. That interval describes the code, not a measured component.</p><p class="small-note">Modelled parts are original unbranded axial resistors. The game does not infer wattage, voltage rating or safe circuit use from body size or colour.</p><a class="reference-link" href="https://www.vishay.com/docs/20143/colorcod.pdf">Vishay: colour code and resistance series ↗</a></article></section>
+    <a href="../">Game library</a>
+  </dialog>
+</main>
+</body>
+</html>

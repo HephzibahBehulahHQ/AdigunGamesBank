@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#08121d">
+  <title>Last Signal | Game Bank</title>
+  <link rel="stylesheet" href="studio.css">
+</head>
+<body>
+<a class="signal-skip" href="#arena">Skip to the arena</a>
+<main id="studio" class="game-viewport" aria-label="Last Signal">
+  <div class="game-play-surface">
+    <canvas id="arena-terrain" aria-hidden="true" hidden></canvas>
+    <canvas id="arena" tabindex="0" aria-label="Meridian Basin. Move with arrow keys or WASD, aim with the pointer, and fire with Space or a tap."></canvas>
+  </div>
+  <div class="signal-hud" aria-label="Match status">
+    <span><i aria-hidden="true">♥</i><span class="sr-only">Health</span> <b id="hp">100</b></span>
+    <span><i aria-hidden="true">▮</i><span class="sr-only">Ammo</span> <b id="ammo">48</b></span>
+    <span><i aria-hidden="true">◎</i><span class="sr-only">Survivors</span> <b id="alive">10</b></span>
+    <span><i aria-hidden="true">◷</i><span class="sr-only">Elapsed</span> <b id="clock">00:00</b></span>
+  </div>
+  <div class="signal-menu">
+    <button id="pause" type="button" aria-label="Pause" disabled>Ⅱ</button>
+    <button id="help-open" type="button" aria-label="Help and match information" aria-haspopup="dialog">?</button>
+  </div>
+  <div class="signal-controls">
+    <button id="start" type="button">Drop into the basin</button>
+    <button id="review" type="button" hidden>Match result</button>
+  </div>
+  <div id="touch-pad" aria-label="Touch movement" hidden>
+    <button type="button" data-key="arrowup" aria-label="Move up">↑</button>
+    <button type="button" data-key="arrowleft" aria-label="Move left">←</button>
+    <button type="button" data-key="arrowdown" aria-label="Move down">↓</button>
+    <button type="button" data-key="arrowright" aria-label="Move right">→</button>
+  </div>
+  <dialog id="studio-help" aria-labelledby="help-title">
+    <form method="dialog"><button aria-label="Close help" autofocus>×</button></form>
+    <h2 id="help-title">Last Signal</h2>
+    <p>Move with WASD, arrow keys, or the touch pad. Aim with the pointer and fire with a click, tap or Space. Walk over supplies to collect them. Watch the boundary as the storm closes.</p>
+    <p><span id="zone"></span> · Radius <b id="radius"></b> · Eliminations <b id="kills">0</b></p>
+    <h3>Survival feed</h3><ol id="feed"></ol>
+    <h3>Contestants</h3><div id="roster"></div>
+    <button id="restart" type="button">New drop</button>
+    <a href="../">Game library</a>
+  </dialog>
+  <dialog id="end-screen" aria-labelledby="end-title">
+    <h2 id="end-title"></h2><p id="end-copy"></p>
+    <button id="again" type="button" autofocus>Drop again</button>
+  </dialog>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

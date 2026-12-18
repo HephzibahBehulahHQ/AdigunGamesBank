@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Adigun City | Adigun Game Bank</title>
+  <link rel="stylesheet" href="studio.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+<main id="studio" aria-label="Adigun City">
+  <canvas id="district" tabindex="0" aria-label="First-person city district. Open Help for controls."></canvas>
+  <div class="hud" role="group" aria-label="Delivery status">
+    <span><span id="bearing" aria-hidden="true">↑</span> <b id="objective">Depot</b></span>
+    <span id="distance"></span>
+    <span id="clock" role="timer" aria-label="Seconds remaining"></span>
+    <span id="vehicle-speed" hidden></span>
+    <span id="stamina" hidden></span>
+  </div>
+  <div id="delivery-announcement" role="status" aria-atomic="true"></div>
+  <button id="help-open" aria-label="Help" aria-haspopup="dialog">?</button>
+  <button id="map-open" aria-label="District map" aria-haspopup="dialog">▦</button>
+  <button id="pause-ride" aria-label="Pause district" aria-haspopup="dialog">Ⅱ</button>
+  <button id="delivery-audio" aria-label="Game sounds" aria-pressed="true">🔊</button>
+  <button id="shuttle-view" aria-label="Overhead shuttle view" aria-pressed="false" hidden>◫</button>
+  <button id="walk-view" aria-label="Third-person view" aria-pressed="false" hidden>◫</button>
+  <div class="controls">
+    <div class="directions" role="group" aria-label="Movement">
+      <button data-move="w" aria-label="Forward">↑</button>
+      <button data-move="a" aria-label="Strafe left">←</button>
+      <button data-move="s" aria-label="Backward">↓</button>
+      <button data-move="d" aria-label="Strafe right">→</button>
+    </div>
+    <button id="sprint" aria-label="Sprint" aria-pressed="false">⇧</button>
+    <button id="interact">Interact</button>
+  </div>
+  <dialog id="help" aria-labelledby="help-title">
+    <h1 id="help-title" tabindex="-1">Adigun City</h1>
+    <ol>
+      <li>Choose <strong>Workshop delivery</strong> below and start the contract.</li>
+      <li>Move with WASD or the direction buttons. Follow the marker to West Depot and select <strong>Pick up</strong>.</li>
+      <li>Follow the next marker to East Workshop and select <strong>Deliver</strong> before the timer runs out.</li>
+    </ol>
+    <details>
+      <summary>Controls and driving trials</summary>
+      <p>Follow the floating diamond to your next turn and the ground ring to your destination. Amber crossing beacons alert drivers to your presence. Check that traffic has stopped before crossing.</p>
+      <p>Move with WASD or the direction buttons. Drag to look around, or double-click with a mouse to capture it and press Escape to release. Q and E turn, ↑ and ↓ look up and down, and Home levels the view. Use Shift to sprint, F to interact and M to open the map. In Free roam, interact at any purple shuttle sign to choose a destination.</p>
+      <p>Gamepad: left stick moves, right stick looks, and pressing the left stick sprints. A interacts, View opens the map, and Menu opens Help. Use the D-pad in menus, A to confirm and B to go back.</p>
+      <p>Use the pause button or press P to pause. The gamepad's Menu button pauses while driving or riding. The camera button, V, or the gamepad's top face button switches views.</p>
+      <p>On foot, the camera button, V, and the gamepad's top face button toggle third-person view.</p>
+      <p>While driving, cycle through the cab, overhead, and chase views.</p>
+      <p>In Free roam, South Plaza offers manual driving and timed trials to the Clinic (45 seconds) and West Depot (48 seconds). Drive through each marked checkpoint in order, then brake inside the final ring until the shuttle stops.</p>
+      <p>Use W and S for forward and reverse, A and D to steer, Shift to brake, and F to exit once stopped. Hold the square Brake button to stop on touch screens. The direction buttons or left gamepad stick work too. Open the map to pause or choose a landmark.</p>
+    </details>
+    <form method="dialog">
+      <label for="contract-select">Contract</label>
+      <select id="contract-select" aria-describedby="route-help"></select>
+      <p id="route-help" aria-live="polite"></p>
+      <button id="contract-action" value="route">Restart selected contract</button>
+      <button value="explore">Explore without a contract</button>
+      <button value="close">Return to district</button>
+      <label for="lighting">Lighting</label>
+      <select id="lighting"><option value="day">Daylight</option><option value="dusk">Dusk</option></select>
+      <label for="quality">Render resolution</label>
+      <select id="quality" aria-describedby="render-status"><option value="auto">Automatic</option><option value="1080">1080p</option><option value="4k">4K UHD</option></select>
+      <output id="render-status" for="quality"></output>
+      <button id="native-render-mode" type="button" aria-describedby="native-render-note">Try native 16K</button>
+      <p id="native-render-note">Experimental 16K renders at 15,360 × 8,640 on compatible hardware. Expect lower frame rates. Changing this mode reloads the district.</p>
+    </form>
+  </dialog>
+  <dialog id="district-map" aria-labelledby="map-title">
+    <h2 id="map-title">District map</h2>
+    <canvas id="map-canvas" width="440" height="355" role="img" aria-label="District streets, your position and any active delivery stop"></canvas>
+    <p id="map-summary"></p>
+    <form method="dialog">
+      <div id="waypoint-controls" hidden>
+        <label for="waypoint-select">Free-roam waypoint</label>
+        <select id="waypoint-select"><option value="">None</option></select>
+        <button value="waypoint">Apply waypoint</button>
+      </div>
+      <button value="close">Close map</button>
+    </form>
+  </dialog>
+  <dialog id="ride-pause" aria-labelledby="ride-pause-title">
+    <h2 id="ride-pause-title">Shuttle paused</h2>
+    <form method="dialog"><button id="resume-district" value="close">Resume ride</button><button id="restart-driving-trial" value="restart" hidden>Restart driving trial</button></form>
+  </dialog>
+  <dialog id="result" aria-labelledby="result-title">
+    <h2 id="result-title"></h2>
+    <p id="result-time" hidden></p>
+    <p id="result-medal" hidden></p>
+    <form method="dialog"><button value="next" id="next-contract" hidden>Start clinic relay</button> <button value="retry">Restart delivery</button> <button value="explore">Keep exploring</button></form>
+  </dialog>
+  <dialog id="drive-result" aria-labelledby="drive-result-title">
+    <h2 id="drive-result-title" tabindex="-1"></h2>
+    <p id="drive-result-time"></p>
+    <form method="dialog">
+      <button value="retry">Retry from South Plaza</button>
+      <button value="close">Keep driving</button>
+    </form>
+  </dialog>
+  <dialog id="workshop-panel" aria-labelledby="workshop-panel-title" aria-describedby="workshop-stage">
+    <h2 id="workshop-panel-title" tabindex="-1">Workshop control panel</h2>
+    <p id="workshop-stage" tabindex="-1"></p>
+    <p id="workshop-load" role="status"></p>
+    <div id="workshop-circuits" aria-label="Workshop circuits"></div>
+    <div id="workshop-actions">
+      <button id="workshop-confirm">Confirm stage</button>
+      <button id="workshop-reset" hidden>Reset supply</button>
+      <form method="dialog"><button id="workshop-return" value="close" aria-describedby="workshop-stage">Return to district</button></form>
+    </div>
+  </dialog>
+  <dialog id="offer" aria-labelledby="offer-title" aria-describedby="offer-brief">
+    <h2 id="offer-title" tabindex="-1"></h2>
+    <label id="offer-contract-choice" hidden>Local contract <select id="offer-contract"></select></label>
+    <p id="offer-brief" aria-live="polite"></p>
+    <form method="dialog"><button value="accept" id="offer-accept">Accept contract</button><span id="offer-rides"></span><button value="drive" id="offer-drive" hidden>Drive district shuttle</button><button value="clinic-trial" id="offer-drive-trial" hidden>Start clinic driving trial</button><button value="depot-trial" id="offer-depot-trial" hidden>Start West Depot driving trial</button><button value="workshop" id="offer-workshop" hidden>Service workshop panel</button><button value="close">Keep exploring</button></form>
+  </dialog>
+  <dialog id="graphics-error" aria-label="Graphics recovery">
+    <p id="graphics-message" role="status">This build needs WebGL 2 to render the district.</p>
+    <button id="graphics-retry" type="button" autofocus>Retry graphics</button>
+    <button id="graphics-exit-native" type="button" hidden>Exit native 16K</button>
+  </dialog>
+</main>
+</body>
+</html>

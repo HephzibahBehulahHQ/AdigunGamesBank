@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0B1220"><meta name="description" content="Commission a three-dimensional LED matrix. Route pulses, match every target and solve 10,000 signal puzzles in Neon Pulse."><title>Neon Pulse · Adigun Game Bank</title><link rel="stylesheet" href="../shared/game.css"><link rel="stylesheet" href="style.css"><script type="module" src="app.js"></script><link rel="stylesheet" href="../shared/game-viewport.css">
+  <link rel="stylesheet" href="studio.css">
+</head>
+<body>
+<a class="skip-link" href="#pulse">Skip to pulse controls</a>
+<main class="game-viewport" id="studio">
+  <h1 class="sr-only">Neon Pulse</h1>
+  <div class="game-play-surface viewport"><canvas id="neon-canvas" tabindex="0" role="img" aria-label="3D LED matrix. Arrow keys select a signal; Enter sends a pulse; Space pauses; U undoes." aria-describedby="keyboard-help graphics-status"></canvas>
+    <div id="graphics-fallback" class="neon-fallback" hidden><p class="sr-only">Graphics unavailable. The signal matrix remains playable.</p></div>
+  </div>
+  <div class="neon-readouts" aria-label="Board readings">
+    <span title="Signals matched"><i aria-hidden="true">◇</i><span class="sr-only">Matched:</span> <strong id="matched">0 / 9</strong></span>
+    <span title="Pulse budget"><i aria-hidden="true">ϟ</i><span class="sr-only">Pulses:</span> <strong id="moves">0 / 9</strong></span>
+    <span title="Selected signal"><i aria-hidden="true">⊕</i><span class="sr-only">Selected:</span> <strong id="selected">A1</strong></span>
+  </div>
+  <div class="neon-tools">
+    <button id="pause" type="button" aria-label="Pause board" title="Pause board">Ⅱ</button>
+    <button id="help-open" type="button" aria-label="Help and board settings" aria-haspopup="dialog" title="Help and board settings">?</button>
+  </div>
+  <div class="neon-controls">
+    <p id="message" role="status" aria-live="polite"></p>
+    <div class="neon-action-row">
+      <button id="pulse" type="button" aria-label="Pulse selected signal" title="Pulse selected signal"><span aria-hidden="true">Pulse</span></button>
+      <button id="undo" type="button" aria-label="Undo last pulse" title="Undo last pulse"><span aria-hidden="true">↶</span></button>
+      <button id="hint" type="button" aria-label="Show a hint" title="Show a hint"><span aria-hidden="true">✦</span></button>
+      <button id="restart" type="button" aria-label="Restart board" title="Restart board"><span aria-hidden="true">⟳</span></button>
+      <button id="next-level" type="button" hidden>Next board →</button>
+    </div>
+  </div>
+  <span id="phase" class="sr-only" data-phase="playing">PLAYING</span>
+  <p id="graphics-status" class="sr-only" role="status">Starting the 3D matrix…</p>
+  <p id="save-status" class="sr-only" role="status">Completed boards save on this device.</p>
+  <dialog id="studio-help" aria-labelledby="help-title">
+    <form method="dialog"><button class="neon-close" aria-label="Close help" autofocus>×</button></form>
+    <h2 id="help-title">Signal guide</h2>
+    <p id="keyboard-help">Tap a signal to pulse it. The selected signal and its four neighbours advance through Dark, Amber and Cyan. Match the target rings before running out of pulses. On the scene, arrow keys select, Enter pulses, U undoes, and Space pauses.</p>
+    <div class="toolbar"><label for="level">Board <input id="level" type="number" min="1" max="1" value="1" inputmode="numeric" aria-describedby="unlock-status"></label><button id="load-level" type="button">Load board</button><span id="tier" class="badge">Beginner</span><label class="quality-label" for="quality">Graphics <select id="quality"><option value="auto">Adaptive</option><option value="1080">1920 × 1080</option><option value="4k">4K · 3840 × 2160</option></select></label></div><p id="unlock-status" class="hint">Board 1 of 10,000 unlocked</p>
+    <div id="neon-command-matrix"><div id="signal-grid" class="signal-grid" role="group" aria-label="LED signal controls" tabindex="-1"></div></div>
+    <p>Each button shows its current value and target. This is an abstract logic puzzle.</p>
+    <a href="../">Game library</a> · <a href="README.md">Game guide</a>
+  </dialog>
+</main>
+</body>
+</html>

@@ -1,0 +1,16 @@
+.local-tools/
+node_modules/
+dist/
+test-results/
+.openai/
+.playwright/
+*.log
+couch-suite/.godot/
+
+platform/.env
+platform/**/.env
+platform/**/*.db
+platform/**/__pycache__/
+platform/**/.pytest_cache/
+.godot-test-appdata/
+

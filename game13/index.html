@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080c1a">
+  <title>Synapse Sprint | Game Bank</title>
+  <link rel="stylesheet" href="studio.css">
+</head>
+<body>
+<a class="skip-link" href="#recall-controls">Skip to recall controls</a>
+<main class="game-viewport" id="studio" aria-label="Synapse Sprint">
+  <section class="memory-field" aria-label="Memory playfield">
+    <canvas id="pulse-scene" aria-hidden="true"></canvas>
+    <p id="phase" role="status">Ready</p>
+    <div id="lights" aria-hidden="true"></div>
+    <span class="sr-only" id="cue" aria-live="assertive"></span>
+    <p id="msg" role="status"></p>
+  </section>
+  <div class="memory-hud" aria-label="Progress">
+    <span aria-label="Stage"><span aria-hidden="true">⚑</span> <b id="level">1</b></span>
+    <span aria-label="Sequence length"><span aria-hidden="true">▦</span> <b id="length">3</b></span>
+    <span aria-label="Best stage cleared"><span aria-hidden="true">★</span> <b id="best">0</b></span>
+  </div>
+  <button type="button" id="help-open" class="memory-help" aria-label="Help" aria-haspopup="dialog">?</button>
+  <form id="recall-controls" class="memory-controls" tabindex="-1">
+    <input id="entry" inputmode="numeric" maxlength="16" pattern="[1-6]+" autocomplete="off" aria-label="Recall the sequence using digits 1 to 6" placeholder="1–6" disabled hidden>
+    <button type="button" id="start">Start sequence</button>
+    <button type="submit" id="check" disabled hidden>Check</button>
+  </form>
+  <dialog id="studio-help" aria-labelledby="help-title">
+    <h1 id="help-title">Synapse Sprint</h1>
+    <p>Watch the numbered pulses from left to right. Once the display goes dark, enter the digits in order and select Check or press Enter.</p>
+    <p>A correct recall unlocks the next stage. At higher stages the sequence grows longer and flashes faster. Your progress and best stage are saved on this device.</p>
+    <footer><a href="../">Game Bank</a><form method="dialog"><button autofocus>Close</button></form></footer>
+  </dialog>
+</main>
+<script src="../assets/game-levels.js"></script>
+<script type="module" src="../assets/game13.js"></script>
+</body>
+</html>
