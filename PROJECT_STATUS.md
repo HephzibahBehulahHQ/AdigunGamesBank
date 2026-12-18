@@ -1,5 +1,14 @@
 # Adigun Game Bank — current project status
 
+## Cinematic gate diagnostics — release remains blocked
+
+STATUS
+- Done: corrected private frontend source8c01eae5fc860b478c2cb5078cfc6f2a2d50db9e passes5actual remote groups; no canonical merge/deployment has occurred. PR81 feature0d6895f90d6c4aca38a9a22548822106a0e89b76 stays unchanged while this recovery checkpoint fixes the second root-only streaming-readiness wait.
+- Tested: full CI50218771445 core passed every unit/backend/gateway, all42accessibility and new cinema/native checks. Gameplay shards passed47/49 and48/49, then failed closed. Root390 still used networkidle; its wait now checks actual movie metadata and all25real cards, retaining all focus/geometry/timeouts. Unchanged direct/game26 tests failed West Depot checkpoint progress and Park Sensor Help interaction. game26, native renderer and City tests are byte-identical to basee4d0ade; no baseline qualification is inferred. Unchanged isolated local diagnostics are running; no native physics/model/quality/test-timing changes have been made.
+- ESTIMATED FINISH TIME: unknown until the native gate failures are understood and exact-candidate checks pass.
+- ETA: pending.
+- Next: read-only failure diagnostics/baseline comparison, then approved bounded correction if necessary. Keep every original required test and publisher gate. Integrate the checkpoint into PR81 only with the complete candidate, run fresh full CI, and verify the actual public release after normal merge/publication.
+
 ## Cinematic catalogue presentation — bounded frontend increment
 
 STATUS

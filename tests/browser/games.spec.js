@@ -407,7 +407,11 @@ test('David chapter renders 4K and completes all targets using real aiming contr
 for (const route of ['/', '/game3/', '/game11/', '/game15/', '/game22/', '/game23/']) {
   test(`390px responsive layout and visible focus: ${route}`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 }); await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto(route); await page.waitForLoadState('networkidle');
+    await page.goto(route);
+    if(route==='/') {
+      await page.waitForFunction(()=>{const v=document.querySelector('.cinema-movie');return v?.readyState>=1&&v.videoWidth===1920&&v.videoHeight===1080;});
+      await expect(page.locator('.game-card')).toHaveCount(catalog.games.length);
+    } else await page.waitForLoadState('networkidle');
     const widths = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
     expect(widths[0]).toBeLessThanOrEqual(widths[1] + 1);
     await page.keyboard.press('Tab'); expect(await page.evaluate(() => document.activeElement?.tagName)).toBe('A');
