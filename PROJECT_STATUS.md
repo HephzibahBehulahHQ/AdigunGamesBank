@@ -3,11 +3,11 @@
 ## Cinematic catalogue presentation — bounded frontend increment
 
 STATUS
-- Done: audited main `e4d0ade6097c8748b695f09a6417caccea30751f`, the25real catalogue entries, existing local workflow films and original Arena/account/BOT/native route structure. The owner-delegated review approves the clean movie/title/icon presentation plan. Existing game development remains selected on Adigun City; its20authored contracts and all other games/statuses are unchanged.
-- Tested: read-only source audit only. New frontend interactions/media and production publication are **NOT TESTED**. The pinned external policy checkpoint reference at `d42d4e04ac6ab77ebafa1d4fccb724a4dde8d02e` returned HTTP404; its unavailable contents were not invented and no moving branch was substituted. Local AGENTS/user requirements govern this authorized increment.
+- Done: product-owned clean cinema frame on branch `feat/cinematic-gamebank-landing`, first runtime checkpoint `e46d91ba4a25670e1bf705da5b23c7425c6927f5`. Existing25-title catalogue/search/filters, original films, actual game23-derived flight exercise and learning/about content remain accessible on demand. Arena/game models/saves/account/BOT implementations are unchanged; Adigun City remains the selected game-development scope with20authored contracts.
+- Tested: `node --check assets/cinema.js` and `node scripts/check-release.mjs` passed. `npm test` passed365tests with0failures and1existing local-Supabase email test skipped (service not configured). These are source/unit checks, not full browser/production/account certification. Initial source HTTP frames fit1440×900,320×568 and568×320 without document scrolling; final media/control/native tests remain **NOT TESTED**. The external pinned policy checkpoint reference returned404, without substituting a moving branch or inventing unavailable contents.
 - ESTIMATED FINISH TIME: unknown until actual media/layout/native checks complete.
 - ETA: pending.
-- Next: implement product-local fullscreen cinematic entrance; retain original films, genuine game23-derived flight exercise, catalogue search/filters, native Arena routes, game controls/saves and original account/BOT guards behind accessible on-demand controls. Review a directly related licensed game/sports movie before publication. Preserve pinned verification and both disjoint gameplay shards.
+- Next: root approved Pexels6079615 football-field poster for a modest real-motion film; verify actual camera movement/rights and vendor independent local dual-format assets, preserving both original native films. Adapt relocated landing test interactions while retaining every game/control/save/accessibility/shard assertion. Run focused native flight stop/resume and actual Arena gameplay before owner-private review; no production change yet.
 
 ## Adigun City v1 publication
 
