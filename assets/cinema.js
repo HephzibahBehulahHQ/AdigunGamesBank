@@ -18,11 +18,12 @@ const shell=make('section','cinema-home'),video=make('video','cinema-movie'),sha
 shell.id='cinemaHome';main.id='cinema-main';main.tabIndex=-1;video.muted=true;video.loop=true;video.playsInline=true;video.preload='metadata';video.setAttribute('aria-hidden','true');mediaStatus.setAttribute('role','status');mediaStatus.hidden=true;
 enter.href='#studio';enter.append(make('h1','', 'Adigun Game Bank'));const diagonal=make('span','cinema-entry-arrow');diagonal.innerHTML=svg('entry');enter.append(diagonal);main.append(enter);shell.append(video,shade,main,dock,mediaStatus);overview.prepend(shell);
 dock.setAttribute('aria-label','Cinematic controls');
-const reduced=matchMedia('(prefers-reduced-motion: reduce)');let intent=!reduced.matches,sceneId='electronicer';
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');let intent=!reduced.matches,sceneId='football';
 try{intent=localStorage.getItem('gamesbank-cinema-motion')==='pause'?false:localStorage.getItem('gamesbank-cinema-motion')==='play'?true:!reduced.matches;sceneId=localStorage.getItem('gamesbank-cinema-scene')||sceneId;}catch{}
 // Existing original films stay selectable, with their native controls/captions
 // still available in the Films dialog. A reviewed sports scene is additive.
 const scenes=[
+ {id:'football',name:'Football field · real aerial',webm:'assets/cinema/football-field.webm',mp4:'assets/cinema/football-field.mp4',poster:'assets/cinema/football-field.jpg'},
  {id:'electronicer',name:'Electronicer · native commissioning',mp4:'assets/films/electronicer-commissioning-048ad6d3a38d.mp4',poster:'assets/films/electronicer-commissioning-c7c4e51e540e.jpg'},
  {id:'market',name:'Market Duel · native fictional market',mp4:'assets/films/market-duel-session-0f6ce79be533.mp4',poster:'assets/films/market-duel-session-36f73fb9b6c8.jpg'}
 ];
@@ -37,12 +38,12 @@ function open(d){for(const other of overview.querySelectorAll('.cinema-dialog[op
 const languageLabel=make('label'),languageName=label(make('span'),10),language=make('select'),sceneLabel=make('label'),sceneName=label(make('span'),9),scene=make('select');language.id='cinemaLanguage';scene.id='cinemaScene';
 for(const[value,name]of[['en','English'],['de','Deutsch'],['yo','Yorùbá'],['pcm','Nigerian Pidgin']]){const o=make('option','',name);o.value=value;language.append(o);}languageLabel.append(languageName,language);
 for(const item of scenes){const o=make('option','',item.name);o.value=item.id;scene.append(o);}sceneLabel.append(sceneName,scene);
-const theme=label(make('button','cinema-action'),11),fullscreen=label(make('button','cinema-action'),12),sound=label(make('button','cinema-action'),13),coverage=label(make('p','cinema-coverage'),14);for(const b of[theme,fullscreen,sound])b.type='button';
-theme.id='cinemaTheme';fullscreen.id='cinemaFullscreen';sound.id='cinemaSound';settings.append(sceneLabel,languageLabel,theme,fullscreen,sound,coverage);
+const theme=label(make('button','cinema-action'),11),fullscreen=label(make('button','cinema-action'),12),coverage=label(make('p','cinema-coverage'),14);for(const b of[theme,fullscreen])b.type='button';
+theme.id='cinemaTheme';fullscreen.id='cinemaFullscreen';settings.append(sceneLabel,languageLabel,theme,fullscreen,coverage);
 theme.onclick=()=>document.querySelector('#theme').click();language.onchange=()=>{const original=document.querySelector('#interface-language');original.value=language.value;original.dispatchEvent(new Event('change',{bubbles:true}));updateLabels();};
 fullscreen.onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();}catch{fullscreen.setAttribute('aria-disabled','true');}};
-sound.onclick=()=>{video.muted=!video.muted;sound.setAttribute('aria-pressed',String(!video.muted));};sound.setAttribute('aria-pressed','false');
-const provenance=make('a','cinema-provenance','Original product film provenance');provenance.href='./assets/films/manifest.json';provenance.target='_blank';about.append(provenance);
+
+const provenance=make('a','cinema-provenance','Original product film provenance');provenance.href='./assets/films/manifest.json';provenance.target='_blank';about.append(provenance);const sportsCredit=make('p','cinema-coverage','Football-field atmosphere: Tima Miroshnichenko / Pexels6079615. Real1920×1080 aerial drift; not GamesBank gameplay.');const sportsRights=make('a','cinema-provenance','Football film: source, licence and adaptation');sportsRights.href='./assets/cinema/football-field-provenance.json';sportsRights.target='_blank';about.append(sportsCredit,sportsRights);
 const play=icon('pause',4,()=>{intent=video.paused;try{localStorage.setItem('gamesbank-cinema-motion',intent?'play':'pause');}catch{}if(intent)void video.play().catch(()=>{});else video.pause();updatePlay();});
 dock.append(icon('book',1,()=>open(lesson)),icon('film',3,()=>open(films)),icon('search',2,()=>open(library)),play,icon('grid',2,()=>{const q=document.querySelector('#search');q.value='';q.dispatchEvent(new Event('input'));document.querySelector('[data-filter=all]').click();open(library);}),icon('settings',6,()=>open(settings)),icon('info',7,()=>open(about)));
 function updatePlay(){const index=video.paused?5:4;play.innerHTML=svg(video.paused?'play':'pause');play.setAttribute('aria-label',strings[locale][index]);play.title=strings[locale][index];play.setAttribute('aria-pressed',String(!video.paused));}

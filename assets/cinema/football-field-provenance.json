@@ -1,0 +1,31 @@
+{
+  "title": "Drone Footage of a Football Field",
+  "creator": "Tima Miroshnichenko",
+  "sourcePage": "https://www.pexels.com/video/drone-footage-of-a-football-field-6079615/",
+  "sourceId": 6079615,
+  "license": "Pexels License (not Creative Commons or open-source)",
+  "sourceLicenseIdentifier": "Pexels",
+  "licenseURL": "https://www.pexels.com/license/",
+  "checkedAt": "2026-12-18T03:03:59.542118+00:00",
+  "sourceDownload": "https://videos.pexels.com/video-files/6079615/6079615-hd_1920_1080_25fps.mp4",
+  "sourceBytes": 18950553,
+  "sourceSHA256": "95252f41ba8f3f9c0ba9a606cb244e07cc77b37c6a9cab376b13d1e729b7c52e",
+  "adaptation": "First eight seconds, full original1920x1080 framing at native25fps; H264/MP4 and VP9/WebM, silent, metadata removed. No interpolation, generated frames, upscaling or music.",
+  "visualPurpose": "Real slow aerial drift over a football field centre circle. Sports atmosphere, not a match broadcast, GamesBank gameplay or sports endorsement.",
+  "actualCadence": "200 container frames over8seconds; ffmpeg mpdecimate retains178 materially distinct frames (~22.25/s). Contact sheet shows genuine small camera drift; not a still image animation.",
+  "rightsSummary": "Official Pexels licence permits free use and modification, including website/app use. No implied endorsement, unaltered stock resale, stock-platform redistribution or offensive depiction. Source audio removed; no separate music licence claimed.",
+  "files": {
+    "football-field.mp4": {
+      "bytes": 1061081,
+      "sha256": "d3b64ce0576bc96c001cfaec04e81eb41aba868f5f5689c4d33f886aad3d5d4c"
+    },
+    "football-field.webm": {
+      "bytes": 294874,
+      "sha256": "424854cd650ddc927cf0980009e518854039947ec870f12bc926ad43f30ceee4"
+    },
+    "football-field.jpg": {
+      "bytes": 37845,
+      "sha256": "e0af6f5d133184561266e125545545e0b58c5edd8d2ef366489470e2f1c560c0"
+    }
+  }
+}
