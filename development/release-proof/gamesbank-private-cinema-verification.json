@@ -1,0 +1,80 @@
+{
+  "product": "Adigun Game Bank",
+  "scope": "Source/static cinematic frontend and actual local native controls only. Production account/BOT/provider services, authenticated storage and cross-user privacy are not certified.",
+  "checks": [
+    {
+      "width": 1440,
+      "height": 900,
+      "defaultActual1080Movie": true,
+      "twoOriginalNative720Films": true,
+      "essentialTouch44": true,
+      "allControlsHit": true,
+      "fourLocalesAndTheme": true,
+      "persistedPauseScenePreferences": true,
+      "all25RealGamesSearch": true,
+      "all15DialogClosePaths": true,
+      "nativeGravity": 9.81,
+      "nativeFlightStopResume": true,
+      "lessonNoOverflow": true,
+      "skipOpensActualLibraryMovieContinues": true,
+      "originalDefaultGame24": true,
+      "actualElectronicer15mACommissioned": true,
+      "nativeArenaEntryReturn": true
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "defaultActual1080Movie": true,
+      "twoOriginalNative720Films": true,
+      "essentialTouch44": true,
+      "allControlsHit": true,
+      "fourLocalesAndTheme": true,
+      "persistedPauseScenePreferences": true,
+      "all25RealGamesSearch": true,
+      "all15DialogClosePaths": true,
+      "nativeGravity": 9.81,
+      "nativeFlightStopResume": true,
+      "lessonNoOverflow": true,
+      "skipOpensActualLibraryMovieContinues": true
+    },
+    {
+      "width": 568,
+      "height": 320,
+      "defaultActual1080Movie": true,
+      "twoOriginalNative720Films": true,
+      "essentialTouch44": true,
+      "allControlsHit": true,
+      "fourLocalesAndTheme": true,
+      "persistedPauseScenePreferences": true,
+      "all25RealGamesSearch": true,
+      "all15DialogClosePaths": true,
+      "nativeGravity": 9.81,
+      "nativeFlightStopResume": true,
+      "lessonNoOverflow": true,
+      "skipOpensActualLibraryMovieContinues": true
+    },
+    {
+      "germanLandscapeLessonNoOverflow": true,
+      "client": 283,
+      "content": 283,
+      "predictionHit": true
+    },
+    {
+      "reducedMotionInitiallyPaused": true,
+      "explicitPlay": true,
+      "dynamicReducedMotionPauses": true
+    }
+  ],
+  "errors": [],
+  "outsideRuntimeOrigins": [],
+  "transport": "Actual owner-private HTTPS via normal-CA curl; access header confined to this Site, no product account/API fixture",
+  "actualRemoteSource": "8c01eae5fc860b478c2cb5078cfc6f2a2d50db9e",
+  "actualRemoteFiles": 266,
+  "sourceCommit": "8c01eae5fc860b478c2cb5078cfc6f2a2d50db9e",
+  "runtimeSHA256": {
+    "assets/cinema.js": "5f0d3e70919077ec177ee04795598a44d84823f5f468ec850c4fff7627789a3d",
+    "assets/cinema.css": "5b1f42615f8a26be0c7a6d2ac05a063ed001cd9028fa0f6462759a082f0dfdfc"
+  },
+  "baseURL": "https://adigungamesbank-cinematic-preview-20261218.balancedgnat256.chatgpt.site/",
+  "status": "passed"
+}

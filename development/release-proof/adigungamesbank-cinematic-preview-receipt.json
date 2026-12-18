@@ -1,0 +1,110 @@
+{
+  "product": "Adigun Game Bank",
+  "repository": "HephzibahBehulahHQ/AdigunGamesBank",
+  "pullRequest": 81,
+  "featureSource": "0d6895f90d6c4aca38a9a22548822106a0e89b76",
+  "privateSource": "8c01eae5fc860b478c2cb5078cfc6f2a2d50db9e",
+  "sourceTreeDifference": [
+    ".openai/hosting.json"
+  ],
+  "privateURL": "https://adigungamesbank-cinematic-preview-20261218.balancedgnat256.chatgpt.site/",
+  "projectId": "appgprj_6b24a70b35d48191ab56ea05140538b0",
+  "deploymentId": "appgdep_6b24ab9467c88191aebf35657c0f1ffc",
+  "deploymentStatus": "succeeded",
+  "ownerOnly": {
+    "role": "owner",
+    "accessMode": "custom",
+    "allowedUsers": 1,
+    "externalVisitors": 0
+  },
+  "buildFiles": 266,
+  "buildModified": false,
+  "archiveSHA256": "60b5ff201a52f37fb2c1932f01fbad42e74da5c5d65e0238711a9d9b6b81e952",
+  "actualProof": {
+    "product": "Adigun Game Bank",
+    "scope": "Source/static cinematic frontend and actual local native controls only. Production account/BOT/provider services, authenticated storage and cross-user privacy are not certified.",
+    "checks": [
+      {
+        "width": 1440,
+        "height": 900,
+        "defaultActual1080Movie": true,
+        "twoOriginalNative720Films": true,
+        "essentialTouch44": true,
+        "allControlsHit": true,
+        "fourLocalesAndTheme": true,
+        "persistedPauseScenePreferences": true,
+        "all25RealGamesSearch": true,
+        "all15DialogClosePaths": true,
+        "nativeGravity": 9.81,
+        "nativeFlightStopResume": true,
+        "lessonNoOverflow": true,
+        "skipOpensActualLibraryMovieContinues": true,
+        "originalDefaultGame24": true,
+        "actualElectronicer15mACommissioned": true,
+        "nativeArenaEntryReturn": true
+      },
+      {
+        "width": 320,
+        "height": 568,
+        "defaultActual1080Movie": true,
+        "twoOriginalNative720Films": true,
+        "essentialTouch44": true,
+        "allControlsHit": true,
+        "fourLocalesAndTheme": true,
+        "persistedPauseScenePreferences": true,
+        "all25RealGamesSearch": true,
+        "all15DialogClosePaths": true,
+        "nativeGravity": 9.81,
+        "nativeFlightStopResume": true,
+        "lessonNoOverflow": true,
+        "skipOpensActualLibraryMovieContinues": true
+      },
+      {
+        "width": 568,
+        "height": 320,
+        "defaultActual1080Movie": true,
+        "twoOriginalNative720Films": true,
+        "essentialTouch44": true,
+        "allControlsHit": true,
+        "fourLocalesAndTheme": true,
+        "persistedPauseScenePreferences": true,
+        "all25RealGamesSearch": true,
+        "all15DialogClosePaths": true,
+        "nativeGravity": 9.81,
+        "nativeFlightStopResume": true,
+        "lessonNoOverflow": true,
+        "skipOpensActualLibraryMovieContinues": true
+      },
+      {
+        "germanLandscapeLessonNoOverflow": true,
+        "client": 283,
+        "content": 283,
+        "predictionHit": true
+      },
+      {
+        "reducedMotionInitiallyPaused": true,
+        "explicitPlay": true,
+        "dynamicReducedMotionPauses": true
+      }
+    ],
+    "errors": [],
+    "outsideRuntimeOrigins": [],
+    "transport": "Actual owner-private HTTPS via normal-CA curl; access header confined to this Site, no product account/API fixture",
+    "actualRemoteSource": "8c01eae5fc860b478c2cb5078cfc6f2a2d50db9e",
+    "actualRemoteFiles": 266,
+    "sourceCommit": "8c01eae5fc860b478c2cb5078cfc6f2a2d50db9e",
+    "runtimeSHA256": {
+      "assets/cinema.js": "5f0d3e70919077ec177ee04795598a44d84823f5f468ec850c4fff7627789a3d",
+      "assets/cinema.css": "5b1f42615f8a26be0c7a6d2ac05a063ed001cd9028fa0f6462759a082f0dfdfc"
+    },
+    "baseURL": "https://adigungamesbank-cinematic-preview-20261218.balancedgnat256.chatgpt.site/",
+    "status": "passed"
+  },
+  "sourceCI": {
+    "currentRun": 50218771445,
+    "status": "running",
+    "retainedFailedRun": 50217411087,
+    "failures": "Old root networkidle readiness and10px German short-lesson overflow; scoped corrections preserve every geometry/AXE/native/timeouts assertion."
+  },
+  "limits": "Owner-private static native/frontend review. Original defaultbuild does not supply configured production account/BOT/cloud provider services. No authenticated saves/cross-user privacy/hardware/16K/console/larger game-target certification. Original25game statuses/game26cap/all engines/saves/account/BOT implementations preserved; no canonical production release yet."
+}

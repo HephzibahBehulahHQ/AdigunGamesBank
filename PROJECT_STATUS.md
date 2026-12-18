@@ -1,5 +1,14 @@
 # Adigun Game Bank — current project status
 
+## Corrected cinematic private review — synchronized evidence branch
+
+STATUS
+- Done: corrected owner-private source8c01eae5fc860b478c2cb5078cfc6f2a2d50db9e is published on the same review URL; actual remote metadata confirms266files and a clean build. Feature candidate0d6895f90d6c4aca38a9a22548822106a0e89b76 stays frozen on PR81; this documentation/evidence branch changes no runtime implementation.
+- Tested: all5actual remote normal-CA cinema/native groups passed, including German568x320 lesson content283/client283 with visible prediction. Local root320 and German regression tests passed with original timeouts/AXE/geometry assertions. The previous failed run50217411087 remains recorded; fresh full CI50218771445 has passed all42accessibility tests and cinema/native checks, with gateway/gameplay verification still running at this checkpoint. Manual account/cross-user/hardware/full target qualification remains open.
+- ESTIMATED FINISH TIME: unknown until full required CI/publisher/live proof complete.
+- ETA: pending.
+- Next: exact-candidate full CI, root review, normal merge and existing Cloudflare publisher, followed by actual public source/gameplay verification. Adigun City remains the selected native game-development scope; its20authored contracts and all other game/status/model/account/BOT data are unchanged.
+
 ## Cinematic catalogue presentation — bounded frontend increment
 
 STATUS
