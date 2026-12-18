@@ -48,3 +48,6 @@ body.cinema-active #cinemaHome > #cinema-main{width:auto;height:auto;padding:0;m
 .cinema-dialog button,.cinema-dialog select,.cinema-dialog input[type=search]{min-height:44px}
 .cinema-dialog input[type=range]{height:44px}
 @media(max-height:400px){#cinemaLesson{padding:10px}#cinemaLesson .cinema-dialog-head{top:-10px}#cinemaLesson #flight-preview{height:110px}}
+@media(max-height:400px){#cinemaLesson .arena-hero{gap:3px}#cinemaLesson .preview-controls p{line-height:1.2}}
+
+.cinema-dialog button{min-width:44px}

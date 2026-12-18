@@ -37,6 +37,8 @@ jobs:
         env:
           ADIGUN_BROWSER_REPORT: test-results/accessibility-results.json
           ADIGUN_BROWSER_OUTPUT: test-results/accessibility
+      - name: Verify actual cinematic media,44px controls and native learning
+        run: node development/verify-cinema.cjs
       - name: Verify gateway contract and unavailable-graphics controls
         run: node scripts/run-browser-gate.mjs contracts
         env:
