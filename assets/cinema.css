@@ -37,3 +37,6 @@ body.cinema-active .skip{position:fixed;z-index:20}body.cinema-active .skip:not(
 body.cinema-active .company-links,body.cinema-active #landing-assistant-slot:empty{display:none}
 body.cinema-active .cinema-footer-links a{margin:0}
 body.cinema-active .hb-header .arena-entry svg{transform:rotate(-45deg)}
+
+.cinema-more-lessons>summary{padding:9px 0;cursor:pointer;color:#a8dfe9}
+@media(max-height:400px){#cinemaLesson .arena-preview{display:grid;grid-template-columns:1.1fr 1fr;gap:8px}#cinemaLesson #flight-preview{grid-column:1;grid-row:1;height:125px}#cinemaLesson .arena-preview figcaption{grid-column:1;grid-row:2;padding:3px;gap:4px}#cinemaLesson .preview-controls{grid-column:2;grid-row:1 / 3;padding:5px;font-size:10px}#cinemaLesson .preview-controls p{font-size:10px;margin:5px 0}#cinemaLesson section{padding:3px 0}#cinemaLesson .cinema-lab-explanation>summary,#cinemaLesson .cinema-more-lessons>summary{padding:3px 0;font-size:12px}#cinemaLesson .cinema-dialog-head{padding-bottom:5px}}
