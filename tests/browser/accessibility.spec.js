@@ -23,7 +23,12 @@ for (const route of routes) {
     await page.setViewportSize({ width: 320, height: 900 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto(route);
-    await page.waitForLoadState('networkidle');
+    if(route==='/') {
+      // A metadata-loaded, paused movie may retain a media request; actual app
+      // readiness is meaningful here, rather than streaming network quiescence.
+      await page.waitForFunction(()=>{const v=document.querySelector('.cinema-movie');return v?.readyState>=1&&v.videoWidth===1920&&v.videoHeight===1080;});
+      await expect(page.locator('.game-card')).toHaveCount(catalog.games.length);
+    } else await page.waitForLoadState('networkidle');
     const dimensions = await page.evaluate(() => ({
       page: document.documentElement.scrollWidth,
       viewport: document.documentElement.clientWidth
