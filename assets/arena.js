@@ -131,6 +131,7 @@ updateRoute();
 function paint(milliseconds) {
   if (!context || overview.hidden) return;
   const width = canvas.clientWidth, height = canvas.clientHeight;
+  if (!width || !height) return;
   const density = Math.min(devicePixelRatio, 2);
   const pixelWidth = Math.round(width * density), pixelHeight = Math.round(height * density);
   if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
@@ -177,7 +178,7 @@ function tick(time) {
 }
 
 function restartPreview() {
-  if (!overview.hidden && !previewFrame) previewFrame = requestAnimationFrame(tick);
+  if (!overview.hidden && canvas.getClientRects().length && !previewFrame) previewFrame = requestAnimationFrame(tick);
 }
 addEventListener('hashchange', restartPreview);
 addEventListener('popstate', restartPreview);
