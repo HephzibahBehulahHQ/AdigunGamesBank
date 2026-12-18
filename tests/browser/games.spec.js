@@ -115,7 +115,8 @@ test('catalog filters, search, empty results and persistent accessible theme', a
   await page.keyboard.press('Escape');
   await page.locator('.cinema-dock [data-icon=settings]').click();
   await page.locator('#cinemaTheme').click(); await page.reload();
-  await expect(page.getByRole('button', { name: 'Switch to dark theme' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#theme')).toHaveAttribute('aria-label', 'Switch to dark theme');
+  await expect(page.locator('#theme')).toHaveAttribute('aria-pressed', 'true');
   await page.locator('.cinema-dock [data-icon=settings]').click();
   await page.locator('#cinemaTheme').click();
   await page.keyboard.press('Escape');

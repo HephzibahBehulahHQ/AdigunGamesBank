@@ -71,7 +71,8 @@ test('catalog light theme passes automated contrast and control checks', async (
   await page.goto('/');
   await page.locator('.cinema-dock [data-icon=settings]').click();
   await page.locator('#cinemaTheme').click();
-  await expect(page.getByRole('button', { name: 'Switch to dark theme' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#theme')).toHaveAttribute('aria-label', 'Switch to dark theme');
+  await expect(page.locator('#theme')).toHaveAttribute('aria-pressed', 'true');
   await audit(page, testInfo);
 });
 
