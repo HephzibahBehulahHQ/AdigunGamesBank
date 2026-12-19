@@ -1,6 +1,17 @@
 # Adigun Game Bank — current project status
 
-## Cinematic catalogue presentation — bounded frontend increment
+## Current release fix — rigid world shadow submission (WIP)
+
+STATUS
+- Done: scoped ordinary-resolution shadow-only batching for rigid world geometry. Original visible meshes, model assets, physics, input, saves, native16K path, resolution, AA, lighting, full2048 shadowmaps and per-frame dynamic shadows remain intact. The extractor fan is explicitly excluded; camera/cargo predate the static construction section and beacons, traffic and people are created afterward. Any captured transform, geometry/instance-buffer, material-depth, visibility or ownership change restores that caster's original path before the same frame's shadow pass.
+- Tested: response-only candidate on baseline `0d6895f90d6c4aca38a9a22548822106a0e89b76`: original Park Sensor Survey test passed including inspection, new best, reload and Help. Original West Depot trial still failed its unchanged22-second checkpoint predicate on this Cloud computer's two-CPU SwiftShader context. This is **not release approval**. Geometry/invalidation source-unit checks are included; all original remote release checks against the final source are still required.
+- Visual/performance evidence:617 rigid casters/33 spatial batches. Actual paused day, cab and post-motion frames matched exactly; dusk differed at five pixels (14 color channels, max5/255), consistent with merged Float32 shadow-edge precision. Five traffic cars and seven people moved through actual native controls; none of those roots were batched, and their shadows matched the original render. Representative steady full readback timings improved Park1410→1070ms, cab1855→1722ms, post-motion1882→1602ms and dusk2290→1993ms. These are software-renderer observations, not a hardware frame-rate certificate.
+- Rejected diagnostics: disabling tracing, opaque depth sorting, a desynchronized context hint, a factored equivalent PCF kernel, and single/double-sided opaque prepasses did not fix the remaining native checkpoint. They are not integrated. GPU/compositor tracing found multi-second swap/presentation stalls; no claim that shader submission-only timings measured GPU completion.
+- ESTIMATED FINISH TIME: unknown until the original remote checks finish.
+- ETA: pending.
+- Next: integration-owner review, WIP checkpoint, then the unchanged existing full CI. Merge and canonical publication require every required check to pass; do not bypass the remaining West failure or call the product release complete.
+
+## Earlier frontend checkpoint (historical)
 
 STATUS
 - Done: product-owned clean cinema frame on branch `feat/cinematic-gamebank-landing`, first runtime checkpoint `e46d91ba4a25670e1bf705da5b23c7425c6927f5`. Existing25-title catalogue/search/filters, original films, actual game23-derived flight exercise and learning/about content remain accessible on demand. Arena/game models/saves/account/BOT implementations are unchanged; Adigun City remains the selected game-development scope with20authored contracts.
