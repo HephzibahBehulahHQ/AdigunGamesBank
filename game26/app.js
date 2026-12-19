@@ -46,6 +46,7 @@ const freeWorkshopPanel = restoreWorkshopPanel(savedWorkshop?.panel);
 let panel = freeWorkshopPanel;
 let workshopViewDirty = false;
 let resultViewDirty = false;
+let resultActionPending = false;
 let workshopPowered = legacyWorkshopPower || savedWorkshop?.powered === true || freeWorkshopPanel.step === 2;
 
 function saveWorkshop() {
@@ -1272,6 +1273,7 @@ function conclude(title) {
   byId('next-contract').hidden = !next;
   if (next) showText('next-contract', `Start ${CONTRACTS[contract + 1].title.toLowerCase()}`);
   result.returnValue = '';
+  resultActionPending = true;
   result.showModal();
 }
 
@@ -1791,8 +1793,9 @@ function restartContract(nextContract) {
   sprint = false;
   sprintButton.setAttribute('aria-pressed', 'false');
   saveProgress();
-  scene?.draw(run, yaw, pitch);
+  // Commit the new objective and guidance before a potentially slow GPU draw.
   renderHud();
+  scene?.draw(run, yaw, pitch);
   canvas.focus();
 }
 function enterFreeRoam() {
@@ -1829,7 +1832,9 @@ help.addEventListener('close', () => {
     startContract(selected);
   }
 });
-result.addEventListener('close', () => {
+function completeResultAction() {
+  if (result.open || !resultActionPending) return;
+  resultActionPending = false;
   resultViewDirty = false;
   if (result.returnValue === 'explore') {
     enterFreeRoam();
@@ -1837,7 +1842,14 @@ result.addEventListener('close', () => {
   }
   if (result.returnValue === 'next') restartContract(contract + 1);
   else restartContract(contract);
+}
+result.querySelector('form').addEventListener('submit', event => {
+  event.preventDefault();
+  // Native close events can wait behind rendering; apply the chosen action now.
+  result.close(event.submitter?.value ?? '');
+  completeResultAction();
 });
+result.addEventListener('close', completeResultAction);
 offerContract.addEventListener('change', () => {
   const route = CONTRACTS[offerContract.value];
   if (!byId('offer-rides').childElementCount) showText('offer-title', route.title);
