@@ -1,0 +1,2057 @@
+{
+  "origin": "https://adigungamesbank.hephzibahbehulah.com",
+  "expected": "ec15966e758d7dfef61cbffd083a81d471cc679c",
+  "scope": "Anonymous canonical movie, catalogue, original guest access and native control checks. Not authenticated-account/cross-user/privacy/hardware performance certification.",
+  "checks": [
+    "All 267 public runtime files match the canonical deployment manifest; hosting-only CNAME/.nojekyll excluded explicitly.",
+    "Actual City result-action, scene and batching code match the reviewed local runtime after removing only the declared build fingerprint query.",
+    "Actual1080 movie decodes and advances; pause and all four language controls work through the public UI.",
+    "Public search finds the actual City title, handles empty results, resets all25 titles and closes normally.",
+    "Native Studio unlocks through the unchanged real canonical guest Worker; no account or lease is fabricated.",
+    "Actual public native Electronicer circuit commissions15mA through normal controls.",
+    "Actual public City WebGL2 surface, native map (walking focus returns to its launcher), pause/resume and canvas focus work through the real guest entry. Full driving completion is established by CI, not repeated on this two-CPU software renderer."
+  ],
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/shared/tokens.css",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/assets/interface-controls.js",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/assets/films/market-duel-session-36f73fb9b6c8.jpg",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/assets/arena.css",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/assets/corporate/hephzibah-behulah-official.jpg",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/assets/company-shell.css",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/assets/catalog.js",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/product-bot-ui.mjs",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/assets/arena.js",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/assets/films/electronicer-commissioning-c7c4e51e540e.jpg",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/product-bot-ui.css",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/assets/catalog.css",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/assets/cinema.css",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/assets/cinema.js",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/product-account-ui.css",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/product-account-ui.mjs",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/product-bot-actions.mjs",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/assets/game-tours.js",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/data/games.json",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/game23/engine.js",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/shared/progression.js",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/assets/cinema/football-field.jpg",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/data/games.json",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/account",
+      "status": 200,
+      "guestStep": true,
+      "remainingMs": 0
+    },
+    {
+      "method": "GET",
+      "path": "/assets/cinema/football-field.webm",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/account",
+      "status": 200,
+      "guestStep": true,
+      "remainingMs": 0
+    },
+    {
+      "method": "POST",
+      "path": "/api/account",
+      "status": 200,
+      "guestStep": true,
+      "remainingMs": 0
+    },
+    {
+      "method": "GET",
+      "path": "/game24/",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/account",
+      "status": 200,
+      "guestStep": true,
+      "remainingMs": 240000
+    },
+    {
+      "method": "GET",
+      "path": "/product-account-ui.css",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/shared/game-viewport.css",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/product-bot-ui.mjs",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/game24/style.css",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/game24/app.js",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/product-bot-ui.css",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/game24/studio.css",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/product-account-ui.mjs",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/shared/game.css",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/game24/engine.js",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/game24/campaign.js",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/shared/progression.js",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/product-bot-actions.mjs",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/shared/tokens.css",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/game3/",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/game3/style.css",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/product-bot-ui.css",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/shared/game.css",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/shared/game-viewport.css",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/product-account-ui.css",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/product-bot-ui.mjs",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/game3/app.js",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/game3/studio.css",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/product-account-ui.mjs",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/shared/tokens.css",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/shared/progression.js",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/game3/circuit.js",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/product-bot-actions.mjs",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/game3/bench.js",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/shared/three-stage.js",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/vendor/three/three.module.js",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/data/games.json",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/assets/native-interface.css",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/game26/",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/product-bot-ui.mjs",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/game26/studio.css",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/product-bot-ui.css",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/game26/app.js",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/product-account-ui.css",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/product-account-ui.mjs",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/product-bot-actions.mjs",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/game26/scene.js",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/game26/engine.js",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/shared/three-stage.js",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/game26/pedestrian.js",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/game26/shadow-batches.js",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/vendor/three/three.module.js",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/game26/character-head.json",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/assets/native-interface.css",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/data/games.json",
+      "status": 200
+    }
+  ],
+  "redirects": [
+    {
+      "from": "/game1/index.html",
+      "to": "/game1/",
+      "status": 307
+    },
+    {
+      "from": "/game10/index.html",
+      "to": "/game10/",
+      "status": 307
+    },
+    {
+      "from": "/game11/index.html",
+      "to": "/game11/",
+      "status": 307
+    },
+    {
+      "from": "/game12/index.html",
+      "to": "/game12/",
+      "status": 307
+    },
+    {
+      "from": "/game13/index.html",
+      "to": "/game13/",
+      "status": 307
+    },
+    {
+      "from": "/game14/index.html",
+      "to": "/game14/",
+      "status": 307
+    },
+    {
+      "from": "/game15/index.html",
+      "to": "/game15/",
+      "status": 307
+    },
+    {
+      "from": "/game16/index.html",
+      "to": "/game16/",
+      "status": 307
+    },
+    {
+      "from": "/game17/index.html",
+      "to": "/game17/",
+      "status": 307
+    },
+    {
+      "from": "/game18/index.html",
+      "to": "/game18/",
+      "status": 307
+    },
+    {
+      "from": "/game19/index.html",
+      "to": "/game19/",
+      "status": 307
+    },
+    {
+      "from": "/game2/index.html",
+      "to": "/game2/",
+      "status": 307
+    },
+    {
+      "from": "/game20/index.html",
+      "to": "/game20/",
+      "status": 307
+    },
+    {
+      "from": "/game21/index.html",
+      "to": "/game21/",
+      "status": 307
+    },
+    {
+      "from": "/game22/index.html",
+      "to": "/game22/",
+      "status": 307
+    },
+    {
+      "from": "/game23/index.html",
+      "to": "/game23/",
+      "status": 307
+    },
+    {
+      "from": "/game24/index.html",
+      "to": "/game24/",
+      "status": 307
+    },
+    {
+      "from": "/game26/index.html",
+      "to": "/game26/",
+      "status": 307
+    },
+    {
+      "from": "/game3/index.html",
+      "to": "/game3/",
+      "status": 307
+    },
+    {
+      "from": "/game4/index.html",
+      "to": "/game4/",
+      "status": 307
+    },
+    {
+      "from": "/game5/index.html",
+      "to": "/game5/",
+      "status": 307
+    },
+    {
+      "from": "/game6/index.html",
+      "to": "/game6/",
+      "status": 307
+    },
+    {
+      "from": "/game7/index.html",
+      "to": "/game7/",
+      "status": 307
+    },
+    {
+      "from": "/game8/index.html",
+      "to": "/game8/",
+      "status": 307
+    },
+    {
+      "from": "/game9/index.html",
+      "to": "/game9/",
+      "status": 307
+    },
+    {
+      "from": "/index.html",
+      "to": "/",
+      "status": 307
+    }
+  ],
+  "errors": [],
+  "blocked": [],
+  "manifest": {
+    "baseCommit": "ec15966e758d7dfef61cbffd083a81d471cc679c",
+    "fingerprintSha256": "9ebb987a348e196ef94ebf0ab64781fa80e22762a1cb27202d9e6cf31a2311ef",
+    "assetVersion": "bd74a31fb87d7c71edaa"
+  },
+  "publicFiles": [
+    {
+      "name": "assets/arena.js",
+      "sha256": "08bb1e04ba2f368822dbb5549f1783934b68880594e828ad32d303cf67b921e6"
+    },
+    {
+      "name": ".well-known/hb-product.json",
+      "sha256": "566f76123f89b77d290b3738e71f2feb148fc7d46fa6c101387508bc932fd7eb"
+    },
+    {
+      "name": "assets/arena.css",
+      "sha256": "d46b39ed913f9e4898eb4379184ac80990970087358ae842db1850c5c470f4fa"
+    },
+    {
+      "name": "assets/catalog.css",
+      "sha256": "e8efc6b2a30e4831931920ccb11efa99e10c977a62601b0bfcd73b012ad0d648"
+    },
+    {
+      "name": "assets/catalog.js",
+      "sha256": "3e0409ae2c0ddeb1db0b60e86e707ba92d67bec1edb519b9131e6dfcf2a77665"
+    },
+    {
+      "name": "assets/cinema/football-field.mp4",
+      "sha256": "d3b64ce0576bc96c001cfaec04e81eb41aba868f5f5689c4d33f886aad3d5d4c"
+    },
+    {
+      "name": "assets/cinema/electronicer-native.webm",
+      "sha256": "210296c2191eea7abff4ffe69c1d54a701c695e770a5f6f4a5bbbe9bd83be092"
+    },
+    {
+      "name": "assets/cinema/football-field.jpg",
+      "sha256": "e0af6f5d133184561266e125545545e0b58c5edd8d2ef366489470e2f1c560c0"
+    },
+    {
+      "name": "assets/cinema/football-field-provenance.json",
+      "sha256": "8f1fb131c477382853620c36ff2f55e169cfc28ba63cf6ddd85d1c4fbd157e68"
+    },
+    {
+      "name": "assets/cinema/native-film-compatibility.json",
+      "sha256": "dcaac6d9fe6fa384f9130ff0b8120e3916e3c23818161174bee34e728c1d887c"
+    },
+    {
+      "name": "assets/cinema/football-field.webm",
+      "sha256": "424854cd650ddc927cf0980009e518854039947ec870f12bc926ad43f30ceee4"
+    },
+    {
+      "name": "assets/cinema/frame-cadence.txt",
+      "sha256": "beb998113796b52f322b9a7640e0e13b0ca0cce35aa60252e32d3c73cd950c1b"
+    },
+    {
+      "name": "assets/cinema/market-native.webm",
+      "sha256": "a48ce7142b51c945e2c974b00c5b7908c5e7aac9b933f8d85f717c657cd32372"
+    },
+    {
+      "name": "assets/cinema.js",
+      "sha256": "5f0d3e70919077ec177ee04795598a44d84823f5f468ec850c4fff7627789a3d"
+    },
+    {
+      "name": "assets/cinema/NOTICE.txt",
+      "sha256": "ca9d0baadc8a4547026160b65433d39b069fa76ac394a055ffd805b5cf8448ce"
+    },
+    {
+      "name": "assets/cinema.css",
+      "sha256": "5b1f42615f8a26be0c7a6d2ac05a063ed001cd9028fa0f6462759a082f0dfdfc"
+    },
+    {
+      "name": "assets/company-shell.css",
+      "sha256": "5e2508085667b7089554c3d18f951e834ec5f6e65c54d0bb6cf2aa7310656128"
+    },
+    {
+      "name": "assets/corporate/hephzibah-behulah-official.jpg",
+      "sha256": "409c401be5189b80593797cbaf00a3a42a91ab8c0645e3648ff91205b47d4c95"
+    },
+    {
+      "name": "assets/films/electronicer-commissioning-8f6e397e8f28.vtt",
+      "sha256": "8f6e397e8f283a71ddc7740fa8ec5c1057825d67b3cd1ce451f686e6c5ed54ab"
+    },
+    {
+      "name": "assets/films/electronicer-commissioning-048ad6d3a38d.mp4",
+      "sha256": "048ad6d3a38d943146d8f08e97b6c0aba53ae10554bc5b2d3cec3f29b0d04e2b"
+    },
+    {
+      "name": "assets/films/electronicer-commissioning-2c994df19ac3.mp4",
+      "sha256": "2c994df19ac3f83503f51d4c5b103a0f157e28a89dc6d02cdc3661f8cc12a493"
+    },
+    {
+      "name": "assets/films/electronicer-commissioning-c7c4e51e540e.jpg",
+      "sha256": "c7c4e51e540ee3347f14be8f01aad8c0361f315bc841100054f8350c02eb6ffe"
+    },
+    {
+      "name": "assets/films/electronicer-commissioning-f2fd53e15a59.vtt",
+      "sha256": "f2fd53e15a592e02f51f1d62cb6f328e60ffd406fd35465f8532678cd73662d0"
+    },
+    {
+      "name": "assets/films/manifest.json",
+      "sha256": "7a324a69d9223a47864d4b9823620900f5669e6fd6ea7814dde1a3ad5df05093"
+    },
+    {
+      "name": "assets/films/market-duel-session-0f6ce79be533.mp4",
+      "sha256": "0f6ce79be533cdc2302aa78d6bf36b750d5f6c187e30d09180777f6415b5130b"
+    },
+    {
+      "name": "assets/films/market-duel-session-1a3515b07adb.vtt",
+      "sha256": "1a3515b07adb265a9fff0688d3c1d9e3a7fd912736d2ad86bd3dbe48be989161"
+    },
+    {
+      "name": "assets/films/market-duel-session-2a0c83a36f0a.vtt",
+      "sha256": "2a0c83a36f0a53aacf3a8b0e94760105383ff1caf947865c171c09b2f9c05518"
+    },
+    {
+      "name": "assets/films/market-duel-session-36f73fb9b6c8.jpg",
+      "sha256": "36f73fb9b6c8b42a5b77b0883ddc82e73db8664a1e36ca8b20f30ee0f7aedcf2"
+    },
+    {
+      "name": "assets/films/market-duel-session-812a21e9eb3c.mp4",
+      "sha256": "812a21e9eb3c5046f24edbcce99de43b1e72143c462d33745f695946bfe8609d"
+    },
+    {
+      "name": "assets/game-levels.js",
+      "sha256": "06ecaa2786ea9c3c183d553ba5b6fcf3544300e855a4a1f390fad5e2f1a02723"
+    },
+    {
+      "name": "assets/football-data.js",
+      "sha256": "ee676ec337640f6457034db6d76e920e1c92556676982815514ed990acb9ff16"
+    },
+    {
+      "name": "assets/game-tours.js",
+      "sha256": "4eef0b7b976f4c905ee0e335cd6885c7ec7ba40692ff82ccba2e53dec71271c5"
+    },
+    {
+      "name": "assets/game10.js",
+      "sha256": "687c6816cd491197a0e3c871e7b29d8b3bde399a408f5c47bb9e8577a68114e0"
+    },
+    {
+      "name": "assets/game11.js",
+      "sha256": "29acb8b0e9ad92712730c3bfb7b2e06f26bd43da8ec0341ddeb35d5c112a30ea"
+    },
+    {
+      "name": "assets/game1-challenge.js",
+      "sha256": "1b1ff1ad0c4903e414bca2b5978850d374f0d8db6f876889315d28cff63bfc4b"
+    },
+    {
+      "name": "assets/game12.js",
+      "sha256": "4ae7f9cc7ce9525db97f71edade5b10a5d1cce842b24ca5185cd8884bda5c6f3"
+    },
+    {
+      "name": "assets/game13.js",
+      "sha256": "aa33799fb4d95517201b90706e0e1fe124168385b5052ada88ddc881b36657c0"
+    },
+    {
+      "name": "assets/game14.js",
+      "sha256": "4c1384bb59cd6af9d182e47462ba513c3e2b9fdf5ad8758a45c696fd972bd975"
+    },
+    {
+      "name": "assets/game2.js",
+      "sha256": "af447f9447f2278754252ac3816fe085b06b0363688fbbb01a5cbdcfa18a0fff"
+    },
+    {
+      "name": "assets/game3.js",
+      "sha256": "79d090e9c3a79acdc7ac963b48c133b2784184e67908c4c59b158ea03c2669cf"
+    },
+    {
+      "name": "assets/game4.js",
+      "sha256": "e35a95e50f2a73922e076c575015dc7f7dc7ff0fff0dd9d08b934deae615520c"
+    },
+    {
+      "name": "assets/game5.js",
+      "sha256": "e02767cdbe8df553e38aa73117b329d550b43544e8bab2867e90631446b28580"
+    },
+    {
+      "name": "assets/game7.js",
+      "sha256": "123a5de7299bd0730016c2e854ae5aff853bcbb14cfbc8919f948f142a3c0dce"
+    },
+    {
+      "name": "assets/game6.js",
+      "sha256": "62972170d74c6cdb9346f9cab41131a181f5c6e071bc428eea90007103099c6b"
+    },
+    {
+      "name": "assets/game8.js",
+      "sha256": "dc69587e802325c17a75544e1ced5b4e0ad027a0333cde3977802f764e9b7f02"
+    },
+    {
+      "name": "assets/game9.js",
+      "sha256": "2565bcd4d680cd63294fc2638743580cd2edeec1f7cdd67a0b7f04f0e9c8b5ce"
+    },
+    {
+      "name": "assets/interface-controls.js",
+      "sha256": "72868d1372a5cf3780eb690033057bffda3b49dd592ff01c0820f045d617480f"
+    },
+    {
+      "name": "assets/hb-logo.svg",
+      "sha256": "edaff63c4e4f6b1a0401d5cb10bab1354291d363354c02a4c6553557d010272a"
+    },
+    {
+      "name": "assets/native-interface.css",
+      "sha256": "026ce2b8dd914c95d49414f030bd989fdd75db68399c47ed4c5fe8e34f6d5c78"
+    },
+    {
+      "name": "data/games.json",
+      "sha256": "82231d30dc04a515881e6a78218efb2c76a989f085f7a8108761056322e83c03"
+    },
+    {
+      "name": "game1/app.js",
+      "sha256": "7e1687e7bff1fbee688b1f17bff6ebfa15cc44a36a3d1db99066f217e0079e62"
+    },
+    {
+      "name": "game1/engine.js",
+      "sha256": "aced120ed83ed90a4201ef09357495a46060d50fae5b91d3a7634aefa176dfae"
+    },
+    {
+      "name": "game1/scene.js",
+      "sha256": "979f8a3e663e5926037b53bf8b57a2f701e4d4eb89c4f0547c955ae61a2bd8ce"
+    },
+    {
+      "name": "game1/README.md",
+      "sha256": "08df0fd96ba5af4bc1cd5f5f1afe315bbf5e049bd46c2941352039af36471d23"
+    },
+    {
+      "name": "game1/index.html",
+      "sha256": "2b299546342f8fbc47a7a023d5b6eedc40d8f4b49f382485da6b4f81b3929249"
+    },
+    {
+      "name": "game1/style.css",
+      "sha256": "d1b3d5c7853a5f8af41dd55e75c2a5fcfb091b79f2f5a4a227288bc2dd3cad1c"
+    },
+    {
+      "name": "game1/studio.css",
+      "sha256": "e313a6c10e6c7d27d0fdbfb5bbedbab52138fa3d90dffae0390cb8be2b8952cd"
+    },
+    {
+      "name": "game10/app.js",
+      "sha256": "09f58a5f8116687c7f9e50c2c495cbea7ae8e11953f64d4a1a758f8aa1ce69a0"
+    },
+    {
+      "name": "game10/campaign.js",
+      "sha256": "c6af719e3b5b61ec8140a73c5b67c7b584c8950520490924ad6230a6ba76ebcf"
+    },
+    {
+      "name": "game10/engine.js",
+      "sha256": "5c15e1aa0a520e484265d1592c33aa3eaa2e443a40287bd76f6734c96d31c8fb"
+    },
+    {
+      "name": "game10/input.js",
+      "sha256": "ecf363c54e70348bcfccf49d760ec5cb085e8e7f8f292767d76ef9068a79c730"
+    },
+    {
+      "name": "game10/README.md",
+      "sha256": "ceb3ae537b0b599c402ea6f1bf1833a8c0cdd10bf9847fbf30ed1b1996bdea70"
+    },
+    {
+      "name": "game10/index.html",
+      "sha256": "106cf1bd2424f144f1936481f3b33f96fee4432e055dd74741dfee37d88f0d2e"
+    },
+    {
+      "name": "game10/studio.css",
+      "sha256": "46c02fb791eb1b3d88a0257ad7b33582a71bcae9a5ac42cda9750f1300e939c7"
+    },
+    {
+      "name": "game10/scene.js",
+      "sha256": "23d2d1892fc76f00250752ed4becad9f176cc96fb63287b528eb17ec2141d800"
+    },
+    {
+      "name": "game10/style.css",
+      "sha256": "4b1b7eda37396d2e25922c9c48112dcb4d9c8c4fe9aaffdd17f178637f276387"
+    },
+    {
+      "name": "game11/app.js",
+      "sha256": "f12584811c150558452f36c2151db20eee0a2b16fbb9e018c90a8764a271e43f"
+    },
+    {
+      "name": "game11/engine.js",
+      "sha256": "bb46f0ebd4f43bc411792c2e69221e8f5604419529e092775dfb259cf6fd2925"
+    },
+    {
+      "name": "game11/rules.js",
+      "sha256": "cf5e7b9f12530e278b9f6560276d1e3daf9b7ee117c69467a16081c895c256bd"
+    },
+    {
+      "name": "game11/README.md",
+      "sha256": "839fe25a8e6055330a8cc3b57016c8d5f3dd89ba681b146dad0994c4c5153128"
+    },
+    {
+      "name": "game11/index.html",
+      "sha256": "0052526bc090228646072a57ebb0430fc7532bc8b472690cfa59b003973bbbe2"
+    },
+    {
+      "name": "game11/scene.js",
+      "sha256": "565f7f1a7768dd19839d7aa9324d391655a0035e56811b98aa0d2f42aca019c9"
+    },
+    {
+      "name": "game11/studio.css",
+      "sha256": "b6849afd3552f11d713e6687dd619e98057db8c7ccf88a354428bc75caeb4def"
+    },
+    {
+      "name": "game11/style.css",
+      "sha256": "97d8bb92caae982149c65fbc184780db669f3fe575afe8dd3148d00b66fb0233"
+    },
+    {
+      "name": "game12/scene.js",
+      "sha256": "02b05f04929387c8de925acbe1fe6ac010f42f0b58ebaeeb72c85c9d487a1255"
+    },
+    {
+      "name": "game12/studio.css",
+      "sha256": "1ce0e31b985a44772cd749907b22fd4ecca2fa4a9693c7da466b0089a06ffff9"
+    },
+    {
+      "name": "game13/scene.js",
+      "sha256": "122d86f7298ae3fb12a70e875b1fa5bbaabd117fb9b9366d21e76662e309c440"
+    },
+    {
+      "name": "game12/index.html",
+      "sha256": "619e94841018ea26e66e2dc2c9caffe096bc907af868aaed3e552a273b772c84"
+    },
+    {
+      "name": "game14/scene.js",
+      "sha256": "fafe2546b1121264073da7dbc6bc8ddc98efbc0444614d33234b4966104d1bc1"
+    },
+    {
+      "name": "game13/studio.css",
+      "sha256": "312802e80e7ecabe4beea7db76ea43b39aa3babd1f071540ee47b0714b2a47df"
+    },
+    {
+      "name": "game13/index.html",
+      "sha256": "4b10227b800c7623cf84c7189509b7e1977461f07811de6233c0cbfd33445d57"
+    },
+    {
+      "name": "game14/index.html",
+      "sha256": "c7067157cc0a548ec86b5b2b1848a60df9f4214633aca94e86f2306a9b6517f3"
+    },
+    {
+      "name": "game14/studio.css",
+      "sha256": "e50372b8a9e6d52b5f2db3dba7af2a32efbf6a2f8b7f3d121e75f87909194bdf"
+    },
+    {
+      "name": "game15/app.js",
+      "sha256": "11db4c574cc20a780fe892c6069733d7fb565688142a6f4e83b47b409b9948d5"
+    },
+    {
+      "name": "game15/campaign.js",
+      "sha256": "444e7a33e555290f4bf622acc535fb2040bb1c93690c626bbe2d29c1fdbbb57a"
+    },
+    {
+      "name": "game15/interaction.js",
+      "sha256": "f2df111932334f6f7c481d9b433c9a6a1271e015592fd34db6d6753c74aa6a7d"
+    },
+    {
+      "name": "game15/engine.js",
+      "sha256": "d48cd2620e0e6c01a5de683ccd575cfcabfa88d3127689cdf37c739c0121c2ad"
+    },
+    {
+      "name": "game15/package.json",
+      "sha256": "fa3ac709eef338aac9353079681f7636474fc8b05f2d750fdfa796b834510e2b"
+    },
+    {
+      "name": "game15/README.md",
+      "sha256": "3960df72a1303d8df3299c43bfe5989d20a1a63f5c8cbaea5338172ebfb49583"
+    },
+    {
+      "name": "game15/scene.js",
+      "sha256": "4132bb2a353a34fc0cabec577bd5a0498ff5f7f5f6461fd01b344fb8ee3cf124"
+    },
+    {
+      "name": "game15/save.js",
+      "sha256": "9869075f1159ab9aedda0595cbf13527d6753322fdb8d54e336336057488bd7c"
+    },
+    {
+      "name": "game15/index.html",
+      "sha256": "6eb692b4f933f5cfbb5d89f63ebfd814afed9cc32c5a59f1b4598d9f2f96f549"
+    },
+    {
+      "name": "game15/studio.css",
+      "sha256": "906025b12acfed5fe5b7ee72f5dd88e714409952e0960160be72b988016ee844"
+    },
+    {
+      "name": "game15/style.css",
+      "sha256": "5e6997f80b3c91c230339c1d1af32103de972dd65db45e0932a2e5ac2e741bb4"
+    },
+    {
+      "name": "game16/app.js",
+      "sha256": "4dc143e182a409dd80795144b4c777bf87a7ff39cb6d857fd64efcaff5ddf884"
+    },
+    {
+      "name": "game15/test.js",
+      "sha256": "32d4c230c0257105f89b3abb7d238435b7322e2ce04b0f4a94a0fe1ca330686f"
+    },
+    {
+      "name": "game16/engine.js",
+      "sha256": "ae7664b0cae750fc3b6949be944026a8893047575301165c61652ff5d5abd168"
+    },
+    {
+      "name": "game16/package.json",
+      "sha256": "fa3ac709eef338aac9353079681f7636474fc8b05f2d750fdfa796b834510e2b"
+    },
+    {
+      "name": "game16/README.md",
+      "sha256": "5dbd1d94b51b49b0a5b593ef44637c99f385bb92a0775fa597e2b147b50c8404"
+    },
+    {
+      "name": "game16/scene.js",
+      "sha256": "9e96eb1808f0f4e96823578977af66afd3303a1190f8dfa1f3f43eb57aab65ee"
+    },
+    {
+      "name": "game16/index.html",
+      "sha256": "229d608cb207f1301c2776968b268e43166d08bfbe1f15fb5b3314f049f9e63e"
+    },
+    {
+      "name": "game16/studio.css",
+      "sha256": "7d8425e5068352e958600f859bdbbd48a95542c9ab3a1b58484391d74e21d0f5"
+    },
+    {
+      "name": "game16/style.css",
+      "sha256": "799b7d6fdaecc1a3714e0491969bd75c9d85f366d146b1a1de3b8817f371c250"
+    },
+    {
+      "name": "game16/test.js",
+      "sha256": "7d2e78240a0ff5849b6bcf07df3830f7338e88f5dfe4e1de31754ee24be33cfa"
+    },
+    {
+      "name": "game17/engine.js",
+      "sha256": "dc716b82d85b7612483fbe096db1ad8915bb1a6639f5c3e698fe8375b3f362cc"
+    },
+    {
+      "name": "game17/app.js",
+      "sha256": "b419e862d27a9e81181d57e77bde5e7440b737ea45a1191d09d186116342e403"
+    },
+    {
+      "name": "game17/package.json",
+      "sha256": "fe98b39a1254903b84f38c5399cc2f88f6f261b74f3e8f66948340ea1c18fad8"
+    },
+    {
+      "name": "game17/penalty.css",
+      "sha256": "92eb7e105a59425302b85df20b861914f7850e6a60b8288e9d1ed8a0d40f72f4"
+    },
+    {
+      "name": "game17/penalty-engine.js",
+      "sha256": "501b779441b305aa5ca367a8b67c66c7cd26b082cb9eadab81a6309c3d76241d"
+    },
+    {
+      "name": "game17/README.md",
+      "sha256": "f022409fd21521fe68e8304c6fd2a9107212a2ca30675d016216c64030aab6d9"
+    },
+    {
+      "name": "game17/index.html",
+      "sha256": "b84e5ff043bb82c3811f723f91c140714b82afda42a4b6a3aa76a80d81cb546e"
+    },
+    {
+      "name": "game17/scene.js",
+      "sha256": "32d72bdca26270844bc9ff5f37a663d74d6941a9e092281f1642b072552d26d1"
+    },
+    {
+      "name": "game17/studio.css",
+      "sha256": "8d249abb1bc6fc6ac0f7c725830ad587f9c283e13ff2b321b9077ed96ec301f6"
+    },
+    {
+      "name": "game17/style.css",
+      "sha256": "fe1f2dbd1d7c8908dc55d258b47061773f5ab40f2b4a27ea2f03d7b69bbde3ec"
+    },
+    {
+      "name": "game17/test.js",
+      "sha256": "0a9708d3016bc219be2a7507ea3665014792bfe83ea6954ce3dbac56db64c72a"
+    },
+    {
+      "name": "game18/engine.js",
+      "sha256": "7cd2c87e3f05774a9e97ef7534a0c6fe4f816d3019aff27d2e4b97034e5a3c59"
+    },
+    {
+      "name": "game18/app.js",
+      "sha256": "fcceec1c849b5bb9f4abfcf841168331dadc91fe69a768389e00036571db2d25"
+    },
+    {
+      "name": "game18/package.json",
+      "sha256": "fe98b39a1254903b84f38c5399cc2f88f6f261b74f3e8f66948340ea1c18fad8"
+    },
+    {
+      "name": "game18/README.md",
+      "sha256": "dd66153d00fb0b4269e9248ad3a7dacd535087a98b636aedf0c0681dc564ef51"
+    },
+    {
+      "name": "game18/studio.css",
+      "sha256": "c7d53d4f997d86f55bee1253631aaf66cc245f7abc911b85945cd45b16a8ef9a"
+    },
+    {
+      "name": "game18/scene.js",
+      "sha256": "046210eae421329f133c444c06c5dadffbd14253ecd2521e878f1d48481610ef"
+    },
+    {
+      "name": "game18/index.html",
+      "sha256": "49f3a151df04a4df3551acea0c49df3f98ec5ffbb45b3e41819c4557e8bce9bf"
+    },
+    {
+      "name": "game19/engine.js",
+      "sha256": "9f51e7105e97c1081b363842f6292795400a5d33f7aad993b0e86c8b31ad4042"
+    },
+    {
+      "name": "game19/app.js",
+      "sha256": "4718618234fa5373f5079ab33851ac7482708f8c41ab6811f2d0b1068b629053"
+    },
+    {
+      "name": "game18/test.js",
+      "sha256": "8829ac06cb82183e8f8e6591ddf16a5ec20bcae1654c49a9aaab6047d2d7c789"
+    },
+    {
+      "name": "game18/style.css",
+      "sha256": "7863d656ca6e4d4d9b09cd6a773265b6dbb13ff837201eb5dc043f9f4121fc0b"
+    },
+    {
+      "name": "game19/README.md",
+      "sha256": "61cc30d36f8ba64d2bd798b3c1e5b62854e3073e219cf04ac051c18656690fa6"
+    },
+    {
+      "name": "game19/scene.js",
+      "sha256": "ad1f1686ca53744aeb4424eced5a2fc9721fddaab5f6d082b9e227bf23fcf04f"
+    },
+    {
+      "name": "game19/package.json",
+      "sha256": "fe98b39a1254903b84f38c5399cc2f88f6f261b74f3e8f66948340ea1c18fad8"
+    },
+    {
+      "name": "game19/index.html",
+      "sha256": "a82c9b36661f55b7897a0a6537d6285110c867d5a67c4e412a3b0acdde4526c2"
+    },
+    {
+      "name": "game19/test.js",
+      "sha256": "e1b8359ab2c3c1cdcbce35799569977ffb6a86dd99a96ade2b7cb18c2b095e31"
+    },
+    {
+      "name": "game19/studio.css",
+      "sha256": "229033dbd7812b1b4776f9d1c43537a6502ae6cf76157e8dae9940093b0d3fff"
+    },
+    {
+      "name": "game19/style.css",
+      "sha256": "ca60abf4a968c88e98dc7d21afe471e85ec3fa1f8ebb470671d0e1f1235adae5"
+    },
+    {
+      "name": "game2/app.js",
+      "sha256": "fc4c21684196b26f68507484c5da512b841306c02c3b9192001447932d64390a"
+    },
+    {
+      "name": "game2/campaign.js",
+      "sha256": "161a37807e8cc1c2923a386024f3637f1c0a87d96c1102817af8a2bb7d7dd1ab"
+    },
+    {
+      "name": "game2/engine.js",
+      "sha256": "b269b73333239d3ce60578e32ad4d739bc81597582f0744ab30f900fe1fdbb8f"
+    },
+    {
+      "name": "game2/README.md",
+      "sha256": "9b05bdaa166762c344b97b54ae9da7e9097dee1289dd1209e09bf13bad03519b"
+    },
+    {
+      "name": "game2/scene.js",
+      "sha256": "18976c36faf291e33a18bc96598efe996066e2e0720168d12b2c159cf926e73b"
+    },
+    {
+      "name": "game2/index.html",
+      "sha256": "809de8385c157559a402af09d711b8854efbf79010a317eedc4864b8056eb819"
+    },
+    {
+      "name": "game2/script.js",
+      "sha256": "bf29c7ddfee40dbcefead65f5651a5cbf22ce0e5597a0de4bb7b2cc3602d6a33"
+    },
+    {
+      "name": "game2/studio.css",
+      "sha256": "8dd1bb4972cfc2b10a9ca33be0008bb00767eafaa27db9fddefc0c7201924a6c"
+    },
+    {
+      "name": "game2/style.css",
+      "sha256": "765803c13955bbff1d9eb66bdd197e217bffd8645f43750b77359cbe47da2419"
+    },
+    {
+      "name": "game20/app.js",
+      "sha256": "065f9739594c71eb3fe882daf353f9df8ca76414a5c5035ad511498edf563055"
+    },
+    {
+      "name": "game20/engine.js",
+      "sha256": "ba42da97d25b93fa9a0cec85ca0b28ca1cde15a7483e51ffb29df2ef056576f0"
+    },
+    {
+      "name": "game20/package.json",
+      "sha256": "fe98b39a1254903b84f38c5399cc2f88f6f261b74f3e8f66948340ea1c18fad8"
+    },
+    {
+      "name": "game20/scene.js",
+      "sha256": "a01d634571ef212ffd5c99eb65020ef18c4de2d3f360c059f90d05656ebca8b1"
+    },
+    {
+      "name": "game20/README.md",
+      "sha256": "5e04945af5667db8a144554a1634d776869ed61b6b45c874af16bb79eab1b5a5"
+    },
+    {
+      "name": "game20/index.html",
+      "sha256": "6ba73940b21efeda6b1466c424445080303875cc07b145ad272a557407d56832"
+    },
+    {
+      "name": "game20/style.css",
+      "sha256": "5bf2287bce028bdcbc36d1f4f5abc5ceafb0f1e7821cf7a9be9f8836d93aff1e"
+    },
+    {
+      "name": "game20/test.js",
+      "sha256": "21d9bc20b8604db5a765e8ed389e01c61eb4d412e9d2c4f8381b190f7683fb75"
+    },
+    {
+      "name": "game20/studio.css",
+      "sha256": "ce56244aa17ccdbd52822d2de040485db6cee5e1a291840761c7429e8e2f6380"
+    },
+    {
+      "name": "game21/app.js",
+      "sha256": "7cc4b5d4591778fa552dee69f9db6a3a3780fb762b69c6ec449386b8d5a426ca"
+    },
+    {
+      "name": "game21/engine.js",
+      "sha256": "97f1db23f8f260df5f50a0acdb1d60a7f622b2c75d635b963bfa31a8d2345b66"
+    },
+    {
+      "name": "game21/package.json",
+      "sha256": "fe98b39a1254903b84f38c5399cc2f88f6f261b74f3e8f66948340ea1c18fad8"
+    },
+    {
+      "name": "game21/README.md",
+      "sha256": "65282fabc646a0b152822bd24cb26af12f109d582dd90211721da52b2e288bf8"
+    },
+    {
+      "name": "game21/studio.css",
+      "sha256": "25f36d9cc97a7f8a2a4436c4fa3c68ae4afa8adb96301bdc0c9b97f418bb2147"
+    },
+    {
+      "name": "game21/scene.js",
+      "sha256": "97933068fee4746e5fd944c984e3d22629c8083db4ce20e408ce860d1d652b90"
+    },
+    {
+      "name": "game21/index.html",
+      "sha256": "19308269ed306c1140d8d1ae6468424c6e22243c36ed754f317ecec5e9894cf8"
+    },
+    {
+      "name": "game21/style.css",
+      "sha256": "ebe41eccbfb7c5c755e013bec23054a0006595f1a55c9e0460ec60f5d3a34bc7"
+    },
+    {
+      "name": "game21/TEST.md",
+      "sha256": "448bf2af4e3a7ce9d857843fdb388cedc0a50f761e1b57781c102ecd9cdec04e"
+    },
+    {
+      "name": "game21/test.js",
+      "sha256": "f037d9d2620f0848d734e7c2aa73e674a7f0625d24bc8ef7a15fa72550b79904"
+    },
+    {
+      "name": "game22/app.js",
+      "sha256": "ada0983642bb3d20bf4683e704de0aeafe48d49aba079612e0d093131a5669e6"
+    },
+    {
+      "name": "game22/arena-utils.js",
+      "sha256": "20382b57d0878437c7e5c88e9772acc379e74ae87ad31b05a427a82841edf91e"
+    },
+    {
+      "name": "game22/campaign.js",
+      "sha256": "b46b5d222c65621cbda0e5299c046c453045e4b258b0a6faa78e4c4332d01365"
+    },
+    {
+      "name": "game22/package.json",
+      "sha256": "8829740449470e13aa36fcfc0f05a259721ad0a5f2e25c0bf612c6d24a98ac1c"
+    },
+    {
+      "name": "game22/README.md",
+      "sha256": "b5d888ee24ae4df90c9fea3c8cdec39828202feed61847d8349091471f7dcaf8"
+    },
+    {
+      "name": "game22/index.html",
+      "sha256": "65a181eb88285923315249cb87b22befbebf0a7fa849fa3f684c0f511107094c"
+    },
+    {
+      "name": "game22/scene.js",
+      "sha256": "44119b89379f84e34588536965ca2faf675f197c7d8f4fd0cfcca3f057980924"
+    },
+    {
+      "name": "game22/stage-data.js",
+      "sha256": "de11b2b80e6181da11ca96cde5ec089f6df627d29dbbba9e6543a389921f1e97"
+    },
+    {
+      "name": "game22/studio.css",
+      "sha256": "23e25b2ab83208eb248ad80e1b55e9bc655ba0f79e432c0adbc958f41ab1d40a"
+    },
+    {
+      "name": "game22/style.css",
+      "sha256": "0dde5b57eb7e2482543ee7dba1c0c81435cddc24d4fa773a9c45a91f9ebd7e1b"
+    },
+    {
+      "name": "game22/test.js",
+      "sha256": "af9e7e6cdad334eb05225266ebf3bb3303a91c159d89f0bd6e583f2d07e02a76"
+    },
+    {
+      "name": "game22/TEST.md",
+      "sha256": "63aa511251223f3ae04fd0b7837993b37cf05aead39fe0c79e6aaab729b867de"
+    },
+    {
+      "name": "game23/app.js",
+      "sha256": "269a6ecaf5e506fad678015a6c1bb6437ab716c35454027c117fb580dcf0fb45"
+    },
+    {
+      "name": "game23/engine.js",
+      "sha256": "9989785a571b7105242f5fd3008d6b2cdc0eaf06408d623ced80e0e8c65778b7"
+    },
+    {
+      "name": "game23/README.md",
+      "sha256": "b26456a082b2a450885a3cfabe45d7c82a2ced3bbe231a84163b2ad3e301384b"
+    },
+    {
+      "name": "game23/scene.js",
+      "sha256": "2002cf15bc076cd1415e27583d11f1bcb1830eae4826529a600df336b8902322"
+    },
+    {
+      "name": "game23/index.html",
+      "sha256": "9a665ddaed495136013725741785d455e42689b788f86070e2f23e9d48c7e1a2"
+    },
+    {
+      "name": "game23/studio.css",
+      "sha256": "fde3672fc983739595e554a616d1d118bc35dd691e486f2abbaad6abb0fffafa"
+    },
+    {
+      "name": "game23/style.css",
+      "sha256": "f6b7256e737e24b97547d2e0973d2bd40b071e601f9399b89390a97347a4c1f4"
+    },
+    {
+      "name": "game23/TEST.md",
+      "sha256": "99734cf48c9ee7c6f5d5f6c911c13af0b74d628eba695e308f0d493838e91ecf"
+    },
+    {
+      "name": "game24/app.js",
+      "sha256": "0e080c2debd75d67461403f1b0d68a85de4e9788ccd5f4e6d087d0f6da15acc2"
+    },
+    {
+      "name": "game24/campaign.js",
+      "sha256": "f128796426fa515276b1158a9bf6607c1d82ddaa14031add36113b66a89cca43"
+    },
+    {
+      "name": "game24/engine.js",
+      "sha256": "f4df84e7dddc2bd7407aa9e0a3578d4181f332cfdeea6d1ad97d6eb6389c1eae"
+    },
+    {
+      "name": "game24/README.md",
+      "sha256": "ada4aceec8015862953a6b6941111a9b1f54423801016c79d3d025769c18b13c"
+    },
+    {
+      "name": "game24/scene.js",
+      "sha256": "6bf895182e0cab1ccec830512b7df0f210381b9b07855194fb698b50df63d2e9"
+    },
+    {
+      "name": "game24/studio.css",
+      "sha256": "1b7a1d5ce8f464178c2bd985bd8114223698258df0e9f5a90738ddc6794748fc"
+    },
+    {
+      "name": "game24/style.css",
+      "sha256": "365099713e9e87cb9f4bb5e0f4a50c30771c78e055bff599ba7261a369577c98"
+    },
+    {
+      "name": "game26/app.js",
+      "sha256": "2618119c587a76e68aac2e85c8924aac97d11a9f2e4a5410cbdf33ccfd766145"
+    },
+    {
+      "name": "game24/index.html",
+      "sha256": "3675b006b551d9efeb15ddc96a89afefd589c1723d99e940286d126fbe3f34e5"
+    },
+    {
+      "name": "game26/character-head.json",
+      "sha256": "d0c8d245a4e59e7af82aedd8000642d6e4f9f59e68f64f139b018c8411671917"
+    },
+    {
+      "name": "game26/engine.js",
+      "sha256": "518d710e863d33a882716689a8e96ce7717b1cabb67a73e583ad9aabc9be98fe"
+    },
+    {
+      "name": "game26/PLAYER_ASSETS.md",
+      "sha256": "4244876e4da50978c790426035264913f6f6e4bb94ce4094cc522386e78809d9"
+    },
+    {
+      "name": "game26/pedestrian.js",
+      "sha256": "f8f29ced15aa113bb741de42eb4ce6260284837d974347b4df320efc29c5a2ca"
+    },
+    {
+      "name": "game26/scene.js",
+      "sha256": "6fe1821480af269686ef693fec89a581a1eb11adabb75d875aa6cbd2324d020d"
+    },
+    {
+      "name": "game26/index.html",
+      "sha256": "160f09b49aa8a6a8d16e996e25104904e967dcbc944f651177dd5d8a749ce16c"
+    },
+    {
+      "name": "game26/shadow-batches.js",
+      "sha256": "d95d2512d2ba7abc5fdd39d96d035b6bb1e40b2e53540a27bf1c1b94609fff60"
+    },
+    {
+      "name": "game26/studio.css",
+      "sha256": "6a5fb5bdc33ba4ce4b8ae0d4c0a0e265d8485e12af845f84ccb3a36ae174027d"
+    },
+    {
+      "name": "game3/app.js",
+      "sha256": "79bdbfc64ee4d4777cdfc542e1ea1d64009b274e8b438147ad3197715fd1556a"
+    },
+    {
+      "name": "game3/bench.js",
+      "sha256": "ba88fb13a3dc709d58243fd5a9088cc196f14b6cd3e0fbb00afbcba035b4fa20"
+    },
+    {
+      "name": "game3/circuit.js",
+      "sha256": "8e601f72215d8cf9f7b0a8a0f077fff8684605dcae8895d86854a79fb4b9a6a2"
+    },
+    {
+      "name": "game3/studio.css",
+      "sha256": "c746d8fd986f1798816abc5f975a364d167216952bc2655ee1e27a60370c3195"
+    },
+    {
+      "name": "game3/README.md",
+      "sha256": "b6d42e57ae9b64d8538c107e07360ce9145deed6b3487d56255b0944254c7f65"
+    },
+    {
+      "name": "game3/index.html",
+      "sha256": "6458bbc20d0a65bab27c7a8f62b2773fd1ca0accf51b81afe961a03d6a850961"
+    },
+    {
+      "name": "game3/style.css",
+      "sha256": "e5555d88e40702d5a7302e15b8a8d4de90cec7c4af413753d26717d292c8400a"
+    },
+    {
+      "name": "game4/campaign.js",
+      "sha256": "96c87f58a489601a4789f0e5bd476fc1357465a602ff05e5e32c58e0229ca8b5"
+    },
+    {
+      "name": "game4/app.js",
+      "sha256": "cb4588021359689ae04a8f5f7a58b1c31cae76962601166c85836578a812654b"
+    },
+    {
+      "name": "game4/engine.js",
+      "sha256": "f9c3d5e0eecf95385b966799f40d4bb5f849fb894df303ee86cce948e973f41e"
+    },
+    {
+      "name": "game4/map.js",
+      "sha256": "50139d0d2ff89f0ce0651bba51af0eaf80016c812a2594bb15f431f0bf42c95e"
+    },
+    {
+      "name": "game4/scene.js",
+      "sha256": "c9cc61172c3b862ba52095e3a092604bdd3f1963f90802b47ae50f21ab4fec16"
+    },
+    {
+      "name": "game4/README.md",
+      "sha256": "0bb9aab63d3ab8d85114d27b933a87d252949ba8d9fe8c76547c019b5aea78f4"
+    },
+    {
+      "name": "game4/index.html",
+      "sha256": "adb004c8dfb6ec1c2770844c78b56d77fdb51f1c3ede4e5881f6f18206231e79"
+    },
+    {
+      "name": "game4/style.css",
+      "sha256": "e66f66dd82f4154475f82440ece666b6d2ed2a0403e2c3a6182290d0ef182c14"
+    },
+    {
+      "name": "game4/studio.css",
+      "sha256": "0f50c4c10e78e03fa0923958e5920b9d9e0b9df3b1d13147e7980b583f1cfcf8"
+    },
+    {
+      "name": "game5/engine.js",
+      "sha256": "df7322a964c9a6e4a09c9bff553df313da31fd36411602065c0ddda48c86e977"
+    },
+    {
+      "name": "game5/app.js",
+      "sha256": "a6cd8be5af229ce1c8593974f61f15aa0b9c35ad388e84b720ac62d0887ced39"
+    },
+    {
+      "name": "game5/README.md",
+      "sha256": "b3f34c1de58b922652c690b5b9affbfcfd0521d65a501b6af4a00899eecea750"
+    },
+    {
+      "name": "game5/scene.js",
+      "sha256": "e5c08755b96f82a834f1f35a459448d97726bdea968939d68b604afa9402f72a"
+    },
+    {
+      "name": "game5/studio.css",
+      "sha256": "cab29ef223696f93a16ef82bdbc5507681ae09c679302d0cd40b0221779df158"
+    },
+    {
+      "name": "game5/index.html",
+      "sha256": "d149d87d4a0033fcde97d844ab8106f75d841caa960aad13898530cce95d23dc"
+    },
+    {
+      "name": "game5/style.css",
+      "sha256": "7ace1581bd85a6c3553000b7806576629159232ede42ded444bca5a664074bcd"
+    },
+    {
+      "name": "game6/app.js",
+      "sha256": "978f604a313c038a43d758692004204e2a06afcf28cd9f7ffcea78de6cf96a9f"
+    },
+    {
+      "name": "game6/campaign.js",
+      "sha256": "d3fb8c3f9302404fd1046b8e54af4ded3bdda5fbb66da489ed345fb75c742a58"
+    },
+    {
+      "name": "game6/engine.js",
+      "sha256": "5941f993ae27f6c9ba0b6a434be60cc7da95805c1b2587c5418f8af3d080d0d5"
+    },
+    {
+      "name": "game6/README.md",
+      "sha256": "6dcac16a48b83382202056c864ffb2544b0d24f7c1977950e561e872db9cf58e"
+    },
+    {
+      "name": "game6/studio.css",
+      "sha256": "c1217a279b5522e4d6f84967bfaf88bdf5c211890dc42bf5d19210e09cd44605"
+    },
+    {
+      "name": "game6/scene.js",
+      "sha256": "e359e7111864bedc8c6777d9499a12129e5e72ac18e30a52e02c5bd0b67f919c"
+    },
+    {
+      "name": "game6/index.html",
+      "sha256": "b8619adbd3b86b2243081d1b2b97d86fefee0b8c5dd7d658744297934ff1c69d"
+    },
+    {
+      "name": "game6/style.css",
+      "sha256": "50611c648295511da54fb37388d50c55f80545ae0e7b875a6518c68a5d51ea8a"
+    },
+    {
+      "name": "game7/app.js",
+      "sha256": "2adb4b898cbe0af908391b17a88610be8303b2610cf96bb5328df7d1840d3a3b"
+    },
+    {
+      "name": "game7/campaign.js",
+      "sha256": "4843f08fa36bc58fa0362a18af803ad5dfb7018235d78480d506f79be1b0ab87"
+    },
+    {
+      "name": "game7/engine.js",
+      "sha256": "9a1de3030207b781ad0a668cc140c666d32738ac4d540fa0fc50134c452c013e"
+    },
+    {
+      "name": "game7/README.md",
+      "sha256": "595fce788284b591127ba39e47b29dfa7136aa4825c19ffb5ca366a18795c73a"
+    },
+    {
+      "name": "game7/scene.js",
+      "sha256": "94be0f11b8db4b272ed80de203583afa6045512b1b7d9889a0c93f45d04e3367"
+    },
+    {
+      "name": "game7/studio.css",
+      "sha256": "a1548757371399e580aeff8efdecb4892c5ae8cd45ada8d84efffb01249f5f91"
+    },
+    {
+      "name": "game7/index.html",
+      "sha256": "f94a5ec871c09be0e18bec315a47d4b186fc6021c3b07af00bc72381f0ce2363"
+    },
+    {
+      "name": "game8/app.js",
+      "sha256": "aaddbce1523925fa97cb4065a4488b7ed1802d863d2e382a1ab040387f8ba4c8"
+    },
+    {
+      "name": "game7/style.css",
+      "sha256": "bac06df34f46b35bd6c32f7ca08fd8b50c42c2118e75d91094e95b52b8843fbf"
+    },
+    {
+      "name": "game8/campaign.js",
+      "sha256": "4a849edaff81083c3bc9cd12e3e022b615c27cdce636b95930514f22bcf70c11"
+    },
+    {
+      "name": "game8/engine.js",
+      "sha256": "62314280800c61701209baa6993239b6c81a64326961a70f21435197c922b978"
+    },
+    {
+      "name": "game8/README.md",
+      "sha256": "5a04ffd1a3801d19acc838ef79b31bc112d995cabad89c6bd80a3b7cb63014aa"
+    },
+    {
+      "name": "game8/scene.js",
+      "sha256": "89cf35a5c714a3d3c1be039c0aed4ca8d361650f2db097941e75fb2978be067a"
+    },
+    {
+      "name": "game8/index.html",
+      "sha256": "024a548952df657fff6e9dd14f353d67122898328a3e6dc8b8aa70fb7f0711c5"
+    },
+    {
+      "name": "game8/studio.css",
+      "sha256": "595ea72f9750daed7b669c58016bdf99e465907ef2f1a30dd6a326125d32909b"
+    },
+    {
+      "name": "game8/style.css",
+      "sha256": "efe23612041d57c855c535ac1a624cbb700ba93a4d9f0244ec4a5a65b8263c36"
+    },
+    {
+      "name": "game9/app.js",
+      "sha256": "9802afae9bdabb2846da5c6da65ce939aeb087d544f26697790272871d06e7cb"
+    },
+    {
+      "name": "game9/clearance.js",
+      "sha256": "e9001651f9a8f433ef2a88857628563ca6e323f41ab9f19c20f6643bd6eb802d"
+    },
+    {
+      "name": "game9/goal-line.css",
+      "sha256": "b7f2a9a174ad91283e498542e39b266c8295fce936ae9fed035cb786c65a4807"
+    },
+    {
+      "name": "game9/pitch.js",
+      "sha256": "5f368545be76ebd2b8b9b279b92bf39fc572d7b1109703afb9934f5ed60e6ab8"
+    },
+    {
+      "name": "game9/README.md",
+      "sha256": "0c253719af87ac8e8aac2c812c65ba79202fa49f5cbde2a0ae01c2f94d0309b9"
+    },
+    {
+      "name": "game9/studio.css",
+      "sha256": "507983e72f2544a583be1aaa71e9bfefe6d99d2e7bd3705251d8a8b72c7b3f6c"
+    },
+    {
+      "name": "game9/index.html",
+      "sha256": "94da839c1f8b18cd996b7b2b1460370550bcaf737a2e5fde5947078d7b8310ee"
+    },
+    {
+      "name": "product-account-ui.mjs",
+      "sha256": "43be9e78ef989ecec607bcc2eb8d98462524b431f29a494641bd70ee3ca589a7"
+    },
+    {
+      "name": "product-account-ui.css",
+      "sha256": "ab498d6e38c190c0eb1f5a2f86c9fdd0b8881826f579a13aa89faeec3a6d7622"
+    },
+    {
+      "name": "product-bot-actions.mjs",
+      "sha256": "9e9c32983d1c916ee6fee049aaf67673d4fa79e21cb68e50e49be4a3c547d90c"
+    },
+    {
+      "name": "index.html",
+      "sha256": "bc1dd30eaecd713f23dba7c4dc9a03546a4fac655db990ebd69a394c25aad9ce"
+    },
+    {
+      "name": "product-bot-ui.css",
+      "sha256": "463cd3b176a092e1bd434e8b5d8d3dd5d2718a1028ab82c65fff37306059252b"
+    },
+    {
+      "name": "product-bot-ui.mjs",
+      "sha256": "aaabb3af5fcaf19a2aa95e314a803f3a8c122b3dffdd1f0afa2296ad5ba00890"
+    },
+    {
+      "name": "shared/game-viewport.css",
+      "sha256": "7f13e0d25a13cd18d091160b2d38c58f65690d38a74a1d0e1ab6997f2584a2da"
+    },
+    {
+      "name": "script.js",
+      "sha256": "f8b64c939b139618e70c0c8c12135dfa69a7552043c4453cd73a456c113570d7"
+    },
+    {
+      "name": "shared/game.css",
+      "sha256": "ed439393f9e18a7feba3396d1f367f50f94032d0d355cdf5641783c1ae9db902"
+    },
+    {
+      "name": "shared/progression.js",
+      "sha256": "18d06b92522e4aaf6fd5a4c41c25f3c6d84e90a77ad509c7b8075bb0c45385b0"
+    },
+    {
+      "name": "shared/tokens.css",
+      "sha256": "4e20de78071b08efecddfb35f350ed6f230044055eadce192f4e1484afe4452c"
+    },
+    {
+      "name": "shared/three-stage.js",
+      "sha256": "524bdeca37e6e79e7c7d447c556fe769b1e9d4f3e97152f77eed2d45a7677b60"
+    },
+    {
+      "name": "style.css",
+      "sha256": "e55ef117b7165106e761d9342e5c900c1daa3d32f0e4bee26991989f6c969a57"
+    },
+    {
+      "name": "vendor/three/LICENSE",
+      "sha256": "8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc"
+    },
+    {
+      "name": "vendor/three/three.module.js",
+      "sha256": "b025879456a18f92a0c22782af9aa88d1627f15a7f1ec71a5ffbaf20b584fbac"
+    }
+  ],
+  "layouts": [
+    {
+      "width": 1440,
+      "height": 900,
+      "overflow": false,
+      "controls": [
+        {
+          "x": 140,
+          "y": 19,
+          "right": 244.125,
+          "bottom": 51,
+          "width": 104.125,
+          "height": 32
+        },
+        {
+          "x": 248.125,
+          "y": 19,
+          "right": 327.140625,
+          "bottom": 51,
+          "width": 79.015625,
+          "height": 32
+        },
+        {
+          "x": 331.140625,
+          "y": 19,
+          "right": 379.109375,
+          "bottom": 51,
+          "width": 47.96875,
+          "height": 32
+        },
+        {
+          "x": 383.109375,
+          "y": 19,
+          "right": 476.671875,
+          "bottom": 51,
+          "width": 93.5625,
+          "height": 32
+        },
+        {
+          "x": 480.671875,
+          "y": 19,
+          "right": 556.546875,
+          "bottom": 51,
+          "width": 75.875,
+          "height": 32
+        },
+        {
+          "x": 219.59375,
+          "y": 304.546875,
+          "right": 1220.390625,
+          "bottom": 530.453125,
+          "width": 1000.796875,
+          "height": 225.90625
+        },
+        {
+          "x": 551,
+          "y": 774,
+          "right": 599,
+          "bottom": 822,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "x": 609,
+          "y": 774,
+          "right": 657,
+          "bottom": 822,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "x": 667,
+          "y": 774,
+          "right": 715,
+          "bottom": 822,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "x": 725,
+          "y": 774,
+          "right": 773,
+          "bottom": 822,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "x": 783,
+          "y": 774,
+          "right": 831,
+          "bottom": 822,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "x": 841,
+          "y": 774,
+          "right": 889,
+          "bottom": 822,
+          "width": 48,
+          "height": 48
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "overflow": false,
+      "controls": [
+        {
+          "x": 90,
+          "y": 15,
+          "right": 117.21875,
+          "bottom": 47,
+          "width": 27.21875,
+          "height": 32
+        },
+        {
+          "x": 117.21875,
+          "y": 15,
+          "right": 144.4375,
+          "bottom": 47,
+          "width": 27.21875,
+          "height": 32
+        },
+        {
+          "x": 144.4375,
+          "y": 15,
+          "right": 171.65625,
+          "bottom": 47,
+          "width": 27.21875,
+          "height": 32
+        },
+        {
+          "x": 171.65625,
+          "y": 15,
+          "right": 198.875,
+          "bottom": 47,
+          "width": 27.21875,
+          "height": 32
+        },
+        {
+          "x": 198.875,
+          "y": 15,
+          "right": 226.09375,
+          "bottom": 47,
+          "width": 27.21875,
+          "height": 32
+        },
+        {
+          "x": 42.265625,
+          "y": 372.5,
+          "right": 347.734375,
+          "bottom": 416.5,
+          "width": 305.46875,
+          "height": 44
+        },
+        {
+          "x": 53,
+          "y": 735,
+          "right": 97,
+          "bottom": 779,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 101,
+          "y": 735,
+          "right": 145,
+          "bottom": 779,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 149,
+          "y": 735,
+          "right": 193,
+          "bottom": 779,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 197,
+          "y": 735,
+          "right": 241,
+          "bottom": 779,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 245,
+          "y": 735,
+          "right": 289,
+          "bottom": 779,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 293,
+          "y": 735,
+          "right": 337,
+          "bottom": 779,
+          "width": 44,
+          "height": 44
+        }
+      ]
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "overflow": false,
+      "controls": [
+        {
+          "x": 90,
+          "y": 15,
+          "right": 117.21875,
+          "bottom": 47,
+          "width": 27.21875,
+          "height": 32
+        },
+        {
+          "x": 117.21875,
+          "y": 15,
+          "right": 144.4375,
+          "bottom": 47,
+          "width": 27.21875,
+          "height": 32
+        },
+        {
+          "x": 144.4375,
+          "y": 15,
+          "right": 171.65625,
+          "bottom": 47,
+          "width": 27.21875,
+          "height": 32
+        },
+        {
+          "x": 171.65625,
+          "y": 15,
+          "right": 198.875,
+          "bottom": 47,
+          "width": 27.21875,
+          "height": 32
+        },
+        {
+          "x": 198.875,
+          "y": 15,
+          "right": 226.09375,
+          "bottom": 47,
+          "width": 27.21875,
+          "height": 32
+        },
+        {
+          "x": 14,
+          "y": 224.828125,
+          "right": 306,
+          "bottom": 288.171875,
+          "width": 292,
+          "height": 63.34375
+        },
+        {
+          "x": 18,
+          "y": 459,
+          "right": 62,
+          "bottom": 503,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 66,
+          "y": 459,
+          "right": 110,
+          "bottom": 503,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 114,
+          "y": 459,
+          "right": 158,
+          "bottom": 503,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 162,
+          "y": 459,
+          "right": 206,
+          "bottom": 503,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 210,
+          "y": 459,
+          "right": 254,
+          "bottom": 503,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 258,
+          "y": 459,
+          "right": 302,
+          "bottom": 503,
+          "width": 44,
+          "height": 44
+        }
+      ]
+    },
+    {
+      "width": 568,
+      "height": 320,
+      "overflow": false,
+      "controls": [
+        {
+          "x": 90,
+          "y": 11,
+          "right": 117.21875,
+          "bottom": 43,
+          "width": 27.21875,
+          "height": 32
+        },
+        {
+          "x": 117.21875,
+          "y": 11,
+          "right": 144.4375,
+          "bottom": 43,
+          "width": 27.21875,
+          "height": 32
+        },
+        {
+          "x": 144.4375,
+          "y": 11,
+          "right": 171.65625,
+          "bottom": 43,
+          "width": 27.21875,
+          "height": 32
+        },
+        {
+          "x": 171.65625,
+          "y": 11,
+          "right": 198.875,
+          "bottom": 43,
+          "width": 27.21875,
+          "height": 32
+        },
+        {
+          "x": 198.875,
+          "y": 11,
+          "right": 226.09375,
+          "bottom": 43,
+          "width": 27.21875,
+          "height": 32
+        },
+        {
+          "x": 140.171875,
+          "y": 120.5,
+          "right": 427.8125,
+          "bottom": 164.5,
+          "width": 287.640625,
+          "height": 44
+        },
+        {
+          "x": 142,
+          "y": 227,
+          "right": 186,
+          "bottom": 271,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 190,
+          "y": 227,
+          "right": 234,
+          "bottom": 271,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 238,
+          "y": 227,
+          "right": 282,
+          "bottom": 271,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 286,
+          "y": 227,
+          "right": 330,
+          "bottom": 271,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 334,
+          "y": 227,
+          "right": 378,
+          "bottom": 271,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 382,
+          "y": 227,
+          "right": 426,
+          "bottom": 271,
+          "width": 44,
+          "height": 44
+        }
+      ]
+    }
+  ],
+  "nativeCity": {
+    "webgl2": true,
+    "lost": false,
+    "drawingBuffer": [
+      1440,
+      802
+    ]
+  },
+  "status": "passed",
+  "checkedAt": "2026-12-19T17:27:40.247Z"
+}

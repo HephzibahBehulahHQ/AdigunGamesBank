@@ -1,0 +1,66 @@
+{
+  "status": "Verified live; current cinematic and restart-fix milestone COMPLETE. Agent stopped after evidence checkpoint.",
+  "sourceCommit": "689b4372da6b4bd7f878196fdc61722ea0069a5d",
+  "pr": 82,
+  "verifyRun": 50504281286,
+  "priorMergedCommit": "e5236e5e3c582ce8caa22da25bc883254ca20242",
+  "priorMainVerifyRun": 50501696564,
+  "priorMainResult": "failed, expired-delivery restart; West/Park passed",
+  "canonicalVerifiedBefore": "e4d0ade6097c8748b695f09a6417caccea30751f",
+  "localChecks": {
+    "sourceUnits": {
+      "passed": 370,
+      "skipped": 1,
+      "failed": 0
+    },
+    "releaseIntegrity": "passed,25games",
+    "originalFocusedRestartFinalSeconds": 15.8,
+    "originalTimeoutsChanged": false,
+    "originalTestsChanged": false,
+    "graphicsQualityChanged": false
+  },
+  "sourceHashes": {
+    "game26/app.js": "3fe1f63cc05289db68b23f430e15dd3ac449bc5531bd6fdd2fac8ed1ad971d03",
+    "game26/scene.js": "32f7278f79c5b1f80c97841222b5a934d99abd079ab5de43cfdb26ef755d33aa",
+    "game26/shadow-batches.js": "3910fce6fc434b0bae3556acf1703bf1e55dc9fa6bfeabcb360261bb3dc9f9e7",
+    "tests/browser/adigun-city.spec.js": "d67421e560a798efb1a2b6a233f871e0eb797bfe51ee660fc01a6d4e7c37f631",
+    "tests/browser/games.spec.js": "758e926aff85990ddecebccbae255d904ddc93babf49648c07ec4d194c2372ee",
+    "playwright.config.js": "e94b06b707e5eee7b7077c951d72f0e62250739873dfb16072d748a2b7870f08"
+  },
+  "updatedAt": "2026-12-19T17:28:35.687206+00:00",
+  "verifyResult": "success",
+  "codeqlResult": "all success",
+  "gameplay": {
+    "shard1": "49/49 passed",
+    "shard2": "49/49 passed",
+    "West Depot seconds": 44.3,
+    "Park Sensor Survey seconds": 39.3,
+    "expired restart seconds": 15.5
+  },
+  "merge": "ec15966e758d7dfef61cbffd083a81d471cc679c",
+  "mainVerifyRun": 50515179299,
+  "mainVerifyResult": "success",
+  "mainCodeqlRun": 50515178770,
+  "mainCodeqlResult": "success",
+  "publisherRun": 50516784139,
+  "publisherResult": "success",
+  "canonical": "https://adigungamesbank.hephzibahbehulah.com/",
+  "publicVerification": {
+    "status": "passed",
+    "checkedAt": "2026-12-19T17:27:40.247Z",
+    "files": 267,
+    "browserRequests": 80,
+    "normalCaSameOriginRedirects": 26,
+    "fingerprintSha256": "9ebb987a348e196ef94ebf0ab64781fa80e22762a1cb27202d9e6cf31a2311ef",
+    "actualDrawingBuffer": [
+      1440,
+      802
+    ],
+    "pageErrors": []
+  },
+  "limitations": [
+    "Anonymous real canonical guest/UI verification; not real-member OTP/save, cross-user privacy, offline or native16K/hardware performance certification.",
+    "Original full driving completion passed designated main CI; not repeated on this two-CPU software renderer.",
+    "New public QA helper corrected normal same-origin clean-URL redirects, renderer readiness and walking-map focus returning to its launcher. Existing product tests/assertions/timeouts were unchanged."
+  ]
+}
