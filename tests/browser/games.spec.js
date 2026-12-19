@@ -57,7 +57,7 @@ test('Adigun City opens from the public catalog and Arena picker', async ({ page
 test('Game Arena launches and returns in the same tab and honors a preset deep link', async ({ page, context }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
-  const entry = page.getByRole('link', { name: 'Open Studio', exact: true });
+  const entry = page.locator('.hb-header [data-open-studio]');
   await entry.click();
   await expect(page).toHaveURL(/#studio$/);
   await expect(page.locator('#overview')).toBeHidden();
@@ -76,8 +76,10 @@ test('Game Arena launches and returns in the same tab and honors a preset deep l
   expect([geometry.scrollX,geometry.scrollY]).toEqual([0,0]);
   expect(context.pages()).toHaveLength(1);
   await page.getByRole('link', { name: 'Back to game library' }).click();
-  await expect(entry).toBeFocused();
   await expect(page.locator('#library')).toBeVisible();
+  await expect(page.locator('#search')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(entry).toBeFocused();
   await page.goto('/#studio?game=game3');
   await expect(page.locator('#arena-game')).toHaveAttribute('src', /\/game3\/$/);
   await expect(page.locator('#arena-game').contentFrame().locator('#studio')).toBeVisible();
@@ -94,23 +96,30 @@ test('Game Arena launches and returns in the same tab and honors a preset deep l
   await expect(circuit).toHaveAttribute('data-retained-draft','account-resume');
   await page.locator('#arena-back').click();
   await expect(page.locator('#library')).toBeVisible();
+  await expect(page.locator('#search')).toBeFocused();
+  await page.keyboard.press('Escape');
   await expect(entry).toBeFocused();
 
 });
 
 test('catalog filters, search, empty results and persistent accessible theme', async ({ page }) => {
   await page.goto('/'); await expect(page.locator('.game-card')).toHaveCount(catalog.games.length);
-  await expect(page.locator('#home')).toBeVisible();
-  await page.locator('.overview-tabs').getByRole('link', {name:'Games', exact:true}).click();
+  await expect(page.locator('.cinema-entry')).toBeVisible();
+  await page.locator('.cinema-dock [data-icon=search]').click();
   await expect(page.locator('#library')).toBeVisible();
   await expect(page.locator('#home')).toBeHidden();
   await page.getByRole('button', { name: 'Engineering', exact: true }).click();
   await expect(page.locator('.game-card')).toHaveCount(catalog.games.filter(g => g.genre === 'engineering').length);
   await page.locator('#search').fill('electronicer'); await expect(page.locator('.game-card')).toHaveCount(1);
   await page.locator('#search').fill('no-such-game'); await expect(page.getByText('No games match.', { exact: false })).toBeVisible();
-  await page.getByRole('button', { name: 'Switch to light theme' }).click(); await page.reload();
-  await expect(page.getByRole('button', { name: 'Switch to dark theme' })).toHaveAttribute('aria-pressed', 'true');
-  await page.getByRole('button', { name: 'Switch to dark theme' }).click();
+  await page.keyboard.press('Escape');
+  await page.locator('.cinema-dock [data-icon=settings]').click();
+  await page.locator('#cinemaTheme').click(); await page.reload();
+  await expect(page.locator('#theme')).toHaveAttribute('aria-label', 'Switch to dark theme');
+  await expect(page.locator('#theme')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('.cinema-dock [data-icon=settings]').click();
+  await page.locator('#cinemaTheme').click();
+  await page.keyboard.press('Escape');
   await page.screenshot({ path: 'test-results/catalog-desktop.png', fullPage: true });
 });
 
@@ -398,7 +407,15 @@ test('David chapter renders 4K and completes all targets using real aiming contr
 for (const route of ['/', '/game3/', '/game11/', '/game15/', '/game22/', '/game23/']) {
   test(`390px responsive layout and visible focus: ${route}`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 }); await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto(route); await page.waitForLoadState('networkidle');
+    await page.goto(route);
+    if (route === '/') {
+      // Paused metadata-loaded movies can retain their media request.
+      await page.waitForFunction(() => {
+        const movie = document.querySelector('.cinema-movie');
+        return movie?.readyState >= 1 && movie.videoWidth === 1920 && movie.videoHeight === 1080;
+      });
+      await expect(page.locator('.game-card')).toHaveCount(catalog.games.length);
+    } else await page.waitForLoadState('networkidle');
     const widths = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
     expect(widths[0]).toBeLessThanOrEqual(widths[1] + 1);
     await page.keyboard.press('Tab'); expect(await page.evaluate(() => document.activeElement?.tagName)).toBe('A');

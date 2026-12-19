@@ -23,7 +23,12 @@ for (const route of routes) {
     await page.setViewportSize({ width: 320, height: 900 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto(route);
-    await page.waitForLoadState('networkidle');
+    if(route==='/') {
+      // A metadata-loaded, paused movie may retain a media request; actual app
+      // readiness is meaningful here, rather than streaming network quiescence.
+      await page.waitForFunction(()=>{const v=document.querySelector('.cinema-movie');return v?.readyState>=1&&v.videoWidth===1920&&v.videoHeight===1080;});
+      await expect(page.locator('.game-card')).toHaveCount(catalog.games.length);
+    } else await page.waitForLoadState('networkidle');
     const dimensions = await page.evaluate(() => ({
       page: document.documentElement.scrollWidth,
       viewport: document.documentElement.clientWidth
@@ -69,8 +74,10 @@ test('Adigun City playfield and help pass automated accessibility checks', async
 
 test('catalog light theme passes automated contrast and control checks', async ({ page }, testInfo) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Switch to light theme' }).click();
-  await expect(page.getByRole('button', { name: 'Switch to dark theme' })).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('.cinema-dock [data-icon=settings]').click();
+  await page.locator('#cinemaTheme').click();
+  await expect(page.locator('#theme')).toHaveAttribute('aria-label', 'Switch to dark theme');
+  await expect(page.locator('#theme')).toHaveAttribute('aria-pressed', 'true');
   await audit(page, testInfo);
 });
 
@@ -198,14 +205,12 @@ test('landing footer company links and copilot remain independently reachable at
   for (const viewport of [{width:320,height:568},{width:390,height:844},{width:844,height:390},{width:1280,height:720},{width:1920,height:1080}]) {
     await page.setViewportSize(viewport); await page.goto('/');
     await expect(page.locator('#game-grid .game-card')).toHaveCount(catalog.games.length);
-    const summary=page.locator('.company-links > summary');
-    await summary.click(); await expect(page.locator('.company-links nav')).toBeVisible();
-    await expect(page.locator('.company-links nav a')).toHaveCount(9);
-    const menu=await page.locator('.company-links nav').boundingBox();
+    await expect(page.locator('.cinema-footer-links')).toBeVisible();
+    await expect(page.locator('.cinema-footer-links a')).toHaveCount(9);
+    const menu=await page.locator('.cinema-footer-links').boundingBox();
     expect(menu.x).toBeGreaterThanOrEqual(0); expect(menu.x+menu.width).toBeLessThanOrEqual(viewport.width+1);
     expect(menu.y).toBeGreaterThanOrEqual(0); expect(menu.y+menu.height).toBeLessThanOrEqual(viewport.height+1);
-    for(const link of await page.locator('.company-links nav a').all()) expect(await link.evaluate(a=>{const r=a.getBoundingClientRect();return a.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))})).toBe(true);
-    await summary.click();
+    for(const link of await page.locator('.cinema-footer-links a').all()) expect(await link.evaluate(a=>{const r=a.getBoundingClientRect();return a.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))})).toBe(true);
     const bot=page.locator('#landing-assistant-slot > .gamesbank-bot');
     await bot.locator('.gamesbank-bot-launch').click();await expect(bot.locator('.gamesbank-bot-panel')).toBeVisible();
     const panel=await bot.locator('.gamesbank-bot-panel').boundingBox();
@@ -232,17 +237,19 @@ test('all five company brands remain visible and reachable in short landscape', 
 
 for(const locale of [{code:'en',explore:'Explore',market:'Open market'},{code:'de',explore:'Entdecken',market:'Markt öffnen'},{code:'yo',explore:'Ṣàwárí',market:'Ṣí ọjà'},{code:'pcm',explore:'Find out',market:'Open di market'}]) test('interface language '+locale.code+' and native theme persist while Studio search focuses real controls and opens real games', async ({page}) => {
   await page.goto('/');
-  await page.locator('.shell-tools > summary').click();
-  await page.locator('#interface-language').selectOption(locale.code);
+  await page.locator('.cinema-dock [data-icon=settings]').click();
+  await page.locator('#cinemaLanguage').selectOption(locale.code);
   await page.keyboard.press('Escape');
   await expect(page.locator('.overview-tabs a[href="#home"]')).toHaveText(locale.explore);
+  await page.locator('.cinema-dock [data-icon=book]').click();
   for(const size of [{width:1440,height:900},{width:390,height:844},{width:320,height:568},{width:568,height:320},{width:844,height:390}]) {
     await page.setViewportSize(size);
-    const geometry=await page.locator('main').evaluate(main=>({width:document.documentElement.scrollWidth,height:document.documentElement.scrollHeight,visible:main.clientHeight,content:main.scrollHeight}));
+    const geometry=await page.locator('#cinemaLesson').evaluate(main=>({width:document.documentElement.scrollWidth,height:document.documentElement.scrollHeight,visible:main.clientHeight,content:main.scrollHeight}));
     expect(geometry.width).toBeLessThanOrEqual(size.width);expect(geometry.height).toBeLessThanOrEqual(size.height);
     expect(geometry.content).toBeLessThanOrEqual(geometry.visible+1);
     expect(await page.locator('#flight-prediction').evaluate(element=>{const range=document.createRange();range.selectNodeContents(element);const r=range.getBoundingClientRect();return [r.left+2,r.right-2].every(x=>element.contains(document.elementFromPoint(x,r.y+r.height/2)))})).toBe(true);
   }
+  await page.keyboard.press('Escape');
   await page.setViewportSize({width:1440,height:1000});
   await page.locator('[data-open-studio]').click();
   await page.locator('.shell-tools > summary').click();
@@ -275,10 +282,12 @@ for(const locale of [{code:'en',explore:'Explore',market:'Open market'},{code:'d
   await page.reload();
   await expect(page.locator('#library')).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('data-theme','light');
-  await page.locator('.shell-tools > summary').click();
-  await expect(page.locator('#interface-language')).toHaveValue(locale.code);
-  await page.locator('#interface-language').selectOption('en');
-  await page.locator('#theme').click();
+  await page.keyboard.press('Escape');
+  await page.locator('.cinema-dock [data-icon=settings]').click();
+  await expect(page.locator('#cinemaLanguage')).toHaveValue(locale.code);
+  await page.locator('#cinemaLanguage').selectOption('en');
+  await page.locator('#cinemaTheme').click();
+  await page.keyboard.press('Escape');
 });
 
 for(const locale of [{code:'de',pause:'Rennen pausieren',resume:'Rennen fortsetzen'},{code:'yo',pause:'Dá ìdíje dúró',resume:'Tẹ̀síwájú ìdíje'},{code:'pcm',pause:'Pause di race',resume:'Continue di race'}]) test('translated '+locale.code+' pause labels still stop the actual native APEX on account expiry without resuming it', async ({page}) => {

@@ -1,0 +1,55 @@
+/* Scoped presentation. Native game routes and Arena geometry keep their CSS. */
+body.cinema-active{height:100vh;height:100dvh;overflow:hidden;background:#07121a}
+body.cinema-active #overview{position:fixed;inset:0;overflow:hidden}
+.cinema-home{position:absolute;inset:0;isolation:isolate;color:#f8fafc}
+.cinema-movie,.cinema-shade{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.cinema-movie{object-fit:cover;background:#07121a}.cinema-shade{background:linear-gradient(180deg,#0002,transparent 32%,#0002 70%,#0007)}
+.cinema-title{position:absolute;inset:80px 18px 145px;display:grid;place-items:center;margin:0;padding:0;max-width:none;pointer-events:none}
+.cinema-entry{display:flex;align-items:center;justify-content:center;gap:clamp(12px,2vw,36px);max-width:100%;color:#f8fafc;text-decoration:none;pointer-events:auto;text-shadow:0 3px 26px #0009}
+.cinema-entry h1{font:650 clamp(34px,7.4vw,116px)/1.06 ui-sans-serif,system-ui,sans-serif;letter-spacing:-.04em;margin:0;max-width:900px;text-align:center}
+.cinema-entry-arrow{display:grid;place-items:center;width:clamp(44px,5vw,76px);height:clamp(44px,5vw,76px);flex:none;border:1px solid #8de8f0;border-radius:50%;background:#071b2bb8;color:#9cf4f8;transition:background .15s,transform .15s}
+.cinema-entry:hover .cinema-entry-arrow{background:#0f3545;transform:translate(2px,-2px)}
+.cinema-entry-arrow svg{width:28px;height:28px}.cinema-dock{position:absolute;bottom:78px;left:50%;transform:translateX(-50%);display:flex;justify-content:center;gap:10px;margin:0;padding:0;border:0;width:max-content;max-width:calc(100% - 16px);z-index:2}
+.cinema-icon{display:grid;place-items:center;flex:none;width:48px;height:48px;padding:11px;color:#e9f8fb;border:1px solid #8db8c466;border-radius:50%;background:#071c2ad9;cursor:pointer}
+.cinema-icon svg{width:23px;height:23px}.cinema-icon:hover{background:#174254}.cinema-icon:focus-visible,.cinema-entry:focus-visible,.cinema-dialog :focus-visible{outline:3px solid #83f4ff;outline-offset:4px}
+.cinema-dialog{width:min(1060px,calc(100vw - 28px));max-height:calc(100dvh - 36px);overflow:auto;padding:22px;border:1px solid #8db8c477;border-radius:20px;color:#f8fafc;background:#081722f5;box-shadow:0 20px 80px #0008}
+.cinema-dialog::backdrop{background:#020b1280;backdrop-filter:blur(9px)}
+.cinema-dialog-head{display:flex;justify-content:space-between;align-items:center;gap:18px;position:sticky;top:-22px;z-index:3;padding:0 0 12px;background:#081722}
+.cinema-dialog-head h2{font:600 20px/1.3 ui-sans-serif,system-ui,sans-serif;margin:0}.cinema-dialog-head .cinema-icon{width:44px;height:44px;padding:10px}
+.cinema-dialog section{margin:0;padding:12px 0;max-width:none}.cinema-dialog .section-heading{padding:0;margin:10px 0}.cinema-dialog h2{font-size:26px}.cinema-dialog .eyebrow{font-size:10px}
+.cinema-dialog .arena-hero{display:flex;flex-direction:column;align-items:stretch;gap:14px;min-height:0}.cinema-lab-explanation{width:100%}.cinema-lab-explanation>summary{cursor:pointer;padding:8px;color:#a8dfe9}.cinema-lab-explanation .hero-copy{padding:15px 0}.cinema-lab-explanation .hero-copy h1{font-size:34px}
+.cinema-dialog .arena-preview{margin:0;width:100%;max-width:none}.cinema-dialog #flight-preview{display:block;width:100%;height:220px}.cinema-dialog .arena-lessons{gap:12px}.cinema-dialog .game-grid{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}.cinema-dialog .game-card{min-height:0}
+.cinema-dialog .workflow-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cinema-dialog .workflow-film video{max-height:45dvh}.cinema-dialog #project{display:block}.cinema-dialog #project h2{font-size:28px}
+#cinemaSettings{width:min(460px,calc(100vw - 28px))}#cinemaSettings>label{display:grid;gap:7px;margin:14px 0;font-size:13px}#cinemaSettings select{width:100%;min-height:44px;background:#102535;color:#f8fafc;border:1px solid #557382;border-radius:9px;padding:9px}
+.cinema-action,.cinema-account button{min-height:44px;padding:9px 16px;border:1px solid #557382;border-radius:9px;color:#f8fafc;background:#102535;margin:4px 4px 4px 0;cursor:pointer}.cinema-coverage{font-size:12px;color:#b1c5d2;line-height:1.5}.cinema-provenance{display:block;padding:10px 0;color:#9ee7f5}.cinema-media-status{position:absolute;bottom:145px;left:20px;right:20px;text-align:center;font-size:13px}
+body.cinema-active .overview-tabs,body.cinema-active #overview>main,body.cinema-active .hb-header .wordmark,body.cinema-active .hb-header .shell-tools,body.cinema-active #theme-desktop-slot{display:none}
+body.cinema-active .hb-header{position:fixed;top:0;left:0;right:0;background:transparent;backdrop-filter:none;border:0;padding:14px 20px;z-index:4;gap:12px;height:70px}
+body.cinema-active .hb-header .hb-identity img{width:110px;max-width:110px}body.cinema-active .hb-header .hb-brands{gap:4px}body.cinema-active .hb-header .hb-brands a{color:white;text-shadow:0 1px 8px #000;font-size:12px}
+body.cinema-active .hb-header .arena-entry{width:48px;height:48px;min-height:48px;padding:12px;border-radius:50%;color:#99eff4;background:#071c2ad9;border:1px solid #8db8c466}body.cinema-active .hb-header .arena-entry span{display:none}body.cinema-active .hb-header .arena-entry svg{width:24px;height:24px}
+body.cinema-active .hb-footer{position:fixed;bottom:0;left:0;right:0;z-index:4;height:45px;min-height:45px;justify-content:center;gap:12px;padding:6px 12px;background:#071723d9;backdrop-filter:none;border-top:1px solid #98c1cc26}
+body.cinema-active .hb-footer>.hb-family,body.cinema-active .hb-footer>small{display:none}body.cinema-active .company-links>summary{display:none}body.cinema-active .cinema-footer-links{display:flex;justify-content:center;align-items:center;position:static;gap:8px;width:auto;max-height:none;padding:0;background:transparent;box-shadow:none;border:0;overflow:visible}
+body.cinema-active .cinema-footer-links{display:flex}body.cinema-active .cinema-footer-links a{display:grid;place-items:center;min-width:25px;min-height:28px;padding:3px;text-decoration:none;font-size:12px;color:#dfedf2}body.cinema-active .cinema-social-name{display:none}.cinema-social-icon{display:none}body.cinema-active .cinema-social-icon{display:inline}
+body.cinema-active .skip{position:fixed;z-index:20}body.cinema-active .skip:not(:focus){transform:translateY(-160%)}
+@media(max-width:700px){body.cinema-active .hb-header{padding:10px;gap:5px;height:62px}body.cinema-active .hb-header .hb-identity img{width:74px;max-width:74px}body.cinema-active .hb-header .brand-name{display:none}body.cinema-active .hb-header .hb-brands{gap:0}body.cinema-active .hb-header .hb-brands a{padding:3px;min-width:27px}body.cinema-active .hb-header .arena-entry{width:44px;height:44px;min-height:44px;padding:11px}.cinema-dock{gap:4px;bottom:65px}.cinema-icon{width:44px;height:44px;padding:10px}.cinema-icon svg{width:21px;height:21px}.cinema-title{inset:75px 14px 130px}.cinema-entry{gap:12px}.cinema-entry h1{font-size:clamp(36px,9vw,65px);max-width:430px}.cinema-entry-arrow{width:44px;height:44px}.cinema-dialog{padding:15px;width:calc(100vw - 18px);max-height:calc(100dvh - 20px);border-radius:15px}.cinema-dialog-head{top:-15px}.cinema-dialog .workflow-grid,.cinema-dialog .arena-lessons{grid-template-columns:1fr}.cinema-dialog #flight-preview{height:170px}body.cinema-active .hb-footer{gap:5px;padding:5px;height:40px;min-height:40px}body.cinema-active .cinema-footer-links{gap:4px}}
+@media(max-height:400px){body.cinema-active .hb-header{height:54px;padding-block:6px}.cinema-title{inset:65px 65px 100px}.cinema-entry h1{font-size:42px}.cinema-dock{bottom:49px}.cinema-icon{width:44px;height:44px;padding:10px}body.cinema-active .hb-footer{height:32px;min-height:32px;padding:1px}.cinema-dialog #flight-preview{height:140px}}
+@media(prefers-reduced-motion:reduce){.cinema-entry-arrow{transition:none}}
+
+body.cinema-active .company-links,body.cinema-active #landing-assistant-slot:empty{display:none}
+body.cinema-active .cinema-footer-links a{margin:0}
+body.cinema-active .hb-header .arena-entry svg{transform:rotate(-45deg)}
+
+.cinema-more-lessons>summary{padding:9px 0;cursor:pointer;color:#a8dfe9}
+@media(max-height:400px){#cinemaLesson .arena-preview{display:grid;grid-template-columns:1.1fr 1fr;gap:8px}#cinemaLesson #flight-preview{grid-column:1;grid-row:1;height:125px}#cinemaLesson .arena-preview figcaption{grid-column:1;grid-row:2;padding:3px;gap:4px}#cinemaLesson .preview-controls{grid-column:2;grid-row:1 / 3;padding:5px;font-size:10px}#cinemaLesson .preview-controls p{font-size:10px;margin:5px 0}#cinemaLesson section{padding:3px 0}#cinemaLesson .cinema-lab-explanation>summary,#cinemaLesson .cinema-more-lessons>summary{padding:3px 0;font-size:12px}#cinemaLesson .cinema-dialog-head{padding-bottom:5px}}
+/* The legacy #overview main fills its scrolling view; the cinematic main instead
+   uses the explicit inset frame, without inheriting a100%-height overflow box. */
+body.cinema-active #cinemaHome > #cinema-main{width:auto;height:auto;padding:0;margin:0;min-width:0;overflow:visible}
+.cinema-entry h1{min-width:0}
+
+.cinema-dialog button,.cinema-dialog select,.cinema-dialog input[type=search]{min-height:44px}
+.cinema-dialog input[type=range]{height:44px}
+@media(max-height:400px){#cinemaLesson{padding:10px}#cinemaLesson .cinema-dialog-head{top:-10px}#cinemaLesson #flight-preview{height:110px}}
+@media(max-height:400px){#cinemaLesson .arena-hero{gap:3px}#cinemaLesson .preview-controls p{line-height:1.2}}
+
+.cinema-dialog button{min-width:44px}
+
+@media(max-height:400px){#cinemaLesson{padding:4px}#cinemaLesson .cinema-dialog-head{top:-4px}}

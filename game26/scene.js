@@ -1,6 +1,7 @@
 import { THREE, box, cylinder, createStage, fitStudioCamera, material } from '../shared/three-stage.js';
 import { activeCrossing, ARCADE, ARCADE_PAVING, ARCADE_POSTS, AVENUE_WALK, avenueWalkingHeight, CAR, CLINIC, CLINIC_INSPECTION_SHELF, CROSSINGS, DEPOT, DISTRICT, districtDrivingTarget, districtFollowDistance, districtTarget, districtWalkingHeight, LANDMARKS, PARK, PARK_ACCESS, NORTH_CROSSING, OVERLOOK_PAVING, OVERLOOK_SURVEY_BENCH, PARK_BEDS, PLAZA_BORDER_BEDS, PLAZA_FOUNTAIN, PLAZA_PASSAGE, PLAZA_PAVING, PLAZA_PLANTERS, SOUTH_OVERLOOK, SOUTH_PLAZA, SHUTTLE_ROUTES, SHUTTLE_STOPS, STATION, STATION_PLATFORM, STATION_RAMP, WAREHOUSE, WAREHOUSE_PALLETS, WEST_CORRIDOR_VERGE, WEST_CORRIDOR_WALK, WEST_DEPOT_SHELTER, WORKSHOP, WORKSHOP_BAY, WORKSHOP_BAY_SOLIDS } from './engine.js';
 import { makePedestrians } from './pedestrian.js';
+import { makeStaticShadowBatches } from './shadow-batches.js';
 
 function masonryTexture() {
   const image = document.createElement('canvas');
@@ -2355,6 +2356,9 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   occupiedGlass.emissive.set('#ffb971');
   occupiedGlass.emissiveMap = windowMap;
   occupiedGlass.emissiveIntensity = 0;
+  // Everything in this construction section is rigid except the named extractor.
+  // Camera/cargo are already attached; beacons, traffic and people are built later.
+  const staticWorldStart = scene.children.length;
   const ground = box(scene, [DISTRICT.halfWidth * 2, .35, DISTRICT.halfLength * 2],
     [0, -.185, 0], '#b4b9b7', { map: asphalt, roughness: .98 });
   ground.castShadow = false;
@@ -2592,6 +2596,12 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
   signs.push(addLandmarkSign(scene, ARCADE, true));
   signs.push(stationSign, warehouseSign);
   signs.push(addShuttleSigns(scene));
+  let staticShadowBatches;
+  if (!native16K) {
+    const staticRoots = scene.children.slice(staticWorldStart);
+    staticShadowBatches = makeStaticShadowBatches(scene, staticRoots, { excludeRoots: [extractor] });
+    staticShadowBatches.setEnabled(true);
+  }
   const beacon = makeBeacon(scene, DEPOT, '#ffe7a0');
   const waypointPin = new THREE.Mesh(new THREE.OctahedronGeometry(.42),
     new THREE.MeshBasicMaterial({ color: '#ffe7a0' }));
@@ -3137,6 +3147,7 @@ export function createDistrictScene(canvas, { start16K = false, qualitySelect, s
     resize.disconnect();
     qualitySelect?.removeEventListener('change', fitDistrictCamera);
     if (pendingFrame && !gl.isContextLost()) gl.deleteSync(pendingFrame);
+    staticShadowBatches?.dispose();
     stage.dispose();
     asphalt.dispose();
     arcadePaving.dispose();
