@@ -1,3 +1,4 @@
+import {ready,nativeRealm,applyVerifiedState,conceal} from './private-native-bootstrap.mjs';
 async function accountRequest(data) {
   const began = performance.now();
   const response = await fetch("/api/account", {
@@ -28,7 +29,7 @@ function pauseNativeWorkspace(workspace) {
 }
 
 function embeddedArena() {
-  try { return parent !== window && parent.location.origin === location.origin && parent.document.querySelector('#arena-game')?.contentWindow === window; }
+  try { return parent !== window && parent.location.origin === location.origin && (parent.document.querySelector('#arena-game')?.contentWindow === window || parent.document.querySelector('#gamesbank-owner-native')?.contentWindow===window); }
   catch { return false; }
 }
 
@@ -42,9 +43,11 @@ function mountEmbeddedAccess(workspace) {
   parent.postMessage({ type: 'gamesbank:access-sync' }, location.origin);
 }
 
-export function mountProductAccount() {
+export async function mountProductAccount() {
+  await ready;
   const workspace = document.querySelector('#studio');
   if (!workspace) return;
+  if(nativeRealm){mountEmbeddedAccess(workspace);return;}
   if (embeddedArena()) { mountEmbeddedAccess(workspace); return; }
   const standaloneGame = /^\/game\d+(?:\/(?:index\.html)?)?$/.test(location.pathname);
   const studioActive = () => standaloneGame || /^#studio(?:\?game=game(?:[1-9]|1\d|2[0-4]|26))?$/.test(location.hash);
@@ -103,6 +106,7 @@ export function mountProductAccount() {
   const close = find("[data-close]");
   const signout = find("[data-signout]");
   const restart = find("[data-restart]");
+  let generation=0;
   let timer;
   let trialAvailable = true;
   let signedIn = false;
@@ -148,6 +152,7 @@ export function mountProductAccount() {
   }
 
   function updateAccess(result) {
+    applyVerifiedState(result);
     const wasLocked = workspace.inert;
     clearTimeout(timer);
     const wasSignedIn = signedIn;
@@ -180,13 +185,14 @@ export function mountProductAccount() {
   }
 
   async function run(button, operation) {
+    const captured=generation;
     button.disabled = true;
     try {
-      await operation();
+      await operation(()=>captured===generation);
     } catch (error) {
-      message.textContent = errors[error.message] || "Account service unavailable. Try again.";
+      if(captured===generation)message.textContent = errors[error.message] || "Account service unavailable. Try again.";
     } finally {
-      button.disabled = false;
+      if(captured===generation)button.disabled = false;
     }
   }
 
@@ -198,6 +204,7 @@ export function mountProductAccount() {
       return;
     }
     if (refreshPending) return refreshPending;
+    const captured=generation;
     refreshPending = (async () => {
       try {
         let result;
@@ -213,12 +220,14 @@ export function mountProductAccount() {
         result = navigator.locks?.request
           ? await navigator.locks.request('adigungamesbank-guest-lease', check)
           : await check();
+        if(captured!==generation)return;
         updateAccess(result);
       } catch {
+        if(captured!==generation)return;
         message.textContent = 'Account service unavailable. Your workspace is preserved; try again.';
         setLocked(studioActive());
         if (studioActive()) showAccount();
-      } finally { refreshPending = null; }
+      } finally { if(captured===generation)refreshPending = null; }
     })();
     return refreshPending;
   }
@@ -233,18 +242,18 @@ export function mountProductAccount() {
     void refreshAccess();
   });
   addEventListener('pageshow', () => { void refreshAccess(true); });
-  addEventListener('focus', () => { if (!dialog.open) void refreshAccess(); });
+  addEventListener('focus', () => { if (!dialog.open) void refreshAccess(true); });
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState !== 'visible') return;
     if (studioActive() && !leaseActive()) setLocked(true);
-    void refreshAccess();
+    void refreshAccess(true);
   });
   channel?.addEventListener('message', event => {
     if (event.data?.type !== 'access-changed') return;
-    if (event.data.reason === 'signed-out') { deadline = 0; wallDeadline = 0; signedIn = false; setLocked(studioActive()); }
+    if (event.data.reason === 'signed-out') { generation++;refreshPending=null;conceal();deadline = 0; wallDeadline = 0; signedIn = false; setLocked(studioActive()); }
     void refreshAccess(true);
   });
-  addEventListener('pagehide', event => { if (!event.persisted) channel?.close(); });
+  addEventListener('pagehide', () => {generation++;refreshPending=null;conceal();deadline=0;wallDeadline=0;setLocked(studioActive());});
   mode.addEventListener("change", () => {
     password.autocomplete = mode.value === "sign-in" ? "current-password" : "new-password";
   });
@@ -263,22 +272,28 @@ export function mountProductAccount() {
     if (workspace.inert) message.textContent = "Your guest trial is unavailable. Sign in to continue.";
     announce();
   }));
-  signout.addEventListener("click", () => run(signout, async () => {
-    await accountRequest({ step: "sign-out" });
-    deadline = 0; wallDeadline = 0; signedIn = false;
-    await refreshAccess(true);
-    announce("signed-out");
-  }));
+  signout.addEventListener("click", () => {
+    generation++;refreshPending=null;conceal();clearTimeout(timer);deadline=0;wallDeadline=0;signedIn=false;setLocked(studioActive());
+    document.cookie='__Host-adigungamesbank-local-denial=1; Path=/; Max-Age=28800; Secure; SameSite=Lax';
+    announce('signed-out');showAccount();
+    void run(signout,async current=>{
+      const result=await accountRequest({step:'sign-out'});if(!current())return;
+      message.textContent=result.revocationConfirmed?'Signed out.':'Signed out on this browser. Remote revocation could not be confirmed.';
+      await refreshAccess(true);
+    });
+  });
   form.addEventListener("submit", (event) => {
     event.preventDefault();
-    void run(submit, async () => {
+    void run(submit, async current => {
       if (!verifying) {
         await accountRequest({ step: "begin", mode: mode.value, email: email.value, password: password.value });
+        if(!current())return;
         setVerification(true);
         message.textContent = "Enter the code sent to your email.";
         return;
       }
       const result = await accountRequest({ step: "verify", code: code.value });
+      if(!current())return;
       setVerification(false);
       mode.value = "sign-in";
       mode.dispatchEvent(new Event("change"));

@@ -1,5 +1,6 @@
 const cookieName = "__Host-adigungamesbank-account";
 const guestCookieName = "__Host-adigungamesbank-trial";
+const denialCookieName="__Host-adigungamesbank-local-denial";
 const sessionCookieName = "__Host-adigungamesbank-session";
 const sessionAge = 8 * 60 * 60;
 const guestDuration = 240_000;
@@ -63,7 +64,7 @@ function readCookie(request, name) {
 
 async function guestTrial(body, request, env) {
   const session = await open(env, readCookie(request, sessionCookieName));
-  if (session?.kind === "session" && session.expiresAt > Date.now()) {
+  if (readCookie(request,denialCookieName)!=="1" && session?.kind === "session" && session.expiresAt > Date.now()) {
     const owner = await sessionOwner(env, session);
     if (owner) return reply(200, { step: "signed-in", userId: owner.userId, remainingMs: Math.max(0,Math.min(session.expiresAt-Date.now(),owner.expiresAtMs-owner.serverNowMs)) });
   }
@@ -232,6 +233,7 @@ async function verify(body, request, env, origin) {
   return reply(200, { step: "signed-in", userId: identity.userId, remainingMs }, [
     cleared,
     cookie(sessionValue, cookieAge, sessionCookieName),
+    cookie("",0,denialCookieName),
   ]);
 }
 

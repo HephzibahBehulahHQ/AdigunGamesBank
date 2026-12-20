@@ -23,7 +23,7 @@ function showBranches(enabled) {
 const text = (element, value) => { if (element.textContent !== value) element.textContent = value; };
 const amps = value => `${value.toFixed(2)} A`;
 function confirmedSave() {
-  try { const saved = JSON.parse(localStorage.getItem(`adigun.campaign.v1.${CAMPAIGN_ID}`) || 'null'); return validCampaignSave(saved) && saved.completed >= progress.completed; }
+  try { const saved = JSON.parse((globalThis.GamesBankPrivateStore||globalThis.localStorage).getItem(`adigun.campaign.v1.${CAMPAIGN_ID}`) || 'null'); return validCampaignSave(saved) && saved.completed >= progress.completed; }
   catch { return false; }
 }
 function selectBranch(index) {

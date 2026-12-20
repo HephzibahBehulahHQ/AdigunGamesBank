@@ -7,7 +7,7 @@ const $ = id => document.getElementById(id);
 const providerByKey = Object.fromEntries(providers.map(provider => [provider.key, provider]));
 function stored(area, key, value) {
   try {
-    const storage = area === 'local' ? localStorage : sessionStorage;
+    const storage = area === 'local' ? (globalThis.GamesBankPrivateStore||globalThis.localStorage) : sessionStorage;
     if (arguments.length === 2) return storage.getItem(key);
     if (value === null) storage.removeItem(key); else storage.setItem(key, value);
   } catch { /* Browsing with storage disabled still permits an in-memory session. */ }

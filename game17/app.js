@@ -17,7 +17,7 @@ function diveSettings() { return { targetX: Number($('dive-position').value), hi
 function displayedKick() { return state.flight?.kick || currentKick(state); }
 function showMessage(value, kind = '') { $('message').textContent = value; $('message').className = `message ${kind}`; }
 function storedProgress() {
-  try { const value = JSON.parse(localStorage.getItem(saveKey) || 'null'); return validCampaignSave(value) && value.completed >= progress.completed; }
+  try { const value = JSON.parse((globalThis.GamesBankPrivateStore||globalThis.localStorage).getItem(saveKey) || 'null'); return validCampaignSave(value) && value.completed >= progress.completed; }
   catch { return false; }
 }
 function saveText() {

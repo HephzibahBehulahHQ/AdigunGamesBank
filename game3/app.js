@@ -5,7 +5,7 @@ import { createBench } from './bench.js';
 const $ = id => document.getElementById(id);
 const SAVE_KEY = 'adigun.electronicer.bench.v1';
 let storage;
-try { storage = globalThis.localStorage; } catch { storage = { getItem: () => null, setItem: () => { throw new Error('Storage unavailable'); } }; }
+try { storage = (globalThis.GamesBankPrivateStore||globalThis.localStorage); } catch { storage = { getItem: () => null, setItem: () => { throw new Error('Storage unavailable'); } }; }
 const progress = campaign('electronicer', storage);
 let level = progress.unlocked, challenge = challengeFor(level), setup = initialSetup(), solved = false, persistent = true;
 let bench, noticeTimer;

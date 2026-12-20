@@ -15,7 +15,7 @@ export function validCampaignSave(saved) {
 }
 /** Browser-local progression. A final-level clear is recorded separately from unlocking it. */
 export function campaign(id, storage) {
-  if (!storage) { try { storage = globalThis.localStorage; } catch { storage = null; } }
+  if (!storage) { try { storage = (globalThis.GamesBankPrivateStore||globalThis.localStorage); } catch { storage = null; } }
   const key = `adigun.campaign.v1.${id}`;
   let data = { version: 1, unlocked: 1, completed: 0 };
   function refresh() {

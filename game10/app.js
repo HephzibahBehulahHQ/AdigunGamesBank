@@ -25,7 +25,7 @@ function progressText() {
   if (!campaign.completed) return 'Progress saves on this device after you qualify.';
   let durable = false;
   try {
-    const saved = JSON.parse(localStorage.getItem(`adigun.campaign.v1.${CAMPAIGN_ID}`) || 'null');
+    const saved = JSON.parse((globalThis.GamesBankPrivateStore||globalThis.localStorage).getItem(`adigun.campaign.v1.${CAMPAIGN_ID}`) || 'null');
     durable = validCampaignSave(saved) && saved.completed >= campaign.completed;
   } catch { /* Storage may be unavailable or silently reject a write. */ }
   return `${campaign.completed.toLocaleString()} ${campaign.completed === 1 ? 'race' : 'races'} qualified. ` + (durable

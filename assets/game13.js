@@ -28,7 +28,7 @@ import { createPulseScene } from '../game13/scene.js';
   const lengthFor = level => Math.min(16, 3 + Math.floor((level - 1) / 90));
   let sequence = "";
   let best = 0;
-  try { best = Number(localStorage.getItem("hbgb.synapse.best")) || 0; } catch {}
+  try { best = Number((globalThis.GamesBankPrivateStore||globalThis.localStorage).getItem("hbgb.synapse.best")) || 0; } catch {}
   byId("best").textContent = best;
   byId("level").textContent = levels.current.toLocaleString();
   byId("length").textContent = lengthFor(levels.current);
@@ -111,7 +111,7 @@ import { createPulseScene } from '../game13/scene.js';
     byId("level").textContent = next.toLocaleString();
     byId("length").textContent = lengthFor(next);
     byId("best").textContent = best;
-    try { localStorage.setItem("hbgb.synapse.best", String(best)); } catch {}
+    try { (globalThis.GamesBankPrivateStore||globalThis.localStorage).setItem("hbgb.synapse.best", String(best)); } catch {}
     for (const light of lights.children) light.classList.add("done");
     phase.textContent = levels.isMastered ? "Mastered" : "Correct";
     message.textContent = "";

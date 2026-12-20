@@ -35,7 +35,7 @@ async function attachBot(directory) {
 }
 await attachBot(output);
 if (process.env.GAMESBANK_ACCOUNT_PREVIEW === 'true') {
-  for (const asset of ['product-account-ui.mjs', 'product-account-ui.css']) {
+  for (const asset of ['product-account-ui.mjs', 'product-account-ui.css', 'private-native-bootstrap.mjs']) {
     await cp(path.join(root, 'cloudflare', asset), path.join(output, asset));
   }
   async function attachAccountInterface(directory) {
@@ -48,8 +48,16 @@ if (process.env.GAMESBANK_ACCOUNT_PREVIEW === 'true') {
         if (!/<\/head>/i.test(html) || !/<\/body>/i.test(html)) {
           throw new Error('Missing HTML boundary for account controls: ' + target);
         }
-        await writeFile(target, html
-          .replace(/<\/head>/i, '<link rel="stylesheet" href="/product-account-ui.css"></head>')
+        let nativeHtml=html;
+        if (/^game(?:[1-9]|1\d|2[0-4]|26)\//.test(path.relative(output,target))) {
+          nativeHtml=nativeHtml.replace(/<script\b([^>]*?)src=["']([^"']+)["']([^>]*)><\/script>/gi,(tag,before,src,after)=>{
+            if(src.startsWith('/product-'))return tag;
+            const type=/type=["']module["']/.test(before+after)?'module':'classic';
+            return '<script type="application/x-gamesbank-native" data-gamesbank-native-type="'+type+'" data-gamesbank-native-src="'+src+'"></script>';
+          });
+        }
+        await writeFile(target, nativeHtml
+          .replace(/<\/head>/i, '<script type="module" src="/private-native-bootstrap.mjs"></script><link rel="stylesheet" href="/product-account-ui.css"></head>')
           .replace(/<\/body>/i, '<script type="module" src="/product-account-ui.mjs"></script></body>'));
       }
     }

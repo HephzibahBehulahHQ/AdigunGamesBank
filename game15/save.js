@@ -6,7 +6,7 @@ const validSave=value=>value?.version===1&&Number.isInteger(value.completed)&&va
 /** Only completed missions persist. Corrupt data never becomes earned progress. */
 export function openTacticsCampaign(storage) {
   let notice='';
-  if(storage===undefined){try{storage=globalThis.localStorage;}catch{storage=null;}}
+  if(storage===undefined){try{storage=(globalThis.GamesBankPrivateStore||globalThis.localStorage);}catch{storage=null;}}
   let raw=null;
   try{raw=storage.getItem(SAVE_KEY);}catch{notice='Browser storage is unavailable. Progress lasts for this session only.';}
   if(raw!==null){

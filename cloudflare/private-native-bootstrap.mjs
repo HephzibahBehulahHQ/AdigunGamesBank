@@ -1,0 +1,70 @@
+import {createAccountStorageContext} from '/shared/account-storage.js';
+const gameRoute=/^\/game(?:[1-9]|1\d|2[0-4]|26)\/(?:index\.html)?$/;
+const scriptPaths=new Map([
+ ...['1','2','3','4','5','6','7','8','9','10','11','12','13','14','15','16','17','18','19','20','21','22','23','24','26'].map(id=>['/game'+id+'/app.js','/game'+id+'/app.js']),
+ ...['game-levels','game10','game12','game13','game14'].map(id=>['/assets/'+id+'.js','/assets/'+id+'.js']),
+]);
+let storage;try{storage=localStorage;}catch{}
+const ownership=createAccountStorageContext({storage});
+let verifiedState={step:'pending',remainingMs:0},hostFrame,hostToken,visibleEpoch=-1;
+const retainedFrames=[];
+const whenDom=()=>document.readyState==='loading'?new Promise(resolve=>document.addEventListener('DOMContentLoaded',resolve,{once:true})):Promise.resolve();
+const requestedToken=new URL(location.href).searchParams.get('__hb_native');
+let inherited;
+try {if(parent!==window&&requestedToken)inherited=parent.GamesBankOwnership?.claimNativeWindow(window,requestedToken);}catch{}
+export const nativeRealm=!!inherited;
+if(nativeRealm)globalThis.GamesBankPrivateStore=inherited.store;
+function parentArena(){try{return parent!==window&&parent.location.origin===location.origin&&parent.document.querySelector('#arena-game')?.contentWindow===window;}catch{return false;}}
+function hideNative(){
+ if(hostFrame){hostFrame.hidden=true;hostFrame.style.display='none';hostFrame.inert=true;hostFrame.contentWindow?.postMessage({type:'gamesbank:access',allowed:false},location.origin);retainedFrames.push(hostFrame);hostFrame=null;}
+}
+function showNative(){
+ if(!gameRoute.test(location.pathname)||nativeRealm||verifiedState.step==='pending'||verifiedState.remainingMs<=0)return;
+ const state=ownership.state();if(visibleEpoch===state.epoch&&hostFrame)return;
+ hideNative();visibleEpoch=state.epoch;hostToken=crypto.randomUUID();
+ const frame=document.createElement('iframe');frame.id='gamesbank-owner-native';frame.title=document.title;frame.allow='fullscreen';
+ frame.style.cssText='display:block;width:100%;height:100dvh;border:0;background:transparent';
+ const url=new URL(location.href);url.searchParams.set('__hb_native',hostToken);frame.src=url.href;hostFrame=frame;
+ document.querySelector('#studio').append(frame);
+}
+export function applyVerifiedState(result){
+ const previous=ownership.state().owner;
+ const owner=result.step==='signed-in'?result.userId:null;
+ if(result.step==='signed-in'&&!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(owner??''))throw Error('Verified owner missing');
+ if(owner!==previous||verifiedState.step==='pending') {hideNative();ownership.transition(owner);}
+ verifiedState={step:result.step,remainingMs:Math.max(0,Number(result.remainingMs)||0),userId:owner};
+ if(verifiedState.remainingMs<=0)hideNative();else showNative();
+}
+export function conceal(){hideNative();ownership.transition(null);verifiedState={step:'pending',remainingMs:0};}
+export const ready=(async()=>{
+ await whenDom();
+ if(nativeRealm){
+  // The host grants one captured-epoch store to this exact newly constructed realm.
+  for(const dormant of document.querySelectorAll('script[data-gamesbank-native-src]')){
+   if(!inherited.store.isCurrent())return;
+   const path=new URL(dormant.dataset.gamesbankNativeSrc,location.href).pathname;
+   const owned=scriptPaths.get(path);if(!owned)throw Error('Unknown native game entry');
+   const script=document.createElement('script');if(dormant.dataset.gamesbankNativeType==='module')script.type='module';
+   script.src=owned;await new Promise((resolve,reject)=>{script.onload=resolve;script.onerror=()=>reject(Error('Native game entry unavailable'));dormant.replaceWith(script);});
+  }
+  return;
+ }
+ if(gameRoute.test(location.pathname)){
+  const studio=document.createElement('main');studio.id='studio';studio.style.cssText='position:fixed;inset:0;overflow:hidden';
+  document.body.replaceChildren(studio);showNative();
+  if(parentArena()){
+   addEventListener('message',event=>{if(event.source!==parent||event.origin!==location.origin||event.data?.type!=='gamesbank:access')return;
+    try{const source=parent.GamesBankOwnership?.state();if(source)applyVerifiedState(source);}catch{conceal();}
+   });
+   parent.postMessage({type:'gamesbank:access-sync'},location.origin);
+  }
+ }
+})();
+globalThis.GamesBankOwnership=Object.freeze({
+ nativeRealm,ready,applyVerifiedState,conceal,
+ state:()=>({...verifiedState,epoch:ownership.state().epoch}),
+ claimNativeWindow(candidate,token){
+  if(!hostFrame||hostFrame.contentWindow!==candidate||token!==hostToken||hostFrame.hidden||verifiedState.remainingMs<=0)return null;
+  return {store:ownership.createStore()};
+ }
+});

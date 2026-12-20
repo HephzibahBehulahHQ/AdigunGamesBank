@@ -34,7 +34,7 @@ function aimTelemetry() {
 }
 function progressSaved() {
   try {
-    const stored = JSON.parse(globalThis.localStorage.getItem('adigun.campaign.v1.bible-valley-of-elah') || 'null');
+    const stored = JSON.parse((globalThis.GamesBankPrivateStore||globalThis.localStorage).getItem('adigun.campaign.v1.bible-valley-of-elah') || 'null');
     return validCampaignSave(stored) && stored.completed >= progress.completed;
   } catch { return false; }
 }

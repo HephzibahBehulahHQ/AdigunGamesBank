@@ -66,7 +66,7 @@ function message(text) {
 function progressSaved() {
   try {
     const id = campaignIds[match.config.competition];
-    const stored = JSON.parse(globalThis.localStorage.getItem(`adigun.campaign.v1.${id}`) || 'null');
+    const stored = JSON.parse((globalThis.GamesBankPrivateStore||globalThis.localStorage).getItem(`adigun.campaign.v1.${id}`) || 'null');
     return validCampaignSave(stored) && stored.completed >= save.completed;
   } catch { return false; }
 }
