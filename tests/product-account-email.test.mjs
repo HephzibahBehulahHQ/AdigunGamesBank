@@ -30,6 +30,10 @@ async function emailCode(email, seen) {
     if (message) {
       seen.add(message.ID);
       const detail = await (await fetch(new URL("/api/v1/message/" + message.ID, mailpit))).json();
+      if(!detail.HTML?.includes('<strong>')) {
+        const format = (detail.HTML||'').includes('href=') ? 'link-only' : detail.HTML ? 'other-html' : 'no-html';
+        throw Error('Disposable mail format: '+format);
+      }
       const code = detail.HTML?.match(/<strong>\s*(\d{6,10})\s*<\/strong>/i)?.[1];
       assert.ok(code, "the delivered message must contain a numeric code");
       return code;
