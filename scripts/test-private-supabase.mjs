@@ -18,8 +18,9 @@ const setting=name=>status.match(new RegExp('^'+name+'="?([^"\\s]+)"?$','m'))?.[
 const api=setting('API_URL'),publicKey=setting('PUBLISHABLE_KEY')||setting('ANON_KEY'),mail='http://127.0.0.1:55424';
 assert.ok(api&&new URL(api).hostname==='127.0.0.1'&&new URL(api).port==='55421'&&publicKey,'Loopback-only local API required');
 const container='supabase_db_'+project,repo=fileURLToPath(new URL('../',import.meta.url));let checks=0;
-function check(value,label){assert.ok(value,label);checks++;}
-function sql(text,label){const result=spawnSync('docker',['exec','-i',container,'psql','-X','-q','-U','postgres','-d','postgres','-v','ON_ERROR_STOP=1'],{input:text,encoding:'utf8'});if(result.status!==0)throw Error('Local SQL failed: '+label);}
+class LabCheckFailure extends Error {}
+function check(value,label){if(!value)throw new LabCheckFailure(label);checks++;}
+function sql(text,label){const result=spawnSync('docker',['exec','-i',container,'psql','-X','-q','-U','postgres','-d','postgres','-v','ON_ERROR_STOP=1'],{input:text,encoding:'utf8'});if(result.status!==0)throw new LabCheckFailure('Local SQL failed: '+label);}
 const source=file=>readFileSync(new URL('../'+file,import.meta.url),'utf8');
 // Baseline production schema was installed exactly once by the fresh stack.
 // Preview bootstrap is its own product namespace in THIS disposable database.
@@ -43,7 +44,7 @@ const cookies=client=>[...client.jar].map(([key,value])=>key+'='+value).join('; 
 async function post(client,body,privateAPI=false,overrideCookie){const response=await(privateAPI?client.handler:accountWorker).fetch(new Request(origin+(privateAPI?'/api/native-progress':'/api/account'),{method:'POST',headers:{Origin:origin,'Content-Type':'application/json',Cookie:overrideCookie??cookies(client)},body:JSON.stringify(body)}),client.env);absorb(client,response);const data=await response.json();return{status:response.status,data};}
 const native=(client,operation,input={},cookie)=>post(client,{generation:client.generation,operation,...input},true,cookie);
 async function inbox(){const response=await realFetch(mail+'/api/v1/messages');check(response.ok,'Mailpit local API');const data=await response.json();check(Array.isArray(data.messages),'Real Mailpit message list');return data.messages;}
-async function delivered(client){for(let attempt=0;attempt<50;attempt++){const messages=await inbox(),message=messages.find(item=>!client.seen.has(item.ID)&&item.To.some(to=>to.Address===client.email));if(message){client.seen.add(message.ID);const detail=await(await realFetch(mail+'/api/v1/message/'+message.ID)).json(),match=detail.HTML?.match(/<strong>\s*(\d{6,10})\s*<\/strong>/i);check(!!match,'Actual OTP template required');return match[1];}await delay(200);}throw Error('Local delivery deadline exceeded');}
+async function delivered(client){for(let attempt=0;attempt<50;attempt++){const messages=await inbox(),message=messages.find(item=>!client.seen.has(item.ID)&&item.To.some(to=>to.Address===client.email));if(message){client.seen.add(message.ID);const detail=await(await realFetch(mail+'/api/v1/message/'+message.ID)).json(),match=detail.HTML?.match(/<strong>\s*(\d{6,10})\s*<\/strong>/i);check(!!match,'Actual OTP template required');return match[1];}await delay(200);}throw new LabCheckFailure('Local delivery deadline exceeded');}
 async function credentials(client,mode){
  // This is the explicitly configured LOCAL SMTP one-second interval.
  await delay(1150);const intent=crypto.randomUUID();capture=client;
@@ -104,7 +105,7 @@ try{
  const second=makeClient(environments[1],'scope-check');second.jar=first.jar;second.generation=first.generation;const cross=await native(second,'profile-read');check(cross.status===401,'A different product-environment envelope cannot restore authority');
  const report={status:'PASS',checks,source:process.env.PRIVATE_LAB_REVIEWED_HEAD??null,checkout:execFileSync('git',['rev-parse','HEAD'],{cwd:repo,encoding:'utf8'}).trim(),project,backend:'real disposable Supabase Auth/PostgREST/PostgreSQL/Mailpit',worker:'actual in-process Worker with controlled limiter bindings',results,hostedQueries:0,productionChanges:0,productionEmail:0,limitations:['Not deployed Worker or production two-account privacy','Not native browser current-model serialization/atomic reopen','No private feature activation']};
  const output=repo+'test-results';mkdirSync(output,{recursive:true});writeFileSync(output+'/private-supabase-lab.json',JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify({status:'PASS',checks,environments:results.map(item=>item.namespace),scope:'real disposable local backend/in-process Worker; no production changes/mail/activation'}));
-}catch(error){const location=error?.stack?.match(/test-private-supabase\.mjs:\d+:\d+/)?.[0]??'setup';console.error('FAIL isolated native lab at '+location+'; credentials/message bodies withheld');process.exitCode=1;}
+}catch(error){const location=error?.stack?.match(/test-private-supabase\.mjs:\d+:\d+/)?.[0]??'setup';console.error('FAIL isolated native lab at '+location+(error instanceof LabCheckFailure?' ['+error.message+']':'')+'; credentials/message bodies withheld');process.exitCode=1;}
 finally{globalThis.fetch=realFetch;}
 
 }
