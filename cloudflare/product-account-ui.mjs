@@ -291,7 +291,7 @@ export async function mountProductAccount() {
   }));
   signout.addEventListener("click", () => {
     generation++;refreshPending=null;clearOwner();clearTimeout(timer);deadline=0;wallDeadline=0;signedIn=false;form.reset();setVerification(false);setLocked(studioActive());
-    document.cookie='__Host-adigungamesbank-local-denial=1; Path=/; Max-Age=28800; Secure; SameSite=Lax';
+    document.cookie='__Host-adigungamesbank-local-denial='+crypto.randomUUID()+'; Path=/; Max-Age=28800; Secure; SameSite=Lax';
     announce('signed-out');showAccount();
     void run(signout,async current=>{
       const result=await accountRequest({step:'sign-out'});if(!current())return;

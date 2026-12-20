@@ -142,6 +142,15 @@ test("product registration and every sign-in require email OTP before releasing 
     });
     const sessionCookie = signedIn.headers.getSetCookie()[1].split(";")[0];
     assert.match(sessionCookie, /^__Host-adigungamesbank-session=/);
+    const denial='__Host-adigungamesbank-local-denial=fixture-denial';
+    assert.equal((await (await post({step:'status'},sessionCookie+'; '+denial)).json()).step,'guest');
+    const resumedBegin=await post({step:'begin',mode:'sign-in',email,password},denial);
+    const resumedChallenge=cookieFrom(resumedBegin)+'; '+denial;
+    assert.equal((await (await post({step:'status'},resumedChallenge)).json()).pendingVerification.mode,'sign-in');
+    const changedDenial=cookieFrom(resumedBegin)+'; __Host-adigungamesbank-local-denial=changed-denial';
+    assert.equal((await (await post({step:'status'},changedDenial)).json()).pendingVerification,undefined);
+    assert.equal((await verify(changedDenial)).status,400);
+
     assert.ok(Buffer.byteLength(signedIn.headers.getSetCookie()[1])<=4096);
     assert.ok(!JSON.stringify(await (await post({step:'guest'},sessionCookie)).json()).includes(accessToken));
     assert.equal((await (await post({ step: "guest" }, sessionCookie)).json()).step, "signed-in");

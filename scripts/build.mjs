@@ -4,7 +4,10 @@ import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { fingerprintStaticReferences } from './fingerprint-static.mjs';
 import {deferNativeEntries} from './defer-native-entries.mjs';
-const root = path.resolve(import.meta.dirname, '..'), output = path.join(root, 'dist');
+const root = path.resolve(import.meta.dirname, '..');
+const variant=process.env.GAMESBANK_BUILD_VARIANT??'production';
+if(!['production','account-fixture'].includes(variant))throw Error('Unknown fixed build variant');
+const output=path.join(root,variant==='account-fixture'?'test-results/account-fixture-site':'dist');
 // Preserve the directory inode: the managed preview serves this directory continuously.
 await mkdir(output, { recursive: true });
 // Remove obsolete output while keeping the directory used by the preview server.

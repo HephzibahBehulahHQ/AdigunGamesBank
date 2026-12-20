@@ -45,7 +45,7 @@ async function handleRequest(request, env, origin) {
     if (body?.step === "sign-out")
       return await signOut(request, env);
     if (body?.step === "begin") {
-      return await begin(body, env, origin);
+      return await begin(body, env, origin, request);
     }
     if (body?.step === "verify")
       return await verify(body, request, env, origin);
@@ -66,7 +66,7 @@ function readCookie(request, name) {
 
 async function guestTrial(body, request, env) {
   const session = await open(env, readCookie(request, sessionCookieName));
-  if (readCookie(request,denialCookieName)!=="1" && session?.kind === "session" && session.expiresAt > Date.now()) {
+  if (!readCookie(request,denialCookieName) && session?.kind === "session" && session.expiresAt > Date.now()) {
     const owner = await sessionOwner(env, session);
     if (owner) return reply(200, { step: "signed-in", userId: owner.userId, remainingMs: Math.max(0,Math.min(session.expiresAt-Date.now(),owner.expiresAtMs-owner.serverNowMs)) });
   }
@@ -97,13 +97,13 @@ async function accountStatus(request,env){
   const response=await guestTrial({allowStart:false},request,env);
   const state=await response.json();
   const challenge=await open(env,readCookie(request,cookieName));
-  if(state.step!=='signed-in'&&readCookie(request,denialCookieName)!=='1'&&challenge?.origin===new URL(request.url).origin&&['register','sign-in','reset-password'].includes(challenge.mode)&&Number.isSafeInteger(challenge.expiresAt)&&challenge.expiresAt>Date.now()){
+  if(state.step!=='signed-in'&&(challenge?.denialTag??null)===(readCookie(request,denialCookieName)??null)&&challenge?.origin===new URL(request.url).origin&&['register','sign-in','reset-password'].includes(challenge.mode)&&Number.isSafeInteger(challenge.expiresAt)&&challenge.expiresAt>Date.now()){
     state.pendingVerification={mode:challenge.mode,remainingMs:challenge.expiresAt-Date.now()};
   }
   return reply(response.status,state,response.headers.getSetCookie());
 }
 
-async function begin(body, env, origin) {
+async function begin(body, env, origin, request) {
   const email =
     typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
   const { mode, password } = body;
@@ -162,6 +162,7 @@ async function begin(body, env, origin) {
     mode,
     email,
     passwordProof,
+    denialTag:readCookie(request,denialCookieName)??null,
     origin,
     expiresAt: Date.now() + challengeTime,
   });
@@ -178,6 +179,7 @@ async function verify(body, request, env, origin) {
   if (
     !challenge ||
     challenge.origin !== origin ||
+    (challenge.denialTag??null)!==(readCookie(request,denialCookieName)??null) ||
     challenge.expiresAt <= Date.now()
   )
     return reply(400, { error: "email-code-request-required" });
