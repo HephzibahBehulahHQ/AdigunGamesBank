@@ -24,6 +24,11 @@ async function login(id){nextOwner=id;await page.locator('input[name=email]').fi
 try{
  await page.goto(new URL('/game15/',process.env.GAMESBANK_TEST_URL||'http://127.0.0.1:4198/').href);
  await ready('3 missions cleared');const oldA=page.frames().find(frame=>frame!==page.mainFrame());
+ await oldA.evaluate(()=>{window.__fixtureContinuity='native mission continuity';});
+ const foregroundCheck=page.waitForResponse(response=>response.url().endsWith('/api/account')&&response.request().postDataJSON()?.step==='status');
+ await page.evaluate(()=>dispatchEvent(new Event('focus')));await foregroundCheck;
+ await page.waitForFunction(()=>window.GamesBankOwnership.state().step==='signed-in');
+ const stillActive=await (await page.locator('#gamesbank-owner-native').elementHandle()).contentFrame();assert.equal(stillActive,oldA);assert.equal(await stillActive.evaluate(()=>window.__fixtureContinuity),'native mission continuity');
  await oldA.evaluate(()=>{window.__fixtureOriginalStorage=window.GamesBankPrivateStore;window.GamesBankPrivateStore.setItem('fixture-native-save','A native bytes');});
  await page.evaluate(()=>{window.__fixtureSet=Storage.prototype.setItem;Storage.prototype.setItem=function(key,value){if(key.endsWith('.fixture-unsaved'))throw new DOMException('Synthetic quota fixture','QuotaExceededError');return window.__fixtureSet.call(this,key,value);};});
  assert.equal(await oldA.evaluate(()=>{try{window.GamesBankPrivateStore.setItem('fixture-unsaved','A unsaved native bytes');return false;}catch{return true;}}),true);

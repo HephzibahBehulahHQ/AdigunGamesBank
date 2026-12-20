@@ -16,33 +16,45 @@ try {if(parent!==window&&requestedToken)inherited=parent.GamesBankOwnership?.cla
 export const nativeRealm=!!inherited;
 if(nativeRealm){globalThis.GamesBankPrivateStore=inherited.store;globalThis.GamesBankPrivateSessionStore=inherited.sessionStore;}
 function parentArena(){try{return parent!==window&&parent.location.origin===location.origin&&parent.document.querySelector('#arena-game')?.contentWindow===window;}catch{return false;}}
-function hideNative(){
- if(hostFrame){try{hostFrame.contentWindow.dispatchEvent(new hostFrame.contentWindow.Event('gamesbank:owner-suspended'));}catch{}hostFrame.hidden=true;hostFrame.style.display='none';hostFrame.inert=true;hostFrame.removeAttribute('id');hostFrame.setAttribute('aria-hidden','true');hostFrame.contentWindow?.postMessage({type:'gamesbank:access',allowed:false},location.origin);retainedFrames.push(hostFrame);hostFrame=null;}
+function pauseNative(ended=false){
+ if(!hostFrame)return;
+ if(!ended&&hostFrame.dataset.nativeReady!=='true')hostFrame.dataset.rebuildAfterRevalidate='true';
+ try{hostFrame.contentWindow.dispatchEvent(new hostFrame.contentWindow.Event(ended?'gamesbank:owner-ended':'gamesbank:owner-suspended'));}catch{}
+ hostFrame.hidden=true;hostFrame.style.display='none';hostFrame.inert=true;hostFrame.setAttribute('aria-hidden','true');
+ hostFrame.contentWindow?.postMessage({type:'gamesbank:access',allowed:false},location.origin);
 }
+function hideNative(){
+ if(hostFrame){pauseNative(true);hostFrame.removeAttribute('id');retainedFrames.push(hostFrame);hostFrame=null;}
+}
+
 function showNative(){
  if(!gameRoute.test(location.pathname)||nativeRealm||verifiedState.step==='pending'||verifiedState.remainingMs<=0)return;
- const state=ownership.state();if(visibleEpoch===state.epoch&&hostFrame)return;
- hideNative();visibleEpoch=state.epoch;hostToken=crypto.randomUUID();
- const frame=document.createElement('iframe');frame.id='gamesbank-owner-native';frame.title=document.title;frame.allow='fullscreen';
+ const state=ownership.state();if(hostFrame?.dataset.rebuildAfterRevalidate==='true'){hideNative();ownership.transition(state.owner);}
+ if(visibleEpoch===ownership.state().epoch&&hostFrame){hostFrame.hidden=false;hostFrame.style.display='block';hostFrame.inert=false;hostFrame.removeAttribute('aria-hidden');hostFrame.contentWindow.postMessage({type:'gamesbank:access',allowed:true},location.origin);return;}
+ hideNative();visibleEpoch=ownership.state().epoch;hostToken=crypto.randomUUID();
+ const frame=document.createElement('iframe');frame.dataset.nativeReady='false';frame.id='gamesbank-owner-native';frame.title=document.title;frame.allow='fullscreen';
  frame.style.cssText='display:block;width:100%;height:100dvh;border:0;background:transparent';
  const url=new URL(location.href);url.searchParams.set('__hb_native',hostToken);frame.src=url.href;hostFrame=frame;
  document.querySelector('#studio').append(frame);
 }
 addEventListener('message',event=>{
  if(event.origin!==location.origin||event.source!==hostFrame?.contentWindow)return;
- if(event.data?.type==='gamesbank:native-ready'){if(parentArena())parent.postMessage({type:'gamesbank:native-ready'},location.origin);return;}
+ if(event.data?.type==='gamesbank:native-ready'){hostFrame.dataset.nativeReady='true';if(parentArena())parent.postMessage({type:'gamesbank:native-ready'},location.origin);return;}
  if(event.data?.type!=='gamesbank:access-sync')return;
  hostFrame.contentWindow.postMessage({type:'gamesbank:access',allowed:verifiedState.remainingMs>0},location.origin);
 });
 export function applyVerifiedState(result){
+ if(result.step==='pending'){conceal();return;}
+ if(result.step==='signed-out'){clearOwner();return;}
  const previous=ownership.state().owner;
  const owner=result.step==='signed-in'?result.userId:null;
  if(result.step==='signed-in'&&!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(owner??''))throw Error('Verified owner missing');
- if(owner!==previous||verifiedState.step==='pending') {hideNative();ownership.transition(owner);}
+ if(owner!==previous) {hideNative();ownership.transition(owner);}else ownership.resume();
  verifiedState={step:result.step,remainingMs:Math.max(0,Number(result.remainingMs)||0),userId:owner};
  if(verifiedState.remainingMs<=0)hideNative();else showNative();
 }
-export function conceal(){hideNative();ownership.transition(null);verifiedState={step:'pending',remainingMs:0};}
+export function conceal(){pauseNative();ownership.suspend();if(verifiedState.step!=='signed-out')verifiedState={step:'pending',remainingMs:0};}
+export function clearOwner(){hideNative();ownership.transition(null);ownership.suspend();verifiedState={step:'signed-out',remainingMs:0};}
 export const ready=(async()=>{
  await whenDom();
  if(nativeRealm){
@@ -61,16 +73,17 @@ export const ready=(async()=>{
   const studio=document.createElement('main');studio.id='studio';studio.style.cssText='position:fixed;inset:0;overflow:hidden';
   document.body.replaceChildren(studio);showNative();
   if(parentArena()){
+   let upstreamEpoch;
    addEventListener('message',event=>{if(event.source!==parent||event.origin!==location.origin||event.data?.type!=='gamesbank:access')return;
-    try{const source=parent.GamesBankOwnership?.state();if(source)applyVerifiedState(source);}catch{conceal();}
+    try{const source=parent.GamesBankOwnership?.state();if(source){if(upstreamEpoch!==undefined&&upstreamEpoch!==source.authorityEpoch)clearOwner();upstreamEpoch=source.authorityEpoch;applyVerifiedState(source);}}catch{conceal();}
    });
    parent.postMessage({type:'gamesbank:access-sync'},location.origin);
   }
  }
 })();
 globalThis.GamesBankOwnership=Object.freeze({
- nativeRealm,ready,applyVerifiedState,conceal,
- state:()=>({...verifiedState,epoch:ownership.state().epoch}),
+ nativeRealm,ready,
+ state:()=>({...verifiedState,authorityEpoch:ownership.state().epoch}),
  claimNativeWindow(candidate,token){
   if(!hostFrame||hostFrame.contentWindow!==candidate||token!==hostToken||hostFrame.hidden||verifiedState.remainingMs<=0)return null;
   return {store:ownership.createStore(),sessionStore:ownership.createStore({sessionOnly:true})};

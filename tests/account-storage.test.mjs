@@ -32,3 +32,7 @@ test('native gateway credentials remain volatile and isolated from browser saves
 test('silent browser write rejection stays recoverable and never earns durable acknowledgement',()=>{
  const context=createAccountStorageContext({storage:{getItem:()=>null,setItem(){},removeItem(){}}});context.transition(A);const store=context.createStore();assert.throws(()=>store.setItem('save','unsaved'));assert.equal(store.getItem('save'),'unsaved');assert.equal(store.isDurable('save'),false);context.transition(B);assert.equal(context.createStore().getItem('save'),null);context.transition(A);assert.equal(context.createStore().getItem('save'),'unsaved');assert.equal(context.createStore().isDurable('save'),false);
 });
+
+test('temporary revalidation suspends reads/writes without restarting same-owner native state',()=>{
+ const context=createAccountStorageContext({storage:memory()});context.transition(A);const store=context.createStore();store.setItem('save','A active state');const epoch=context.state().epoch;context.suspend();assert.equal(store.getItem('save'),null);assert.throws(()=>store.setItem('save','while suspended'));context.resume();assert.equal(context.state().epoch,epoch);assert.equal(store.getItem('save'),'A active state');context.transition(B);context.transition(A);assert.throws(()=>store.setItem('save','revived after B'));
+});

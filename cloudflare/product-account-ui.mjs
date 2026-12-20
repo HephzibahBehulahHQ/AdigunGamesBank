@@ -1,5 +1,5 @@
 import {localizeAccount} from './account-i18n.mjs';
-import {ready,nativeRealm,applyVerifiedState,conceal} from './private-native-bootstrap.mjs';
+import {ready,nativeRealm,applyVerifiedState,conceal,clearOwner} from './private-native-bootstrap.mjs';
 async function accountRequest(data) {
   const began = performance.now();
   const response = await fetch("/api/account", {
@@ -37,7 +37,7 @@ function embeddedArena() {
 function mountEmbeddedAccess(workspace) {
   workspace.inert = true;
   workspace.style.visibility="hidden";
-  addEventListener('gamesbank:owner-suspended',()=>{pauseNativeWorkspace(workspace);workspace.inert=true;workspace.style.visibility='hidden';});
+  for(const event of ['gamesbank:owner-suspended','gamesbank:owner-ended'])addEventListener(event,()=>{pauseNativeWorkspace(workspace);workspace.inert=true;workspace.style.visibility='hidden';});
   addEventListener('message', event => {
     if (event.source !== parent || event.origin !== location.origin || event.data?.type !== 'gamesbank:access') return;
     if (!event.data.allowed) pauseNativeWorkspace(workspace);
@@ -188,6 +188,7 @@ export async function mountProductAccount() {
           ? "Your session ended. Sign in to continue."
           : "Your guest trial ended. Sign in to continue.";
         signedIn = false;
+        clearOwner();
         form.reset();setVerification(false);
         trialAvailable = false;
         setLocked(studioActive());
@@ -264,7 +265,7 @@ export async function mountProductAccount() {
   });
   function peerChanged(data) {
     if (data?.type !== 'access-changed') return;
-    if (data.reason === 'signed-out') {deadline = 0;wallDeadline = 0;signedIn=false;form.reset();setVerification(false);}
+    if (data.reason === 'signed-out') {clearOwner();deadline = 0;wallDeadline = 0;signedIn=false;form.reset();setVerification(false);}
     revalidatePrivate();
   }
   channel?.addEventListener('message',event=>peerChanged(event.data));
@@ -289,7 +290,7 @@ export async function mountProductAccount() {
     announce();
   }));
   signout.addEventListener("click", () => {
-    generation++;refreshPending=null;conceal();clearTimeout(timer);deadline=0;wallDeadline=0;signedIn=false;form.reset();setVerification(false);setLocked(studioActive());
+    generation++;refreshPending=null;clearOwner();clearTimeout(timer);deadline=0;wallDeadline=0;signedIn=false;form.reset();setVerification(false);setLocked(studioActive());
     document.cookie='__Host-adigungamesbank-local-denial=1; Path=/; Max-Age=28800; Secure; SameSite=Lax';
     announce('signed-out');showAccount();
     void run(signout,async current=>{

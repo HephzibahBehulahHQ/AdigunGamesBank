@@ -273,7 +273,8 @@ function logout() {
   $('char-count').textContent = '0 / 8,000'; $('coding-fields').hidden = true;
   note(''); updateAccount(); syncSubmit();
 }
-addEventListener('gamesbank:owner-suspended',logout);
+addEventListener('gamesbank:owner-ended',logout);
+addEventListener('gamesbank:owner-suspended',()=>{epoch++;requests.forEach(controller=>controller.abort());if(recognition)recognition.abort();running=false;syncSubmit();});
 function openSettings() {
   $('api-url').value = api; $('settings-error').textContent = '';
   if (!$('settings-dialog').open) $('settings-dialog').showModal();

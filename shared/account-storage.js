@@ -1,15 +1,16 @@
 /** Captured-epoch native storage. Legacy/global bytes are deliberately never read. */
 export function createAccountStorageContext({storage,nonce=()=>crypto.randomUUID()}={}) {
-  let owner=null, epoch=0, guest='guest:'+nonce();
+  let owner=null, epoch=0, active=true, guest='guest:'+nonce();
   const memories=new Map();
   const listeners=new Set();
   const uuid=value=>typeof value==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(value);
   const scope=()=>owner?'user:'+owner:guest;
-  const state=()=>({owner,epoch,scope:scope()});
+  const state=()=>({owner,epoch,scope:scope(),active});
   function transition(next) {
     if(next!==null&&!uuid(next)) throw Error('Verified owner UUID required');
     // Every verification boundary invalidates old handles, even A→B→A.
-    epoch++; owner=next; guest='guest:'+nonce();
+    memories.delete(scope()+'|session');
+    epoch++; active=true; owner=next; guest='guest:'+nonce();
     for(const listener of listeners) listener(state());
     return state();
   }
@@ -18,7 +19,7 @@ export function createAccountStorageContext({storage,nonce=()=>crypto.randomUUID
     const memoryScope=captured.scope+(sessionOnly?'|session':'|browser');
     if(!memories.has(memoryScope)) memories.set(memoryScope,{values:new Map(),dirty:new Set()});
     const {values:memory,dirty}=memories.get(memoryScope);
-    const current=()=>epoch===captured.epoch&&scope()===captured.scope;
+    const current=()=>active&&epoch===captured.epoch&&scope()===captured.scope;
     function key(value){if(typeof value!=='string'||value.length>240)throw Error('Invalid native storage key');return keyPrefix+value;}
     return Object.freeze({
       getItem(name) {
@@ -48,5 +49,5 @@ export function createAccountStorageContext({storage,nonce=()=>crypto.randomUUID
       scope:captured.scope,
     });
   }
-  return Object.freeze({state,transition,createStore,subscribe(listener){listeners.add(listener);return()=>listeners.delete(listener);}});
+  return Object.freeze({state,transition,createStore,suspend(){active=false;},resume(){active=true;},subscribe(listener){listeners.add(listener);return()=>listeners.delete(listener);}});
 }
