@@ -18,7 +18,7 @@ City currently owns these native string keys in game26/app.js:
 | Landmarks | adigun-city-discoveries. Only LANDMARKS names are accepted. |
 | Active delivery | adigun-city-active-run. createDistrictRun plus restoreDistrictContract; contract must already be unlocked. Preserve view, stop, seconds, stamina, inspection, cargoStress, servicePanel, boarding view and transit. |
 | Free exploration/automatic transit | adigun-city-roam. restoreDistrictRoam, restored view and existing automatic-ride checkpoint. |
-| Shuttle parking/trial | adigun-city-parked-shuttle; adigun-city-active-driving-trial; route-specific trial record keys. Use validParkedShuttle/validDrivingPose and actual SHUTTLE_ROUTES. |
+| Shuttle parking/trial | adigun-city-parked-shuttle; adigun-city-active-driving-trial; route-specific trial record keys. Use validParkedShuttle/validDrivingPose and actual CLINIC_DRIVE/DEPOT_DRIVE trial definitions. Automatic transit separately uses SHUTTLE_ROUTES and its existing checkpoint reader. |
 | Workshop | adigun-city-workshop-restored; adigun-city-workshop-service. Preserve powered/panel and use restoreWorkshopPanel. |
 | Optional native preferences | adigun-city-walking-camera, adigun-city-graphics, adigun-city-delivery-audio. Keep browser-local by default; cloud slot must state whether an explicit preference copy is supported. Never silently change rendering on reopen. |
 
@@ -56,3 +56,9 @@ A successful slot read validates its codec before offering Reopen. Reopen is an 
 6. Pass every original exact-source release check and the new required private-native checks. Keep the production flag absent until root's exact-source and real-service acceptance. Then use only the existing serial publisher and verify the actual served revision and native behavior.
 
 Open review decisions: measured City codec bounds/forward compatibility, idempotency receipt lifetime, profile display-name policy, per-owner slot quota and cleanup, read/write abuse budgets, and controlled real provider accounts. No spending, new external storage, audience changes or provider changes are authorized by this proposal.
+
+## Provisioning and rollback boundaries
+
+The next source proposal must carry additive SQL outside the automatic migration path until root review. Root binds provisioning to its exact reviewed source hash and observed existing schema; install it once with a distinct migration identifier. Test the explicit grants and real roles after installation before any flag change. Do not copy or rerun another product's approval, baseline migration or already installed owner RPC.
+
+Rollback first disables the new capability and conceals its UI through the existing publisher. Revoke only the new private-progress RPC grants if backend containment is needed; preserve profile/save-slot/operation receipt bytes for owner-controlled recovery. Do not drop tables, erase owner saves, rewrite native browser data or invalidate unrelated account sessions as a rollback shortcut. A later source/codec upgrade needs its own reviewed compatibility behavior; unsupported newer payloads remain preserved and visibly unavailable to an older client.
