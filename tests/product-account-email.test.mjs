@@ -46,17 +46,30 @@ test("local Supabase delivers separate registration and password sign-in codes",
   const email = process.env.GAMESBANK_TEST_EMAIL || "gamesbank-" + randomUUID() + "@example.com";
   const password = "An isolated GamesBank preview password";
   const seen = new Set();
+  const cookies=new Map();
+  function absorb(response){for(const header of response.headers.getSetCookie()){const pair=header.split(";",1)[0],split=pair.indexOf("=");if(split<0)continue;const name=pair.slice(0,split),value=pair.slice(split+1);if(value)cookies.set(name,value);else cookies.delete(name);}}
+  const jar=()=>[...cookies].map(([name,value])=>name+"="+value).join("; ");
   for (const mode of ["register", "sign-in"]) {
-    const start = await post({ step: "begin", mode, email, password });
-    assert.deepEqual(await start.json(), { step: "verify" });
-    const challenge = start.headers.getSetCookie()[0].split(";")[0];
+    const intent=randomUUID();
+    const start = await post({ step: "begin", mode, email, password, intent },jar());
+    const begun=await start.json();
+    assert.equal(start.status,200);assert.equal(begun.step,"verify");assert.equal(begun.intent,intent);absorb(start);
     const code = await emailCode(email, seen);
-    const finish = await post({ step: "verify", code }, challenge);
+    const pending=await post({step:"status",intent},jar());
+    assert.equal((await pending.json()).pendingVerification.intent,intent);
+    const finish = await post({ step: "verify", code, intent }, jar());
     const result = await finish.json();
-    assert.equal(result.step, mode === "register" ? "registered" : "signed-in", JSON.stringify(result));
-    if (mode === "sign-in") {
-      const session = finish.headers.getSetCookie()[1].split(";")[0];
-      assert.equal((await (await post({ step: "guest" }, session)).json()).step, "signed-in");
+    assert.equal(result.step, mode === "register" ? "registered" : "signed-in");
+    absorb(finish);
+    if (mode === "register") {
+      assert.equal((await (await post({step:"status"},jar())).json()).step,"guest");
+    } else {
+      assert.ok(result.userId);assert.ok(result.accountGeneration);
+      const restored=await post({step:"status",generation:result.accountGeneration},jar());
+      const state=await restored.json();assert.equal(state.step,"signed-in");assert.equal(state.userId,result.userId);
+      assert.equal((await (await post({step:"status"},jar())).json()).step,"guest");
+      const logout=await post({step:"sign-out",generation:result.accountGeneration,expectedOwnerId:result.userId},jar());absorb(logout);assert.equal((await logout.json()).revocationConfirmed,true);
+      assert.equal((await (await post({step:"status",generation:result.accountGeneration},jar())).json()).step,"guest");
     }
   }
 });
