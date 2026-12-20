@@ -65,7 +65,7 @@ async function guestTrial(body, request, env) {
   const session = await open(env, readCookie(request, sessionCookieName));
   if (session?.kind === "session" && session.expiresAt > Date.now()) {
     const owner = await sessionOwner(env, session);
-    if (owner) return reply(200, { step: "signed-in", userId: owner, remainingMs: session.expiresAt - Date.now() });
+    if (owner) return reply(200, { step: "signed-in", userId: owner.userId, remainingMs: Math.max(0,Math.min(session.expiresAt-Date.now(),owner.expiresAtMs-owner.serverNowMs)) });
   }
   const saved = readCookie(request, guestCookieName);
   const trial = saved ? await open(env, saved) : null;
@@ -217,17 +217,21 @@ async function verify(body, request, env, origin) {
   if (registration) return reply(200, { step: "registered" }, cleared);
   if (recovery) return reply(200, { step: "password-reset" }, cleared);
   const identity = providerIdentity(session);
-  if (!identity || await sessionOwner(env, identity) !== identity.userId)
+  const owned = identity ? await sessionOwner(env, identity) : null;
+  if (!identity || !owned)
     return reply(503, { error: "account-unavailable" }, cleared);
+  const remainingMs=Math.min(sessionAge*1000,identity.providerExpiresAt-Date.now(),owned.expiresAtMs-owned.serverNowMs);
+  if (remainingMs<=0) return reply(401,{error:"product-account-not-authorized"},cleared);
+  const cookieAge=Math.max(1,Math.floor(remainingMs/1000));
   const sessionValue = await seal(env, {
     kind: "session", ...identity,
-    expiresAt: Date.now() + sessionAge * 1000,
+    expiresAt: Date.now() + remainingMs,
   });
-  if (textEncoder.encode(cookie(sessionValue, sessionAge, sessionCookieName)).length > 4096)
+  if (textEncoder.encode(cookie(sessionValue, cookieAge, sessionCookieName)).length > 4096)
     return reply(503, { error: "account-unavailable" }, cleared);
-  return reply(200, { step: "signed-in", userId: identity.userId, remainingMs: sessionAge * 1000 }, [
+  return reply(200, { step: "signed-in", userId: identity.userId, remainingMs }, [
     cleared,
-    cookie(sessionValue, sessionAge, sessionCookieName),
+    cookie(sessionValue, cookieAge, sessionCookieName),
   ]);
 }
 
@@ -235,8 +239,8 @@ const uuid = value => typeof value === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-
 function providerIdentity(session) {
   try {
     const payload = JSON.parse(atob(session.access_token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));
-    if (!uuid(session.user?.id) || payload.sub !== session.user.id || !uuid(payload.session_id)) return null;
-    return {userId:session.user.id, providerSessionId:payload.session_id};
+    if (!uuid(session.user?.id) || payload.sub !== session.user.id || !uuid(payload.session_id) || !Number.isSafeInteger(payload.exp) || payload.exp*1000<=Date.now()) return null;
+    return {userId:session.user.id, providerSessionId:payload.session_id,providerExpiresAt:payload.exp*1000};
   } catch { return null; }
 }
 async function sessionOwner(env, session, revoke = false) {
@@ -248,7 +252,7 @@ async function sessionOwner(env, session, revoke = false) {
   },undefined,'public');
   if (!response.ok) throw Error('Account authorization unavailable');
   const owner=await response.json();
-  if (owner!==null && owner!==session.userId) throw Error('Invalid owner result');
+  if (owner!==null && (owner.userId!==session.userId || !Number.isSafeInteger(owner.serverNowMs) || !Number.isSafeInteger(owner.expiresAtMs) || owner.expiresAtMs<=owner.serverNowMs)) throw Error('Invalid owner result');
   return owner;
 }
 async function signOut(request,env) {
