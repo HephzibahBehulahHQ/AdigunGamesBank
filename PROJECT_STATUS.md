@@ -1,5 +1,17 @@
 # Adigun Game Bank — current project status
 
+## Current account rollout — verified release and private work pending
+
+STATUS
+- Done: PR83 and PR84 passed their exact reviewed source gates and normal expected-head merges. Last independently verified canonical account runtime is `b61554c5e38c1d82c59a6b2f055750f5a1f4b86a` at https://adigungamesbank.hephzibahbehulah.com, published by the original sole workflow run50694131200. Seven owned account/native assets matched its unmodified build evidence.
+- Tested: fresh full main core/accessibility/media/gateway, both original gameplay shards, aggregate, account-native (including City outage pause) and CodeQL passed. Actual normal-TLS hosted City walking/pickup/delivery, real browser offline pause/frozen41s clock, online same-realm and explicit native resume to40s passed with one genuine guest issuance and196608ms remaining. Controlled frame stepping exercises native simulation, not real-time performance or genuine240s expiry. Exact receipt: docs/evidence/2026-12-20-accounts/live-b61554c.json. The separate homepage-notification step failed with exit1 after successful publication; its existing hook remains unchanged.
+- Pending: real-email and two-real-account hosted privacy are not certified here. The integration owner owns isolated Supabase/Mailpit mail validation separately. The private profile/City save-slot schema, RPC, codec and Worker source remain on the unmerged proposal branch with no public route, production flag/bindings, hosted schema writes or UI enabled. Isolated checks:160table/RPC cases across actual PostgreSQL fixtures,18native-codec cases and8API/original lifecycle tests; these do not certify live native export/reopen or cloud privacy.
+- ESTIMATED FINISH TIME: unknown until root schema/provisioning review, real provider ownership acceptance and current-model/native reopen integration finish.
+- ETA: pending.
+- Next: preserve the verified publisher and native behavior; obtain exact additive schema/API review for isolated testing, then complete current-model serialization/atomic native reopen and real two-account destination/revision/privacy acceptance before private capabilities can be enabled.
+
+## Earlier release history
+
 ## Current release fix — native result actions
 
 STATUS
