@@ -168,7 +168,7 @@ export async function mountProductAccount() {
       if (result.trialAvailable === false) message.textContent = wasSignedIn ? "Your session ended. Sign in to resume your workspace." : "Your guest trial ended. Sign in to resume your workspace.";
       showAccount(); return;
     }
-    if (dialog.open && (wasLocked || signedIn)) dialog.close();
+    if (dialog.open && wasLocked && !workspace.inert) dialog.close();
     if (remaining > 0) {
       if (!signedIn) trialAvailable = false;
       timer = setTimeout(() => {
@@ -300,6 +300,7 @@ export async function mountProductAccount() {
       if (result.step === "signed-in") {
         message.textContent = "";
         updateAccess(result);
+        if(dialog.open)dialog.close();
         announce();
       } else {
         message.textContent = result.step === "registered"

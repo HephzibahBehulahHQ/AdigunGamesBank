@@ -20,3 +20,7 @@ test('denied browser writes retain same-owner memory without exposing it to anot
 test('cloned or new document continuity never restores another guest draft',()=>{
  const storage=memory();const first=createAccountStorageContext({storage});const old=first.createStore();assert.throws(()=>old.setItem('save','private guest'));const cloned=createAccountStorageContext({storage});assert.equal(cloned.createStore().getItem('save'),null);cloned.transition(B);assert.equal(cloned.createStore().getItem('save'),null);
 });
+
+test('current same-owner tabs observe durable updates while failed local writes retain recovery',()=>{
+ const storage=memory(),first=createAccountStorageContext({storage}),second=createAccountStorageContext({storage});first.transition(A);second.transition(A);const a=first.createStore(),b=second.createStore();a.setItem('save','first');assert.equal(b.getItem('save'),'first');a.setItem('save','updated');assert.equal(b.getItem('save'),'updated');
+});

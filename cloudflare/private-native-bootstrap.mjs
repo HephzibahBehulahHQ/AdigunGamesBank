@@ -27,6 +27,10 @@ function showNative(){
  const url=new URL(location.href);url.searchParams.set('__hb_native',hostToken);frame.src=url.href;hostFrame=frame;
  document.querySelector('#studio').append(frame);
 }
+addEventListener('message',event=>{
+ if(event.origin!==location.origin||event.source!==hostFrame?.contentWindow||event.data?.type!=='gamesbank:access-sync')return;
+ hostFrame.contentWindow.postMessage({type:'gamesbank:access',allowed:verifiedState.remainingMs>0},location.origin);
+});
 export function applyVerifiedState(result){
  const previous=ownership.state().owner;
  const owner=result.step==='signed-in'?result.userId:null;
