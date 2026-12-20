@@ -1,7 +1,8 @@
-const cookieName = "__Host-adigungamesbank-account";
+const challengePrefix="__Host-adigungamesbank-account-";
+const sessionPrefix="__Host-adigungamesbank-session-";
+const denialPrefix="__Host-adigungamesbank-denied-";
+const browserCookieBudget=8;
 const guestCookieName = "__Host-adigungamesbank-trial";
-const denialCookieName="__Host-adigungamesbank-local-denial";
-const sessionCookieName = "__Host-adigungamesbank-session";
 const sessionAge = 8 * 60 * 60;
 const guestDuration = 240_000;
 const guestCookieAge = 365 * 24 * 60 * 60;
@@ -40,10 +41,10 @@ async function handleRequest(request, env, origin) {
     if (!(await env.ACCOUNT_LIMITER.limit({ key: bucket + ip })).success)
       return reply(429, { error: "wait-and-retry" });
     if (body?.step === "guest") return await guestTrial(body, request, env);
-    if (body?.step === "status") return await accountStatus(request,env);
-    if (body?.step === "cancel") return reply(200,{step:"cancelled"},cookie("",0));
-    if (body?.step === "sign-out")
-      return await signOut(request, env);
+    if (body?.step === "status") return await accountStatus(body,request,env);
+    if (body?.step === "cancel") return uuid(body.intent)?reply(200,{step:"cancelled"},cookie("",0,challengePrefix+body.intent)):reply(400,{error:"invalid-request"});
+    if (["sign-out","retire-session"].includes(body?.step))
+      return await signOut(body,request, env);
     if (body?.step === "begin") {
       return await begin(body, env, origin, request);
     }
@@ -65,10 +66,11 @@ function readCookie(request, name) {
 }
 
 async function guestTrial(body, request, env) {
-  const session = await open(env, readCookie(request, sessionCookieName));
-  if (!readCookie(request,denialCookieName) && session?.kind === "session" && session.expiresAt > Date.now()) {
+  const selected=uuid(body.generation)?body.generation:null;
+  const session=selected?await open(env,readCookie(request,sessionPrefix+selected)):null;
+  if (selected&&!readCookie(request,denialPrefix+selected)&&session?.kind==="session"&&session.accountGeneration===selected&&uuid(session.noticeGeneration)&&session.expiresAt>Date.now()) {
     const owner = await sessionOwner(env, session);
-    if (owner) return reply(200, { step: "signed-in", userId: owner.userId, remainingMs: Math.max(0,Math.min(session.expiresAt-Date.now(),owner.expiresAtMs-owner.serverNowMs)) });
+    if (owner) return reply(200, { step: "signed-in", userId: owner.userId, accountGeneration:selected,noticeGeneration:session.noticeGeneration, remainingMs: Math.max(0,Math.min(session.expiresAt-Date.now(),owner.expiresAtMs-owner.serverNowMs)) });
   }
   const saved = readCookie(request, guestCookieName);
   const trial = saved ? await open(env, saved) : null;
@@ -93,12 +95,12 @@ async function guestTrial(body, request, env) {
   );
 }
 
-async function accountStatus(request,env){
-  const response=await guestTrial({allowStart:false},request,env);
+async function accountStatus(body,request,env){
+  const response=await guestTrial({allowStart:false,generation:body.generation},request,env);
   const state=await response.json();
-  const challenge=await open(env,readCookie(request,cookieName));
-  if(state.step!=='signed-in'&&(challenge?.denialTag??null)===(readCookie(request,denialCookieName)??null)&&challenge?.origin===new URL(request.url).origin&&['register','sign-in','reset-password'].includes(challenge.mode)&&Number.isSafeInteger(challenge.expiresAt)&&challenge.expiresAt>Date.now()){
-    state.pendingVerification={mode:challenge.mode,remainingMs:challenge.expiresAt-Date.now()};
+  const challenge=uuid(body.intent)?await open(env,readCookie(request,challengePrefix+body.intent)):null;
+  if(state.step!=='signed-in'&&challenge?.intent===body.intent&&challenge?.origin===new URL(request.url).origin&&['register','sign-in','reset-password'].includes(challenge.mode)&&Number.isSafeInteger(challenge.expiresAt)&&challenge.expiresAt>Date.now()){
+    state.pendingVerification={mode:challenge.mode,intent:challenge.intent,remainingMs:challenge.expiresAt-Date.now()};
   }
   return reply(response.status,state,response.headers.getSetCookie());
 }
@@ -106,7 +108,9 @@ async function accountStatus(request,env){
 async function begin(body, env, origin, request) {
   const email =
     typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
-  const { mode, password } = body;
+  const {mode,password,intent}=body;
+  if(!uuid(intent))return reply(400,{error:"invalid-request"});
+  if((cookieCount(request,challengePrefix)>=browserCookieBudget&&!readCookie(request,challengePrefix+intent))||(mode==="sign-in"&&cookieCount(request,sessionPrefix)>=browserCookieBudget))return reply(409,{error:"browser-account-limit"});
   if (
     !["register", "sign-in", "reset-password"].includes(mode) ||
     email.length > 254 ||
@@ -162,29 +166,31 @@ async function begin(body, env, origin, request) {
     mode,
     email,
     passwordProof,
-    denialTag:readCookie(request,denialCookieName)??null,
+    intent,
     origin,
     expiresAt: Date.now() + challengeTime,
   });
   return reply(
     200,
-    { step: "verify" },
-    cookie(challenge, challengeTime / 1000),
+    {step:"verify",intent},
+    cookie(challenge,challengeTime/1000,challengePrefix+intent),
   );
 }
 
 async function verify(body, request, env, origin) {
-  const saved = readCookie(request, cookieName);
+  if(!uuid(body.intent))return reply(400,{error:"email-code-request-required"});
+  const saved=readCookie(request,challengePrefix+body.intent);
   const challenge = await open(env, saved);
   if (
     !challenge ||
     challenge.origin !== origin ||
-    (challenge.denialTag??null)!==(readCookie(request,denialCookieName)??null) ||
+    challenge.intent!==body.intent ||
     challenge.expiresAt <= Date.now()
   )
     return reply(400, { error: "email-code-request-required" });
   if (typeof body.code !== "string" || !/^\d{6,10}$/.test(body.code))
     return reply(400, { error: "invalid-email-code" });
+  if(challenge.mode==="sign-in"&&cookieCount(request,sessionPrefix)>=browserCookieBudget)return reply(409,{error:"browser-account-limit"});
   const checked = await provider(env, "/auth/v1/verify", {
     email: challenge.email,
     token: body.code,
@@ -222,15 +228,15 @@ async function verify(body, request, env, origin) {
     },
     session.access_token,
   );
-  const cleared = cookie("", 0);
+  const cleared=cookie("",0,challengePrefix+body.intent);
   if (!accepted)
     return reply(
       registration ? 409 : 401,
       { error: "product-account-not-authorized" },
       cleared,
     );
-  if (registration) return reply(200, { step: "registered" }, cleared);
-  if (recovery) return reply(200, { step: "password-reset" }, cleared);
+  if (registration) return reply(200, {step:"registered",intent:body.intent}, cleared);
+  if (recovery) return reply(200, {step:"password-reset",intent:body.intent}, cleared);
   const identity = providerIdentity(session);
   const owned = identity ? await sessionOwner(env, identity) : null;
   if (!identity || !owned)
@@ -238,16 +244,16 @@ async function verify(body, request, env, origin) {
   const remainingMs=Math.min(sessionAge*1000,identity.providerExpiresAt-Date.now(),owned.expiresAtMs-owned.serverNowMs);
   if (remainingMs<=0) return reply(401,{error:"product-account-not-authorized"},cleared);
   const cookieAge=Math.max(1,Math.floor(remainingMs/1000));
+  const accountGeneration=crypto.randomUUID(),noticeGeneration=crypto.randomUUID();
   const sessionValue = await seal(env, {
-    kind: "session", ...identity,
+    kind:"session",...identity,accountGeneration,noticeGeneration,
     expiresAt: Date.now() + remainingMs,
   });
-  if (textEncoder.encode(cookie(sessionValue, cookieAge, sessionCookieName)).length > 4096)
+  if (textEncoder.encode(cookie(sessionValue,cookieAge,sessionPrefix+accountGeneration)).length > 4096)
     return reply(503, { error: "account-unavailable" }, cleared);
-  return reply(200, { step: "signed-in", userId: identity.userId, remainingMs }, [
+  return reply(200, { step: "signed-in", userId:identity.userId,accountGeneration,noticeGeneration,remainingMs }, [
     cleared,
-    cookie(sessionValue, cookieAge, sessionCookieName),
-    cookie("",0,denialCookieName),
+    cookie(sessionValue,cookieAge,sessionPrefix+accountGeneration),
   ]);
 }
 
@@ -271,14 +277,20 @@ async function sessionOwner(env, session, revoke = false) {
   if (owner!==null && (owner.userId!==session.userId || !Number.isSafeInteger(owner.serverNowMs) || !Number.isSafeInteger(owner.expiresAtMs) || owner.expiresAtMs<=owner.serverNowMs)) throw Error('Invalid owner result');
   return owner;
 }
-async function signOut(request,env) {
-  const session=await open(env,readCookie(request,sessionCookieName));
+function cookieCount(request,prefix){
+  const names=new Set((request.headers.get('Cookie')||'').split(';').map(value=>value.trim().split('=')[0]).filter(name=>name.startsWith(prefix)&&uuid(name.slice(prefix.length))));
+  return names.size;
+}
+async function signOut(body,request,env) {
+  if(!uuid(body.generation))return reply(409,{error:'account-changed'});
+  const name=sessionPrefix+body.generation;
+  const session=await open(env,readCookie(request,name));
+  if(session?.kind==='session'&&(session.accountGeneration!==body.generation||(body.expectedOwnerId&&body.expectedOwnerId!==session.userId)))return reply(409,{error:'account-changed'});
   let confirmed=true;
-  try { if (session?.kind==='session') await sessionOwner(env,session,true); }
-  catch { confirmed=false; }
-  return reply(200,{step:'signed-out',revocationConfirmed:confirmed},[
-    cookie('',0,sessionCookieName),cookie('',0)
-  ]);
+  try{if(session?.kind==='session')await sessionOwner(env,session,true);}catch{confirmed=false;}
+  // Only this generation is expired. A late response cannot clear a newer login/challenge.
+  const expired=[cookie('',0,name)];if(confirmed)expired.push(cookie('',0,denialPrefix+body.generation));
+  return reply(200,{step:'signed-out',generation:body.generation,revocationConfirmed:confirmed},expired);
 }
 
 function provider(env, path, data, token, schema) {
@@ -324,7 +336,8 @@ function reply(status, payload, setCookie) {
   return Response.json(payload, { status, headers });
 }
 
-function cookie(value, expires, name = cookieName) {
+function cookie(value, expires, name) {
+  if(!name)throw Error("Cookie name required");
   return `${name}=${value}; Path=/; Max-Age=${expires}; Secure; HttpOnly; SameSite=Lax`;
 }
 

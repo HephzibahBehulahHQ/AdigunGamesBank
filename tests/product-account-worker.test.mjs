@@ -31,9 +31,10 @@ function post(data, cookie = "", from = origin) {
   );
 }
 const begin = (mode, value = password) =>
-  post({ step: "begin", mode, email, password: value });
+  post({step:"begin",mode,email,password:value,intent:crypto.randomUUID()});
 const verify = (cookie, code = "123456") =>
-  post({ step: "verify", code }, cookie);
+  post({step:"verify",code,intent:challengeIntent(cookie)},cookie);
+const challengeIntent=cookie=>cookie.split(';')[0].split('=')[0].replace('__Host-adigungamesbank-account-','');
 const cookieFrom = (response) =>
   response.headers.get("Set-Cookie").split(";")[0];
 
@@ -105,58 +106,56 @@ test("product registration and every sign-in require email OTP before releasing 
     );
     assert.equal(crossOrigin.status, 403);
     const registration = await begin("register");
-    assert.deepEqual(await registration.json(), { step: "verify" });
+    assert.deepEqual(await registration.json(),{step:"verify",intent:challengeIntent(cookieFrom(registration))});
     assert.match(
       registration.headers.get("Set-Cookie"),
       /Secure; HttpOnly; SameSite=Lax/,
     );
     assert.equal(account, undefined);
     const challenge = cookieFrom(registration);
-    const resumed=await (await post({step:'status'},challenge)).json();
+    const resumed=await (await post({step:'status',intent:challengeIntent(challenge)},challenge)).json();
     assert.equal(resumed.pendingVerification.mode,'register');
     assert.ok(resumed.pendingVerification.remainingMs>0&&resumed.pendingVerification.remainingMs<=600000);
     assert.ok(!JSON.stringify(resumed).includes(email));assert.ok(!JSON.stringify(resumed).includes(password));
     assert.equal(sent,1);
-    assert.match((await post({step:'cancel'},challenge)).headers.get('Set-Cookie'),/Max-Age=0/);
+    assert.match((await post({step:'cancel',intent:challengeIntent(challenge)},challenge)).headers.get('Set-Cookie'),/Max-Age=0/);
 
     const tampered =
       challenge.slice(0, -1) + (challenge.endsWith("0") ? "1" : "0");
     assert.equal((await verify(tampered)).status, 400);
     assert.equal((await verify(challenge, "000000")).status, 401);
     const activated = await verify(challenge);
-    assert.deepEqual(await activated.json(), { step: "registered" });
+    assert.deepEqual(await activated.json(),{step:"registered",intent:challengeIntent(challenge)});
     assert.ok(account);
 
     assert.equal((await begin("sign-in", "An unrelated password")).status, 401);
     assert.equal(sent, 1);
     const login = await begin("sign-in");
-    assert.deepEqual(await login.json(), { step: "verify" });
+    assert.deepEqual(await login.json(),{step:"verify",intent:challengeIntent(cookieFrom(login))});
     assert.equal(sent, 2);
     const signedIn = await verify(cookieFrom(login));
     assert.equal(signedIn.headers.get("Cache-Control"), "no-store");
     assert.match(signedIn.headers.get("Set-Cookie"), /Max-Age=0/);
-    assert.deepEqual(await signedIn.json(), {
-      step: "signed-in",
-      userId:ownerId,
-      remainingMs: 28_800_000,
-    });
-    const sessionCookie = signedIn.headers.getSetCookie()[1].split(";")[0];
-    assert.match(sessionCookie, /^__Host-adigungamesbank-session=/);
-    const denial='__Host-adigungamesbank-local-denial=fixture-denial';
-    assert.equal((await (await post({step:'status'},sessionCookie+'; '+denial)).json()).step,'guest');
-    const resumedBegin=await post({step:'begin',mode:'sign-in',email,password},denial);
-    const resumedChallenge=cookieFrom(resumedBegin)+'; '+denial;
-    assert.equal((await (await post({step:'status'},resumedChallenge)).json()).pendingVerification.mode,'sign-in');
-    const changedDenial=cookieFrom(resumedBegin)+'; __Host-adigungamesbank-local-denial=changed-denial';
-    assert.equal((await (await post({step:'status'},changedDenial)).json()).pendingVerification,undefined);
-    assert.equal((await verify(changedDenial)).status,400);
-
+    const signedState=await signedIn.json();
+    assert.match(signedState.accountGeneration,/^[a-f0-9-]{36}$/);assert.match(signedState.noticeGeneration,/^[a-f0-9-]{36}$/);
+    assert.deepEqual(signedState,{step:'signed-in',userId:ownerId,accountGeneration:signedState.accountGeneration,noticeGeneration:signedState.noticeGeneration,remainingMs:28_800_000});
+    const sessionCookie=signedIn.headers.getSetCookie()[1].split(';')[0];
+    assert.ok(sessionCookie.startsWith('__Host-adigungamesbank-session-'+signedState.accountGeneration+'='));
+    const denial='__Host-adigungamesbank-denied-'+signedState.accountGeneration+'=1';
+    assert.equal((await(await post({step:'status',generation:signedState.accountGeneration},sessionCookie+'; '+denial)).json()).step,'guest');
+    assert.equal((await(await post({step:'status',generation:crypto.randomUUID()},sessionCookie)).json()).step,'guest');
+    assert.equal((await(await post({step:'status'},sessionCookie)).json()).step,'guest');
     assert.ok(Buffer.byteLength(signedIn.headers.getSetCookie()[1])<=4096);
-    assert.ok(!JSON.stringify(await (await post({step:'guest'},sessionCookie)).json()).includes(accessToken));
-    assert.equal((await (await post({ step: "guest" }, sessionCookie)).json()).step, "signed-in");
-    assert.match((await post({ step: "sign-out" }, sessionCookie)).headers.get("Set-Cookie"),
-      /^__Host-adigungamesbank-session=;.*Max-Age=0/);
-    assert.equal((await (await post({step:'guest'},sessionCookie)).json()).step,'guest');
+    assert.ok(!JSON.stringify(await(await post({step:'status',generation:signedState.accountGeneration},sessionCookie)).json()).includes(accessToken));
+    assert.equal((await(await post({step:'status',generation:signedState.accountGeneration},sessionCookie)).json()).step,'signed-in');
+    const fullSessions=Array.from({length:8},()=> '__Host-adigungamesbank-session-'+crypto.randomUUID()+'=fixture').join('; ');
+    const beforeLimit=sent;
+    assert.equal((await post({step:'begin',mode:'sign-in',email,password,intent:crypto.randomUUID()},fullSessions)).status,409);assert.equal(sent,beforeLimit);
+    const fullChallenges=Array.from({length:8},()=> '__Host-adigungamesbank-account-'+crypto.randomUUID()+'=fixture').join('; ');
+    assert.equal((await post({step:'begin',mode:'register',email,password,intent:crypto.randomUUID()},fullChallenges)).status,409);assert.equal(sent,beforeLimit);
+    const logout=await post({step:'sign-out',generation:signedState.accountGeneration,expectedOwnerId:ownerId},sessionCookie);
+    assert.ok(logout.headers.getSetCookie()[0].startsWith('__Host-adigungamesbank-session-'+signedState.accountGeneration+'=;'));
+    assert.equal((await(await post({step:'status',generation:signedState.accountGeneration},sessionCookie)).json()).step,'guest');
     activeSession=true; ownerDuration=30_000;
     providerToken='header.'+Buffer.from(JSON.stringify({sub:ownerId,session_id:sessionId,exp:Math.floor(Date.now()/1000)+15})).toString('base64url')+'.fixture';
     const shortLogin=await begin('sign-in');
@@ -168,10 +167,10 @@ test("product registration and every sign-in require email OTP before releasing 
     providerToken=accessToken; ownerDuration=28_800_000;
     const replacement = "New product password 222";
     const recovery = await begin("reset-password", replacement);
-    assert.deepEqual(await recovery.json(), { step: "verify" });
+    assert.deepEqual(await recovery.json(),{step:"verify",intent:challengeIntent(cookieFrom(recovery))});
     assert.equal((await verify(cookieFrom(recovery), "000000")).status, 401);
     assert.deepEqual(await (await verify(cookieFrom(recovery))).json(), {
-      step: "password-reset",
+      step:"password-reset",intent:challengeIntent(cookieFrom(recovery)),
     });
     assert.equal((await begin("sign-in")).status, 401);
     assert.equal((await begin("sign-in", replacement)).status, 200);

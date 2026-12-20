@@ -111,6 +111,7 @@ export async function mountProductAccount() {
   const close = find("[data-close]");
   const signout = find("[data-signout]");
   const restart = find("[data-restart]");
+  let remoteRevokePending=document.cookie.split(";").some(value=>value.trim().startsWith("__Host-adigungamesbank-local-denial="));
   let openedByUser=false;
   let generation=0;
   let timer;
@@ -169,7 +170,7 @@ export async function mountProductAccount() {
     const wasSignedIn = signedIn;
     signedIn = result.step === "signed-in";
     if(!signedIn&&result.pendingVerification&&!verifying){mode.value=result.pendingVerification.mode;setVerification(true);message.textContent="Enter the code already sent to your email. No new code was requested.";}
-    if (signedIn) message.textContent = "";
+    if (signedIn) {message.textContent = "";remoteRevokePending=false;}
     if (typeof result.trialAvailable === "boolean") trialAvailable = result.trialAvailable;
     const remaining = Math.max(0, Number(result.remainingMs) || 0);
     deadline = performance.now() + remaining;
@@ -177,10 +178,12 @@ export async function mountProductAccount() {
     checkedAt = performance.now();
     setLocked(studioActive() && remaining <= 0);
     if (workspace.inert) {
-      if (result.trialAvailable === false) message.textContent = wasSignedIn ? "Your session ended. Sign in to resume your workspace." : "Your guest trial ended. Sign in to resume your workspace.";
+      if (result.trialAvailable === false && !remoteRevokePending) message.textContent = wasSignedIn ? "Your session ended. Sign in to resume your workspace." : "Your guest trial ended. Sign in to resume your workspace.";
+      if(remoteRevokePending&&!message.textContent)message.textContent="Signed out on this browser. Remote revocation could not be confirmed.";
       showAccount(); return;
     }
     if (dialog.open && wasLocked && !workspace.inert && !openedByUser) dialog.close();
+    if(dialog.open)showAccount();
     if (remaining > 0) {
       if (!signedIn) trialAvailable = false;
       timer = setTimeout(() => {
@@ -291,11 +294,14 @@ export async function mountProductAccount() {
   }));
   signout.addEventListener("click", () => {
     generation++;refreshPending=null;clearOwner();clearTimeout(timer);deadline=0;wallDeadline=0;signedIn=false;form.reset();setVerification(false);setLocked(studioActive());
+    remoteRevokePending=true;message.textContent='Signed out on this browser. Remote revocation could not be confirmed.';
     document.cookie='__Host-adigungamesbank-local-denial='+crypto.randomUUID()+'; Path=/; Max-Age=28800; Secure; SameSite=Lax';
     announce('signed-out');showAccount();
     void run(signout,async current=>{
-      const result=await accountRequest({step:'sign-out'});if(!current())return;
-      message.textContent=result.revocationConfirmed?'Signed out.':'Signed out on this browser. Remote revocation could not be confirmed.';
+      try{const result=await accountRequest({step:'sign-out'});if(!current())return;
+        remoteRevokePending=result.revocationConfirmed!==true;
+        message.textContent=remoteRevokePending?'Signed out on this browser. Remote revocation could not be confirmed.':'Signed out.';
+      }catch{if(!current())return;remoteRevokePending=true;message.textContent='Signed out on this browser. Remote revocation could not be confirmed.';}
       await refreshAccess(true);
     });
   });
