@@ -43,6 +43,8 @@ jobs:
           test "$(git rev-parse HEAD)" = "$RELEASE_SHA"
           result=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/verify.yml/runs?branch=main&head_sha=$RELEASE_SHA&status=success" --jq '.total_count')
           test "$result" -gt 0 || { echo "::error::Verify games must pass for this main revision."; exit 1; }
+          account_result=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/account-native.yml/runs?branch=main&head_sha=$RELEASE_SHA&status=success" --jq '.total_count')
+          test "$account_result" -gt 0 || { echo "::error::Native account isolation must pass for this exact main revision."; exit 1; }
       - name: Build the account-enabled game catalog
         env:
           GAMESBANK_ACCOUNT_PREVIEW: 'true'

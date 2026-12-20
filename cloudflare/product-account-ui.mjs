@@ -3,7 +3,7 @@ import {ready,nativeRealm,applyVerifiedState,conceal,clearOwner} from './private
 import {createAccountSessionCoordinator,accountUuid} from './account-session.mjs';
 const accountSession=createAccountSessionCoordinator();
 async function transport(data){
-  const response=await fetch('/api/account',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+  const response=await fetch('/api/account',{cache:'no-store',method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
   const result=await response.json();if(!response.ok)throw Error(result.error||'account-unavailable');return result;
 }
 function retire(generation,owner){if(accountUuid(generation))void transport({step:'retire-session',generation,expectedOwnerId:owner}).catch(()=>{});}
@@ -40,6 +40,7 @@ async function accountRequest(data,options={}){
   if(result.step==='signed-in'&&(!after.selected||result.accountGeneration!==after.selected.generation||!accountUuid(result.noticeGeneration)))throw Error('account-changed');
   if(before.selected&&result.step!=='signed-in'){clearOwner();const retired=await accountSession.invalidate();retire(retired.generation);cancelEnvelope(retired.cancel);}
  }
+ if(before)result.localRevocationUnconfirmed=before.revocationPending;
  if(typeof result.remainingMs==='number')result.remainingMs=Math.max(0,result.remainingMs-(performance.now()-began));
  if(result.step==='signed-in'&&result.remainingMs<=0){clearOwner();const retired=await accountSession.invalidate();retire(retired.generation);return{step:'guest',remainingMs:0,trialAvailable:false};}
  return result;
@@ -213,6 +214,7 @@ export async function mountProductAccount() {
     clearTimeout(timer);
     const wasSignedIn = signedIn;
     signedIn = result.step === "signed-in";
+    if(!signedIn&&result.localRevocationUnconfirmed)remoteRevokePending=true;
     verifiedMeta=signedIn?{userId:result.userId,generation:result.accountGeneration,noticeGeneration:result.noticeGeneration}:null;
     if(!signedIn&&result.pendingVerification&&!verifying){mode.value=result.pendingVerification.mode;setVerification(true);message.textContent="Enter the code already sent to your email. No new code was requested.";}
     if (signedIn) {message.textContent="";remoteRevokePending=false;identityChangedNotice=false;}
@@ -344,11 +346,12 @@ export async function mountProductAccount() {
   signout.addEventListener('click',()=>{
     const subject=verifiedMeta;generation++;refreshPending=null;clearOwner();clearTimeout(timer);deadline=0;wallDeadline=0;signedIn=false;verifiedMeta=null;form.reset();setVerification(false);setLocked(studioActive());
     remoteRevokePending=true;message.textContent='Signed out on this browser. Remote revocation could not be confirmed.';showAccount();
+    try{accountSession.denyOnly(subject?.generation);}catch{}
     void run(signout,async current=>{
-      let target=subject?.generation;
-      try{const plan=await accountSession.logout(target);target=plan.generation;if(plan.changed)announce('signed-out',subject,plan.coordination);}catch{announce('signed-out',subject);if(target)retire(target,subject?.userId);if(current())message.textContent=errors['browser-account-storage-unavailable'];return;}
+      let target=subject?.generation,operation;
+      try{const plan=await accountSession.logout(target);target=plan.generation;operation=plan.operation;if(plan.changed)announce('signed-out',subject,plan.coordination);}catch{announce('signed-out',subject);if(target)retire(target,subject?.userId);if(current())message.textContent=errors['browser-account-storage-unavailable'];return;}
       if(!target){remoteRevokePending=false;if(current())message.textContent='Signed out.';return;}
-      try{const result=await accountRequest({step:'sign-out',generation:target,expectedOwnerId:subject?.userId});if(!current())return;remoteRevokePending=result.revocationConfirmed!==true;message.textContent=remoteRevokePending?'Signed out on this browser. Remote revocation could not be confirmed.':'Signed out.';}catch{if(!current())return;remoteRevokePending=true;message.textContent='Signed out on this browser. Remote revocation could not be confirmed.';}
+      try{const result=await accountRequest({step:'sign-out',generation:target,expectedOwnerId:subject?.userId});if(!current())return;remoteRevokePending=result.revocationConfirmed!==true;if(!remoteRevokePending&&operation)await accountSession.confirmRevocation(operation);message.textContent=remoteRevokePending?'Signed out on this browser. Remote revocation could not be confirmed.':'Signed out.';}catch{if(!current())return;remoteRevokePending=true;message.textContent='Signed out on this browser. Remote revocation could not be confirmed.';}
       await refreshAccess(true);
     });
   });

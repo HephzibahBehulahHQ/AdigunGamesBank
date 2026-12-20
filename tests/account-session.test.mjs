@@ -23,3 +23,13 @@ test('denied/silent storage and unavailable coordination never fall back to anot
  await assert.rejects(createAccountSessionCoordinator({...shared,storage:memory(),locks:{}}).begin(),/browser-account-coordination-unavailable/);
  await assert.rejects(createAccountSessionCoordinator({...shared,storage:memory(),writeCookie(){}}).begin(),/browser-account-storage-unavailable/);
 });
+
+test('late revocation acknowledgement cannot clear a newer logout warning',async()=>{
+ const shared=browser(),account=createAccountSessionCoordinator({...shared,storage:memory()});
+ const pa=await account.begin(),ra=result(A,pa.pending.id);await account.select(ra,pa.pending.id);const first=await account.logout(ra.accountGeneration);assert.equal(account.state().revocationPending,true);
+ const pb=await account.begin(),rb=result(B,pb.pending.id);await account.select(rb,pb.pending.id);const second=await account.logout(rb.accountGeneration);await account.confirmRevocation(first.operation);assert.equal(account.state().revocationPending,true);await account.confirmRevocation(second.operation);assert.equal(account.state().revocationPending,false);
+});
+test('logout denial is written independently of blocked selector storage and prevents later restoration',async()=>{
+ const shared=browser(),storage=memory(),account=createAccountSessionCoordinator({...shared,storage});const pending=await account.begin(),verified=result(A,pending.pending.id);await account.select(verified,pending.pending.id);account.denyOnly(verified.accountGeneration);
+ const original=storage.getItem;storage.getItem=()=>{throw Error('denied');};assert.throws(()=>account.state(),/browser-account-storage-unavailable/);storage.getItem=original;assert.throws(()=>account.state(),/account-changed/);
+});
