@@ -9,6 +9,7 @@ import assert from 'node:assert/strict';
 import accountWorker,{resolvePrivateAccountAuthority} from '../cloudflare/account.mjs';
 import {createNativeProgressHandler} from '../cloudflare/native-progress.mjs';
 import {validateCityNativeState} from '../docs/proposals/city-native-codec.mjs';
+async function main(){
 const project='gamesbank-private-lab',origin='https://gamesbank-preview.example.test';
 const config=JSON.parse(readFileSync('supabase/config.json','utf8'));
 assert.ok(config.project_id===project&&config.api.port===55421&&config.db.port===55422&&config.local_smtp.port===55424,'Wrong disposable project/ports; refusing test');
@@ -60,6 +61,17 @@ const makeClient=(environment,tag)=>{const env={SUPABASE_URL:api,SUPABASE_PUBLIS
 async function directRPC(client,input,token=publicKey){return realFetch(api+'/rest/v1/rpc/'+client.env.PRODUCT_ACCOUNT_PREFIX+'_native_progress',{method:'POST',headers:{apikey:publicKey,Authorization:'Bearer '+token,'Content-Type':'application/json','Content-Profile':'public','Accept-Profile':'public'},body:JSON.stringify(input)});}
 const results=[];
 try{
+ // A schema notification is asynchronous: require the actual gateway, not a sleep.
+ for(const environment of environments){
+  const probe=makeClient(environment,'readiness');let ready=false;
+  for(let attempt=0;attempt<20;attempt++){
+   const response=await directRPC(probe,{worker_proof:'invalid',owner_id:crypto.randomUUID(),provider_session_id:crypto.randomUUID(),operation:'profile-read',input:{}});
+   if(response.ok&&(await response.json()).error==='account-authority-ended'){ready=true;break;}
+   await delay(250);
+  }
+  check(ready,'Real PostgREST gateway ready '+environment.prefix);
+ }
+
  for(const environment of environments){
   const A=makeClient(environment,'a'),B=makeClient(environment,'b');
   for(const client of [A,B]){await credentials(client,'register');await credentials(client,'sign-in');}
@@ -94,3 +106,6 @@ try{
  const output=repo+'test-results';mkdirSync(output,{recursive:true});writeFileSync(output+'/private-supabase-lab.json',JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify({status:'PASS',checks,environments:results.map(item=>item.namespace),scope:'real disposable local backend/in-process Worker; no production changes/mail/activation'}));
 }catch(error){const location=error?.stack?.match(/test-private-supabase\.mjs:\d+:\d+/)?.[0]??'setup';console.error('FAIL isolated native lab at '+location+'; credentials/message bodies withheld');process.exitCode=1;}
 finally{globalThis.fetch=realFetch;}
+
+}
+main().catch(()=>{console.error('FAIL isolated native lab setup; credentials/message bodies withheld');process.exitCode=1;});
