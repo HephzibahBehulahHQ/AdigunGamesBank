@@ -37,6 +37,9 @@ try{
  assert.equal(await native.locator('#ride-pause').evaluate(el=>el.open),true,'Account suspension must invoke the original native Pause district control');
  const pausedClock=await clock();await native.evaluate(()=>window.advanceCityAccountFrames(14));assert.equal(await clock(),pausedClock,'Unavailable/suspended account must preserve the native mission clock');
  fixture.state.unavailable=false;
+ // Foreground refresh is intentionally deferred while an account dialog is open.
+ // Use the actual Close control before returning focus to revalidate the session.
+ await page.getByRole('button',{name:'Close',exact:true}).click();
  await page.evaluate(()=>dispatchEvent(new Event('focus')));
  await page.waitForFunction(()=>!document.querySelector('#studio').inert&&!!document.querySelector('#gamesbank-owner-native:not([hidden])'));
  assert.equal(page.frames().find(frame=>frame.url().includes('__hb_native=')),native,'Same verified owner must keep the original native mission realm');
