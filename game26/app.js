@@ -39,8 +39,8 @@ const workshopStateKey = 'adigun-city-workshop-service';
 let legacyWorkshopPower = false;
 let savedWorkshop;
 try {
-  legacyWorkshopPower = localStorage.getItem(workshopPowerKey) === 'yes';
-  savedWorkshop = JSON.parse(localStorage.getItem(workshopStateKey));
+  legacyWorkshopPower = (globalThis.GamesBankPrivateStore||globalThis.localStorage).getItem(workshopPowerKey) === 'yes';
+  savedWorkshop = JSON.parse((globalThis.GamesBankPrivateStore||globalThis.localStorage).getItem(workshopStateKey));
 } catch {}
 const freeWorkshopPanel = restoreWorkshopPanel(savedWorkshop?.panel);
 let panel = freeWorkshopPanel;
@@ -50,7 +50,7 @@ let resultActionPending = false;
 let workshopPowered = legacyWorkshopPower || savedWorkshop?.powered === true || freeWorkshopPanel.step === 2;
 
 function saveWorkshop() {
-  try { localStorage.setItem(workshopStateKey, JSON.stringify({ powered: workshopPowered, panel: freeWorkshopPanel })); } catch {}
+  try { (globalThis.GamesBankPrivateStore||globalThis.localStorage).setItem(workshopStateKey, JSON.stringify({ powered: workshopPowered, panel: freeWorkshopPanel })); } catch {}
   if (panel !== freeWorkshopPanel) saveProgress();
 }
 function syncWorkshopCircuits() {
@@ -72,9 +72,9 @@ waypointSelect.append(serviceBayOption);
 let contract = 0;
 let storedTimes;
 try {
-  const stored = Number(localStorage.getItem(contractKey));
+  const stored = Number((globalThis.GamesBankPrivateStore||globalThis.localStorage).getItem(contractKey));
   if (Number.isInteger(stored) && stored >= 0 && stored < CONTRACTS.length) contract = stored;
-  storedTimes = JSON.parse(localStorage.getItem(bestTimesKey) ?? 'null');
+  storedTimes = JSON.parse((globalThis.GamesBankPrivateStore||globalThis.localStorage).getItem(bestTimesKey) ?? 'null');
 } catch {}
 const bestTimes = CONTRACTS.map(({ time, recordVersion }, index) => {
   const record = Array.isArray(storedTimes) ? storedTimes[index] : null;
@@ -83,7 +83,7 @@ const bestTimes = CONTRACTS.map(({ time, recordVersion }, index) => {
 });
 const discoveries = new Set();
 try {
-  const stored = JSON.parse(localStorage.getItem(discoveriesKey) ?? 'null');
+  const stored = JSON.parse((globalThis.GamesBankPrivateStore||globalThis.localStorage).getItem(discoveriesKey) ?? 'null');
   if (Array.isArray(stored)) {
     for (const { name } of LANDMARKS) if (stored.includes(name)) discoveries.add(name);
   }
@@ -92,7 +92,7 @@ let unlocked = contract;
 let run = createDistrictRun(contract);
 let parkedShuttle = { x: SOUTH_PLAZA.x + 3, z: 56.5, yaw: Math.PI / 2 };
 try {
-  const saved = JSON.parse(localStorage.getItem(parkingKey));
+  const saved = JSON.parse((globalThis.GamesBankPrivateStore||globalThis.localStorage).getItem(parkingKey));
   if (validParkedShuttle(saved)) parkedShuttle = saved;
 } catch {}
 let yaw = run.route.startYaw ?? 0;
@@ -114,7 +114,7 @@ function restoreView(checkpoint) {
 }
 
 try {
-  savedRoam = localStorage.getItem(roamKey);
+  savedRoam = (globalThis.GamesBankPrivateStore||globalThis.localStorage).getItem(roamKey);
   const checkpoint = JSON.parse(savedRoam);
   if (restoreDistrictRoam(run, checkpoint)) {
     restoreView(checkpoint);
@@ -126,7 +126,7 @@ try {
 if (run.mission === 'roam') run.parkedShuttle = parkedShuttle;
 if (run.mission !== 'roam') {
   try {
-    const checkpoint = JSON.parse(localStorage.getItem(runKey));
+    const checkpoint = JSON.parse((globalThis.GamesBankPrivateStore||globalThis.localStorage).getItem(runKey));
     if (Number.isInteger(checkpoint?.contract) && checkpoint.contract >= 0 && checkpoint.contract <= unlocked) {
       const candidate = createDistrictRun(checkpoint.contract);
       if (restoreDistrictContract(candidate, checkpoint)) {
@@ -138,7 +138,7 @@ if (run.mission !== 'roam') {
     }
   } catch {}
 }
-try { run.thirdPerson = localStorage.getItem(walkingCameraKey) === 'third-person'; } catch {}
+try { run.thirdPerson = (globalThis.GamesBankPrivateStore||globalThis.localStorage).getItem(walkingCameraKey) === 'third-person'; } catch {}
 const modalOpen = () => graphicsRecovery.open || help.open || result.open || map.open || offer.open || driveResult.open || workshopPanel.open || ridePause.open;
 
 function saveProgress() {
@@ -150,11 +150,11 @@ function saveProgress() {
     if (run.mission === 'collect' || run.mission === 'deliver') {
       const { stop, seconds, stamina, inspection, cargoStress, servicePanel } = run;
       const view = { x: run.x, z: run.z, yaw, pitch };
-      localStorage.setItem(runKey, JSON.stringify({
+      (globalThis.GamesBankPrivateStore||globalThis.localStorage).setItem(runKey, JSON.stringify({
         contract, ...view, stop, seconds, stamina, inspection, cargoStress, servicePanel,
         ...boardingView, transit: automaticRideCheckpoint(view)
       }));
-    } else localStorage.removeItem(runKey);
+    } else (globalThis.GamesBankPrivateStore||globalThis.localStorage).removeItem(runKey);
   } catch {}
 }
 
@@ -162,7 +162,7 @@ function recordLandmark() {
   const landmark = districtLandmarkAt(run);
   if (!landmark || discoveries.has(landmark.name)) return;
   discoveries.add(landmark.name);
-  try { localStorage.setItem(discoveriesKey, JSON.stringify([...discoveries])); } catch {}
+  try { (globalThis.GamesBankPrivateStore||globalThis.localStorage).setItem(discoveriesKey, JSON.stringify([...discoveries])); } catch {}
 }
 
 function saveRoam() {
@@ -170,8 +170,8 @@ function saveRoam() {
   if (run.driving) {
     const trial = run.drivingTrial;
     try {
-      if (!trial || trial.result) localStorage.removeItem(drivingTrialKey);
-      else localStorage.setItem(drivingTrialKey, JSON.stringify({
+      if (!trial || trial.result) (globalThis.GamesBankPrivateStore||globalThis.localStorage).removeItem(drivingTrialKey);
+      else (globalThis.GamesBankPrivateStore||globalThis.localStorage).setItem(drivingTrialKey, JSON.stringify({
         route: trial.route.key, start: trial.start, stop: trial.stop, seconds: trial.seconds,
         x: run.x, z: run.z, yaw, overhead: Boolean(run.overhead), chase: Boolean(run.chase)
       }));
@@ -183,7 +183,7 @@ function saveRoam() {
   const data = JSON.stringify({ ...view, ...boardingView, waypoint: run.waypoint?.name, transit: automaticRideCheckpoint(view) });
   if (data === savedRoam) return;
   try {
-    localStorage.setItem(roamKey, data);
+    (globalThis.GamesBankPrivateStore||globalThis.localStorage).setItem(roamKey, data);
     savedRoam = data;
   } catch {}
 }
@@ -663,7 +663,7 @@ function renderManualShuttle() {
 function restoreDrivingTrial() {
   if (run.mission !== 'roam' || run.riding) return;
   try {
-    const saved = JSON.parse(localStorage.getItem(drivingTrialKey));
+    const saved = JSON.parse((globalThis.GamesBankPrivateStore||globalThis.localStorage).getItem(drivingTrialKey));
     if (!saved) return;
     const route = [CLINIC_DRIVE, DEPOT_DRIVE].find(candidate => candidate.key === saved.route);
     if (!route || !validDrivingPose(saved) || !validDrivingPose(saved.start) ||
@@ -685,7 +685,7 @@ function interact() {
     const exit = Math.abs(run.shuttleSpeed) < .3 && districtShuttleExit(run, yaw);
     if (exit) {
       parkedShuttle = { x: run.x, z: run.z, yaw };
-      try { localStorage.setItem(parkingKey, JSON.stringify(parkedShuttle)); } catch {}
+      try { (globalThis.GamesBankPrivateStore||globalThis.localStorage).setItem(parkingKey, JSON.stringify(parkedShuttle)); } catch {}
       Object.assign(run, exit, { parkedShuttle });
       finishShuttle();
     }
@@ -866,7 +866,7 @@ function stepShuttle(seconds) {
 
 function finishShuttle(arrival) {
   if (run.driving) {
-    try { localStorage.removeItem(drivingTrialKey); } catch {}
+    try { (globalThis.GamesBankPrivateStore||globalThis.localStorage).removeItem(drivingTrialKey); } catch {}
     pressed.clear();
     sprint = false;
     sprintButton.setAttribute('aria-pressed', 'false');
@@ -927,7 +927,7 @@ function toggleCameraView() {
   } else {
     run.thirdPerson = !run.thirdPerson;
     byId('walk-view').setAttribute('aria-pressed', String(run.thirdPerson));
-    try { localStorage.setItem(walkingCameraKey, run.thirdPerson ? 'third-person' : 'first-person'); } catch {}
+    try { (globalThis.GamesBankPrivateStore||globalThis.localStorage).setItem(walkingCameraKey, run.thirdPerson ? 'third-person' : 'first-person'); } catch {}
   }
   scene.draw(run, yaw, pitch);
 }
@@ -983,11 +983,11 @@ function updateDrivingTrial(elapsed) {
   saveRoam();
   let best;
   try {
-    const saved = Number(localStorage.getItem(trial.route.key));
+    const saved = Number((globalThis.GamesBankPrivateStore||globalThis.localStorage).getItem(trial.route.key));
     if (saved > 0 && Number.isFinite(saved)) best = saved;
     if (complete) {
       best = Math.min(best ?? Infinity, trial.seconds);
-      localStorage.setItem(trial.route.key, String(best));
+      (globalThis.GamesBankPrivateStore||globalThis.localStorage).setItem(trial.route.key, String(best));
     }
   } catch {}
   const title = `${trial.route.title} ${complete ? 'complete' : 'expired'}`;
@@ -1255,7 +1255,7 @@ function conclude(title) {
         const version = CONTRACTS[index].recordVersion;
         return version && seconds !== null ? { version, seconds } : seconds;
       });
-      try { localStorage.setItem(bestTimesKey, JSON.stringify(records)); } catch {}
+      try { (globalThis.GamesBankPrivateStore||globalThis.localStorage).setItem(bestTimesKey, JSON.stringify(records)); } catch {}
     }
     showText('result-time', `Time ${elapsed.toFixed(1)} s · Best ${bestTimes[contract].toFixed(1)} s`);
     const medals = run.route.medalTimes;
@@ -1268,7 +1268,7 @@ function conclude(title) {
   const next = delivered && contract + 1 < CONTRACTS.length;
   if (next && unlocked < contract + 1) {
     unlocked = contract + 1;
-    try { localStorage.setItem(contractKey, String(unlocked)); } catch {}
+    try { (globalThis.GamesBankPrivateStore||globalThis.localStorage).setItem(contractKey, String(unlocked)); } catch {}
   }
   byId('next-contract').hidden = !next;
   if (next) showText('next-contract', `Start ${CONTRACTS[contract + 1].title.toLowerCase()}`);
@@ -1572,8 +1572,8 @@ function graphicsUnavailable(contextLost = false) {
 
 canvas.addEventListener('stage-lost', () => graphicsUnavailable(true));
 let graphics;
-try { graphics = JSON.parse(localStorage.getItem(graphicsKey)); } catch {}
-try { deliverySound = localStorage.getItem(audioKey) !== 'off'; } catch {}
+try { graphics = JSON.parse((globalThis.GamesBankPrivateStore||globalThis.localStorage).getItem(graphicsKey)); } catch {}
+try { deliverySound = (globalThis.GamesBankPrivateStore||globalThis.localStorage).getItem(audioKey) !== 'off'; } catch {}
 function renderAudioButton() {
   audioButton.setAttribute('aria-pressed', String(deliverySound));
   audioButton.textContent = deliverySound ? '🔊' : '🔇';
@@ -1585,7 +1585,7 @@ audioButton.addEventListener('click', () => {
   if (deliverySound) enableStreetAudio();
   syncShuttleSound();
   syncStreetSound();
-  try { localStorage.setItem(audioKey, deliverySound ? 'on' : 'off'); } catch {}
+  try { (globalThis.GamesBankPrivateStore||globalThis.localStorage).setItem(audioKey, deliverySound ? 'on' : 'off'); } catch {}
 });
 lighting.value = graphics?.lighting === 'dusk' ? 'dusk' : 'day';
 function initializeScene() {
@@ -1737,7 +1737,7 @@ ridePause.addEventListener('close', () => {
 function saveGraphics() {
   const resolution = quality.disabled ? graphics?.quality ?? 'auto' : quality.value;
   graphics = { lighting: lighting.value, quality: resolution };
-  try { localStorage.setItem(graphicsKey, JSON.stringify(graphics)); } catch {}
+  try { (globalThis.GamesBankPrivateStore||globalThis.localStorage).setItem(graphicsKey, JSON.stringify(graphics)); } catch {}
 }
 lighting.addEventListener('change', () => {
   scene?.setLighting(lighting.value);
@@ -1800,7 +1800,7 @@ function restartContract(nextContract) {
 }
 function enterFreeRoam() {
   pressed.clear();
-  try { localStorage.removeItem(runKey); } catch {}
+  try { (globalThis.GamesBankPrivateStore||globalThis.localStorage).removeItem(runKey); } catch {}
   exploreDistrict(run);
   syncWorkshopCircuits();
   run.parkedShuttle = parkedShuttle;
@@ -1810,7 +1810,7 @@ function enterFreeRoam() {
   canvas.focus();
 }
 function startContract(nextContract) {
-  try { localStorage.removeItem(roamKey); savedRoam = undefined; } catch {}
+  try { (globalThis.GamesBankPrivateStore||globalThis.localStorage).removeItem(roamKey); savedRoam = undefined; } catch {}
   if (!acceptDistrictContract(run, nextContract)) {
     restartContract(nextContract);
     return;

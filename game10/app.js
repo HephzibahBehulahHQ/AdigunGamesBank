@@ -22,14 +22,14 @@ function message(text) {
   lastMessage = text;
 }
 function progressText() {
-  if (!campaign.completed) return 'Progress saves on this device after you qualify.';
+  if (!campaign.completed) return 'Progress saves in this browser after you qualify.';
   let durable = false;
   try {
-    const saved = JSON.parse(localStorage.getItem(`adigun.campaign.v1.${CAMPAIGN_ID}`) || 'null');
-    durable = validCampaignSave(saved) && saved.completed >= campaign.completed;
+    const saved = JSON.parse((globalThis.GamesBankPrivateStore||globalThis.localStorage).getItem(`adigun.campaign.v1.${CAMPAIGN_ID}`) || 'null');
+    durable = (globalThis.GamesBankPrivateStore?.isDurable(`adigun.campaign.v1.${CAMPAIGN_ID}`)??true)&&validCampaignSave(saved) && saved.completed >= campaign.completed;
   } catch { /* Storage may be unavailable or silently reject a write. */ }
   return `${campaign.completed.toLocaleString()} ${campaign.completed === 1 ? 'race' : 'races'} qualified. ` + (durable
-    ? 'Progress saved on this device.'
+    ? 'Progress saved in this browser.'
     : 'Progress is available for this session only; browser storage could not confirm a save.');
 }
 function clearHeld() {

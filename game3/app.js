@@ -5,7 +5,7 @@ import { createBench } from './bench.js';
 const $ = id => document.getElementById(id);
 const SAVE_KEY = 'adigun.electronicer.bench.v1';
 let storage;
-try { storage = globalThis.localStorage; } catch { storage = { getItem: () => null, setItem: () => { throw new Error('Storage unavailable'); } }; }
+try { storage = (globalThis.GamesBankPrivateStore||globalThis.localStorage); } catch { storage = { getItem: () => null, setItem: () => { throw new Error('Storage unavailable'); } }; }
 const progress = campaign('electronicer', storage);
 let level = progress.unlocked, challenge = challengeFor(level), setup = initialSetup(), solved = false, persistent = true;
 let bench, noticeTimer;
@@ -43,7 +43,7 @@ function save() {
     storage.setItem(SAVE_KEY, benchRecord);
     const savedCampaign = JSON.parse(storage.getItem('adigun.campaign.v1.electronicer') || 'null');
     persistent = storage.getItem(SAVE_KEY) === benchRecord && (progress.completed === 0 ||
-      (validCampaignSave(savedCampaign) && savedCampaign.completed >= progress.completed));
+      ((storage.isDurable?.('adigun.campaign.v1.electronicer')??true)&&validCampaignSave(savedCampaign) && savedCampaign.completed >= progress.completed));
   } catch { persistent = false; }
   $('save-status').textContent = persistent ? `${progress.completed.toLocaleString()} levels completed · ${progress.unlocked.toLocaleString()} unlocked. Saved on this browser.` : `${progress.completed.toLocaleString()} levels completed this session. Browser storage could not confirm saved progress. Keep this page open.`;
 }

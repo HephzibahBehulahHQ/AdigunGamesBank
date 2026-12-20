@@ -7,7 +7,7 @@ const $ = id => document.getElementById(id);
 const providerByKey = Object.fromEntries(providers.map(provider => [provider.key, provider]));
 function stored(area, key, value) {
   try {
-    const storage = area === 'local' ? localStorage : sessionStorage;
+    const storage = area === 'local' ? (globalThis.GamesBankPrivateStore||globalThis.localStorage) : (globalThis.GamesBankPrivateSessionStore||sessionStorage);
     if (arguments.length === 2) return storage.getItem(key);
     if (value === null) storage.removeItem(key); else storage.setItem(key, value);
   } catch { /* Browsing with storage disabled still permits an in-memory session. */ }
@@ -174,7 +174,7 @@ function evaluateChallenge(attempt, match, scope) {
   if (result.cleared) {
     awardedMatches.add(match.id);
     if (progress.complete(attempt.level)) {
-      sessionOnly = !progressWasSaved(stored('local', `adigun.campaign.v1.${scope}`), progress.completed);
+      sessionOnly = globalThis.GamesBankPrivateStore?.isDurable(`adigun.campaign.v1.${scope}`)===false || !progressWasSaved(stored('local', `adigun.campaign.v1.${scope}`), progress.completed);
       $('campaign-verdict').textContent += sessionOnly ? ' Progress is available for this session, but browser storage could not save it.' : ' Progress saved on this browser for your gateway account.';
     } else $('campaign-verdict').textContent += ' This level was already completed; progress stays unchanged.';
     $('next-challenge').hidden = progress.mastered;
@@ -273,6 +273,8 @@ function logout() {
   $('char-count').textContent = '0 / 8,000'; $('coding-fields').hidden = true;
   note(''); updateAccount(); syncSubmit();
 }
+addEventListener('gamesbank:owner-ended',logout);
+addEventListener('gamesbank:owner-suspended',()=>{epoch++;requests.forEach(controller=>controller.abort());if(recognition)recognition.abort();running=false;syncSubmit();});
 function openSettings() {
   $('api-url').value = api; $('settings-error').textContent = '';
   if (!$('settings-dialog').open) $('settings-dialog').showModal();

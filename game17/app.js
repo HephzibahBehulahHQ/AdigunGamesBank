@@ -17,12 +17,12 @@ function diveSettings() { return { targetX: Number($('dive-position').value), hi
 function displayedKick() { return state.flight?.kick || currentKick(state); }
 function showMessage(value, kind = '') { $('message').textContent = value; $('message').className = `message ${kind}`; }
 function storedProgress() {
-  try { const value = JSON.parse(localStorage.getItem(saveKey) || 'null'); return validCampaignSave(value) && value.completed >= progress.completed; }
+  try { const value = JSON.parse((globalThis.GamesBankPrivateStore||globalThis.localStorage).getItem(saveKey) || 'null'); return (globalThis.GamesBankPrivateStore?.isDurable(saveKey)??true)&&validCampaignSave(value) && value.completed >= progress.completed; }
   catch { return false; }
 }
 function saveText() {
-  if (!progress.completed) return 'A successful challenge saves on this device.';
-  return `${progress.completed.toLocaleString()} challenges completed. ` + (storedProgress() ? 'Progress saved on this device.' : 'Progress is available for this session only; browser storage could not confirm a save.');
+  if (!progress.completed) return 'A successful challenge saves in this browser.';
+  return `${progress.completed.toLocaleString()} challenges completed. ` + (storedProgress() ? 'Progress saved in this browser.' : 'Progress is available for this session only; browser storage could not confirm a save.');
 }
 function updateSettings() {
   const current = settings();

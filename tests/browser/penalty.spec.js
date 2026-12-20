@@ -102,7 +102,7 @@ test('Penalty Pro renders actual 4K and wins through five shots and five goalkee
   await expect(page.locator('#message')).toContainText('Shootout won 5–0');
   await expect(page.locator('#saves')).toHaveText('Your saves: 5');
   await expect(page.locator('#history li')).toHaveCount(10);
-  await expect(page.locator('#save-status')).toContainText('Progress saved on this device.');
+  await expect(page.locator('#save-status')).toContainText('Progress saved in this browser.');
   expect(await page.evaluate(key => JSON.parse(localStorage.getItem(key)), SAVE_KEY)).toEqual({ version: 1, completed: 1, unlocked: 2 });
   await page.screenshot({ path: testInfo.outputPath('penalty-win.png'), fullPage: true });
   await page.getByRole('button', { name: 'Next challenge →', exact: true }).click();
@@ -154,7 +154,7 @@ test('Penalty Pro keeps visible keyboard campaign play when saves are rejected a
   await expect(page.locator('#graphics-fallback')).toBeVisible();
   await shootFive(page, { keyboard: true }); await keepFive(page, { keyboard: true });
   await expect(page.locator('#save-status')).toContainText('session only');
-  await expect(page.locator('#save-status')).not.toContainText('Progress saved on this device.');
+  await expect(page.locator('#save-status')).not.toContainText('Progress saved in this browser.');
   await expect(page.locator('#unlock-status')).toContainText('Challenge 2 of 10,000 unlocked');
   expect(await page.evaluate(key => localStorage.getItem(key), SAVE_KEY)).toBeNull();
   await page.reload();

@@ -10,12 +10,12 @@ const element = (tag, text, className) => { const node = document.createElement(
 const titleCase = name => name[0].toUpperCase() + name.slice(1);
 
 function confirmSaved() {
-  try { const record = JSON.parse(localStorage.getItem(saveKey) || 'null'); return validCampaignSave(record) && record.completed >= progress.completed; }
+  try { const record = JSON.parse((globalThis.GamesBankPrivateStore||globalThis.localStorage).getItem(saveKey) || 'null'); return (globalThis.GamesBankPrivateStore?.isDurable(saveKey)??true)&&validCampaignSave(record) && record.completed >= progress.completed; }
   catch { return false; }
 }
 function saveText() {
-  if (!progress.completed) return 'Completed challenges save on this device.';
-  return `${progress.completed.toLocaleString()} ${progress.completed === 1 ? 'challenge' : 'challenges'} completed. ` + (confirmSaved() ? 'Progress saved on this device.' : 'Progress is available for this session only; browser storage could not confirm a save.');
+  if (!progress.completed) return 'Completed challenges save in this browser.';
+  return `${progress.completed.toLocaleString()} ${progress.completed === 1 ? 'challenge' : 'challenges'} completed. ` + (confirmSaved() ? 'Progress saved in this browser.' : 'Progress is available for this session only; browser storage could not confirm a save.');
 }
 let noticeTimer;
 function message(text, kind = '') {

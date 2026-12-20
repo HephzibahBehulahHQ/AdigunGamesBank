@@ -11,7 +11,7 @@ const display = (value, places = 2) => Number.isFinite(value) ? value.toFixed(pl
 const ohms = value => value >= 1000 ? `${Number((value / 1000).toFixed(3))} kΩ` : `${value} Ω`;
 const physicalPhase = () => state.phase === 'paused' ? state.resumePhase : state.phase;
 function confirmedSave() {
-  try { const value = JSON.parse(localStorage.getItem(`adigun.campaign.v1.${CAMPAIGN_ID}`) || 'null'); return validCampaignSave(value) && value.completed >= progress.completed; }
+  try { const value = JSON.parse((globalThis.GamesBankPrivateStore||globalThis.localStorage).getItem(`adigun.campaign.v1.${CAMPAIGN_ID}`) || 'null'); return (globalThis.GamesBankPrivateStore?.isDurable(`adigun.campaign.v1.${CAMPAIGN_ID}`)??true)&&validCampaignSave(value) && value.completed >= progress.completed; }
   catch { return false; }
 }
 function command(action) { action(); sync(); lastFrame = 0; }
@@ -66,7 +66,7 @@ function sync() {
   $('pause').setAttribute('aria-label', pauseLabel); $('pause').title = pauseLabel;
   $('advance').disabled = $('advance').hidden = state.phase !== 'paused'; $('next-level').hidden = state.phase !== 'won' || state.config.level >= LEVEL_COUNT;
   showNotice(state.message === initialMessage ? '' : state.message);
-  text($('save-status'), !progress.completed ? 'Completed experiments save on this device.' : `${progress.completed.toLocaleString()} ${progress.completed === 1 ? 'experiment' : 'experiments'} completed. ${confirmedSave() ? 'Progress saved on this device.' : 'Progress is available for this session only; browser storage could not confirm a save.'}`);
+  text($('save-status'), !progress.completed ? 'Completed experiments save in this browser.' : `${progress.completed.toLocaleString()} ${progress.completed === 1 ? 'experiment' : 'experiments'} completed. ${confirmedSave() ? 'Progress saved in this browser.' : 'Progress is available for this session only; browser storage could not confirm a save.'}`);
   const plan = inspectPlan(state);
   text($('plan-tau'), plan.ready ? `${display(plan.circuit.chargeTau, 3)} s` : '—'); text($('plan-time'), plan.ready ? `${display(plan.chargeTime, 3)} s` : '—');
   text($('plan-energy'), plan.ready ? `${display(plan.targetEnergy * 1000, 2)} mJ` : '—'); text($('plan-held'), plan.ready ? `${display(plan.heldVoltage, 3)} V` : '—');

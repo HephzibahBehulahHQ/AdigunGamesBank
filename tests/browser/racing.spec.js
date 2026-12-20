@@ -63,7 +63,7 @@ test('APEX renders a real 4K frame and qualifies through keyboard and step drivi
   await expect(page.locator('#gate-count')).toHaveText('12 / 12 gates');
   await expect(page.locator('#penalty')).toHaveText('0.0 s penalty');
   await expect(page.locator('#message')).toContainText('All 12 gates verified');
-  await expect(page.locator('#save-status')).toContainText('Progress saved on this device.');
+  await expect(page.locator('#save-status')).toContainText('Progress saved in this browser.');
   expect(await page.evaluate(key => JSON.parse(localStorage.getItem(key)), SAVE_KEY)).toEqual({ version: 1, completed: 1, unlocked: 2 });
   await page.screenshot({ path: testInfo.outputPath('apex-qualified.png'), fullPage: true });
   await page.getByRole('button', { name: 'Next race →', exact: true }).click();
@@ -107,7 +107,7 @@ test('APEX keeps visible keyboard controls without WebGL and rejects a grass sho
   await page.locator('#steering').press('End');
   await finishThroughStepControls(page);
   await expect(page.locator('#penalty')).toHaveText('8.0 s penalty');
-  await expect(page.locator('#save-status')).toContainText('Progress saved on this device.');
+  await expect(page.locator('#save-status')).toContainText('Progress saved in this browser.');
   await page.screenshot({ path: testInfo.outputPath('apex-command-recovery.png'), fullPage: true });
   expect(errors).toEqual([]);
 });

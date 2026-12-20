@@ -1,6 +1,10 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { readFileSync } from 'node:fs';
+import {readFileSync} from 'node:fs';
+import {accountBrowserFixture} from '../account-browser-fixture.mjs';
+import {execFileSync} from 'node:child_process';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
 const catalog = JSON.parse(readFileSync(new URL('../../data/games.json', import.meta.url), 'utf8'));
 const routes = ['/', ...catalog.games.filter(game => game.rendering.is3D).map(game => `/${game.path}`)];
 
@@ -99,44 +103,47 @@ test('AI campaign specifications and stage evidence remain accessible when expan
 // UI-response fixtures exercise the real SDK's entry/lock/resume behavior.
 // Real signed 240s cookie immutability and password+OTP policy are independently
 // checked against the actual Worker in product-account-worker.test.mjs.
-const accountSDK = readFileSync(new URL('../../cloudflare/product-account-ui.mjs', import.meta.url), 'utf8');
-const accountCSS = readFileSync(new URL('../../cloudflare/product-account-ui.css', import.meta.url), 'utf8');
+const accountRoot=fileURLToPath(new URL('../..',import.meta.url));
+const accountSite=path.join(accountRoot,'test-results/account-fixture-site');
+let accountSiteBuilt=false;
+const fixtureOwner='11111111-1111-4111-8111-111111111111';
 async function mountAccount(page) {
-  await page.addStyleTag({ content: accountCSS });
-  await page.addScriptTag({ type: 'module', content: accountSDK });
+  // The actual compiled graph mounts before native entry code, as in production.
+  await expect(page.locator('dialog.product-account')).toBeAttached();
+}
+async function activeNative(page,embedded=false){
+  const host=embedded?page.frameLocator('#arena-game'):page;
+  const handle=await host.locator('#gamesbank-owner-native:not([hidden])').elementHandle();
+  if(!handle)throw Error('Authorized native realm unavailable');
+  return await handle.contentFrame();
 }
 async function accountFixture(page) {
-  const state = { issued: 0, expired: false, signedIn: false, guestReads:0 };
-  await page.route('**/api/account', async route => {
-    const request = route.request().postDataJSON(); let result;
-    if (request.step === 'guest') {
-      state.guestReads++;
-      if (request.allowStart && !state.issued && !state.expired) state.issued++;
-      result = state.signedIn ? { step:'signed-in', remainingMs:28_800_000 }
-        : { step:'guest', remainingMs:state.issued && !state.expired ? 60_000 : 0, trialAvailable:!state.issued && !state.expired };
-    } else if (request.step === 'begin') result = { step:'verify' };
-    else if (request.step === 'verify') { state.signedIn = true; result = { step:'signed-in',remainingMs:28_800_000 }; }
-    else if (request.step === 'sign-out') { state.signedIn = false; result = { step:'signed-out' }; }
-    else throw new Error('Unexpected account fixture request');
-    await route.fulfill({ contentType:'application/json', body:JSON.stringify(result) });
-  });
-  return state;
+  if(!accountSiteBuilt){execFileSync(process.execPath,['scripts/build.mjs'],{cwd:accountRoot,env:{...process.env,GAMESBANK_ACCOUNT_PREVIEW:'true',GAMESBANK_BUILD_VARIANT:'account-fixture'},stdio:'pipe'});accountSiteBuilt=true;}
+  return (await accountBrowserFixture(page.context(),{site:accountSite,origin:'http://127.0.0.1:4180'})).state;
 }
 
-test('free landing starts no trial; native Studio locks and authenticated UI response resumes the retained draft', async ({page}) => {
+test('free landing starts no trial; guest draft stays quarantined and verified-owner native draft survives revalidation', async ({page}) => {
   await page.setViewportSize({width:640,height:480});
   const state=await accountFixture(page);await page.goto('/');await mountAccount(page);
   await expect(page.locator('dialog.product-account')).not.toBeVisible();expect(state.issued).toBe(0);
   await page.goto('/#studio?game=game3');await expect(page.locator('#studio')).toHaveJSProperty('inert',false);expect(state.issued).toBe(1);
-  const native=page.locator('#arena-game').contentFrame();await expect(native.locator('#circuit-view')).toHaveAttribute('data-renderer','WebGL2');
-  await native.locator('#link1').check();let reloads=0;
-  page.on('request',request=>{if(request.isNavigationRequest()&&new URL(request.url()).pathname==='/game3/')reloads++;});
+  const guest=await activeNative(page,true);await expect(guest.locator('#circuit-view')).toHaveAttribute('data-renderer','WebGL2');
+  await guest.locator('#link1').check();
   const reads=state.guestReads;await page.evaluate(async()=>{for(let i=0;i<4;i++)dispatchEvent(new Event('focus'));await new Promise(r=>requestAnimationFrame(r));});expect(state.guestReads).toBe(reads);
-  state.expired=true;await page.evaluate(()=>{const changed=new BroadcastChannel('adigungamesbank-account');changed.postMessage({type:'access-changed'});changed.close();});
+  state.expired=true;await page.evaluate(()=>dispatchEvent(new Event('focus')));
   await expect(page.locator('#studio')).toHaveJSProperty('inert',true);await expect(page.locator('dialog.product-account')).toBeVisible();
   await page.locator('dialog input[name=email]').fill('demo@example.test');await page.locator('dialog input[name=password]').fill('Fixture-only-Password123');
-  await page.getByRole('button',{name:'Send email code',exact:true}).click();await page.locator('dialog input[name=code]').fill('123456');
+  await page.getByRole('button',{name:'Sign in',exact:true}).click();await page.locator('dialog input[name=code]').fill('123456');
   await page.getByRole('button',{name:'Verify email code',exact:true}).click();await expect(page.locator('#studio')).toHaveJSProperty('inert',false);
+  const native=await activeNative(page,true);await expect(native.locator('#circuit-view')).toHaveAttribute('data-renderer','WebGL2');
+  // The new standard forbids silently adopting another continuity's guest work.
+  await expect(native.locator('#link1')).not.toBeChecked();await expect(guest.locator('#link1')).toBeChecked();
+  await native.locator('#link1').check();let reloads=0;
+  page.on('request',request=>{if(request.isNavigationRequest()&&new URL(request.url()).pathname==='/game3/')reloads++;});
+  state.unavailable=true;await page.evaluate(()=>dispatchEvent(new Event('focus')));
+  await expect(page.locator('#studio')).toHaveJSProperty('inert',true);
+  state.unavailable=false;await page.evaluate(()=>dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true})));
+  await expect(page.locator('#studio')).toHaveJSProperty('inert',false);expect(await activeNative(page,true)).toBe(native);
   await expect(native.locator('#link1')).toBeChecked();expect(reloads).toBe(0);expect(state.issued).toBe(1);
   await page.getByRole('button',{name:'Account',exact:true}).click();await page.getByRole('button',{name:'Sign out',exact:true}).click();
   await expect(page.locator('#studio')).toHaveJSProperty('inert',true);await expect(native.locator('#link1')).toBeChecked();expect(reloads).toBe(0);expect(state.issued).toBe(1);
@@ -155,49 +162,44 @@ test('direct native game entry starts once and expired reload leaves account and
   await expect(page.locator('#overview')).toBeVisible();await expect(page.locator('dialog.product-account')).not.toBeVisible();expect(state.issued).toBe(1);
 });
 
-test('expired direct-game lease prevents a gamepad from starting Last Signal behind account entry', async ({page}) => {
-  const state = await accountFixture(page); state.expired = true;
-  await page.goto('/game21/'); await mountAccount(page);
-  await expect(page.locator('#studio')).toHaveJSProperty('inert', true);
-  await expect(page.locator('dialog.product-account')).toBeVisible();
-  await page.evaluate(() => {
-    const buttons = Array.from({length:10}, (_, index) => ({pressed:index===9,value:index===9?1:0,touched:index===9}));
-    Object.defineProperty(navigator, 'getGamepads', {configurable:true,value:()=>[{buttons,axes:[0,0]}]});
+test('expired native lease prevents a gamepad from starting Last Signal behind account entry', async ({page}) => {
+  const state=await accountFixture(page);
+  await page.addInitScript(()=>{
+    Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>{let root=window;while(root.parent!==root)root=root.parent;const held=!!root.__fixtureGamepad;return held?[{buttons:Array.from({length:10},(_,i)=>({pressed:i===9,value:i===9?1:0,touched:i===9})),axes:[0,0]}]:[];}});
   });
-  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-  await expect(page.locator('#start')).toBeVisible();
-  await expect(page.locator('#pause')).toBeDisabled();
-  state.signedIn = true;
-  await page.evaluate(() => { const changed = new BroadcastChannel('adigungamesbank-account'); changed.postMessage({type:'access-changed'}); changed.close(); });
-  await expect(page.locator('#studio')).toHaveJSProperty('inert', false);
-  await expect(page.locator('#start')).toBeHidden();
-  await expect(page.locator('#pause')).toHaveAttribute('aria-label', 'Pause');
-  state.signedIn = false;
-  await page.evaluate(() => { const changed = new BroadcastChannel('adigungamesbank-account'); changed.postMessage({type:'access-changed'}); changed.close(); });
-  await expect(page.locator('#studio')).toHaveJSProperty('inert', true);
-  await expect(page.locator('#pause')).toHaveAttribute('aria-label', 'Resume');
-  await page.keyboard.press('Escape');
-  await expect(page.locator('#pause')).toHaveAttribute('aria-label', 'Resume');
-  await expect(page.locator('dialog.product-account')).toBeVisible();
+  await page.goto('/game21/');await mountAccount(page);await expect(page.locator('#studio')).toHaveJSProperty('inert',false);
+  const guest=await activeNative(page);await expect(guest.locator('#start')).toBeVisible();await expect(guest.locator('#pause')).toBeDisabled();
+  state.expired=true;await page.evaluate(()=>{window.__fixtureGamepad=true;dispatchEvent(new Event('focus'));});
+  await expect(page.locator('#studio')).toHaveJSProperty('inert',true);await expect(page.locator('dialog.product-account')).toBeVisible();
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  await expect(guest.locator('#start')).toHaveJSProperty('hidden',false);await expect(guest.locator('#pause')).toBeDisabled();
+  await page.locator('dialog input[name=email]').fill('demo@example.test');await page.locator('dialog input[name=password]').fill('Fixture-only-Password123');
+  await page.getByRole('button',{name:'Sign in',exact:true}).click();await page.locator('dialog input[name=code]').fill('123456');await page.getByRole('button',{name:'Verify email code',exact:true}).click();
+  await expect(page.locator('#studio')).toHaveJSProperty('inert',false);const native=await activeNative(page);
+  await expect(native.locator('#start')).toBeHidden();await expect(native.locator('#pause')).toHaveAttribute('aria-label','Pause');
+  for(const session of state.sessions.values())session.active=false;await page.evaluate(()=>dispatchEvent(new Event('focus')));
+  await expect(page.locator('#studio')).toHaveJSProperty('inert',true);await expect(native.locator('#pause')).toHaveAttribute('aria-label','Resume');
+  await page.keyboard.press('Escape');await expect(native.locator('#pause')).toHaveAttribute('aria-label','Resume');await expect(page.locator('dialog.product-account')).not.toBeVisible();await expect(page.locator('#studio')).toHaveJSProperty('inert',true);await expect(page.locator('#studio')).toHaveCSS('visibility','hidden');
 });
 
 test('account expiry pauses the actual Fuse Box trial through its native trial control', async ({page}) => {
   const state = await accountFixture(page);
   await page.goto('/game8/'); await mountAccount(page);
   await expect(page.locator('#studio')).toHaveJSProperty('inert', false);
-  await page.locator('#toggle-branches').click();
+  const native=await activeNative(page);
+  await native.locator('#toggle-branches').click();
   for (const [load, branch] of [0,0,1,1,2,2].entries()) {
-    await page.locator('#load-'+load).click(); await page.locator('#branch-'+branch).click();
-    await page.getByRole('button',{name:'Connect selected load',exact:true}).click();
+    await native.locator('#load-'+load).click(); await native.locator('#branch-'+branch).click();
+    await native.getByRole('button',{name:'Connect selected load',exact:true}).click();
   }
-  for (const [branch,rating] of [6,10,16].entries()) await page.getByLabel('Branch '+String.fromCharCode(65+branch)+' breaker',{exact:true}).selectOption(String(rating));
-  await page.getByRole('button',{name:'Energize and test',exact:true}).click();
-  await expect(page.locator('#phase')).toHaveAttribute('data-phase','testing');
+  for (const [branch,rating] of [6,10,16].entries()) await native.getByLabel('Branch '+String.fromCharCode(65+branch)+' breaker',{exact:true}).selectOption(String(rating));
+  await native.getByRole('button',{name:'Energize and test',exact:true}).click();
+  await expect(native.locator('#phase')).toHaveAttribute('data-phase','testing');
   state.expired = true;
-  await page.evaluate(() => { const changed=new BroadcastChannel('adigungamesbank-account');changed.postMessage({type:'access-changed'});changed.close(); });
+  await page.evaluate(()=>dispatchEvent(new Event('focus')));
   await expect(page.locator('#studio')).toHaveJSProperty('inert',true);
-  await expect(page.locator('#phase')).toHaveAttribute('data-phase','paused');
-  await expect(page.locator('#pause-trial')).toHaveAttribute('aria-label','Resume trial');
+  await expect(native.locator('#phase')).toHaveAttribute('data-phase','paused');
+  await expect(native.locator('#pause-trial')).toHaveAttribute('aria-label','Resume trial');
 });
 
 test('landing footer company links and copilot remain independently reachable at phone and laptop widths', async ({page}) => {
@@ -294,18 +296,19 @@ for(const locale of [{code:'de',pause:'Rennen pausieren',resume:'Rennen fortsetz
   const state=await accountFixture(page);
   await page.goto('/game10/');await mountAccount(page);
   await expect(page.locator('#studio')).toHaveJSProperty('inert',false);
-  await expect(page.locator('#phase')).toHaveAttribute('data-phase','ready');
-  await page.locator('#start').click();
-  await expect(page.locator('#phase')).toHaveAttribute('data-phase','running');
+  const native=await activeNative(page);
+  await expect(native.locator('#phase')).toHaveAttribute('data-phase','ready');
+  await native.locator('#start').click();
+  await expect(native.locator('#phase')).toHaveAttribute('data-phase','running');
   // Use the actual localized label; only the UI label is changed, never game state.
-  await page.locator('#pause').evaluate((button,label)=>button.setAttribute('aria-label',label),locale.pause);
-  state.expired=true;await page.evaluate(()=>{const changed=new BroadcastChannel('adigungamesbank-account');changed.postMessage({type:'access-changed'});changed.close();});
+  await native.locator('#pause').evaluate((button,label)=>button.setAttribute('aria-label',label),locale.pause);
+  state.expired=true;await page.evaluate(()=>dispatchEvent(new Event('focus')));
   await expect(page.locator('#studio')).toHaveJSProperty('inert',true);
-  await expect(page.locator('#phase')).toHaveAttribute('data-phase','paused');
-  const elapsed=await page.locator('#elapsed').textContent();
-  await page.locator('#pause').evaluate((button,label)=>button.setAttribute('aria-label',label),locale.resume);
-  await page.evaluate(()=>{const changed=new BroadcastChannel('adigungamesbank-account');changed.postMessage({type:'access-changed'});changed.close();});
+  await expect(native.locator('#phase')).toHaveAttribute('data-phase','paused');
+  const elapsed=await native.locator('#elapsed').textContent();
+  await native.locator('#pause').evaluate((button,label)=>button.setAttribute('aria-label',label),locale.resume);
+  await page.evaluate(()=>dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true})));
   await page.waitForTimeout(200);
-  await expect(page.locator('#phase')).toHaveAttribute('data-phase','paused');
-  expect(await page.locator('#elapsed').textContent()).toBe(elapsed);
+  await expect(native.locator('#phase')).toHaveAttribute('data-phase','paused');
+  expect(await native.locator('#elapsed').textContent()).toBe(elapsed);
 });

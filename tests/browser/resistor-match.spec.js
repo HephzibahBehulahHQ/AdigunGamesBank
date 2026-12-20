@@ -83,7 +83,7 @@ test('Resistor Match renders actual 4K components, compares visible codes and cl
   await expect(page.locator('#pairs')).toHaveText('4 / 4');
   await expect(page.locator('#message')).toContainText('Bench cleared');
   await expect(page.locator('.component-card[data-state="matched"]')).toHaveCount(8);
-  await expect(page.locator('#save-status')).toContainText('Progress saved on this device.');
+  await expect(page.locator('#save-status')).toContainText('Progress saved in this browser.');
   expect(await page.evaluate(key => JSON.parse(localStorage.getItem(key)), SAVE_KEY)).toEqual({ version: 1, completed: 1, unlocked: 2 });
   await page.screenshot({ path: testInfo.outputPath('resistor-match-win.png'), fullPage: true });
   await page.getByRole('button', { name: 'Next challenge →', exact: true }).click();
@@ -131,7 +131,7 @@ test('Resistor Match keeps visible keyboard controls without WebGL, loses at its
   await expect(page.locator('.card-pattern')).toHaveCount(0);
   await rememberAndMatch(page, true);
   await expect(page.locator('#pairs')).toHaveText('4 / 4');
-  await expect(page.locator('#save-status')).toContainText('Progress saved on this device.');
+  await expect(page.locator('#save-status')).toContainText('Progress saved in this browser.');
   const dimensions = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
   expect(dimensions[0]).toBeLessThanOrEqual(dimensions[1] + 1);
   await page.screenshot({ path: testInfo.outputPath('resistor-match-command-win-390.png'), fullPage: true });
@@ -184,7 +184,7 @@ test('Resistor Match keeps visible keyboard progress honest when storage silentl
   await page.addInitScript(() => { Storage.prototype.setItem = function () {}; });
   await page.goto('/game5/'); await rememberAndMatch(page, true);
   await expect(page.locator('#save-status')).toContainText('session only');
-  await expect(page.locator('#save-status')).not.toContainText('Progress saved on this device.');
+  await expect(page.locator('#save-status')).not.toContainText('Progress saved in this browser.');
   await expect(page.locator('#unlock-status')).toContainText('Challenge 2 of 10,000 unlocked');
   expect(await page.evaluate(key => localStorage.getItem(key), SAVE_KEY)).toBeNull();
   await page.reload();

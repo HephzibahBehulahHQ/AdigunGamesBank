@@ -140,14 +140,23 @@ function applyNative() {
   let doc;
   try { doc=frame.contentDocument; } catch { return; }
   if(!frame.getAttribute('src') || !doc?.body) return;
-  doc.documentElement.dataset.hbTheme=document.documentElement.dataset.theme || 'dark';
-  if(!doc.querySelector('#hb-native-interface-theme')) {
-    const css=doc.createElement('link'),url=new URL('./native-interface.css',import.meta.url);
-    url.search=new URL(import.meta.url).search;
-    css.id='hb-native-interface-theme';css.rel='stylesheet';css.href=url.href;doc.head.append(css);
+  const documents=[doc];
+  const native=doc.querySelector('#gamesbank-owner-native:not([hidden])');
+  try {if(native?.contentDocument?.body)documents.push(native.contentDocument);}catch{}
+  for(const currentDocument of documents){
+    currentDocument.documentElement.dataset.hbTheme=document.documentElement.dataset.theme || 'dark';
+    currentDocument.documentElement.lang=current;
+    if(!currentDocument.querySelector('#hb-native-interface-theme')) {
+      const css=currentDocument.createElement('link'),url=new URL('./native-interface.css',import.meta.url);
+      url.search=new URL(import.meta.url).search;
+      css.id='hb-native-interface-theme';css.rel='stylesheet';css.href=url.href;currentDocument.head.append(css);
+    }
+    localize(currentDocument.body);
+    if(currentDocument!==doc&&!accountRealmObservers.has(currentDocument))accountRealmObservers.set(currentDocument,observe(currentDocument));
   }
-  localize(doc.body);
 }
+const accountRealmObservers=new WeakMap();
+addEventListener('message',event=>{if(event.origin===location.origin&&event.source===frame.contentWindow&&event.data?.type==='gamesbank:native-ready')applyNative();});
 frame.addEventListener('load',()=> {
   nativeObserver?.disconnect();
   try { if(frame.getAttribute('src') && frame.contentDocument?.body) nativeObserver=observe(frame.contentDocument); } catch { /* Only this product's same-origin games are adapted. */ }

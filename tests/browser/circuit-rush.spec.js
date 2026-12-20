@@ -86,7 +86,7 @@ test('Circuit Rush renders a real 4K frame and commissions a saved job through a
   await expect(page.locator('#network-status')).toHaveText('PASSED');
   await expect(page.locator('#supply-state')).toHaveText('SUPPLY ENERGIZED');
   await expect(page.locator('#turns-used')).toHaveText('9 quarter-turns used');
-  await expect(page.locator('#save-status')).toContainText('Progress saved on this device.');
+  await expect(page.locator('#save-status')).toContainText('Progress saved in this browser.');
   expect(await page.evaluate(key => JSON.parse(localStorage.getItem(key)), SAVE_KEY)).toEqual({ version: 1, completed: 1, unlocked: 2 });
   await page.screenshot({ path: testInfo.outputPath('circuit-rush-commissioned.png'), fullPage: true });
   await page.getByRole('button', { name: 'Next job →', exact: true }).click();
@@ -128,7 +128,7 @@ test('Circuit Rush keeps visible keyboard controls without WebGL and retries a r
   await expect(page.locator('#turns-used')).toHaveText('0 quarter-turns used');
   await page.getByRole('button', { name: 'Begin job', exact: true }).press('Enter');
   await solveFirstJob(page, true);
-  await expect(page.locator('#save-status')).toContainText('Progress saved on this device.');
+  await expect(page.locator('#save-status')).toContainText('Progress saved in this browser.');
   await expect(page.locator('#turns-used')).toHaveText('7 quarter-turns used');
   await page.screenshot({ path: testInfo.outputPath('circuit-rush-command-win.png'), fullPage: true });
   expect(errors).toEqual([]);

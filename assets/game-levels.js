@@ -7,9 +7,9 @@
   let level = 1;
   let mastered = false;
   try {
-    const stored = Number(localStorage.getItem(key));
+    const stored = Number((globalThis.GamesBankPrivateStore||globalThis.localStorage).getItem(key));
     if (Number.isSafeInteger(stored) && stored >= 1) level = Math.min(max, stored);
-    mastered = level === max && localStorage.getItem(masteryKey) === "1";
+    mastered = level === max && (globalThis.GamesBankPrivateStore||globalThis.localStorage).getItem(masteryKey) === "1";
   } catch {}
 
   const bar = document.createElement("div");
@@ -20,8 +20,8 @@
   };
   const save = () => {
     try {
-      localStorage.setItem(key, String(level));
-      localStorage.setItem(masteryKey, mastered ? "1" : "0");
+      (globalThis.GamesBankPrivateStore||globalThis.localStorage).setItem(key, String(level));
+      (globalThis.GamesBankPrivateStore||globalThis.localStorage).setItem(masteryKey, mastered ? "1" : "0");
     } catch {}
   };
   render();

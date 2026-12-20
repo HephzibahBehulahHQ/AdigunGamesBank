@@ -66,12 +66,12 @@ function message(text) {
 function progressSaved() {
   try {
     const id = campaignIds[match.config.competition];
-    const stored = JSON.parse(globalThis.localStorage.getItem(`adigun.campaign.v1.${id}`) || 'null');
-    return validCampaignSave(stored) && stored.completed >= save.completed;
+    const stored = JSON.parse((globalThis.GamesBankPrivateStore||globalThis.localStorage).getItem(`adigun.campaign.v1.${id}`) || 'null');
+    return (globalThis.GamesBankPrivateStore?.isDurable(`adigun.campaign.v1.${id}`)??true)&&validCampaignSave(stored) && stored.completed >= save.completed;
   } catch { return false; }
 }
 function saveFeedback() {
-  return progressSaved() ? 'Campaign progress is saved on this device.' : 'Progress is available for this session only. Browser storage could not save it; keep this page open.';
+  return progressSaved() ? 'Campaign progress is saved in this browser.' : 'Progress is available for this session only. Browser storage could not save it; keep this page open.';
 }
 function brief() {
   $('level').max = String(save.unlocked); $('level').value = String(match.config.level);

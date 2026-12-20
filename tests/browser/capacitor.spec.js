@@ -56,7 +56,7 @@ test('Capacitor Charge renders a real 4K RC bench and completes a saved experime
   const paused = await page.locator('.telemetry').innerText(); await page.waitForTimeout(400); expect(await page.locator('.telemetry').innerText()).toBe(paused);
   await expect(page.locator('#capture-status')).toContainText('Voltage and energy are in the target window');
   await completeFromPausedCharge(page); await expect(page.locator('#energy')).toHaveText('0.275 mJ');
-  await expect(page.locator('#save-status')).toContainText('Progress saved on this device.');
+  await expect(page.locator('#save-status')).toContainText('Progress saved in this browser.');
   expect(await page.evaluate(key => JSON.parse(localStorage.getItem(key)), SAVE_KEY)).toEqual({ version: 1, completed: 1, unlocked: 2 });
   await page.screenshot({ path: testInfo.outputPath('capacitor-commissioned.png'), fullPage: true });
   await page.getByRole('button', { name: 'Next experiment →', exact: true }).click(); await expect(page.locator('#level')).toHaveValue('2');
@@ -80,7 +80,7 @@ test('Capacitor Charge keeps visible keyboard controls without WebGL and repairs
   const focus = await page.locator('#start-charge').evaluate(element => ({ active: document.activeElement === element, style: getComputedStyle(element).outlineStyle, width: parseFloat(getComputedStyle(element).outlineWidth) }));
   expect(focus.active).toBe(true); expect(focus.style).not.toBe('none'); expect(focus.width).toBeGreaterThanOrEqual(2);
   await chargeThroughControls(page, true); await completeFromPausedCharge(page);
-  await expect(page.locator('#save-status')).toContainText('Progress saved on this device.');
+  await expect(page.locator('#save-status')).toContainText('Progress saved in this browser.');
   await page.screenshot({ path: testInfo.outputPath('capacitor-command-recovery.png'), fullPage: true }); expect(errors).toEqual([]);
 });
 

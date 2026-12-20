@@ -2,10 +2,10 @@
   width: min(28rem, calc(100% - 2rem));
   max-height: calc(100dvh - 2rem);
   padding: 1.5rem;
-  border: 1px solid #a78bfa;
+  border: 1px solid #d5b66b;
   border-radius: 1rem;
-  background: #13162a;
-  color: #f4f0ff;
+  background: #101c32;
+  color: #f5f3ed;
 }
 
 .product-account::backdrop { background: #090b18d9; }
@@ -25,3 +25,17 @@
 /* Standalone game accounts stay clear of the separate copilot launcher. */
 body > .powerlab-account-launch { inset: auto auto max(16px, env(safe-area-inset-bottom)) 16px; font-size: 12px; min-height: 36px; }
 .product-account { overflow: auto; }
+
+.product-account button,.product-account input,.product-account select {min-height:44px;}
+body > .powerlab-account-launch {min-height:44px;}
+:root[data-theme="light"] .product-account,
+:root[data-hb-theme="light"] .product-account {background:#f5f8ff;color:#101827;border-color:#536788;color-scheme:light;}
+:root[data-theme="light"] .product-account input,
+:root[data-theme="light"] .product-account select,
+:root[data-hb-theme="light"] .product-account input,
+:root[data-hb-theme="light"] .product-account select {background:#fff;color:#101827;border-color:#718198;}
+.product-account {box-sizing:border-box;}
+
+.product-account [data-dismiss] {float:right;margin:0 0 .5rem .5rem;}
+.product-account button[type="submit"] {background:#dfbf72;color:#142036;border:1px solid #dfbf72;font-weight:700;}
+.product-account input,.product-account select {box-sizing:border-box;}

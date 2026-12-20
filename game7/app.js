@@ -28,10 +28,10 @@ function draw() {
   frame = requestAnimationFrame(() => { frame = 0; scene?.draw(state, selectedBit); });
 }
 function savedText() {
-  if (!campaign.completed) return 'Progress saves on this device after the complete packet arrives.';
+  if (!campaign.completed) return 'Progress saves in this browser after the complete packet arrives.';
   let durable = false;
-  try { const value = JSON.parse(localStorage.getItem(`adigun.campaign.v1.${CAMPAIGN_ID}`) || 'null'); durable = validCampaignSave(value) && value.completed >= campaign.completed; } catch {}
-  return `${campaign.completed.toLocaleString()} ${campaign.completed === 1 ? 'packet' : 'packets'} commissioned. ` + (durable ? 'Progress saved on this device.' : 'Progress is available for this session only; browser storage could not confirm a save.');
+  try { const value = JSON.parse((globalThis.GamesBankPrivateStore||globalThis.localStorage).getItem(`adigun.campaign.v1.${CAMPAIGN_ID}`) || 'null'); durable = (globalThis.GamesBankPrivateStore?.isDurable(`adigun.campaign.v1.${CAMPAIGN_ID}`)??true)&&validCampaignSave(value) && value.completed >= campaign.completed; } catch {}
+  return `${campaign.completed.toLocaleString()} ${campaign.completed === 1 ? 'packet' : 'packets'} commissioned. ` + (durable ? 'Progress saved in this browser.' : 'Progress is available for this session only; browser storage could not confirm a save.');
 }
 function selectBit(bit, focus = false) {
   if (!Number.isInteger(bit) || bit < 0 || bit >= state.config.width) return;

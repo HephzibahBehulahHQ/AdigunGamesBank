@@ -1,6 +1,8 @@
-const cookieName = "__Host-adigungamesbank-account";
+const challengePrefix="__Host-adigungamesbank-account-";
+const sessionPrefix="__Host-adigungamesbank-session-";
+const denialPrefix="__Host-adigungamesbank-denied-";
+const browserCookieBudget=8;
 const guestCookieName = "__Host-adigungamesbank-trial";
-const sessionCookieName = "__Host-adigungamesbank-session";
 const sessionAge = 8 * 60 * 60;
 const guestDuration = 240_000;
 const guestCookieAge = 365 * 24 * 60 * 60;
@@ -39,10 +41,12 @@ async function handleRequest(request, env, origin) {
     if (!(await env.ACCOUNT_LIMITER.limit({ key: bucket + ip })).success)
       return reply(429, { error: "wait-and-retry" });
     if (body?.step === "guest") return await guestTrial(body, request, env);
-    if (body?.step === "sign-out")
-      return reply(200, { step: "signed-out" }, cookie("", 0, sessionCookieName));
+    if (body?.step === "status") return await accountStatus(body,request,env);
+    if (body?.step === "cancel") return uuid(body.intent)?reply(200,{step:"cancelled"},cookie("",0,challengePrefix+body.intent)):reply(400,{error:"invalid-request"});
+    if (["sign-out","retire-session"].includes(body?.step))
+      return await signOut(body,request, env);
     if (body?.step === "begin") {
-      return await begin(body, env, origin);
+      return await begin(body, env, origin, request);
     }
     if (body?.step === "verify")
       return await verify(body, request, env, origin);
@@ -62,9 +66,12 @@ function readCookie(request, name) {
 }
 
 async function guestTrial(body, request, env) {
-  const session = await open(env, readCookie(request, sessionCookieName));
-  if (session?.kind === "session" && session.expiresAt > Date.now())
-    return reply(200, { step: "signed-in", remainingMs: session.expiresAt - Date.now() });
+  const selected=uuid(body.generation)?body.generation:null;
+  const session=selected?await open(env,readCookie(request,sessionPrefix+selected)):null;
+  if (selected&&!readCookie(request,denialPrefix+selected)&&session?.kind==="session"&&session.accountGeneration===selected&&uuid(session.noticeGeneration)&&session.expiresAt>Date.now()) {
+    const owner = await sessionOwner(env, session);
+    if (owner) return reply(200, { step: "signed-in", userId: owner.userId, accountGeneration:selected,noticeGeneration:session.noticeGeneration, remainingMs: Math.max(0,Math.min(session.expiresAt-Date.now(),owner.expiresAtMs-owner.serverNowMs)) });
+  }
   const saved = readCookie(request, guestCookieName);
   const trial = saved ? await open(env, saved) : null;
   const now = Date.now();
@@ -88,13 +95,25 @@ async function guestTrial(body, request, env) {
   );
 }
 
-async function begin(body, env, origin) {
+async function accountStatus(body,request,env){
+  const response=await guestTrial({allowStart:false,generation:body.generation},request,env);
+  const state=await response.json();
+  const challenge=uuid(body.intent)?await open(env,readCookie(request,challengePrefix+body.intent)):null;
+  if(state.step!=='signed-in'&&challenge?.intent===body.intent&&challenge?.origin===new URL(request.url).origin&&['register','sign-in','reset-password'].includes(challenge.mode)&&Number.isSafeInteger(challenge.expiresAt)&&challenge.expiresAt>Date.now()){
+    state.pendingVerification={mode:challenge.mode,intent:challenge.intent,remainingMs:challenge.expiresAt-Date.now()};
+  }
+  return reply(response.status,state,response.headers.getSetCookie());
+}
+
+async function begin(body, env, origin, request) {
   const email =
     typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
-  const { mode, password } = body;
+  const {mode,password,intent}=body;
+  if(!uuid(intent))return reply(400,{error:"invalid-request"});
+  if((cookieCount(request,challengePrefix)>=browserCookieBudget&&!readCookie(request,challengePrefix+intent))||(mode==="sign-in"&&cookieCount(request,sessionPrefix)>=browserCookieBudget))return reply(409,{error:"browser-account-limit"});
   if (
     !["register", "sign-in", "reset-password"].includes(mode) ||
-    email.length > 254 ||
+    email.length > 254 || textEncoder.encode(email).length>254 ||
     !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
     typeof password !== "string" ||
     password.length < 12 ||
@@ -147,27 +166,31 @@ async function begin(body, env, origin) {
     mode,
     email,
     passwordProof,
+    intent,
     origin,
     expiresAt: Date.now() + challengeTime,
   });
   return reply(
     200,
-    { step: "verify" },
-    cookie(challenge, challengeTime / 1000),
+    {step:"verify",intent},
+    cookie(challenge,challengeTime/1000,challengePrefix+intent),
   );
 }
 
 async function verify(body, request, env, origin) {
-  const saved = readCookie(request, cookieName);
+  if(!uuid(body.intent))return reply(400,{error:"email-code-request-required"});
+  const saved=readCookie(request,challengePrefix+body.intent);
   const challenge = await open(env, saved);
   if (
     !challenge ||
     challenge.origin !== origin ||
+    challenge.intent!==body.intent ||
     challenge.expiresAt <= Date.now()
   )
     return reply(400, { error: "email-code-request-required" });
   if (typeof body.code !== "string" || !/^\d{6,10}$/.test(body.code))
     return reply(400, { error: "invalid-email-code" });
+  if(challenge.mode==="sign-in"&&cookieCount(request,sessionPrefix)>=browserCookieBudget)return reply(409,{error:"browser-account-limit"});
   const checked = await provider(env, "/auth/v1/verify", {
     email: challenge.email,
     token: body.code,
@@ -205,23 +228,69 @@ async function verify(body, request, env, origin) {
     },
     session.access_token,
   );
-  const cleared = cookie("", 0);
+  const cleared=cookie("",0,challengePrefix+body.intent);
   if (!accepted)
     return reply(
       registration ? 409 : 401,
       { error: "product-account-not-authorized" },
       cleared,
     );
-  if (registration) return reply(200, { step: "registered" }, cleared);
-  if (recovery) return reply(200, { step: "password-reset" }, cleared);
+  if (registration) return reply(200, {step:"registered",intent:body.intent}, cleared);
+  if (recovery) return reply(200, {step:"password-reset",intent:body.intent}, cleared);
+  const identity = providerIdentity(session);
+  const owned = identity ? await sessionOwner(env, identity) : null;
+  if (!identity || !owned)
+    return reply(503, { error: "account-unavailable" }, cleared);
+  const remainingMs=Math.min(sessionAge*1000,identity.providerExpiresAt-Date.now(),owned.expiresAtMs-owned.serverNowMs);
+  if (remainingMs<=0) return reply(401,{error:"product-account-not-authorized"},cleared);
+  const cookieAge=Math.max(1,Math.floor(remainingMs/1000));
+  const accountGeneration=crypto.randomUUID(),noticeGeneration=crypto.randomUUID();
   const sessionValue = await seal(env, {
-    kind: "session",
-    expiresAt: Date.now() + sessionAge * 1000,
+    kind:"session",...identity,accountGeneration,noticeGeneration,
+    expiresAt: Date.now() + remainingMs,
   });
-  return reply(200, { step: "signed-in", remainingMs: sessionAge * 1000 }, [
+  if (textEncoder.encode(cookie(sessionValue,cookieAge,sessionPrefix+accountGeneration)).length > 4096)
+    return reply(503, { error: "account-unavailable" }, cleared);
+  return reply(200, { step: "signed-in", userId:identity.userId,accountGeneration,noticeGeneration,intent:body.intent,remainingMs }, [
     cleared,
-    cookie(sessionValue, sessionAge, sessionCookieName),
+    cookie(sessionValue,cookieAge,sessionPrefix+accountGeneration),
   ]);
+}
+
+const uuid = value => typeof value === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
+function providerIdentity(session) {
+  try {
+    const payload = JSON.parse(atob(session.access_token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));
+    if (!uuid(session.user?.id) || payload.sub !== session.user.id || !uuid(payload.session_id) || !Number.isSafeInteger(payload.exp) || payload.exp*1000<=Date.now()) return null;
+    return {userId:session.user.id, providerSessionId:payload.session_id,providerExpiresAt:payload.exp*1000};
+  } catch { return null; }
+}
+async function sessionOwner(env, session, revoke = false) {
+  if (!uuid(session?.userId) || !uuid(session?.providerSessionId)) return null;
+  const prefix=env.PRODUCT_ACCOUNT_PREFIX ?? 'adigungamesbank';
+  if (!['adigungamesbank','adigungamesbank_preview'].includes(prefix)) throw Error('Invalid account namespace');
+  const response=await provider(env,'/rest/v1/rpc/'+prefix+'_worker_session_owner',{
+    worker_proof:env.ACCOUNT_RPC_PROOF,owner_id:session.userId,provider_session_id:session.providerSessionId,revoke_session:revoke
+  },undefined,'public');
+  if (!response.ok) throw Error('Account authorization unavailable');
+  const owner=await response.json();
+  if (owner!==null && (owner.userId!==session.userId || !Number.isSafeInteger(owner.serverNowMs) || !Number.isSafeInteger(owner.expiresAtMs) || owner.expiresAtMs<=owner.serverNowMs)) throw Error('Invalid owner result');
+  return owner;
+}
+function cookieCount(request,prefix){
+  const names=new Set((request.headers.get('Cookie')||'').split(';').map(value=>value.trim().split('=')[0]).filter(name=>name.startsWith(prefix)&&uuid(name.slice(prefix.length))));
+  return names.size;
+}
+async function signOut(body,request,env) {
+  if(!uuid(body.generation))return reply(409,{error:'account-changed'});
+  const name=sessionPrefix+body.generation;
+  const session=await open(env,readCookie(request,name));
+  if(session?.kind==='session'&&(session.accountGeneration!==body.generation||(body.expectedOwnerId&&body.expectedOwnerId!==session.userId)))return reply(409,{error:'account-changed'});
+  let confirmed=true;
+  try{if(session?.kind==='session')await sessionOwner(env,session,true);}catch{confirmed=false;}
+  // Only this generation is expired. A late response cannot clear a newer login/challenge.
+  const expired=[cookie('',0,name)];if(confirmed)expired.push(cookie('',0,denialPrefix+body.generation));
+  return reply(200,{step:'signed-out',generation:body.generation,revocationConfirmed:confirmed},expired);
 }
 
 function provider(env, path, data, token, schema) {
@@ -267,7 +336,8 @@ function reply(status, payload, setCookie) {
   return Response.json(payload, { status, headers });
 }
 
-function cookie(value, expires, name = cookieName) {
+function cookie(value, expires, name) {
+  if(!name)throw Error("Cookie name required");
   return `${name}=${value}; Path=/; Max-Age=${expires}; Secure; HttpOnly; SameSite=Lax`;
 }
 

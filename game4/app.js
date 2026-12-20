@@ -15,10 +15,10 @@ function showNotice(value) {
   notice.classList.toggle('sr-only', !value);
   if (value) noticeTimer = setTimeout(() => notice.classList.add('sr-only'), 3500);
 }
-let mode = 'continuous'; try { if (localStorage.getItem('adigun.volt-dodge.controls.v1') === 'step') mode = 'step'; } catch { /* Commands do not depend on storage. */ }
+let mode = 'continuous'; try { if ((globalThis.GamesBankPrivateStore||globalThis.localStorage).getItem('adigun.volt-dodge.controls.v1') === 'step') mode = 'step'; } catch { /* Commands do not depend on storage. */ }
 $('control-mode').value = mode;
 const text = (element, value) => { if (element.textContent !== value) element.textContent = value; };
-function confirmedSave() { try { const saved = JSON.parse(localStorage.getItem(`adigun.campaign.v1.${CAMPAIGN_ID}`) || 'null'); return validCampaignSave(saved) && saved.completed >= progress.completed; } catch { return false; } }
+function confirmedSave() { try { const saved = JSON.parse((globalThis.GamesBankPrivateStore||globalThis.localStorage).getItem(`adigun.campaign.v1.${CAMPAIGN_ID}`) || 'null'); return (globalThis.GamesBankPrivateStore?.isDurable(`adigun.campaign.v1.${CAMPAIGN_ID}`)??true)&&validCampaignSave(saved) && saved.completed >= progress.completed; } catch { return false; } }
 function clearInput() { keys.clear(); pointerDirection = null; for (const name of Object.keys(directions)) $(name).classList.remove('pressed'); }
 function announce() { text($('command-status'), `Column ${state.player.x.toFixed(2)}, row ${state.player.z.toFixed(2)}. ${state.collected.filter(Boolean).length} of ${state.config.cores.length} cores. ${state.shields} shields. ${(state.config.timeLimit - state.time).toFixed(1)} seconds left.`); }
 function command(action, describe = false) { action(); sync(); lastFrame = 0; if (describe) announce(); }
@@ -58,7 +58,7 @@ function sync() {
   const remaining=state.collected.filter(value=>!value).length;
   text($('exit-status'),state.phase==='won'?'Exit reached. Sector complete.':remaining?`Locked · ${remaining} core${remaining===1?'':'s'} remaining`:'Open · bring the rover to the gate.'); $('exit-status').classList.toggle('open',remaining===0);
   showNotice(state.phase==='ready'?'':state.message);
-  text($('save-status'),!progress.completed?'Cleared sectors save on this device.':`${progress.completed.toLocaleString()} ${progress.completed === 1 ? 'sector' : 'sectors'} cleared. ${confirmedSave()?'Progress saved on this device.':'Progress is available for this session only; browser storage could not confirm a save.'}`);
+  text($('save-status'),!progress.completed?'Cleared sectors save in this browser.':`${progress.completed.toLocaleString()} ${progress.completed === 1 ? 'sector' : 'sectors'} cleared. ${confirmedSave()?'Progress saved in this browser.':'Progress is available for this session only; browser storage could not confirm a save.'}`);
   if(state.phase!=='running')clearInput(); telemetry(); updateMap(); dirty=true;
 }
 function telemetry() {
@@ -85,7 +85,7 @@ function togglePause(){command(()=>state.phase==='paused'?resumeGame(state):paus
 $('help-open').addEventListener('click',()=> $('studio-help').showModal());
 $('start').addEventListener('click',()=>{command(()=>startGame(state));if(mode==='continuous')canvas.focus({preventScroll:true});});
 $('pause').addEventListener('click',togglePause);$('retry').addEventListener('click',retry);$('load-level').addEventListener('click',()=>loadLevel($('level').value));$('next-level').addEventListener('click',()=>loadLevel(state.config.level+1));
-$('control-mode').addEventListener('change',()=>{mode=$('control-mode').value;clearInput();try{localStorage.setItem('adigun.volt-dodge.controls.v1',mode);}catch{}sync();lastFrame=0;});
+$('control-mode').addEventListener('change',()=>{mode=$('control-mode').value;clearInput();try{(globalThis.GamesBankPrivateStore||globalThis.localStorage).setItem('adigun.volt-dodge.controls.v1',mode);}catch{}sync();lastFrame=0;});
 for(const name of Object.keys(directions)){
   const button=$(name);
   button.addEventListener('pointerdown',event=>{if(mode!=='continuous'||state.phase!=='running')return;pointerDirection=name;pointerStarted=state.time;button.classList.add('pressed');button.setPointerCapture(event.pointerId);});

@@ -89,7 +89,7 @@ clearButton.addEventListener('click', () => {
   if (clear(state, Number(angle.value))) {
     const finished = state.index === state.feeds.length - 1;
     if (finished) save.complete(level);
-    update(finished ? 'Drill cleared. Progress saved on this device.' : 'Safe clearance. Prepare for the next ball.');
+    update(finished ? 'Drill cleared. Progress saved in this browser.' : 'Safe clearance. Prepare for the next ball.');
     (next.hidden ? byId('retry') : next).focus();
     return;
   }

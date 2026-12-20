@@ -22,14 +22,14 @@ function message(text) {
 }
 function saved() {
   try {
-    const value = JSON.parse(localStorage.getItem(`adigun.campaign.v1.${CAMPAIGN_ID}`) || 'null');
-    return validCampaignSave(value) && value.completed >= progress.completed;
+    const value = JSON.parse((globalThis.GamesBankPrivateStore||globalThis.localStorage).getItem(`adigun.campaign.v1.${CAMPAIGN_ID}`) || 'null');
+    return (globalThis.GamesBankPrivateStore?.isDurable(`adigun.campaign.v1.${CAMPAIGN_ID}`)??true)&&validCampaignSave(value) && value.completed >= progress.completed;
   } catch { return false; }
 }
 function progressText() {
-  if (!progress.completed) return 'Progress saves on this device after a successful trial.';
+  if (!progress.completed) return 'Progress saves in this browser after a successful trial.';
   const result = `${progress.completed.toLocaleString()} voyages completed. `;
-  return result + (saved() ? 'Progress saved on this device.' : 'Progress is available for this session only; browser storage could not confirm a save.');
+  return result + (saved() ? 'Progress saved in this browser.' : 'Progress is available for this session only; browser storage could not confirm a save.');
 }
 function selectBay(index) {
   if (!Number.isInteger(index) || index < 0 || index >= 6) return;
