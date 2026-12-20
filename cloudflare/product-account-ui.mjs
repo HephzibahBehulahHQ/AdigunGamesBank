@@ -1,19 +1,48 @@
 import {localizeAccount} from './account-i18n.mjs';
 import {ready,nativeRealm,applyVerifiedState,conceal,clearOwner} from './private-native-bootstrap.mjs';
-async function accountRequest(data) {
-  const began = performance.now();
-  const response = await fetch("/api/account", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(data),
-  });
-  const result = await response.json();
-  if (!response.ok) throw new Error(result.error);
-  if (typeof result.remainingMs === "number") result.remainingMs = Math.max(0, result.remainingMs - (performance.now() - began));
-  return result;
+import {createAccountSessionCoordinator,accountUuid} from './account-session.mjs';
+const accountSession=createAccountSessionCoordinator();
+async function transport(data){
+  const response=await fetch('/api/account',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+  const result=await response.json();if(!response.ok)throw Error(result.error||'account-unavailable');return result;
+}
+function retire(generation,owner){if(accountUuid(generation))void transport({step:'retire-session',generation,expectedOwnerId:owner}).catch(()=>{});}
+function cancelEnvelope(intent){if(accountUuid(intent))void transport({step:'cancel',intent}).catch(()=>{});}
+async function accountRequest(data,options={}){
+ const current=options.isCurrent||(()=>true),began=performance.now();let intent,before;
+ if(!current())throw Error('account-changed');
+ if(data.step==='begin'){
+  const plan=await accountSession.begin(current);intent=plan.pending.id;data={...data,intent};
+  if(plan.cancel)cancelEnvelope(plan.cancel);if(plan.retire){clearOwner();options.onRetire?.();retire(plan.retire);}
+ }else if(data.step==='verify'){
+  intent=accountSession.state().pending?.id;if(!intent)throw Error('email-code-request-required');data={...data,intent};
+ }else if(data.step==='status'||data.step==='guest'){
+  before=accountSession.state();data={...data,generation:before.selected?.generation,intent:before.pending?.id};
+ }
+ let result;
+ try{result=await transport(data);}catch(error){if(data.step==='begin'){void accountSession.cancel(intent).catch(()=>{});cancelEnvelope(intent);}throw error;}
+ if(data.step==='begin'){
+  if(!current()||result.intent!==intent||!accountSession.isPending(intent)){cancelEnvelope(intent);throw Error('account-changed');}
+ }else if(data.step==='verify'){
+  try{
+   if(!current()||!accountSession.isPending(intent))throw Error('account-changed');
+   if(result.step==='signed-in')await accountSession.select(result,intent,current);else await accountSession.finish(result,intent,current);
+  }catch(error){if(result.step==='signed-in')retire(result.accountGeneration,result.userId);throw error;}
+ }else if(before){
+  const after=accountSession.state();
+  if(before.selected?.generation!==after.selected?.generation||before.pending?.id!==after.pending?.id||before.coordination!==after.coordination)throw Error('account-changed');
+  if(result.step==='signed-in'&&(!after.selected||result.accountGeneration!==after.selected.generation||!accountUuid(result.noticeGeneration)))throw Error('account-changed');
+ }
+ if(typeof result.remainingMs==='number')result.remainingMs=Math.max(0,result.remainingMs-(performance.now()-began));
+ return result;
 }
 
 const errors = {
+  "account-changed":"The account changed in another tab. Sign in again.",
+  "browser-account-storage-unavailable":"Browser account storage is unavailable. Enable site storage to sign in.",
+  "browser-account-state-invalid":"Stored login metadata cannot be restored. Start again to sign in.",
+  "browser-account-coordination-unavailable":"This browser cannot coordinate private account changes. Use a current browser.",
+  "browser-account-limit":"This browser has reached the account limit. Sign out other GamesBank tabs and try again.",
   "invalid-product-credentials": "Check your GamesBank email and password.",
   "invalid-or-expired-email-code": "That code is incorrect or expired.",
   "email-code-request-required": "Request a new email code to continue.",
@@ -111,7 +140,8 @@ export async function mountProductAccount() {
   const close = find("[data-close]");
   const signout = find("[data-signout]");
   const restart = find("[data-restart]");
-  let remoteRevokePending=document.cookie.split(";").some(value=>value.trim().startsWith("__Host-adigungamesbank-local-denial="));
+  let remoteRevokePending=false;
+  let verifiedMeta=null;
   let openedByUser=false;
   let generation=0;
   let timer;
@@ -123,8 +153,8 @@ export async function mountProductAccount() {
   let checkedAt = 0;
   const leaseActive = () => deadline > performance.now() && wallDeadline > Date.now();
   let refreshPending;
-  const announce = (reason = 'changed') => {
-    const notice={type:'access-changed',reason,nonce:crypto.randomUUID()};channel?.postMessage(notice);
+  const announce = (reason='changed',subject=verifiedMeta,coordination=accountSession.epoch()) => {
+    const notice={type:'access-changed',reason,nonce:crypto.randomUUID(),coordination,ownerId:subject?.userId,noticeGeneration:subject?.noticeGeneration};channel?.postMessage(notice);
     try{localStorage.setItem('adigungamesbank.account-event',JSON.stringify(notice));}catch{/* BroadcastChannel remains independent of storage quota. */}
   };
   function publishAccess() {
@@ -169,6 +199,7 @@ export async function mountProductAccount() {
     clearTimeout(timer);
     const wasSignedIn = signedIn;
     signedIn = result.step === "signed-in";
+    verifiedMeta=signedIn?{userId:result.userId,generation:result.accountGeneration,noticeGeneration:result.noticeGeneration}:null;
     if(!signedIn&&result.pendingVerification&&!verifying){mode.value=result.pendingVerification.mode;setVerification(true);message.textContent="Enter the code already sent to your email. No new code was requested.";}
     if (signedIn) {message.textContent = "";remoteRevokePending=false;}
     if (typeof result.trialAvailable === "boolean") trialAvailable = result.trialAvailable;
@@ -207,7 +238,7 @@ export async function mountProductAccount() {
     try {
       await operation(()=>captured===generation);
     } catch (error) {
-      if(captured===generation)message.textContent = errors[error.message] || "Account service unavailable. Try again.";
+      if(captured===generation){if(error.message==="account-changed"){clearOwner();signedIn=false;verifiedMeta=null;form.reset();setVerification(false);setLocked(studioActive());showAccount();}if(error.message==="browser-account-state-invalid")restart.hidden=false;message.textContent=errors[error.message]||"Account service unavailable. Try again.";}
     } finally {
       if(captured===generation)button.disabled = false;
     }
@@ -239,9 +270,10 @@ export async function mountProductAccount() {
           : await check();
         if(captured!==generation)return;
         updateAccess(result);
-      } catch {
+      } catch(error) {
         if(captured!==generation)return;
-        message.textContent = 'Account service unavailable. Your workspace is preserved; try again.';
+        if(error.message==='account-changed'){clearOwner();signedIn=false;verifiedMeta=null;form.reset();setVerification(false);void accountSession.invalidate().then(value=>{retire(value.generation);cancelEnvelope(value.cancel);}).catch(()=>{});}
+        message.textContent = errors[error.message] || 'Account service unavailable. Your workspace is preserved; try again.';
         setLocked(studioActive());
         if (studioActive()) showAccount();
       } finally { if(captured===generation)refreshPending = null; }
@@ -266,10 +298,13 @@ export async function mountProductAccount() {
     if (studioActive() && !leaseActive()) setLocked(true);
     revalidatePrivate();
   });
-  function peerChanged(data) {
-    if (data?.type !== 'access-changed') return;
-    if (data.reason === 'signed-out') {clearOwner();deadline = 0;wallDeadline = 0;signedIn=false;form.reset();setVerification(false);}
-    revalidatePrivate();
+  function peerChanged(data){
+    if(data?.type!=='access-changed'||!accountSession.noticeCurrent(data))return;
+    let mustLock=false;
+    try{accountSession.state();mustLock=data.reason==='signed-out'&&data.noticeGeneration===verifiedMeta?.noticeGeneration;}catch(error){mustLock=error.message==='account-changed'||error.message==='browser-account-storage-unavailable';}
+    if(!mustLock)return;
+    generation++;refreshPending=null;clearOwner();deadline=0;wallDeadline=0;signedIn=false;verifiedMeta=null;form.reset();setVerification(false);setLocked(studioActive());showAccount();
+    void accountSession.invalidate().then(value=>{retire(value.generation);cancelEnvelope(value.cancel);return refreshAccess(true);}).catch(()=>{message.textContent=errors['browser-account-storage-unavailable'];});
   }
   channel?.addEventListener('message',event=>peerChanged(event.data));
   addEventListener('storage',event=>{if(event.key!=='adigungamesbank.account-event')return;try{peerChanged(JSON.parse(event.newValue));}catch{}});
@@ -283,25 +318,23 @@ export async function mountProductAccount() {
   dialog.addEventListener("cancel", (event) => {
     if (studioActive() && workspace.inert) event.preventDefault();
   });
-  restart.addEventListener("click", () => {
-    generation++;refreshPending=null;setVerification(false);message.textContent="";email.focus();
-    void run(restart,async current=>{await accountRequest({step:"cancel"});if(current())message.textContent="";});
+  restart.addEventListener('click',()=>{
+    generation++;refreshPending=null;setVerification(false);message.textContent='';email.focus();
+    void run(restart,async current=>{let intent;try{intent=await accountSession.cancel();}catch(error){if(error.message!=='browser-account-state-invalid')throw error;await accountSession.reset();}cancelEnvelope(intent);if(current()){restart.hidden=true;message.textContent='';}});
   });
   guest.addEventListener("click", () => run(guest, async () => {
     await refreshAccess(true);
     if (workspace.inert) message.textContent = "Your guest trial is unavailable. Sign in to continue.";
     announce();
   }));
-  signout.addEventListener("click", () => {
-    generation++;refreshPending=null;clearOwner();clearTimeout(timer);deadline=0;wallDeadline=0;signedIn=false;form.reset();setVerification(false);setLocked(studioActive());
-    remoteRevokePending=true;message.textContent='Signed out on this browser. Remote revocation could not be confirmed.';
-    document.cookie='__Host-adigungamesbank-local-denial='+crypto.randomUUID()+'; Path=/; Max-Age=28800; Secure; SameSite=Lax';
-    announce('signed-out');showAccount();
+  signout.addEventListener('click',()=>{
+    const subject=verifiedMeta;generation++;refreshPending=null;clearOwner();clearTimeout(timer);deadline=0;wallDeadline=0;signedIn=false;verifiedMeta=null;form.reset();setVerification(false);setLocked(studioActive());
+    remoteRevokePending=true;message.textContent='Signed out on this browser. Remote revocation could not be confirmed.';showAccount();
     void run(signout,async current=>{
-      try{const result=await accountRequest({step:'sign-out'});if(!current())return;
-        remoteRevokePending=result.revocationConfirmed!==true;
-        message.textContent=remoteRevokePending?'Signed out on this browser. Remote revocation could not be confirmed.':'Signed out.';
-      }catch{if(!current())return;remoteRevokePending=true;message.textContent='Signed out on this browser. Remote revocation could not be confirmed.';}
+      let target=subject?.generation;
+      try{const plan=await accountSession.logout(target);target=plan.generation;if(plan.changed)announce('signed-out',subject,plan.coordination);}catch{if(target)retire(target,subject?.userId);if(current())message.textContent=errors['browser-account-storage-unavailable'];return;}
+      if(!target){remoteRevokePending=false;if(current())message.textContent='Signed out.';return;}
+      try{const result=await accountRequest({step:'sign-out',generation:target,expectedOwnerId:subject?.userId});if(!current())return;remoteRevokePending=result.revocationConfirmed!==true;message.textContent=remoteRevokePending?'Signed out on this browser. Remote revocation could not be confirmed.':'Signed out.';}catch{if(!current())return;remoteRevokePending=true;message.textContent='Signed out on this browser. Remote revocation could not be confirmed.';}
       await refreshAccess(true);
     });
   });
@@ -310,13 +343,13 @@ export async function mountProductAccount() {
     generation++;refreshPending=null;
     void run(submit, async current => {
       if (!verifying) {
-        await accountRequest({ step: "begin", mode: mode.value, email: email.value, password: password.value });
+        await accountRequest({step:"begin",mode:mode.value,email:email.value,password:password.value},{isCurrent:current,onRetire:()=>{signedIn=false;verifiedMeta=null;setLocked(studioActive());}});
         if(!current())return;
         setVerification(true);
         message.textContent = "Enter the code sent to your email.";
         return;
       }
-      const result = await accountRequest({ step: "verify", code: code.value });
+      const result = await accountRequest({step:"verify",code:code.value},{isCurrent:current});
       if(!current())return;
       setVerification(false);
       mode.value = "sign-in";

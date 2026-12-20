@@ -138,7 +138,7 @@ test("product registration and every sign-in require email OTP before releasing 
     assert.match(signedIn.headers.get("Set-Cookie"), /Max-Age=0/);
     const signedState=await signedIn.json();
     assert.match(signedState.accountGeneration,/^[a-f0-9-]{36}$/);assert.match(signedState.noticeGeneration,/^[a-f0-9-]{36}$/);
-    assert.deepEqual(signedState,{step:'signed-in',userId:ownerId,accountGeneration:signedState.accountGeneration,noticeGeneration:signedState.noticeGeneration,remainingMs:28_800_000});
+    assert.deepEqual(signedState,{step:'signed-in',userId:ownerId,accountGeneration:signedState.accountGeneration,noticeGeneration:signedState.noticeGeneration,intent:challengeIntent(cookieFrom(login)),remainingMs:28_800_000});
     const sessionCookie=signedIn.headers.getSetCookie()[1].split(';')[0];
     assert.ok(sessionCookie.startsWith('__Host-adigungamesbank-session-'+signedState.accountGeneration+'='));
     const denial='__Host-adigungamesbank-denied-'+signedState.accountGeneration+'=1';
@@ -219,4 +219,45 @@ test("guest cookies retain one immutable four-minute deadline without Supabase",
   } finally {
     clock.mock.restore();
   }
+});
+
+test('delayed logout and verification cookies cannot clear or replace another selected generation',async()=>{
+ const B='33333333-3333-4333-8333-333333333333',sessions=new Map(),tokens=new Map();let release,hold=false;
+ const paused=new Promise(resolve=>{release=resolve;});
+ const fetched=mock.method(globalThis,'fetch',async(url,init)=>{
+  const body=JSON.parse(init.body);
+  if(url.pathname==='/auth/v1/otp')return Response.json({});
+  if(url.pathname==='/auth/v1/verify'){
+   const id=body.email==='a@example.test'?ownerId:B,session=crypto.randomUUID();
+   const token='header.'+Buffer.from(JSON.stringify({sub:id,session_id:session,exp:Math.floor(Date.now()/1000)+3600})).toString('base64url')+'.fixture';
+   tokens.set(token,{id,session});return Response.json({access_token:token,refresh_token:'fixture-refresh',user:{id,email:body.email,email_confirmed_at:'2026-12-20'}});
+  }
+  assert.equal(body.worker_proof,env.ACCOUNT_RPC_PROOF);
+  if(url.pathname.endsWith('_check_product_password'))return Response.json(true);
+  if(url.pathname.endsWith('_verify_product_session')){const identity=tokens.get(init.headers.Authorization.slice(7));sessions.set(identity.session,{owner:identity.id,active:true});return Response.json(true);}
+  assert.ok(url.pathname.endsWith('_worker_session_owner'));
+  if(body.revoke_session&&hold)await paused;
+  const record=sessions.get(body.provider_session_id),now=Date.now();
+  if(!record?.active||record.owner!==body.owner_id)return Response.json(null);
+  if(body.revoke_session)record.active=false;
+  return Response.json({userId:record.owner,serverNowMs:now,expiresAtMs:now+3600000});
+ });
+ const jar=new Map();
+ function absorb(response){for(const value of response.headers.getSetCookie()){const pair=value.split(';')[0],at=pair.indexOf('='),name=pair.slice(0,at);if(/Max-Age=0(?:;|$)/.test(value))jar.delete(name);else jar.set(name,pair.slice(at+1));}}
+ const cookies=()=>[...jar].map(([key,value])=>key+'='+value).join('; ');
+ async function mint(address){const intent=crypto.randomUUID(),began=await post({step:'begin',mode:'sign-in',email:address,password,intent},cookies());assert.equal(began.status,200);absorb(began);const result=await post({step:'verify',code:'123456',intent},cookies());assert.equal(result.status,200);const state=await result.clone().json();return{result,state};}
+ try{
+  const a=await mint('a@example.test');absorb(a.result);hold=true;
+  const delayed=post({step:'sign-out',generation:a.state.accountGeneration,expectedOwnerId:ownerId},cookies());
+  await new Promise(resolve=>setImmediate(resolve));
+  const b=await mint('b@example.test');absorb(b.result);release();const loggedOut=await delayed;absorb(loggedOut);hold=false;
+  assert.ok(!loggedOut.headers.getSetCookie().some(value=>value.startsWith('__Host-adigungamesbank-session-'+b.state.accountGeneration+'=')));
+  assert.equal((await(await post({step:'status',generation:b.state.accountGeneration},cookies())).json()).userId,B);
+  assert.equal((await(await post({step:'status',generation:a.state.accountGeneration},cookies())).json()).step,'guest');
+  const staleA=await mint('a@example.test'),freshB=await mint('b@example.test');absorb(freshB.result);absorb(staleA.result);
+  assert.equal((await(await post({step:'status',generation:freshB.state.accountGeneration},cookies())).json()).userId,B);
+  assert.equal((await(await post({step:'status'},cookies())).json()).step,'guest');
+  const mismatch=await post({step:'sign-out',generation:freshB.state.accountGeneration,expectedOwnerId:ownerId},cookies());assert.equal(mismatch.status,409);assert.equal(mismatch.headers.get('Set-Cookie'),null);
+  assert.equal((await(await post({step:'status',generation:freshB.state.accountGeneration},cookies())).json()).userId,B);
+ }finally{release();fetched.mock.restore();}
 });

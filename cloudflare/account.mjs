@@ -113,7 +113,7 @@ async function begin(body, env, origin, request) {
   if((cookieCount(request,challengePrefix)>=browserCookieBudget&&!readCookie(request,challengePrefix+intent))||(mode==="sign-in"&&cookieCount(request,sessionPrefix)>=browserCookieBudget))return reply(409,{error:"browser-account-limit"});
   if (
     !["register", "sign-in", "reset-password"].includes(mode) ||
-    email.length > 254 ||
+    email.length > 254 || textEncoder.encode(email).length>254 ||
     !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
     typeof password !== "string" ||
     password.length < 12 ||
@@ -251,7 +251,7 @@ async function verify(body, request, env, origin) {
   });
   if (textEncoder.encode(cookie(sessionValue,cookieAge,sessionPrefix+accountGeneration)).length > 4096)
     return reply(503, { error: "account-unavailable" }, cleared);
-  return reply(200, { step: "signed-in", userId:identity.userId,accountGeneration,noticeGeneration,remainingMs }, [
+  return reply(200, { step: "signed-in", userId:identity.userId,accountGeneration,noticeGeneration,intent:body.intent,remainingMs }, [
     cleared,
     cookie(sessionValue,cookieAge,sessionPrefix+accountGeneration),
   ]);

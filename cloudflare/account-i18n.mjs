@@ -1,4 +1,9 @@
 const rows=[
+ ['The account changed in another tab. Sign in again.','Das Konto wurde in einem anderen Tab gewechselt. Melde dich erneut an.','Àkọọ́lẹ̀ ti yí padà nínú táàbù míì. Tún wọlé.','Account don change for another tab. Sign in again.'],
+ ['Browser account storage is unavailable. Enable site storage to sign in.','Der Kontospeicher des Browsers ist nicht verfügbar. Erlaube Website-Speicher zum Anmelden.','Ìpamọ́ àkọọ́lẹ̀ aṣàwákiri kò sí. Gba ìpamọ́ ojúlé láàyè láti wọlé.','Browser account storage no dey available. Allow site storage to sign in.'],
+ ['Stored login metadata cannot be restored. Start again to sign in.','Gespeicherte Anmeldedaten können nicht wiederhergestellt werden. Beginne die Anmeldung erneut.','A kò lè mú àlàyé ìwọlé tí a pa mọ́ padà. Bẹ̀rẹ̀ lẹ́ẹ̀kan sí i láti wọlé.','We no fit restore saved login information. Start again to sign in.'],
+ ['This browser cannot coordinate private account changes. Use a current browser.','Dieser Browser kann private Kontowechsel nicht koordinieren. Verwende einen aktuellen Browser.','Aṣàwákiri yìí kò lè ṣàkóso ìyípadà àkọọ́lẹ̀ aládàáni. Lo aṣàwákiri tuntun.','This browser no fit coordinate private account changes. Use current browser.'],
+ ['This browser has reached the account limit. Sign out other GamesBank tabs and try again.','Dieser Browser hat das Kontolimit erreicht. Melde andere GamesBank-Tabs ab und versuche es erneut.','Aṣàwákiri yìí ti dé ààlà àkọọ́lẹ̀. Jáde kúrò nínú àwọn táàbù GamesBank yòókù, kí o tún gbìyànjú.','This browser don reach account limit. Sign out other GamesBank tabs and try again.'],
  ['Account','Konto','Àkọọ́lẹ̀','Account'],
  ['AdigunGamesBank account','AdigunGamesBank-Konto','Àkọọ́lẹ̀ AdigunGamesBank','AdigunGamesBank account'],
  ['Action','Aktion','Ìṣe','Action'],['Email','E-Mail','Ímeèlì','Email'],['Password','Passwort','Ọ̀rọ̀ aṣínà','Password'],['Email code','E-Mail-Code','Kóòdù ímeèlì','Email code'],
