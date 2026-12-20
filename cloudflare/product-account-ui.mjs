@@ -116,13 +116,16 @@ export async function mountProductAccount() {
   let checkedAt = 0;
   const leaseActive = () => deadline > performance.now() && wallDeadline > Date.now();
   let refreshPending;
-  const announce = (reason = 'changed') => channel?.postMessage({ type: 'access-changed', reason });
+  const announce = (reason = 'changed') => {
+    const notice={type:'access-changed',reason,nonce:crypto.randomUUID()};channel?.postMessage(notice);
+    try{localStorage.setItem('adigungamesbank.account-event',JSON.stringify(notice));}catch{/* BroadcastChannel remains independent of storage quota. */}
+  };
   function publishAccess() {
     const frame = document.querySelector('#arena-game');
     frame?.contentWindow?.postMessage({ type: 'gamesbank:access', allowed: !workspace.inert }, location.origin);
   }
   function setLocked(locked) {
-    if (locked) pauseNativeWorkspace(workspace);
+    if (locked) {pauseNativeWorkspace(workspace);conceal();}
     workspace.inert = locked;
     publishAccess();
   }
@@ -248,11 +251,13 @@ export async function mountProductAccount() {
     if (studioActive() && !leaseActive()) setLocked(true);
     void refreshAccess(true);
   });
-  channel?.addEventListener('message', event => {
-    if (event.data?.type !== 'access-changed') return;
-    if (event.data.reason === 'signed-out') { generation++;refreshPending=null;conceal();deadline = 0; wallDeadline = 0; signedIn = false; setLocked(studioActive()); }
+  function peerChanged(data) {
+    if (data?.type !== 'access-changed') return;
+    if (data.reason === 'signed-out') { generation++;refreshPending=null;conceal();deadline = 0; wallDeadline = 0; signedIn = false; setLocked(studioActive()); }
     void refreshAccess(true);
-  });
+  }
+  channel?.addEventListener('message',event=>peerChanged(event.data));
+  addEventListener('storage',event=>{if(event.key!=='adigungamesbank.account-event')return;try{peerChanged(JSON.parse(event.newValue));}catch{}});
   addEventListener('pagehide', () => {generation++;refreshPending=null;conceal();deadline=0;wallDeadline=0;setLocked(studioActive());});
   mode.addEventListener("change", () => {
     password.autocomplete = mode.value === "sign-in" ? "current-password" : "new-password";
@@ -284,6 +289,7 @@ export async function mountProductAccount() {
   });
   form.addEventListener("submit", (event) => {
     event.preventDefault();
+    generation++;refreshPending=null;
     void run(submit, async current => {
       if (!verifying) {
         await accountRequest({ step: "begin", mode: mode.value, email: email.value, password: password.value });
