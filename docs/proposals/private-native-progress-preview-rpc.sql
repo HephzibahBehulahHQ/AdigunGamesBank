@@ -6,18 +6,17 @@ begin;
 create function adigungamesbank_preview_private.progress_session_authorized(worker_proof text,owner_id uuid,provider_session_id uuid)
 returns boolean language plpgsql volatile security invoker set search_path = ''
 as $$
+declare product_deadline timestamptz; provider_deadline timestamptz;
 begin
   if adigungamesbank_preview_private.worker_is_authorized(worker_proof) is not true then return false; end if;
-  perform 1 from adigungamesbank_preview_private.verified_sessions verified
+  select verified.expires_at,provider.not_after into product_deadline,provider_deadline from adigungamesbank_preview_private.verified_sessions verified
     join adigungamesbank_preview_private.product_accounts account on account.user_id=verified.user_id
     join auth.users identity on identity.id=verified.user_id
     join auth.sessions provider on provider.id=verified.session_id and provider.user_id=verified.user_id
     where verified.user_id=owner_id and verified.session_id=provider_session_id
       and identity.email_confirmed_at is not null and identity.is_anonymous is not true
-      and verified.expires_at>pg_catalog.clock_timestamp()
-      and (provider.not_after is null or provider.not_after>pg_catalog.clock_timestamp())
     for share of verified,account,identity,provider;
-  return found;
+  return found and product_deadline>pg_catalog.clock_timestamp() and (provider_deadline is null or provider_deadline>pg_catalog.clock_timestamp());
 end;
 $$;
 revoke all on function adigungamesbank_preview_private.progress_session_authorized(text,uuid,uuid) from public,anon,authenticated;
@@ -56,6 +55,7 @@ begin
     from adigungamesbank_preview_private.product_accounts account
     left join adigungamesbank_preview_private.profiles profile on profile.user_id=account.user_id
     where account.user_id=owner_id;
+    if adigungamesbank_preview_private.progress_session_authorized(worker_proof,owner_id,provider_session_id) is not true then raise exception using errcode='GB001'; end if;
     return answer;
   elsif operation='slot-list' then
     if (input?'beforeUpdatedAt')<>(input?'beforeId') then raise exception using errcode='GB002'; end if;
@@ -69,6 +69,7 @@ begin
       where user_id=owner_id and (before_time is null or updated_at<before_time or (updated_at=before_time and id>before_id))
       order by updated_at desc,id limit 50
     ) page;
+    if adigungamesbank_preview_private.progress_session_authorized(worker_proof,owner_id,provider_session_id) is not true then raise exception using errcode='GB001'; end if;
     return answer;
   elsif operation='slot-read' then
     target=(input->>'id')::uuid;
