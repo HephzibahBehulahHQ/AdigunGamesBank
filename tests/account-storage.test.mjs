@@ -28,3 +28,7 @@ test('current same-owner tabs observe durable updates while failed local writes 
 test('native gateway credentials remain volatile and isolated from browser saves and other owners',()=>{
  const storage=memory(),context=createAccountStorageContext({storage});context.transition(A);const session=context.createStore({sessionOnly:true});session.setItem('token','A credential');assert.equal(session.getItem('token'),'A credential');assert.equal(context.createStore().getItem('token'),null);assert.equal(storage.data.size,0);context.transition(B);assert.equal(session.getItem('token'),null);assert.equal(context.createStore({sessionOnly:true}).getItem('token'),null);
 });
+
+test('silent browser write rejection stays recoverable and never earns durable acknowledgement',()=>{
+ const context=createAccountStorageContext({storage:{getItem:()=>null,setItem(){},removeItem(){}}});context.transition(A);const store=context.createStore();assert.throws(()=>store.setItem('save','unsaved'));assert.equal(store.getItem('save'),'unsaved');assert.equal(store.isDurable('save'),false);context.transition(B);assert.equal(context.createStore().getItem('save'),null);context.transition(A);assert.equal(context.createStore().getItem('save'),'unsaved');assert.equal(context.createStore().isDurable('save'),false);
+});

@@ -36,7 +36,7 @@ async function attachBot(directory) {
 }
 await attachBot(output);
 if (process.env.GAMESBANK_ACCOUNT_PREVIEW === 'true') {
-  for (const asset of ['product-account-ui.mjs', 'product-account-ui.css', 'private-native-bootstrap.mjs']) {
+  for (const asset of ['product-account-ui.mjs', 'product-account-ui.css', 'private-native-bootstrap.mjs', 'account-i18n.mjs']) {
     await cp(path.join(root, 'cloudflare', asset), path.join(output, asset));
   }
   async function attachAccountInterface(directory) {

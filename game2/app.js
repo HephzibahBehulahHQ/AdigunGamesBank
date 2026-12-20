@@ -56,7 +56,7 @@ function draw() {
 function savedText() {
   if (!campaign.completed) return 'Progress saves on this device after commissioning.';
   let stored = false;
-  try { const value = JSON.parse((globalThis.GamesBankPrivateStore||globalThis.localStorage).getItem(`adigun.campaign.v1.${CAMPAIGN_ID}`) || 'null'); stored = validCampaignSave(value) && value.completed >= campaign.completed; } catch {}
+  try { const value = JSON.parse((globalThis.GamesBankPrivateStore||globalThis.localStorage).getItem(`adigun.campaign.v1.${CAMPAIGN_ID}`) || 'null'); stored = (globalThis.GamesBankPrivateStore?.isDurable(`adigun.campaign.v1.${CAMPAIGN_ID}`)??true)&&validCampaignSave(value) && value.completed >= campaign.completed; } catch {}
   return `${campaign.completed.toLocaleString()} ${campaign.completed === 1 ? 'job' : 'jobs'} commissioned. ` + (stored ? 'Progress saved on this device.' : 'Progress is available for this session only; browser storage could not confirm a save.');
 }
 function selectCell(index, focus = false) {

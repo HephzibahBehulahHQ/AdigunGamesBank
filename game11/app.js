@@ -67,7 +67,7 @@ function progressSaved() {
   try {
     const id = campaignIds[match.config.competition];
     const stored = JSON.parse((globalThis.GamesBankPrivateStore||globalThis.localStorage).getItem(`adigun.campaign.v1.${id}`) || 'null');
-    return validCampaignSave(stored) && stored.completed >= save.completed;
+    return (globalThis.GamesBankPrivateStore?.isDurable(`adigun.campaign.v1.${id}`)??true)&&validCampaignSave(stored) && stored.completed >= save.completed;
   } catch { return false; }
 }
 function saveFeedback() {

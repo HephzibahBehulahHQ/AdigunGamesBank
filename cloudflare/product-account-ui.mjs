@@ -1,3 +1,4 @@
+import {localizeAccount} from './account-i18n.mjs';
 import {ready,nativeRealm,applyVerifiedState,conceal} from './private-native-bootstrap.mjs';
 async function accountRequest(data) {
   const began = performance.now();
@@ -97,6 +98,7 @@ export async function mountProductAccount() {
       <button type="button" data-signout hidden>Sign out</button>
     </div>`;
   document.body.append(dialog);
+  const translateAccount=localizeAccount(dialog,document,accountButton);
 
   const find = (selector) => dialog.querySelector(selector);
   const form = find("form");
@@ -107,6 +109,7 @@ export async function mountProductAccount() {
   const close = find("[data-close]");
   const signout = find("[data-signout]");
   const restart = find("[data-restart]");
+  let openedByUser=false;
   let generation=0;
   let timer;
   let trialAvailable = true;
@@ -148,6 +151,7 @@ export async function mountProductAccount() {
   }
 
   function showAccount() {
+    translateAccount();
     form.hidden = signedIn;
     signout.hidden = !signedIn;
     guest.hidden = !studioActive() || !trialAvailable || !workspace.inert;
@@ -173,7 +177,7 @@ export async function mountProductAccount() {
       if (result.trialAvailable === false) message.textContent = wasSignedIn ? "Your session ended. Sign in to resume your workspace." : "Your guest trial ended. Sign in to resume your workspace.";
       showAccount(); return;
     }
-    if (dialog.open && wasLocked && !workspace.inert) dialog.close();
+    if (dialog.open && wasLocked && !workspace.inert && !openedByUser) dialog.close();
     if (remaining > 0) {
       if (!signedIn) trialAvailable = false;
       timer = setTimeout(() => {
@@ -266,7 +270,8 @@ export async function mountProductAccount() {
   mode.addEventListener("change", () => {
     password.autocomplete = mode.value === "sign-in" ? "current-password" : "new-password";
   });
-  accountButton.addEventListener("click", showAccount);
+  accountButton.addEventListener("click",()=>{openedByUser=true;showAccount();});
+  dialog.addEventListener("close",()=>{openedByUser=false;});
   close.addEventListener("click", () => dialog.close());
   dialog.addEventListener("cancel", (event) => {
     if (studioActive() && workspace.inert) event.preventDefault();

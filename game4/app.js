@@ -18,7 +18,7 @@ function showNotice(value) {
 let mode = 'continuous'; try { if ((globalThis.GamesBankPrivateStore||globalThis.localStorage).getItem('adigun.volt-dodge.controls.v1') === 'step') mode = 'step'; } catch { /* Commands do not depend on storage. */ }
 $('control-mode').value = mode;
 const text = (element, value) => { if (element.textContent !== value) element.textContent = value; };
-function confirmedSave() { try { const saved = JSON.parse((globalThis.GamesBankPrivateStore||globalThis.localStorage).getItem(`adigun.campaign.v1.${CAMPAIGN_ID}`) || 'null'); return validCampaignSave(saved) && saved.completed >= progress.completed; } catch { return false; } }
+function confirmedSave() { try { const saved = JSON.parse((globalThis.GamesBankPrivateStore||globalThis.localStorage).getItem(`adigun.campaign.v1.${CAMPAIGN_ID}`) || 'null'); return (globalThis.GamesBankPrivateStore?.isDurable(`adigun.campaign.v1.${CAMPAIGN_ID}`)??true)&&validCampaignSave(saved) && saved.completed >= progress.completed; } catch { return false; } }
 function clearInput() { keys.clear(); pointerDirection = null; for (const name of Object.keys(directions)) $(name).classList.remove('pressed'); }
 function announce() { text($('command-status'), `Column ${state.player.x.toFixed(2)}, row ${state.player.z.toFixed(2)}. ${state.collected.filter(Boolean).length} of ${state.config.cores.length} cores. ${state.shields} shields. ${(state.config.timeLimit - state.time).toFixed(1)} seconds left.`); }
 function command(action, describe = false) { action(); sync(); lastFrame = 0; if (describe) announce(); }

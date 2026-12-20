@@ -23,7 +23,7 @@ function message(text) {
 function saved() {
   try {
     const value = JSON.parse((globalThis.GamesBankPrivateStore||globalThis.localStorage).getItem(`adigun.campaign.v1.${CAMPAIGN_ID}`) || 'null');
-    return validCampaignSave(value) && value.completed >= progress.completed;
+    return (globalThis.GamesBankPrivateStore?.isDurable(`adigun.campaign.v1.${CAMPAIGN_ID}`)??true)&&validCampaignSave(value) && value.completed >= progress.completed;
   } catch { return false; }
 }
 function progressText() {

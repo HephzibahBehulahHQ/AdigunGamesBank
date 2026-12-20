@@ -19,6 +19,7 @@ export function openTacticsCampaign(storage) {
   const unavailable={getItem:()=>null,setItem:()=>{throw new Error('Storage unavailable');}};
   const progress=campaign('tactics-grid',storage||unavailable);
   const saved=()=>{
+    if(storage?.isDurable?.(SAVE_KEY)===false)return false;
     try{const value=JSON.parse(storage.getItem(SAVE_KEY)||'null');return validSave(value)&&value.completed>=progress.completed;}
     catch{return false;}
   };

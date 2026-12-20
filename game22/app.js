@@ -174,7 +174,7 @@ function evaluateChallenge(attempt, match, scope) {
   if (result.cleared) {
     awardedMatches.add(match.id);
     if (progress.complete(attempt.level)) {
-      sessionOnly = !progressWasSaved(stored('local', `adigun.campaign.v1.${scope}`), progress.completed);
+      sessionOnly = globalThis.GamesBankPrivateStore?.isDurable(`adigun.campaign.v1.${scope}`)===false || !progressWasSaved(stored('local', `adigun.campaign.v1.${scope}`), progress.completed);
       $('campaign-verdict').textContent += sessionOnly ? ' Progress is available for this session, but browser storage could not save it.' : ' Progress saved on this browser for your gateway account.';
     } else $('campaign-verdict').textContent += ' This level was already completed; progress stays unchanged.';
     $('next-challenge').hidden = progress.mastered;

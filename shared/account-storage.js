@@ -35,13 +35,14 @@ export function createAccountStorageContext({storage,nonce=()=>crypto.randomUUID
         if(sessionOnly)return;
         if(!captured.owner)throw Error('Guest progress is session-only');
         if(!storage)throw Error('Browser storage unavailable');
-        storage.setItem(key(name),value);dirty.delete(name);
+        storage.setItem(key(name),value);if(storage.getItem(key(name))!==value)throw Error('Browser save was not acknowledged');dirty.delete(name);
       },
       removeItem(name) {
         if(!current())throw Error('Inactive account workspace');
         memory.set(name,null);dirty.add(name);
         if(captured.owner&&!sessionOnly){if(!storage)throw Error('Browser storage unavailable');storage.removeItem(key(name));dirty.delete(name);}
       },
+      isDurable(name){if(!current()||!captured.owner||sessionOnly||dirty.has(name))return false;try{return storage?.getItem(key(name))!==null;}catch{return false;}},
       isCurrent:current,
       snapshot:()=>current()?new Map(memory):new Map(),
       scope:captured.scope,

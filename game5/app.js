@@ -10,7 +10,7 @@ const element = (tag, text, className) => { const node = document.createElement(
 const titleCase = name => name[0].toUpperCase() + name.slice(1);
 
 function confirmSaved() {
-  try { const record = JSON.parse((globalThis.GamesBankPrivateStore||globalThis.localStorage).getItem(saveKey) || 'null'); return validCampaignSave(record) && record.completed >= progress.completed; }
+  try { const record = JSON.parse((globalThis.GamesBankPrivateStore||globalThis.localStorage).getItem(saveKey) || 'null'); return (globalThis.GamesBankPrivateStore?.isDurable(saveKey)??true)&&validCampaignSave(record) && record.completed >= progress.completed; }
   catch { return false; }
 }
 function saveText() {

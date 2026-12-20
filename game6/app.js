@@ -11,7 +11,7 @@ const display = (value, places = 2) => Number.isFinite(value) ? value.toFixed(pl
 const ohms = value => value >= 1000 ? `${Number((value / 1000).toFixed(3))} kΩ` : `${value} Ω`;
 const physicalPhase = () => state.phase === 'paused' ? state.resumePhase : state.phase;
 function confirmedSave() {
-  try { const value = JSON.parse((globalThis.GamesBankPrivateStore||globalThis.localStorage).getItem(`adigun.campaign.v1.${CAMPAIGN_ID}`) || 'null'); return validCampaignSave(value) && value.completed >= progress.completed; }
+  try { const value = JSON.parse((globalThis.GamesBankPrivateStore||globalThis.localStorage).getItem(`adigun.campaign.v1.${CAMPAIGN_ID}`) || 'null'); return (globalThis.GamesBankPrivateStore?.isDurable(`adigun.campaign.v1.${CAMPAIGN_ID}`)??true)&&validCampaignSave(value) && value.completed >= progress.completed; }
   catch { return false; }
 }
 function command(action) { action(); sync(); lastFrame = 0; }
