@@ -56,7 +56,7 @@ test('Fuse Box renders an actual 4K cabinet and commissions, saves and reloads a
   await page.getByRole('button', { name: 'Resume trial', exact: true }).press('Enter');
   await expect(phase).toHaveAttribute('data-phase', 'won', { timeout: 40000 });
   await expect(page.locator('#trial-progress')).toHaveText('100%'); await expect(page.locator('#energy')).toHaveText('0.920 Wh');
-  await expect(page.locator('#save-status')).toContainText('Progress saved on this device.');
+  await expect(page.locator('#save-status')).toContainText('Progress saved in this browser.');
   expect(await page.evaluate(key => JSON.parse(localStorage.getItem(key)), SAVE_KEY)).toEqual({ version: 1, completed: 1, unlocked: 2 });
   await page.screenshot({ path: testInfo.outputPath('fusebox-commissioned.png'), fullPage: true });
   await page.getByRole('button', { name: 'Next board →', exact: true }).click();

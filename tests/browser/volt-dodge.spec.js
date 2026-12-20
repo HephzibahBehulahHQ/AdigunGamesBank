@@ -62,7 +62,7 @@ test('Volt Dodge renders an actual 4K arena, moves with keyboard, requires every
   await expect(page.locator('#core-count')).toHaveText('0 / 3'); await expect(page.locator('#exit-status')).toContainText('Locked');
   expect(await page.evaluate(key => localStorage.getItem(key), SAVE_KEY)).toBeNull();
   await page.getByRole('button', { name: 'Retry sector', exact: true }).click(); await clearFirstSector(page);
-  await expect(page.locator('#save-status')).toContainText('Progress saved on this device.');
+  await expect(page.locator('#save-status')).toContainText('Progress saved in this browser.');
   expect(await page.evaluate(key => JSON.parse(localStorage.getItem(key)), SAVE_KEY)).toEqual({ version: 1, completed: 1, unlocked: 2 });
   await page.screenshot({ path: testInfo.outputPath('volt-dodge-sector-clear.png'), fullPage: true });
   await page.getByRole('button', { name: 'Next sector →', exact: true }).click(); await expect(page.locator('#level')).toHaveValue('2');
@@ -84,7 +84,7 @@ test('Volt Dodge keeps visible keyboard commands without WebGL and retries a rea
   await expect(page.locator('#phase')).toHaveAttribute('data-phase', 'lost'); await expect(page.locator('#shields')).toHaveText('0 / 3'); await expect(page.locator('#message')).toContainText('spark collision');
   await expect(page.locator('#next-level')).toBeHidden(); expect(await page.evaluate(key => localStorage.getItem(key), SAVE_KEY)).toBeNull();
   await page.getByRole('button', { name: 'Retry sector', exact: true }).press('Enter'); await expect(page.locator('#shields')).toHaveText('3 / 3'); await expect(page.locator('#time-left')).toHaveText('25.0 s');
-  await clearFirstSector(page, true); await expect(page.locator('#save-status')).toContainText('Progress saved on this device.');
+  await clearFirstSector(page, true); await expect(page.locator('#save-status')).toContainText('Progress saved in this browser.');
   await page.screenshot({ path: testInfo.outputPath('volt-dodge-command-recovery.png'), fullPage: true }); expect(errors).toEqual([]);
 });
 

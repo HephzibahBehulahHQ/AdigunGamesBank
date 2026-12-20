@@ -25,7 +25,7 @@ export function openTacticsCampaign(storage) {
   };
   const description=()=>{
     const counts=`${progress.completed.toLocaleString()} missions cleared · ${progress.unlocked.toLocaleString()} unlocked.`;
-    const persistence=progress.completed?(saved()?'Campaign progress is saved on this device.':'Session-only progress: browser storage could not save it. Keep this page open.'):'Completed missions save locally when browser storage is available.';
+    const persistence=progress.completed?(saved()?'Campaign progress is saved in this browser.':'Session-only progress: browser storage could not save it. Keep this page open.'):'Completed missions save locally when browser storage is available.';
     return [notice,counts,persistence].filter(Boolean).join(' ');
   };
   return {progress,saved,description};

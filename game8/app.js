@@ -107,7 +107,7 @@ function sync() {
   $('isolate').disabled = $('isolate').hidden = state.isolated || state.phase === 'won'; $('reset-trip').hidden = state.phase !== 'tripped'; $('reset-trip').disabled = !state.isolated;
   $('clear-board').disabled = !editable && state.phase !== 'won'; $('next-level').hidden = state.phase !== 'won' || state.config.level >= LEVEL_COUNT;
   showNotice(state.message === initialMessage ? '' : state.message);
-  text($('save-status'), !progress.completed ? 'Completed boards save on this device.' : `${progress.completed.toLocaleString()} ${progress.completed === 1 ? 'board' : 'boards'} completed. ${confirmedSave() ? 'Progress saved on this device.' : 'Progress is available for this session only; browser storage could not confirm a save.'}`);
+  text($('save-status'), !progress.completed ? 'Completed boards save in this browser.' : `${progress.completed.toLocaleString()} ${progress.completed === 1 ? 'board' : 'boards'} completed. ${confirmedSave() ? 'Progress saved in this browser.' : 'Progress is available for this session only; browser storage could not confirm a save.'}`);
   telemetry(); dirty = true;
 }
 function telemetry() {

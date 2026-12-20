@@ -79,7 +79,7 @@ test('Binary Flash renders a real 4K register and saves an ordered packet throug
   await expect(page.locator('#operations-used')).toHaveText('11 used');
   await expect(page.locator('#fault-count')).toHaveText('0 rejected frames');
   await expect(page.locator('#packet-list li[data-state="received"]')).toHaveCount(2);
-  await expect(page.locator('#save-status')).toContainText('Progress saved on this device.');
+  await expect(page.locator('#save-status')).toContainText('Progress saved in this browser.');
   expect(await page.evaluate(key => JSON.parse(localStorage.getItem(key)), SAVE_KEY)).toEqual({ version: 1, completed: 1, unlocked: 2 });
   await page.screenshot({ path: testInfo.outputPath('binary-flash-commissioned.png'), fullPage: true });
   await page.locator('#next-level').click();
@@ -136,7 +136,7 @@ test('Binary Flash keeps visible keyboard controls without WebGL and rejects bad
   await expect(page.locator('#phase')).toHaveAttribute('data-phase', 'won');
   await expect(page.locator('#register-word')).toHaveText('0111');
   await expect(page.locator('#operations-used')).toHaveText('13 used');
-  await expect(page.locator('#save-status')).toContainText('Progress saved on this device.');
+  await expect(page.locator('#save-status')).toContainText('Progress saved in this browser.');
   await page.screenshot({ path: testInfo.outputPath('binary-flash-keyboard-win.png'), fullPage: true });
   expect(errors).toEqual([]);
 });

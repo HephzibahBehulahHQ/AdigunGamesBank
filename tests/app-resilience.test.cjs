@@ -78,7 +78,7 @@ test('international football confirms its own save without trusting a club save'
       assert.match(app.get('overlay-copy').textContent, /session only/);
     } else {
       assert.equal(JSON.parse(app.values.get(key)).completed, 1);
-      assert.match(app.get('overlay-copy').textContent, /saved on this device/);
+      assert.match(app.get('overlay-copy').textContent, /saved in this browser/);
     }
   }
 });
@@ -100,11 +100,11 @@ for (const game of ['game11', 'game23']) {
     assert.match(app.get('overlay-copy').textContent, /session only/);
     assert.match(app.get('campaign-status').textContent, /storage could not save/);
     assert.equal(app.values.size, 0);
-    assert.doesNotMatch(app.get('overlay-copy').textContent, /is saved on this device/);
+    assert.doesNotMatch(app.get('overlay-copy').textContent, /is saved in this browser/);
   });
   test(`${game} confirms saved progress only after storage can read it back`, async () => {
     const app = await loadApp(game, { completed: true });
-    assert.match(app.get('overlay-copy').textContent, /Campaign progress is saved on this device/);
+    assert.match(app.get('overlay-copy').textContent, /Campaign progress is saved in this browser/);
     const saved = [...app.values.values()].map(value => JSON.parse(value));
     assert.ok(saved.some(value => value.version === 1 && value.completed === 1));
     const denied = await loadApp(game, { completed: true, readFails: true });
@@ -115,7 +115,7 @@ for (const game of ['game11', 'game23']) {
     const app = await loadApp(game, { completed:true, writeFails:true,
       savedValues:{[key]:JSON.stringify({version:1,completed:20,unlocked:1})} });
     assert.match(app.get('overlay-copy').textContent, /session only/);
-    assert.doesNotMatch(app.get('overlay-copy').textContent, /is saved on this device/);
+    assert.doesNotMatch(app.get('overlay-copy').textContent, /is saved in this browser/);
   });
 }
 

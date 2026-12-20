@@ -36,11 +36,13 @@ function embeddedArena() {
 
 function mountEmbeddedAccess(workspace) {
   workspace.inert = true;
-  addEventListener('gamesbank:owner-suspended',()=>{pauseNativeWorkspace(workspace);workspace.inert=true;});
+  workspace.style.visibility="hidden";
+  addEventListener('gamesbank:owner-suspended',()=>{pauseNativeWorkspace(workspace);workspace.inert=true;workspace.style.visibility='hidden';});
   addEventListener('message', event => {
     if (event.source !== parent || event.origin !== location.origin || event.data?.type !== 'gamesbank:access') return;
     if (!event.data.allowed) pauseNativeWorkspace(workspace);
     workspace.inert = !event.data.allowed;
+    workspace.style.visibility=event.data.allowed?"":"hidden";
   });
   parent.postMessage({ type: 'gamesbank:access-sync' }, location.origin);
 }
@@ -131,6 +133,7 @@ export async function mountProductAccount() {
   function setLocked(locked) {
     if (locked) {pauseNativeWorkspace(workspace);conceal();}
     workspace.inert = locked;
+    workspace.style.visibility=locked?"hidden":"";
     publishAccess();
   }
 

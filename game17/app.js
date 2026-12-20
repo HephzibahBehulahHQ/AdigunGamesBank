@@ -21,8 +21,8 @@ function storedProgress() {
   catch { return false; }
 }
 function saveText() {
-  if (!progress.completed) return 'A successful challenge saves on this device.';
-  return `${progress.completed.toLocaleString()} challenges completed. ` + (storedProgress() ? 'Progress saved on this device.' : 'Progress is available for this session only; browser storage could not confirm a save.');
+  if (!progress.completed) return 'A successful challenge saves in this browser.';
+  return `${progress.completed.toLocaleString()} challenges completed. ` + (storedProgress() ? 'Progress saved in this browser.' : 'Progress is available for this session only; browser storage could not confirm a save.');
 }
 function updateSettings() {
   const current = settings();

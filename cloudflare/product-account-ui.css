@@ -34,3 +34,4 @@ body > .powerlab-account-launch {min-height:44px;}
 :root[data-theme="light"] .product-account select,
 :root[data-hb-theme="light"] .product-account input,
 :root[data-hb-theme="light"] .product-account select {background:#fff;color:#101827;border-color:#718198;}
+.product-account {box-sizing:border-box;}

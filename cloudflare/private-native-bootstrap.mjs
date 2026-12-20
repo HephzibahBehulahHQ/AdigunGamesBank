@@ -52,7 +52,7 @@ export const ready=(async()=>{
    const path=new URL(dormant.dataset.gamesbankNativeSrc,location.href).pathname;
    const owned=scriptPaths.get(path);if(!owned)throw Error('Unknown native game entry');
    const script=document.createElement('script');if(dormant.dataset.gamesbankNativeType==='module')script.type='module';
-   script.src=owned;await new Promise((resolve,reject)=>{script.onload=resolve;script.onerror=()=>reject(Error('Native game entry unavailable'));dormant.replaceWith(script);});
+   script.src=owned+new URL(import.meta.url).search;await new Promise((resolve,reject)=>{script.onload=resolve;script.onerror=()=>reject(Error('Native game entry unavailable'));dormant.replaceWith(script);});
   }
   parent.postMessage({type:'gamesbank:native-ready'},location.origin);
   return;

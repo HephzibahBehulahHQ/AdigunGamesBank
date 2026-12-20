@@ -39,7 +39,7 @@ function progressSaved() {
   } catch { return false; }
 }
 function saveFeedback() {
-  return progressSaved() ? 'Campaign progress is saved on this device.' : 'Progress is available for this session only. Browser storage could not save it; keep this page open.';
+  return progressSaved() ? 'Campaign progress is saved in this browser.' : 'Progress is available for this session only. Browser storage could not save it; keep this page open.';
 }
 function updateUI() {
   const target = currentTarget(game);

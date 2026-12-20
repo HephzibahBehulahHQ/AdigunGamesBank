@@ -39,5 +39,18 @@ try{
  assert.equal(await native().locator('body').evaluate(()=>window.GamesBankPrivateStore.getItem('fixture-unsaved')),'A unsaved native bytes');
  assert.equal(await oldA.evaluate(()=>{try{window.__fixtureOriginalStorage.setItem('fixture-native-save','revived A');return false;}catch{return true;}}),true);
  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('adigun.campaign.v1.tactics-grid')).completed),9);
- assert.deepEqual(errors,[]);console.log('PASS actual original Tactics native boot, real account controls A/B/A, owner campaign/native bytes, concealed prior realm, stale handle and unknown legacy quarantine (synthetic transport only)');
+ await logout();await page.setViewportSize({width:320,height:568});
+ for(const [locale,send] of [['en','Send email code'],['de','E-Mail-Code senden'],['yo','Fi kóòdù ímeèlì ránṣẹ́'],['pcm','Send email code']]){
+  await page.evaluate(locale=>{localStorage.setItem('adigun.interface-language',locale);document.documentElement.lang=locale;document.documentElement.dataset.theme='light';localStorage.setItem('adigun.theme','light');document.dispatchEvent(new Event('change'));},locale);
+  await page.getByRole('button',{name:send,exact:true}).waitFor();
+  const bounds=await page.locator('dialog.product-account').boundingBox();assert.ok(bounds.width<=320&&bounds.x>=0);
+  assert.ok((await page.locator('input[name=email]').boundingBox()).height>=44);
+  assert.equal(await page.locator('dialog.product-account').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(245, 248, 255)');
+  await page.locator('input[name=email]').focus();await page.keyboard.press('Tab');assert.equal(await page.locator('input[name=password]').evaluate(el=>document.activeElement===el),true);
+ }
+ owner=A;await page.goto(new URL('/#studio?game=game12',process.env.GAMESBANK_TEST_URL||'http://127.0.0.1:4198/').href);
+ const nested=page.frameLocator('#arena-game').frameLocator('#gamesbank-owner-native');await nested.locator('canvas').waitFor({timeout:30000});
+ await page.waitForFunction(()=>{const outer=document.querySelector('#arena-game')?.contentDocument;const child=outer?.querySelector('#gamesbank-owner-native')?.contentDocument;return child?.documentElement.dataset.hbTheme==='light'&&child.documentElement.lang==='pcm';});
+ assert.ok(await nested.locator('body').evaluate(()=>window.HBGameLevels?.current===1));
+ assert.deepEqual(errors,[]);console.log('PASS actual native A/B/A, quota recovery, stale handles, legacy quarantine, four-locale 320px/light account keyboard controls and original classic game boot through root Studio (synthetic transport only)');
 }finally{await browser.close();}

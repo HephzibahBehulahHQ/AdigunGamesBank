@@ -54,10 +54,10 @@ function draw() {
   frame = requestAnimationFrame(() => { frame = 0; scene?.draw(state, selected); });
 }
 function savedText() {
-  if (!campaign.completed) return 'Progress saves on this device after commissioning.';
+  if (!campaign.completed) return 'Progress saves in this browser after commissioning.';
   let stored = false;
   try { const value = JSON.parse((globalThis.GamesBankPrivateStore||globalThis.localStorage).getItem(`adigun.campaign.v1.${CAMPAIGN_ID}`) || 'null'); stored = (globalThis.GamesBankPrivateStore?.isDurable(`adigun.campaign.v1.${CAMPAIGN_ID}`)??true)&&validCampaignSave(value) && value.completed >= campaign.completed; } catch {}
-  return `${campaign.completed.toLocaleString()} ${campaign.completed === 1 ? 'job' : 'jobs'} commissioned. ` + (stored ? 'Progress saved on this device.' : 'Progress is available for this session only; browser storage could not confirm a save.');
+  return `${campaign.completed.toLocaleString()} ${campaign.completed === 1 ? 'job' : 'jobs'} commissioned. ` + (stored ? 'Progress saved in this browser.' : 'Progress is available for this session only; browser storage could not confirm a save.');
 }
 function selectCell(index, focus = false) {
   if (!Number.isInteger(index) || index < 0 || index >= state.config.tiles.length) return;

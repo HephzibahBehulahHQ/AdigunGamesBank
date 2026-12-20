@@ -226,7 +226,7 @@ test('TACTICS GRID: a real mission clear persists once, replay cannot skip a lev
   assert.equal(state.winner,'player');assert.equal(save.progress.complete(state.config.level),true);assert.equal(save.saved(),true);
   assert.equal(save.progress.complete(1),false);assert.equal(save.progress.complete(3),false);
   const loaded=openTacticsCampaign(storage);assert.equal(loaded.progress.completed,1);assert.equal(loaded.progress.unlocked,2);
-  assert.match(loaded.description(),/saved on this device/);
+  assert.match(loaded.description(),/saved in this browser/);
 });
 
 test('TACTICS GRID: malformed and inconsistent saves recover safely with visible diagnostic text',()=>{

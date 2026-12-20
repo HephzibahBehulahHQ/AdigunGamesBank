@@ -36,7 +36,7 @@ test('Neon Pulse renders actual 4K, commissions a board through controls and res
   await expect(page.locator('#phase')).toHaveAttribute('data-phase','won');
   await expect(page.locator('#matched')).toHaveText('9 / 9');
   await expect(page.locator('#unlock-status')).toContainText('Board 2');
-  await expect(page.locator('#save-status')).toContainText('Progress saved on this device.');
+  await expect(page.locator('#save-status')).toContainText('Progress saved in this browser.');
   await page.screenshot({path:'test-results/neon-win.png',fullPage:true});
   await page.reload();
   await expect(page.locator('#level')).toHaveValue('2');
