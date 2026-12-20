@@ -124,7 +124,7 @@ export async function mountProductAccount() {
     <p>Use your GamesBank account to continue. Browse the library free; entering the Studio starts one four-minute guest trial.</p>
     <form>
       <div data-credentials>
-        <label>Action <select name="mode">
+        <label hidden>Action <select name="mode">
           <option value="sign-in">Sign in</option>
           <option value="register">Create account</option>
           <option value="reset-password">Reset password</option>
@@ -136,7 +136,8 @@ export async function mountProductAccount() {
       </div>
       <label data-code hidden>Email code <input name="code" inputmode="numeric"
         autocomplete="one-time-code" pattern="[0-9]{6,10}" disabled required></label>
-      <button type="submit">Send email code</button>
+      <button type="submit">Sign in</button>
+      <nav data-account-modes aria-label="Account options"><button type="button" data-mode="register">Create account</button><button type="button" data-mode="reset-password">Forgot password?</button><button type="button" data-mode="sign-in" hidden>Back to sign in</button></nav>
       <button type="button" data-restart hidden>Start again</button>
     </form>
     <p role="status"></p>
@@ -206,7 +207,8 @@ export async function mountProductAccount() {
     password.type = "password";find("[data-password-toggle]").setAttribute("aria-pressed","false");find("[data-password-toggle]").textContent="Show password";
     code.value = "";
     restart.hidden = !active;
-    submit.textContent = active ? "Verify email code" : "Send email code";
+    find("[data-account-modes]").hidden=active;
+    updateMode();
     if (active) code.focus();
   }
 
@@ -343,9 +345,13 @@ export async function mountProductAccount() {
   channel?.addEventListener('message',event=>peerChanged(event.data));
   addEventListener('storage',event=>{if(event.key!=='adigungamesbank.account-event')return;try{peerChanged(JSON.parse(event.newValue));}catch{}});
   addEventListener('pagehide', () => {generation++;abortAccountRequests();refreshPending=null;conceal();deadline=0;wallDeadline=0;form.reset();setVerification(false);setLocked(studioActive());});
-  mode.addEventListener("change", () => {
-    password.autocomplete = mode.value === "sign-in" ? "current-password" : "new-password";
-  });
+  function updateMode(){
+    password.autocomplete=mode.value==="sign-in"?"current-password":"new-password";
+    submit.textContent=verifying?"Verify email code":mode.value==="register"?"Create account":mode.value==="reset-password"?"Reset password":"Sign in";
+    for(const button of dialog.querySelectorAll("[data-mode]"))button.hidden=mode.value==="sign-in"?button.dataset.mode==="sign-in":button.dataset.mode!=="sign-in";
+  }
+  mode.addEventListener("change",updateMode);
+  for(const button of dialog.querySelectorAll("[data-mode]"))button.addEventListener("click",()=>{if(currentActions())return;mode.value=button.dataset.mode;password.value="";updateMode();email.focus();});
   accountButton.addEventListener("click",()=>{openedByUser=true;showAccount();});
   dialog.addEventListener("close",()=>{openedByUser=false;});
   close.addEventListener("click", () => dialog.close());

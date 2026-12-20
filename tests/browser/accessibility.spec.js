@@ -133,7 +133,7 @@ test('free landing starts no trial; guest draft stays quarantined and verified-o
   state.expired=true;await page.evaluate(()=>dispatchEvent(new Event('focus')));
   await expect(page.locator('#studio')).toHaveJSProperty('inert',true);await expect(page.locator('dialog.product-account')).toBeVisible();
   await page.locator('dialog input[name=email]').fill('demo@example.test');await page.locator('dialog input[name=password]').fill('Fixture-only-Password123');
-  await page.getByRole('button',{name:'Send email code',exact:true}).click();await page.locator('dialog input[name=code]').fill('123456');
+  await page.getByRole('button',{name:'Sign in',exact:true}).click();await page.locator('dialog input[name=code]').fill('123456');
   await page.getByRole('button',{name:'Verify email code',exact:true}).click();await expect(page.locator('#studio')).toHaveJSProperty('inert',false);
   const native=await activeNative(page,true);await expect(native.locator('#circuit-view')).toHaveAttribute('data-renderer','WebGL2');
   // The new standard forbids silently adopting another continuity's guest work.
@@ -174,7 +174,7 @@ test('expired native lease prevents a gamepad from starting Last Signal behind a
   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   await expect(guest.locator('#start')).toHaveJSProperty('hidden',false);await expect(guest.locator('#pause')).toBeDisabled();
   await page.locator('dialog input[name=email]').fill('demo@example.test');await page.locator('dialog input[name=password]').fill('Fixture-only-Password123');
-  await page.getByRole('button',{name:'Send email code',exact:true}).click();await page.locator('dialog input[name=code]').fill('123456');await page.getByRole('button',{name:'Verify email code',exact:true}).click();
+  await page.getByRole('button',{name:'Sign in',exact:true}).click();await page.locator('dialog input[name=code]').fill('123456');await page.getByRole('button',{name:'Verify email code',exact:true}).click();
   await expect(page.locator('#studio')).toHaveJSProperty('inert',false);const native=await activeNative(page);
   await expect(native.locator('#start')).toBeHidden();await expect(native.locator('#pause')).toHaveAttribute('aria-label','Pause');
   for(const session of state.sessions.values())session.active=false;await page.evaluate(()=>dispatchEvent(new Event('focus')));

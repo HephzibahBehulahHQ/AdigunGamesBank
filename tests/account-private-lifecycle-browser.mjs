@@ -20,7 +20,7 @@ async function harness(mode){
 async function frame(page){return await(await page.locator('#gamesbank-owner-native').elementHandle()).contentFrame();}
 async function ready(page,text){await page.waitForFunction(expected=>{const host=document.querySelector('#gamesbank-owner-native');return host?.dataset.nativeReady==='true'&&host.contentDocument?.querySelector('#campaign-status')?.textContent.includes(expected);},text);}
 async function logout(page){await page.getByRole('button',{name:'Account',exact:true}).click();await page.getByRole('button',{name:'Sign out',exact:true}).click();await page.waitForFunction(()=>getComputedStyle(document.querySelector('#studio')).visibility==='hidden');}
-async function begin(page,fixture,owner){fixture.state.nextOwner=owner;await page.locator('input[name=email]').fill(owner===A?'a@example.test':'b@example.test');await page.locator('input[name=password]').fill('Synthetic fixture password 123');await page.getByRole('button',{name:'Send email code',exact:true}).click();await page.locator('input[name=code]').fill('123456');}
+async function begin(page,fixture,owner){fixture.state.nextOwner=owner;await page.locator('input[name=email]').fill(owner===A?'a@example.test':'b@example.test');await page.locator('input[name=password]').fill('Synthetic fixture password 123');await page.getByRole('button',{name:'Sign in',exact:true}).click();await page.locator('input[name=code]').fill('123456');}
 async function login(page,fixture,owner){await begin(page,fixture,owner);await page.getByRole('button',{name:'Verify email code',exact:true}).click();await ready(page,owner===A?'3 missions cleared':'0 missions cleared');}
 async function offline(mode){
  const h=await harness(mode);try{

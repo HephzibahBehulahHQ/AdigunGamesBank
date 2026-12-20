@@ -16,7 +16,7 @@ await context.addInitScript(({A})=>{
 const native=()=>page.frameLocator('#gamesbank-owner-native:not([hidden])');
 async function ready(expected){await native().locator('#start').waitFor({timeout:30000});await native().locator('#start').click();await page.waitForFunction(value=>{const frame=document.querySelector('#gamesbank-owner-native:not([hidden])');return frame?.contentDocument?.querySelector('#campaign-status')?.textContent.includes(value);},expected);}
 async function logout(){await page.getByRole('button',{name:'Account',exact:true}).click();await page.getByRole('button',{name:'Sign out',exact:true}).click();await page.waitForFunction(()=>![...document.querySelectorAll('#gamesbank-owner-native')].some(frame=>!frame.hidden));}
-async function login(id){fixture.state.nextOwner=id;await page.locator('input[name=email]').fill(id===A?'a@example.test':'b@example.test');await page.locator('input[name=password]').fill('Synthetic fixture password 123');await page.getByRole('button',{name:'Send email code',exact:true}).click();await page.locator('input[name=code]').fill('123456');await page.getByRole('button',{name:'Verify email code',exact:true}).click();}
+async function login(id){fixture.state.nextOwner=id;await page.locator('input[name=email]').fill(id===A?'a@example.test':'b@example.test');await page.locator('input[name=password]').fill('Synthetic fixture password 123');await page.getByRole('button',{name:'Sign in',exact:true}).click();await page.locator('input[name=code]').fill('123456');await page.getByRole('button',{name:'Verify email code',exact:true}).click();}
 try{
  await page.goto(new URL('/game15/',fixture.origin).href);
  await ready('3 missions cleared');const oldA=page.frames().find(frame=>frame!==page.mainFrame());
@@ -45,7 +45,7 @@ try{
  await page.getByRole('button',{name:'Account',exact:true}).click();await page.getByRole('button',{name:'Show password',exact:true}).click();assert.equal(await page.locator('input[name=password]').getAttribute('type'),'text');await page.getByRole('button',{name:'Hide password',exact:true}).click();assert.equal(await page.locator('input[name=password]').getAttribute('type'),'password');
  await page.keyboard.press('Escape');assert.equal(await page.locator('dialog.product-account').evaluate(el=>el.open),false);assert.equal(await page.locator('#studio').evaluate(el=>el.inert),true);await page.getByRole('button',{name:'Account',exact:true}).click();
  await page.setViewportSize({width:320,height:568});
- for(const [locale,send] of [['en','Send email code'],['de','E-Mail-Code senden'],['yo','Fi kóòdù ímeèlì ránṣẹ́'],['pcm','Send email code']]){
+ for(const [locale,send] of [['en','Sign in'],['de','Anmelden'],['yo','Wọlé'],['pcm','Sign in']]){
   await page.evaluate(locale=>{localStorage.setItem('adigun.interface-language',locale);document.documentElement.lang=locale;document.documentElement.dataset.theme='light';localStorage.setItem('adigun.theme','light');document.dispatchEvent(new Event('change'));},locale);
   await page.getByRole('button',{name:send,exact:true}).waitFor();
   const bounds=await page.locator('dialog.product-account').boundingBox();assert.ok(bounds.width<=320&&bounds.x>=0);

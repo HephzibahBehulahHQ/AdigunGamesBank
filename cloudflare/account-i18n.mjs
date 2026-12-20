@@ -1,4 +1,6 @@
 const rows=[
+ ["Forgot password?","Passwort vergessen?","Ṣé o gbàgbé ọ̀rọ̀ aṣínà?","You forget password?"],
+ ["Back to sign in","Zurück zur Anmeldung","Padà sí ìwọlé","Back to sign in"],
  ["Close","Schließen","Pa dé","Close"],
  ["Show password","Passwort anzeigen","Fi ọ̀rọ̀ aṣínà hàn","Show password"],
  ["Hide password","Passwort verbergen","Fi ọ̀rọ̀ aṣínà pamọ́","Hide password"],
