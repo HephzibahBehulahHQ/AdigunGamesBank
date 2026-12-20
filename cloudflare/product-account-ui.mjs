@@ -35,6 +35,7 @@ function embeddedArena() {
 
 function mountEmbeddedAccess(workspace) {
   workspace.inert = true;
+  addEventListener('gamesbank:owner-suspended',()=>{pauseNativeWorkspace(workspace);workspace.inert=true;});
   addEventListener('message', event => {
     if (event.source !== parent || event.origin !== location.origin || event.data?.type !== 'gamesbank:access') return;
     if (!event.data.allowed) pauseNativeWorkspace(workspace);

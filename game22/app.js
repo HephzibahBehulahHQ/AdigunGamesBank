@@ -7,7 +7,7 @@ const $ = id => document.getElementById(id);
 const providerByKey = Object.fromEntries(providers.map(provider => [provider.key, provider]));
 function stored(area, key, value) {
   try {
-    const storage = area === 'local' ? (globalThis.GamesBankPrivateStore||globalThis.localStorage) : sessionStorage;
+    const storage = area === 'local' ? (globalThis.GamesBankPrivateStore||globalThis.localStorage) : (globalThis.GamesBankPrivateSessionStore||sessionStorage);
     if (arguments.length === 2) return storage.getItem(key);
     if (value === null) storage.removeItem(key); else storage.setItem(key, value);
   } catch { /* Browsing with storage disabled still permits an in-memory session. */ }
@@ -273,6 +273,7 @@ function logout() {
   $('char-count').textContent = '0 / 8,000'; $('coding-fields').hidden = true;
   note(''); updateAccount(); syncSubmit();
 }
+addEventListener('gamesbank:owner-suspended',logout);
 function openSettings() {
   $('api-url').value = api; $('settings-error').textContent = '';
   if (!$('settings-dialog').open) $('settings-dialog').showModal();

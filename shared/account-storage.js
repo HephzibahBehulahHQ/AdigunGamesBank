@@ -13,10 +13,11 @@ export function createAccountStorageContext({storage,nonce=()=>crypto.randomUUID
     for(const listener of listeners) listener(state());
     return state();
   }
-  function createStore() {
+  function createStore({sessionOnly=false}={}) {
     const captured=state(), keyPrefix='adigungamesbank.private.v1.'+captured.scope+'.';
-    if(!memories.has(captured.scope)) memories.set(captured.scope,{values:new Map(),dirty:new Set()});
-    const {values:memory,dirty}=memories.get(captured.scope);
+    const memoryScope=captured.scope+(sessionOnly?'|session':'|browser');
+    if(!memories.has(memoryScope)) memories.set(memoryScope,{values:new Map(),dirty:new Set()});
+    const {values:memory,dirty}=memories.get(memoryScope);
     const current=()=>epoch===captured.epoch&&scope()===captured.scope;
     function key(value){if(typeof value!=='string'||value.length>240)throw Error('Invalid native storage key');return keyPrefix+value;}
     return Object.freeze({
@@ -24,13 +25,14 @@ export function createAccountStorageContext({storage,nonce=()=>crypto.randomUUID
         if(!current())return null;
         if(dirty.has(name))return memory.get(name)??null;
         // Guest memory is never reload authority and cannot be adopted by a later account.
-        if(!captured.owner)return memory.get(name)??null;
+        if(sessionOnly||!captured.owner)return memory.get(name)??null;
         try{const value=storage?.getItem(key(name))??null;memory.set(name,value);return value;}catch{return memory.get(name)??null;}
       },
       setItem(name,value) {
         if(!current())throw Error('Inactive account workspace');
         value=String(value);if(value.length>8*1024*1024)throw Error('Native save exceeds browser bound');
         memory.set(name,value);dirty.add(name);
+        if(sessionOnly)return;
         if(!captured.owner)throw Error('Guest progress is session-only');
         if(!storage)throw Error('Browser storage unavailable');
         storage.setItem(key(name),value);dirty.delete(name);
@@ -38,7 +40,7 @@ export function createAccountStorageContext({storage,nonce=()=>crypto.randomUUID
       removeItem(name) {
         if(!current())throw Error('Inactive account workspace');
         memory.set(name,null);dirty.add(name);
-        if(captured.owner){if(!storage)throw Error('Browser storage unavailable');storage.removeItem(key(name));dirty.delete(name);}
+        if(captured.owner&&!sessionOnly){if(!storage)throw Error('Browser storage unavailable');storage.removeItem(key(name));dirty.delete(name);}
       },
       isCurrent:current,
       snapshot:()=>current()?new Map(memory):new Map(),

@@ -13,10 +13,10 @@ const requestedToken=new URL(location.href).searchParams.get('__hb_native');
 let inherited;
 try {if(parent!==window&&requestedToken)inherited=parent.GamesBankOwnership?.claimNativeWindow(window,requestedToken);}catch{}
 export const nativeRealm=!!inherited;
-if(nativeRealm)globalThis.GamesBankPrivateStore=inherited.store;
+if(nativeRealm){globalThis.GamesBankPrivateStore=inherited.store;globalThis.GamesBankPrivateSessionStore=inherited.sessionStore;}
 function parentArena(){try{return parent!==window&&parent.location.origin===location.origin&&parent.document.querySelector('#arena-game')?.contentWindow===window;}catch{return false;}}
 function hideNative(){
- if(hostFrame){hostFrame.hidden=true;hostFrame.style.display='none';hostFrame.inert=true;hostFrame.contentWindow?.postMessage({type:'gamesbank:access',allowed:false},location.origin);retainedFrames.push(hostFrame);hostFrame=null;}
+ if(hostFrame){try{hostFrame.contentWindow.dispatchEvent(new hostFrame.contentWindow.Event('gamesbank:owner-suspended'));}catch{}hostFrame.hidden=true;hostFrame.style.display='none';hostFrame.inert=true;hostFrame.removeAttribute('id');hostFrame.setAttribute('aria-hidden','true');hostFrame.contentWindow?.postMessage({type:'gamesbank:access',allowed:false},location.origin);retainedFrames.push(hostFrame);hostFrame=null;}
 }
 function showNative(){
  if(!gameRoute.test(location.pathname)||nativeRealm||verifiedState.step==='pending'||verifiedState.remainingMs<=0)return;
@@ -28,7 +28,9 @@ function showNative(){
  document.querySelector('#studio').append(frame);
 }
 addEventListener('message',event=>{
- if(event.origin!==location.origin||event.source!==hostFrame?.contentWindow||event.data?.type!=='gamesbank:access-sync')return;
+ if(event.origin!==location.origin||event.source!==hostFrame?.contentWindow)return;
+ if(event.data?.type==='gamesbank:native-ready'){if(parentArena())parent.postMessage({type:'gamesbank:native-ready'},location.origin);return;}
+ if(event.data?.type!=='gamesbank:access-sync')return;
  hostFrame.contentWindow.postMessage({type:'gamesbank:access',allowed:verifiedState.remainingMs>0},location.origin);
 });
 export function applyVerifiedState(result){
@@ -51,6 +53,7 @@ export const ready=(async()=>{
    const script=document.createElement('script');if(dormant.dataset.gamesbankNativeType==='module')script.type='module';
    script.src=owned;await new Promise((resolve,reject)=>{script.onload=resolve;script.onerror=()=>reject(Error('Native game entry unavailable'));dormant.replaceWith(script);});
   }
+  parent.postMessage({type:'gamesbank:native-ready'},location.origin);
   return;
  }
  if(gameRoute.test(location.pathname)){
@@ -69,6 +72,6 @@ globalThis.GamesBankOwnership=Object.freeze({
  state:()=>({...verifiedState,epoch:ownership.state().epoch}),
  claimNativeWindow(candidate,token){
   if(!hostFrame||hostFrame.contentWindow!==candidate||token!==hostToken||hostFrame.hidden||verifiedState.remainingMs<=0)return null;
-  return {store:ownership.createStore()};
+  return {store:ownership.createStore(),sessionStore:ownership.createStore({sessionOnly:true})};
  }
 });

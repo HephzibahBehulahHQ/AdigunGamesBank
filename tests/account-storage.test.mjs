@@ -24,3 +24,7 @@ test('cloned or new document continuity never restores another guest draft',()=>
 test('current same-owner tabs observe durable updates while failed local writes retain recovery',()=>{
  const storage=memory(),first=createAccountStorageContext({storage}),second=createAccountStorageContext({storage});first.transition(A);second.transition(A);const a=first.createStore(),b=second.createStore();a.setItem('save','first');assert.equal(b.getItem('save'),'first');a.setItem('save','updated');assert.equal(b.getItem('save'),'updated');
 });
+
+test('native gateway credentials remain volatile and isolated from browser saves and other owners',()=>{
+ const storage=memory(),context=createAccountStorageContext({storage});context.transition(A);const session=context.createStore({sessionOnly:true});session.setItem('token','A credential');assert.equal(session.getItem('token'),'A credential');assert.equal(context.createStore().getItem('token'),null);assert.equal(storage.data.size,0);context.transition(B);assert.equal(session.getItem('token'),null);assert.equal(context.createStore({sessionOnly:true}).getItem('token'),null);
+});
