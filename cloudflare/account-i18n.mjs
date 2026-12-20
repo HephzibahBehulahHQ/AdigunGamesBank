@@ -1,4 +1,7 @@
 const rows=[
+ ["Close","Schließen","Pa dé","Close"],
+ ["Show password","Passwort anzeigen","Fi ọ̀rọ̀ aṣínà hàn","Show password"],
+ ["Hide password","Passwort verbergen","Fi ọ̀rọ̀ aṣínà pamọ́","Hide password"],
  ['Your code was verified. Select Start again to check the session without sending another code.','Dein Code wurde bestätigt. Wähle Neu beginnen, um die Sitzung ohne neuen Code zu prüfen.','A ti jẹ́rìí kóòdù rẹ. Yan Bẹ̀rẹ̀ lẹ́ẹ̀kan sí i láti ṣàyẹ̀wò ìwọlé láì fi kóòdù tuntun ránṣẹ́.','Your code don verify. Choose Start again to check the session without sending new code.'],
  ['The sign-in could not be confirmed. Check site cookies, then sign in again.','Die Anmeldung konnte nicht bestätigt werden. Prüfe Website-Cookies und melde dich erneut an.','A kò lè jẹ́rìí ìwọlé. Ṣàyẹ̀wò kúkì ojúlé, kí o tún wọlé.','We no fit confirm sign-in. Check site cookies, then sign in again.'],
  ['The account changed in another tab. Sign in again.','Das Konto wurde in einem anderen Tab gewechselt. Melde dich erneut an.','Àkọọ́lẹ̀ ti yí padà nínú táàbù míì. Tún wọlé.','Account don change for another tab. Sign in again.'],

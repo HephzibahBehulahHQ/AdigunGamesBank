@@ -179,7 +179,7 @@ test('expired native lease prevents a gamepad from starting Last Signal behind a
   await expect(native.locator('#start')).toBeHidden();await expect(native.locator('#pause')).toHaveAttribute('aria-label','Pause');
   for(const session of state.sessions.values())session.active=false;await page.evaluate(()=>dispatchEvent(new Event('focus')));
   await expect(page.locator('#studio')).toHaveJSProperty('inert',true);await expect(native.locator('#pause')).toHaveAttribute('aria-label','Resume');
-  await page.keyboard.press('Escape');await expect(native.locator('#pause')).toHaveAttribute('aria-label','Resume');await expect(page.locator('dialog.product-account')).toBeVisible();
+  await page.keyboard.press('Escape');await expect(native.locator('#pause')).toHaveAttribute('aria-label','Resume');await expect(page.locator('dialog.product-account')).not.toBeVisible();await expect(page.locator('#studio')).toHaveJSProperty('inert',true);await expect(page.locator('#studio')).toHaveCSS('visibility','hidden');
 });
 
 test('account expiry pauses the actual Fuse Box trial through its native trial control', async ({page}) => {

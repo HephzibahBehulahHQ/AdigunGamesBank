@@ -119,6 +119,7 @@ export async function mountProductAccount() {
   dialog.className = "product-account";
   dialog.setAttribute("aria-labelledby", "product-account-title");
   dialog.innerHTML = `
+    <button type="button" data-dismiss>Close</button>
     <h2 id="product-account-title">AdigunGamesBank account</h2>
     <p>Use your GamesBank account to continue. Browse the library free; entering the Studio starts one four-minute guest trial.</p>
     <form>
@@ -131,6 +132,7 @@ export async function mountProductAccount() {
         <label>Email <input name="email" type="email" autocomplete="email" required></label>
         <label data-password-label>Password <input name="password" type="password"
           autocomplete="current-password" minlength="12" maxlength="256" required></label>
+        <button type="button" data-password-toggle aria-pressed="false">Show password</button>
       </div>
       <label data-code hidden>Email code <input name="code" inputmode="numeric"
         autocomplete="one-time-code" pattern="[0-9]{6,10}" disabled required></label>
@@ -201,6 +203,7 @@ export async function mountProductAccount() {
     mode.disabled = active;
     code.disabled = !active;
     password.value = "";
+    password.type = "password";find("[data-password-toggle]").setAttribute("aria-pressed","false");find("[data-password-toggle]").textContent="Show password";
     code.value = "";
     restart.hidden = !active;
     submit.textContent = active ? "Verify email code" : "Send email code";
@@ -346,9 +349,9 @@ export async function mountProductAccount() {
   accountButton.addEventListener("click",()=>{openedByUser=true;showAccount();});
   dialog.addEventListener("close",()=>{openedByUser=false;});
   close.addEventListener("click", () => dialog.close());
-  dialog.addEventListener("cancel", (event) => {
-    if (studioActive() && workspace.inert) event.preventDefault();
-  });
+  find("[data-dismiss]").addEventListener("click",()=>dialog.close());
+  find("[data-password-toggle]").addEventListener("click",()=>{const visible=password.type==="password";password.type=visible?"text":"password";find("[data-password-toggle]").setAttribute("aria-pressed",String(visible));find("[data-password-toggle]").textContent=visible?"Hide password":"Show password";});
+
   restart.addEventListener('click',()=>{
     generation++;abortAccountRequests();refreshPending=null;setVerification(false);message.textContent='';email.focus();
     void run(restart,async current=>{let intent;try{intent=await accountSession.cancel(accountSession.pendingTarget());}catch(error){if(error.message!=='browser-account-state-invalid')throw error;await accountSession.reset(current);}cancelEnvelope(intent);if(current()){restart.hidden=true;message.textContent='';await refreshAccess(true);}});

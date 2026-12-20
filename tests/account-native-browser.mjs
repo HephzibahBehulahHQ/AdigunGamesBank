@@ -40,7 +40,11 @@ try{
  assert.equal(await native().locator('body').evaluate(()=>window.GamesBankPrivateStore.getItem('fixture-unsaved')),'A unsaved native bytes');
  assert.equal(await oldA.evaluate(()=>{try{window.__fixtureOriginalStorage.setItem('fixture-native-save','revived A');return false;}catch{return true;}}),true);
  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('adigun.campaign.v1.tactics-grid')).completed),9);
- await logout();await page.setViewportSize({width:320,height:568});
+ await logout();
+ await page.getByRole('button',{name:'Close',exact:true}).click();assert.equal(await page.locator('#studio').evaluate(el=>el.inert&&getComputedStyle(el).visibility==='hidden'),true);
+ await page.getByRole('button',{name:'Account',exact:true}).click();await page.getByRole('button',{name:'Show password',exact:true}).click();assert.equal(await page.locator('input[name=password]').getAttribute('type'),'text');await page.getByRole('button',{name:'Hide password',exact:true}).click();assert.equal(await page.locator('input[name=password]').getAttribute('type'),'password');
+ await page.keyboard.press('Escape');assert.equal(await page.locator('dialog.product-account').evaluate(el=>el.open),false);assert.equal(await page.locator('#studio').evaluate(el=>el.inert),true);await page.getByRole('button',{name:'Account',exact:true}).click();
+ await page.setViewportSize({width:320,height:568});
  for(const [locale,send] of [['en','Send email code'],['de','E-Mail-Code senden'],['yo','Fi kóòdù ímeèlì ránṣẹ́'],['pcm','Send email code']]){
   await page.evaluate(locale=>{localStorage.setItem('adigun.interface-language',locale);document.documentElement.lang=locale;document.documentElement.dataset.theme='light';localStorage.setItem('adigun.theme','light');document.dispatchEvent(new Event('change'));},locale);
   await page.getByRole('button',{name:send,exact:true}).waitFor();
