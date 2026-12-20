@@ -33,3 +33,13 @@ test('actual selected-cookie resolver grants nothing for an absent, unsealed or 
  assert.equal(await resolvePrivateAccountAuthority(new Request(site,{headers:{Cookie:'__Host-adigungamesbank-session-'+G+'=invalid'}}),env,G),null);
  assert.equal(await resolvePrivateAccountAuthority(new Request(site,{headers:{Cookie:'__Host-adigungamesbank-denied-'+G+'=1'}}),env,G),null);
 });
+test('malformed acknowledgements/reads and identityless authority cannot become Saved or a private list',async()=>{
+ let result={acknowledged:true,id:null,revision:1};const handler=createNativeProgressHandler({resolveAuthority:authority,fetcher:async()=>Response.json(result)});
+ const create={operation:'slot-create',operationId:crypto.randomUUID(),gameId:'game26',codecId:'adigun-city-native-v1',name:'Native slot',nativeState:{'adigun-city-contract':'0'}};
+ assert.equal((await handler.fetch(request(create),env)).status,503);
+ result={slots:[{id:crypto.randomUUID(),name:'missing durable metadata'}]};assert.equal((await handler.fetch(request({operation:'slot-list'}),env)).status,503);
+ result={slots:[]};const list=await handler.fetch(request({operation:'slot-list'}),env);assert.equal(list.status,200);assert.equal((await list.json()).nextCursor,null);
+ result={profile:{displayName:null,revision:0,verifiedProductEmail:'member@example.test'}};assert.equal((await handler.fetch(request({operation:'profile-read'}),env)).status,200);
+ const badAuthority=createNativeProgressHandler({resolveAuthority:async()=>({accountGeneration:G,expiresAtMs:Date.now()+60000}),fetcher:async()=>{throw Error('must not fetch');}});assert.equal((await badAuthority.fetch(request({operation:'profile-read'}),env)).status,401);
+ assert.equal((await handler.fetch(request({operation:['profile-read']}),env)).status,400);
+});
