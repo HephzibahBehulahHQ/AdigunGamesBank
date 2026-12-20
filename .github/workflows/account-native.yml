@@ -34,3 +34,4 @@ jobs:
             sleep 0.1
           done
           node tests/account-native-browser.mjs
+          node tests/account-private-lifecycle-browser.mjs

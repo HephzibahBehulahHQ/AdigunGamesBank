@@ -4,7 +4,7 @@ import {readFileSync,existsSync,statSync} from 'node:fs';
 export const accountOwnerA='11111111-1111-4111-8111-111111111111',accountOwnerB='22222222-2222-4222-8222-222222222222';
 export async function accountBrowserFixture(context,{site='dist',origin='http://127.0.0.1:4198',initialOwner=null}={}){
  site=path.resolve(site);const sessions=new Map(),challenges=new Map();
- const state={issued:0,expired:false,guestReads:0,statusReads:0,unavailable:false,offlineLogout:false,beginCount:0,verifyCount:0,nextOwner:null,holdLogout:null,sessions,challenges};
+ const state={issued:0,expired:false,guestReads:0,statusReads:0,unavailable:false,offlineLogout:false,beginCount:0,verifyCount:0,nextOwner:null,holdLogout:null,holdVerify:null,holdVerifyOwner:null,sessions,challenges};
  const initial=initialOwner?{generation:crypto.randomUUID(),notice:crypto.randomUUID(),owner:initialOwner,coordination:crypto.randomUUID(),active:true}:null;
  if(initial){sessions.set(initial.generation,initial);await context.addCookies([{name:'__Host-adigungamesbank-session-'+initial.generation,value:'fixture',url:origin+'/',secure:true,httpOnly:true,sameSite:'Lax',expires:Math.floor(Date.now()/1000)+3600},{name:'__Host-adigungamesbank-coordination',value:initial.coordination,url:origin+'/',secure:true,sameSite:'Lax',expires:Math.floor(Date.now()/1000)+3600}]);}
  const cookie=(name,value,age=3600)=>name+'='+value+'; Path=/; Max-Age='+age+'; Secure; HttpOnly; SameSite=Lax';
@@ -28,6 +28,8 @@ export async function accountBrowserFixture(context,{site='dist',origin='http://
    if(body.step==='verify'){
     state.verifyCount++;const challenge=challenges.get(body.intent);
     if(!challenge||body.code!=='123456')return route.fulfill({status:401,json:{error:'invalid-or-expired-email-code'}});
+    if(state.holdVerify&&challenge.owner===state.holdVerifyOwner)await state.holdVerify;
+    if(request.failure())return; // Explicitly canceled browser transport cannot receive this response.
     challenges.delete(body.intent);
     if(challenge.mode!=='sign-in')return route.fulfill({json:{step:challenge.mode==='register'?'registered':'password-reset',intent:body.intent}});
     const record={owner:challenge.owner,generation:crypto.randomUUID(),notice:crypto.randomUUID(),active:true};sessions.set(record.generation,record);

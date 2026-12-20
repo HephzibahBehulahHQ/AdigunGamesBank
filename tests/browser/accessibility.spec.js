@@ -169,7 +169,7 @@ test('expired native lease prevents a gamepad from starting Last Signal behind a
   });
   await page.goto('/game21/');await mountAccount(page);await expect(page.locator('#studio')).toHaveJSProperty('inert',false);
   const guest=await activeNative(page);await expect(guest.locator('#start')).toBeVisible();await expect(guest.locator('#pause')).toBeDisabled();
-  state.expired=true;await page.evaluate(()=>{window.__fixtureGamepad=true;const changed=new BroadcastChannel('adigungamesbank-account');changed.postMessage({type:'access-changed'});changed.close();});
+  state.expired=true;await page.evaluate(()=>{window.__fixtureGamepad=true;dispatchEvent(new Event('focus'));});
   await expect(page.locator('#studio')).toHaveJSProperty('inert',true);await expect(page.locator('dialog.product-account')).toBeVisible();
   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   await expect(guest.locator('#start')).toHaveJSProperty('hidden',false);await expect(guest.locator('#pause')).toBeDisabled();

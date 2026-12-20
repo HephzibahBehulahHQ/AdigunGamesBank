@@ -2,11 +2,16 @@ import {localizeAccount} from './account-i18n.mjs';
 import {ready,nativeRealm,applyVerifiedState,conceal,clearOwner} from './private-native-bootstrap.mjs';
 import {createAccountSessionCoordinator,accountUuid} from './account-session.mjs';
 const accountSession=createAccountSessionCoordinator();
+const pendingTransports=new Set();
+function abortAccountRequests(){for(const controller of pendingTransports)controller.abort();pendingTransports.clear();}
 async function transport(data){
-  const response=await fetch('/api/account',{cache:'no-store',method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
-  const result=await response.json();if(!response.ok)throw Error(result.error||'account-unavailable');return result;
+  const controller=['sign-out','retire-session','cancel'].includes(data.step)?null:new AbortController();if(controller)pendingTransports.add(controller);
+  try{const response=await fetch('/api/account',{cache:'no-store',method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:controller?.signal});
+    const result=await response.json();if(!response.ok)throw Error(result.error||'account-unavailable');return result;
+  }finally{if(controller)pendingTransports.delete(controller);}
 }
-function retire(generation,owner){if(accountUuid(generation))void transport({step:'retire-session',generation,expectedOwnerId:owner}).catch(()=>{});}
+function retire(generation,owner){return accountUuid(generation)?transport({step:'retire-session',generation,expectedOwnerId:owner}).then(result=>result.revocationConfirmed===true).catch(()=>false):Promise.resolve(false);}
+function retirePlan(value,owner){void retire(value.generation,owner).then(confirmed=>{if(confirmed&&value.operation)void accountSession.confirmRevocation(value.operation).catch(()=>{});});}
 function cancelEnvelope(intent){if(accountUuid(intent))void transport({step:'cancel',intent}).catch(()=>{});}
 async function accountRequest(data,options={}){
  const current=options.isCurrent||(()=>true),began=performance.now();let intent,before;
@@ -38,11 +43,11 @@ async function accountRequest(data,options={}){
   const after=accountSession.state();
   if(before.selected?.generation!==after.selected?.generation||before.pending?.id!==after.pending?.id||((before.selected||before.pending||after.selected||after.pending)&&before.coordination!==after.coordination))throw Error('account-changed');
   if(result.step==='signed-in'&&(!after.selected||result.accountGeneration!==after.selected.generation||!accountUuid(result.noticeGeneration)))throw Error('account-changed');
-  if(before.selected&&result.step!=='signed-in'){clearOwner();const retired=await accountSession.invalidate();retire(retired.generation);cancelEnvelope(retired.cancel);}
+  if(before.selected&&result.step!=='signed-in'){clearOwner();const retired=await accountSession.invalidate();retirePlan(retired);cancelEnvelope(retired.cancel);}
  }
  if(before)result.localRevocationUnconfirmed=before.revocationPending;
  if(typeof result.remainingMs==='number')result.remainingMs=Math.max(0,result.remainingMs-(performance.now()-began));
- if(result.step==='signed-in'&&result.remainingMs<=0){clearOwner();const retired=await accountSession.invalidate();retire(retired.generation);return{step:'guest',remainingMs:0,trialAvailable:false};}
+ if(result.step==='signed-in'&&result.remainingMs<=0){clearOwner();const retired=await accountSession.invalidate();retirePlan(retired);return{step:'guest',remainingMs:0,trialAvailable:false};}
  return result;
 }
 
@@ -157,6 +162,10 @@ export async function mountProductAccount() {
   let lastCoordination=accountSession.epoch();
   let openedByUser=false;
   let generation=0;
+  const actionOwners=new WeakMap(),activeActions=new Set();
+  let deferredForeground=false;
+  const currentActions=()=>[...activeActions].some(action=>action.generation===generation);
+  function refreshActionControls(){for(const button of [submit,signout,restart,guest]){const owner=actionOwners.get(button);if(owner&&owner.generation!==generation){actionOwners.delete(button);button.disabled=false;}}}
   let timer;
   let trialAvailable = true;
   let signedIn = false;
@@ -183,6 +192,7 @@ export async function mountProductAccount() {
 
 
   function setVerification(active) {
+    refreshActionControls();
     verifying = active;
     find("[data-credentials]").hidden = active;
     find("[data-code]").hidden = !active;
@@ -198,6 +208,7 @@ export async function mountProductAccount() {
   }
 
   function showAccount() {
+    refreshActionControls();
     translateAccount();
     form.hidden = signedIn;
     signout.hidden = !signedIn;
@@ -207,6 +218,8 @@ export async function mountProductAccount() {
   }
 
   function updateAccess(result) {
+    deferredForeground=false;
+    refreshActionControls();
     if(result.step==='signed-in'&&!accountSession.selectedCurrent(result.accountGeneration))throw Error('account-changed');
     const coordination=accountSession.epoch();if(lastCoordination&&coordination!==lastCoordination)clearOwner();lastCoordination=coordination;
     applyVerifiedState(result);
@@ -249,14 +262,15 @@ export async function mountProductAccount() {
   }
 
   async function run(button, operation) {
-    const captured=generation;
+    const captured=generation,action={generation,token:Symbol()};activeActions.add(action);actionOwners.set(button,action);
     button.disabled = true;
     try {
       await operation(()=>captured===generation);
     } catch (error) {
-      if(captured===generation){if(error.message.startsWith("account-session-confirmation-")){clearOwner();signedIn=false;verifiedMeta=null;form.reset();setVerification(false);setLocked(studioActive());restart.hidden=false;}if(error.message==="account-changed"){identityChangedNotice=true;clearOwner();signedIn=false;verifiedMeta=null;form.reset();setVerification(false);setLocked(studioActive());showAccount();}if(error.message==="browser-account-state-invalid")restart.hidden=false;message.textContent=errors[error.message]||"Account service unavailable. Try again.";}
+      if(captured===generation){email.disabled=password.disabled=mode.disabled=verifying;code.disabled=!verifying;if(error.message.startsWith("account-session-confirmation-")){clearOwner();signedIn=false;verifiedMeta=null;form.reset();setVerification(false);setLocked(studioActive());restart.hidden=false;}if(error.message==="account-changed"){identityChangedNotice=true;clearOwner();signedIn=false;verifiedMeta=null;form.reset();setVerification(false);setLocked(studioActive());showAccount();}if(error.message==="browser-account-state-invalid")restart.hidden=false;message.textContent=errors[error.message]||"Account service unavailable. Try again.";}
     } finally {
-      if(captured===generation)button.disabled = false;
+      activeActions.delete(action);if(actionOwners.get(button)===action){actionOwners.delete(button);button.disabled=false;}
+      if(deferredForeground&&!currentActions()){deferredForeground=false;void refreshAccess(true);}
     }
   }
 
@@ -288,8 +302,9 @@ export async function mountProductAccount() {
         updateAccess(result);
       } catch(error) {
         if(captured!==generation)return;
-        if(error.message==='account-changed'){identityChangedNotice=true;clearOwner();signedIn=false;verifiedMeta=null;form.reset();setVerification(false);void accountSession.invalidate().then(value=>{retire(value.generation);cancelEnvelope(value.cancel);}).catch(()=>{});}
+        if(error.message==='account-changed'){identityChangedNotice=true;clearOwner();signedIn=false;verifiedMeta=null;form.reset();setVerification(false);void accountSession.invalidate().then(value=>{retirePlan(value);cancelEnvelope(value.cancel);}).catch(()=>{});}
         message.textContent = errors[error.message] || 'Account service unavailable. Your workspace is preserved; try again.';
+        restart.hidden=false;
         setLocked(studioActive());
         if (studioActive()) showAccount();
       } finally { if(captured===generation)refreshPending = null; }
@@ -306,8 +321,8 @@ export async function mountProductAccount() {
     else { setLocked(false); if (dialog.open) dialog.close(); return; }
     void refreshAccess();
   });
-  addEventListener('pageshow', () => { void refreshAccess(true); });
-  function revalidatePrivate(){generation++;refreshPending=null;setLocked(studioActive());void refreshAccess(true);}
+  addEventListener('pageshow',revalidatePrivate);
+  function revalidatePrivate(){setLocked(studioActive());if(currentActions()&&dialog.open){deferredForeground=true;return;}if(!refreshPending)void refreshAccess(true);}
   addEventListener('focus', () => { if (!dialog.open) revalidatePrivate(); });
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState !== 'visible') return;
@@ -319,12 +334,12 @@ export async function mountProductAccount() {
     let mustLock=false;
     try{const local=accountSession.state();mustLock=(!local.selected&&!local.pending&&lastCoordination!==data.coordination)||data.reason==='signed-out'&&accountUuid(data.noticeGeneration)&&data.noticeGeneration===verifiedMeta?.noticeGeneration;}catch(error){mustLock=error.message==='account-changed'||error.message==='browser-account-storage-unavailable';}
     if(!mustLock)return;
-    generation++;refreshPending=null;identityChangedNotice=true;clearOwner();deadline=0;wallDeadline=0;signedIn=false;verifiedMeta=null;form.reset();setVerification(false);setLocked(studioActive());message.textContent=errors['account-changed'];showAccount();
-    void accountSession.invalidate().then(value=>{retire(value.generation);cancelEnvelope(value.cancel);return refreshAccess(true);}).catch(()=>{message.textContent=errors['browser-account-storage-unavailable'];});
+    generation++;abortAccountRequests();refreshPending=null;identityChangedNotice=true;clearOwner();deadline=0;wallDeadline=0;signedIn=false;verifiedMeta=null;form.reset();setVerification(false);setLocked(studioActive());message.textContent=errors['account-changed'];showAccount();
+    void accountSession.invalidate().then(value=>{retirePlan(value);cancelEnvelope(value.cancel);return refreshAccess(true);}).catch(()=>{message.textContent=errors['browser-account-storage-unavailable'];});
   }
   channel?.addEventListener('message',event=>peerChanged(event.data));
   addEventListener('storage',event=>{if(event.key!=='adigungamesbank.account-event')return;try{peerChanged(JSON.parse(event.newValue));}catch{}});
-  addEventListener('pagehide', () => {generation++;refreshPending=null;conceal();deadline=0;wallDeadline=0;form.reset();setVerification(false);setLocked(studioActive());});
+  addEventListener('pagehide', () => {generation++;abortAccountRequests();refreshPending=null;conceal();deadline=0;wallDeadline=0;form.reset();setVerification(false);setLocked(studioActive());});
   mode.addEventListener("change", () => {
     password.autocomplete = mode.value === "sign-in" ? "current-password" : "new-password";
   });
@@ -335,7 +350,7 @@ export async function mountProductAccount() {
     if (studioActive() && workspace.inert) event.preventDefault();
   });
   restart.addEventListener('click',()=>{
-    generation++;refreshPending=null;setVerification(false);message.textContent='';email.focus();
+    generation++;abortAccountRequests();refreshPending=null;setVerification(false);message.textContent='';email.focus();
     void run(restart,async current=>{let intent;try{intent=await accountSession.cancel(accountSession.pendingTarget());}catch(error){if(error.message!=='browser-account-state-invalid')throw error;await accountSession.reset(current);}cancelEnvelope(intent);if(current()){restart.hidden=true;message.textContent='';await refreshAccess(true);}});
   });
   guest.addEventListener("click", () => run(guest, async () => {
@@ -344,7 +359,7 @@ export async function mountProductAccount() {
     announce();
   }));
   signout.addEventListener('click',()=>{
-    const subject=verifiedMeta;generation++;refreshPending=null;clearOwner();clearTimeout(timer);deadline=0;wallDeadline=0;signedIn=false;verifiedMeta=null;form.reset();setVerification(false);setLocked(studioActive());
+    const subject=verifiedMeta;generation++;abortAccountRequests();refreshPending=null;clearOwner();clearTimeout(timer);deadline=0;wallDeadline=0;signedIn=false;verifiedMeta=null;form.reset();setVerification(false);setLocked(studioActive());
     remoteRevokePending=true;message.textContent='Signed out on this browser. Remote revocation could not be confirmed.';showAccount();
     try{accountSession.denyOnly(subject?.generation);}catch{}
     void run(signout,async current=>{
@@ -357,9 +372,10 @@ export async function mountProductAccount() {
   });
   form.addEventListener("submit", (event) => {
     event.preventDefault();
-    generation++;refreshPending=null;
+    generation++;abortAccountRequests();refreshPending=null;
     void run(submit, async current => {
       if (!verifying) {
+        email.disabled=password.disabled=mode.disabled=true;
         await accountRequest({step:"begin",mode:mode.value,email:email.value,password:password.value},{isCurrent:current,onPrepared:coordination=>{if(lastCoordination&&lastCoordination!==coordination){clearOwner();setLocked(studioActive());}lastCoordination=coordination;},onRetire:()=>{signedIn=false;verifiedMeta=null;setLocked(studioActive());}});
         if(!current())return;
         identityChangedNotice=false;
@@ -367,7 +383,8 @@ export async function mountProductAccount() {
         message.textContent = "Enter the code sent to your email.";
         return;
       }
-      const result = await accountRequest({step:"verify",code:code.value},{isCurrent:current});
+      const submittedCode=code.value;code.disabled=true;
+      const result = await accountRequest({step:"verify",code:submittedCode},{isCurrent:current});
       if(!current())return;
       setVerification(false);
       mode.value = "sign-in";
