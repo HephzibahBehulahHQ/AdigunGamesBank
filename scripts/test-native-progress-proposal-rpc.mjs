@@ -1,10 +1,11 @@
 // Actual isolated PostgreSQL/roles. No hosted connection or migration installation.
 import {readFile} from 'node:fs/promises';import assert from 'node:assert/strict';
+import {validateCityNativeState,cityNativeStorageBytes} from '../docs/proposals/city-native-codec.mjs';
 const {PGlite}=await import(process.env.GAMESBANK_PGLITE_MODULE||'@electric-sql/pglite');
 const preview=process.env.GAMESBANK_PROPOSAL_PREVIEW==='true',prefix=preview?'adigungamesbank_preview':'adigungamesbank',schema=prefix+'_private';
 const db=new PGlite();let assertions=0;
 const A='11111111-1111-4111-8111-111111111111',B='22222222-2222-4222-8222-222222222222',SA='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',SB='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
-const proof='isolated-'+prefix,op=()=>crypto.randomUUID(),native={'adigun-city-contract':'2','adigun-city-best-times':'[null, 12.5]'};
+const proof='isolated-'+prefix,op=()=>crypto.randomUUID(),native=validateCityNativeState({'adigun-city-contract':'2','adigun-city-best-times':'[null, 12.5]'});
 async function call(owner,session,operation,input={},token=proof){await db.exec('set role anon');try{return(await db.query('select public.'+prefix+'_native_progress($1,$2,$3,$4,$5) as result',[token,owner,session,operation,JSON.stringify(input)])).rows[0].result;}finally{await db.exec('reset role');}}
 async function check(promise,verify){const value=await promise;verify(value);assertions++;return value;}
 const error=code=>value=>assert.equal(value.error,code);
@@ -36,11 +37,12 @@ try{
  await check(call(A,SA,'profile-read',{user_id:B}),error('invalid-request'));
  const create={operationId:op(),gameId:'game26',codecId:'adigun-city-native-v1',name:'Ọ̀nà Ìlú',nativeState:native};
  const made=await check(call(A,SA,'slot-create',create),x=>{assert.equal(x.acknowledged,true);assert.equal(x.revision,1);assert.ok(x.id);});
+ const storedBytes=await db.query('select pg_catalog.octet_length(native_state::text) as bytes from '+schema+'.native_save_slots where id=$1',[made.id]);assert.equal(storedBytes.rows[0].bytes,cityNativeStorageBytes(native));assertions++;
  await check(call(A,SA,'slot-create',create),x=>{assert.equal(x.id,made.id);assert.equal(x.replayed,true);});
  await check(call(A,SA,'slot-create',{...create,name:'changed'}),error('operation-conflict'));
  await check(call(A,SA,'slot-list'),x=>assert.equal(x.slots.length,1));
  await check(call(B,SB,'slot-list'),x=>assert.equal(x.slots.length,0));
- await check(call(A,SA,'slot-read',{id:made.id}),x=>assert.deepEqual(x.slot.nativeState,native));
+ await check(call(A,SA,'slot-read',{id:made.id}),x=>{assert.deepEqual(x.slot.nativeState,native);assert.deepEqual(validateCityNativeState(x.slot.nativeState),native);});
  await check(call(B,SB,'slot-read',{id:made.id}),error('slot-unavailable'));
  for(const operation of ['slot-update','slot-rename','slot-delete'])await check(call(B,SB,operation,{operationId:op(),id:made.id,expectedRevision:1,...(operation==='slot-delete'?{}:{name:'wrong'}),...(operation==='slot-update'?{nativeState:{}}:{})}),error('slot-unavailable'));
  await check(call(A,SA,'slot-rename',{operationId:op(),id:made.id,expectedRevision:8,name:'stale'}),error('revision-conflict'));
