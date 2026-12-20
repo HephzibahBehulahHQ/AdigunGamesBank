@@ -3,14 +3,10 @@ const {chromium}=await import(process.env.GAMESBANK_PLAYWRIGHT_MODULE||'playwrig
 const A='11111111-1111-4111-8111-111111111111',B='22222222-2222-4222-8222-222222222222';
 const browser=await chromium.launch({executablePath:process.env.GAMESBANK_TEST_CHROMIUM,headless:true,args:['--enable-unsafe-swiftshader','--no-sandbox']});
 const context=await browser.newContext();const page=await context.newPage();const errors=[];page.on('pageerror',error=>errors.push(error.message));
-let owner=A,nextOwner=B;
-await context.route('**/api/account',async route=>{
- const body=route.request().postDataJSON();
- if(body.step==='sign-out'){owner=null;return route.fulfill({json:{step:'signed-out',revocationConfirmed:true}});}
- if(body.step==='begin')return route.fulfill({json:{step:'verify'}});
- if(body.step==='verify'){owner=nextOwner;return route.fulfill({json:{step:'signed-in',userId:owner,remainingMs:600000}});}
- return route.fulfill({json:owner?{step:'signed-in',userId:owner,remainingMs:600000}:{step:'guest',remainingMs:0,trialAvailable:false}});
-});
+const {accountBrowserFixture}=await import('./account-browser-fixture.mjs');
+const fixture=await accountBrowserFixture(context,{site:process.env.GAMESBANK_ACCOUNT_SITE||'dist',origin:process.env.GAMESBANK_TEST_URL?.replace(/\/$/,'')||'https://gamesbank.fixture.test',initialOwner:A});
+await fixture.seed(page);
+fixture.state.expired=true; // Existing-account fixture has already consumed its browser guest trial.
 await context.addInitScript(({A})=>{
  if(window!==top||sessionStorage.getItem('synthetic-seed'))return;
  sessionStorage.setItem('synthetic-seed','1');
@@ -20,9 +16,9 @@ await context.addInitScript(({A})=>{
 const native=()=>page.frameLocator('#gamesbank-owner-native:not([hidden])');
 async function ready(expected){await native().locator('#start').waitFor({timeout:30000});await native().locator('#start').click();await page.waitForFunction(value=>{const frame=document.querySelector('#gamesbank-owner-native:not([hidden])');return frame?.contentDocument?.querySelector('#campaign-status')?.textContent.includes(value);},expected);}
 async function logout(){await page.getByRole('button',{name:'Account',exact:true}).click();await page.getByRole('button',{name:'Sign out',exact:true}).click();await page.waitForFunction(()=>![...document.querySelectorAll('#gamesbank-owner-native')].some(frame=>!frame.hidden));}
-async function login(id){nextOwner=id;await page.locator('input[name=email]').fill(id===A?'a@example.test':'b@example.test');await page.locator('input[name=password]').fill('Synthetic fixture password 123');await page.getByRole('button',{name:'Send email code',exact:true}).click();await page.locator('input[name=code]').fill('123456');await page.getByRole('button',{name:'Verify email code',exact:true}).click();}
+async function login(id){fixture.state.nextOwner=id;await page.locator('input[name=email]').fill(id===A?'a@example.test':'b@example.test');await page.locator('input[name=password]').fill('Synthetic fixture password 123');await page.getByRole('button',{name:'Send email code',exact:true}).click();await page.locator('input[name=code]').fill('123456');await page.getByRole('button',{name:'Verify email code',exact:true}).click();}
 try{
- await page.goto(new URL('/game15/',process.env.GAMESBANK_TEST_URL||'http://127.0.0.1:4198/').href);
+ await page.goto(new URL('/game15/',fixture.origin).href);
  await ready('3 missions cleared');const oldA=page.frames().find(frame=>frame!==page.mainFrame());
  await oldA.evaluate(()=>{window.__fixtureContinuity='native mission continuity';});
  const foregroundCheck=page.waitForResponse(response=>response.url().endsWith('/api/account')&&response.request().postDataJSON()?.step==='status');
@@ -53,7 +49,8 @@ try{
   assert.equal(await page.locator('dialog.product-account').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(245, 248, 255)');
   await page.locator('input[name=email]').focus();await page.keyboard.press('Tab');assert.equal(await page.locator('input[name=password]').evaluate(el=>document.activeElement===el),true);
  }
- owner=A;await page.goto(new URL('/#studio?game=game12',process.env.GAMESBANK_TEST_URL||'http://127.0.0.1:4198/').href);
+ await page.evaluate(()=>{localStorage.setItem('adigun.interface-language','en');document.documentElement.lang='en';document.dispatchEvent(new Event('change'));});
+ await login(A);await ready('3 missions cleared');await page.evaluate(()=>{localStorage.setItem('adigun.interface-language','pcm');});await page.goto(new URL('/#studio?game=game12',fixture.origin).href);
  const nested=page.frameLocator('#arena-game').frameLocator('#gamesbank-owner-native');await nested.locator('canvas').waitFor({timeout:30000});
  await page.waitForFunction(()=>{const outer=document.querySelector('#arena-game')?.contentDocument;const child=outer?.querySelector('#gamesbank-owner-native')?.contentDocument;return child?.documentElement.dataset.hbTheme==='light'&&child.documentElement.lang==='pcm';});
  assert.ok(await nested.locator('body').evaluate(()=>window.HBGameLevels?.current===1));

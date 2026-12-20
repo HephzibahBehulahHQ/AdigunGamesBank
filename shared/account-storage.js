@@ -45,8 +45,6 @@ export function createAccountStorageContext({storage,nonce=()=>crypto.randomUUID
       },
       isDurable(name){if(!current()||!captured.owner||sessionOnly||dirty.has(name))return false;try{return storage?.getItem(key(name))!==null;}catch{return false;}},
       isCurrent:current,
-      snapshot:()=>current()?new Map(memory):new Map(),
-      scope:captured.scope,
     });
   }
   return Object.freeze({state,transition,createStore,suspend(){active=false;},resume(){active=true;},subscribe(listener){listeners.add(listener);return()=>listeners.delete(listener);}});

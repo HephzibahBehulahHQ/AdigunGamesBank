@@ -1,10 +1,10 @@
 name: Validate native account isolation
 on:
   pull_request:
-    paths: ['cloudflare/**', 'shared/**', 'assets/**', 'game*/**', 'scripts/**', 'supabase/**', 'tests/account-*.mjs', 'tests/product-account-worker.test.mjs', '.github/workflows/account-native.yml']
+    paths: ['cloudflare/**', 'shared/**', 'assets/**', 'game*/**', 'scripts/**', 'supabase/**', 'tests/account-*.mjs', 'tests/product-account-worker.test.mjs', 'tests/account-browser-fixture.mjs', 'tests/account-session.test.mjs', '.github/workflows/account-native.yml']
   push:
     branches: [main]
-    paths: ['cloudflare/**', 'shared/**', 'assets/**', 'game*/**', 'scripts/**', 'supabase/**', 'tests/account-*.mjs', 'tests/product-account-worker.test.mjs', '.github/workflows/account-native.yml']
+    paths: ['cloudflare/**', 'shared/**', 'assets/**', 'game*/**', 'scripts/**', 'supabase/**', 'tests/account-*.mjs', 'tests/product-account-worker.test.mjs', 'tests/account-browser-fixture.mjs', 'tests/account-session.test.mjs', '.github/workflows/account-native.yml']
 permissions:
   contents: read
 jobs:
@@ -19,7 +19,7 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - name: Validate controlled account/session and storage boundaries
-        run: node --test tests/product-account-worker.test.mjs tests/account-storage.test.mjs
+        run: node --test tests/product-account-worker.test.mjs tests/account-storage.test.mjs tests/account-session.test.mjs tests/account-i18n.test.mjs tests/account-entry-build.test.mjs
       - name: Exercise additive owner SQL with isolated PostgreSQL roles
         run: |
           npm install --prefix "$RUNNER_TEMP/gamesbank-pg" --no-audit --no-fund @electric-sql/pglite@0.6.3

@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import {readFileSync,existsSync,statSync} from 'node:fs';
+import {readFileSync} from 'node:fs';
+import {accountBrowserFixture} from '../account-browser-fixture.mjs';
 import {execFileSync} from 'node:child_process';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -118,31 +119,7 @@ async function activeNative(page,embedded=false){
 }
 async function accountFixture(page) {
   if(!accountSiteBuilt){execFileSync(process.execPath,['scripts/build.mjs'],{cwd:accountRoot,env:{...process.env,GAMESBANK_ACCOUNT_PREVIEW:'true',GAMESBANK_BUILD_VARIANT:'account-fixture'},stdio:'pipe'});accountSiteBuilt=true;}
-  await page.route('http://127.0.0.1:4180/**',async route=>{
-    const pathname=decodeURIComponent(new URL(route.request().url()).pathname);
-    if(pathname.startsWith('/api/'))return route.fallback();
-    let file=path.resolve(accountSite,'.'+pathname);if(file!==accountSite&&!file.startsWith(accountSite+path.sep))return route.abort();
-    if(existsSync(file)&&statSync(file).isDirectory())file=path.join(file,'index.html');
-    if(!existsSync(file))return route.fallback();
-    const mime={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.mp4':'video/mp4','.woff2':'font/woff2'}[path.extname(file)]||'application/octet-stream';
-    return route.fulfill({contentType:mime,body:readFileSync(file)});
-  });
-  const state={issued:0,expired:false,signedIn:false,guestReads:0,statusReads:0,unavailable:false};
-  await page.route('**/api/account',async route=>{
-    if(state.unavailable)return route.fulfill({status:503,json:{error:'account-unavailable'}});
-    const request=route.request().postDataJSON();let result;
-    if(request.step==='guest'||request.step==='status'){
-      if(request.step==='guest')state.guestReads++;else state.statusReads++;
-      if(request.allowStart&&!state.issued&&!state.expired)state.issued++;
-      result=state.signedIn?{step:'signed-in',userId:fixtureOwner,remainingMs:28_800_000}:{step:'guest',remainingMs:state.issued&&!state.expired?60000:0,trialAvailable:!state.issued&&!state.expired};
-    }else if(request.step==='begin')result={step:'verify'};
-    else if(request.step==='verify'){state.signedIn=true;result={step:'signed-in',userId:fixtureOwner,remainingMs:28_800_000};}
-    else if(request.step==='sign-out'){state.signedIn=false;result={step:'signed-out',revocationConfirmed:true};}
-    else if(request.step==='cancel')result={step:'cancelled'};
-    else throw Error('Unexpected account fixture request');
-    return route.fulfill({json:result});
-  });
-  return state;
+  return (await accountBrowserFixture(page.context(),{site:accountSite,origin:'http://127.0.0.1:4180'})).state;
 }
 
 test('free landing starts no trial; guest draft stays quarantined and verified-owner native draft survives revalidation', async ({page}) => {
@@ -153,7 +130,7 @@ test('free landing starts no trial; guest draft stays quarantined and verified-o
   const guest=await activeNative(page,true);await expect(guest.locator('#circuit-view')).toHaveAttribute('data-renderer','WebGL2');
   await guest.locator('#link1').check();
   const reads=state.guestReads;await page.evaluate(async()=>{for(let i=0;i<4;i++)dispatchEvent(new Event('focus'));await new Promise(r=>requestAnimationFrame(r));});expect(state.guestReads).toBe(reads);
-  state.expired=true;await page.evaluate(()=>{const changed=new BroadcastChannel('adigungamesbank-account');changed.postMessage({type:'access-changed'});changed.close();});
+  state.expired=true;await page.evaluate(()=>dispatchEvent(new Event('focus')));
   await expect(page.locator('#studio')).toHaveJSProperty('inert',true);await expect(page.locator('dialog.product-account')).toBeVisible();
   await page.locator('dialog input[name=email]').fill('demo@example.test');await page.locator('dialog input[name=password]').fill('Fixture-only-Password123');
   await page.getByRole('button',{name:'Send email code',exact:true}).click();await page.locator('dialog input[name=code]').fill('123456');
@@ -165,7 +142,7 @@ test('free landing starts no trial; guest draft stays quarantined and verified-o
   page.on('request',request=>{if(request.isNavigationRequest()&&new URL(request.url()).pathname==='/game3/')reloads++;});
   state.unavailable=true;await page.evaluate(()=>dispatchEvent(new Event('focus')));
   await expect(page.locator('#studio')).toHaveJSProperty('inert',true);
-  state.unavailable=false;await page.evaluate(()=>{const changed=new BroadcastChannel('adigungamesbank-account');changed.postMessage({type:'access-changed'});changed.close();});
+  state.unavailable=false;await page.evaluate(()=>dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true})));
   await expect(page.locator('#studio')).toHaveJSProperty('inert',false);expect(await activeNative(page,true)).toBe(native);
   await expect(native.locator('#link1')).toBeChecked();expect(reloads).toBe(0);expect(state.issued).toBe(1);
   await page.getByRole('button',{name:'Account',exact:true}).click();await page.getByRole('button',{name:'Sign out',exact:true}).click();
@@ -196,10 +173,11 @@ test('expired native lease prevents a gamepad from starting Last Signal behind a
   await expect(page.locator('#studio')).toHaveJSProperty('inert',true);await expect(page.locator('dialog.product-account')).toBeVisible();
   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   await expect(guest.locator('#start')).toHaveJSProperty('hidden',false);await expect(guest.locator('#pause')).toBeDisabled();
-  state.signedIn=true;await page.evaluate(()=>{const changed=new BroadcastChannel('adigungamesbank-account');changed.postMessage({type:'access-changed'});changed.close();});
+  await page.locator('dialog input[name=email]').fill('demo@example.test');await page.locator('dialog input[name=password]').fill('Fixture-only-Password123');
+  await page.getByRole('button',{name:'Send email code',exact:true}).click();await page.locator('dialog input[name=code]').fill('123456');await page.getByRole('button',{name:'Verify email code',exact:true}).click();
   await expect(page.locator('#studio')).toHaveJSProperty('inert',false);const native=await activeNative(page);
   await expect(native.locator('#start')).toBeHidden();await expect(native.locator('#pause')).toHaveAttribute('aria-label','Pause');
-  state.signedIn=false;await page.evaluate(()=>{const changed=new BroadcastChannel('adigungamesbank-account');changed.postMessage({type:'access-changed'});changed.close();});
+  for(const session of state.sessions.values())session.active=false;await page.evaluate(()=>dispatchEvent(new Event('focus')));
   await expect(page.locator('#studio')).toHaveJSProperty('inert',true);await expect(native.locator('#pause')).toHaveAttribute('aria-label','Resume');
   await page.keyboard.press('Escape');await expect(native.locator('#pause')).toHaveAttribute('aria-label','Resume');await expect(page.locator('dialog.product-account')).toBeVisible();
 });
@@ -218,7 +196,7 @@ test('account expiry pauses the actual Fuse Box trial through its native trial c
   await native.getByRole('button',{name:'Energize and test',exact:true}).click();
   await expect(native.locator('#phase')).toHaveAttribute('data-phase','testing');
   state.expired = true;
-  await page.evaluate(() => { const changed=new BroadcastChannel('adigungamesbank-account');changed.postMessage({type:'access-changed'});changed.close(); });
+  await page.evaluate(()=>dispatchEvent(new Event('focus')));
   await expect(page.locator('#studio')).toHaveJSProperty('inert',true);
   await expect(native.locator('#phase')).toHaveAttribute('data-phase','paused');
   await expect(native.locator('#pause-trial')).toHaveAttribute('aria-label','Resume trial');
@@ -324,12 +302,12 @@ for(const locale of [{code:'de',pause:'Rennen pausieren',resume:'Rennen fortsetz
   await expect(native.locator('#phase')).toHaveAttribute('data-phase','running');
   // Use the actual localized label; only the UI label is changed, never game state.
   await native.locator('#pause').evaluate((button,label)=>button.setAttribute('aria-label',label),locale.pause);
-  state.expired=true;await page.evaluate(()=>{const changed=new BroadcastChannel('adigungamesbank-account');changed.postMessage({type:'access-changed'});changed.close();});
+  state.expired=true;await page.evaluate(()=>dispatchEvent(new Event('focus')));
   await expect(page.locator('#studio')).toHaveJSProperty('inert',true);
   await expect(native.locator('#phase')).toHaveAttribute('data-phase','paused');
   const elapsed=await native.locator('#elapsed').textContent();
   await native.locator('#pause').evaluate((button,label)=>button.setAttribute('aria-label',label),locale.resume);
-  await page.evaluate(()=>{const changed=new BroadcastChannel('adigungamesbank-account');changed.postMessage({type:'access-changed'});changed.close();});
+  await page.evaluate(()=>dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true})));
   await page.waitForTimeout(200);
   await expect(native.locator('#phase')).toHaveAttribute('data-phase','paused');
   expect(await native.locator('#elapsed').textContent()).toBe(elapsed);

@@ -25,7 +25,7 @@ export function createAccountSessionCoordinator(options={}){
  async function begin(isCurrent=()=>true){return transaction(()=>{
   if(!isCurrent())fail("account-changed");
   const old=read(selectedKey),previous=read(pendingKey);let coordination=epoch();
-  if(old){deny(old.generation);remove(selectedKey);coordination=nonce();putCookie(epochCookie,coordination);}
+  if(old){deny(old.generation);remove(selectedKey);if(old.coordination===coordination){coordination=nonce();putCookie(epochCookie,coordination);}}
   if(!coordination){coordination=nonce();putCookie(epochCookie,coordination);}
   const pending={version:1,id:nonce(),coordination};write(pendingKey,pending);return{pending,retire:old?.generation,cancel:previous?.id};
  });}
@@ -41,15 +41,15 @@ export function createAccountSessionCoordinator(options={}){
   const pending=read(pendingKey);if(result.intent!==id||pending?.id!==id||pending.coordination!==epoch())fail('account-changed');remove(pendingKey);
   if(result.step==='password-reset')putCookie(epochCookie,nonce());return{coordination:epoch()};
  });}
- async function cancel(expected){return transaction(()=>{const pending=read(pendingKey);if(expected&&pending?.id!==expected)return null;remove(pendingKey);return pending?.id;});}
+ async function cancel(expected){return transaction(()=>{const pending=read(pendingKey);if(!accountUuid(expected)||pending?.id!==expected)return null;remove(pendingKey);return pending?.id;});}
  async function logout(generation){return transaction(()=>{
   const selected=read(selectedKey),pending=read(pendingKey),target=generation??selected?.generation;
   if(!accountUuid(target))return{generation:null,coordination:epoch(),changed:false};
   let changed=false;deny(target);if(selected?.generation===target){remove(selectedKey);if(selected.coordination===epoch()){putCookie(epochCookie,nonce());changed=true;}}
   return{generation:target,coordination:epoch(),changed};
  });}
- async function invalidate(){return transaction(()=>{const selected=read(selectedKey),pending=read(pendingKey);if(selected){deny(selected.generation);remove(selectedKey);}if(pending)remove(pendingKey);return{generation:selected?.generation,cancel:pending?.id,coordination:epoch()};});}
+ async function invalidate(){probe();const captured=read(selectedKey),challenge=read(pendingKey);return transaction(()=>{const selected=read(selectedKey),pending=read(pendingKey);let generation,intent;if(selected&&selected.generation===captured?.generation){generation=selected.generation;deny(generation);remove(selectedKey);}if(pending&&pending.id===challenge?.id){intent=pending.id;remove(pendingKey);}return{generation,cancel:intent,coordination:epoch()};});}
  function noticeCurrent(notice){const current=epoch();return accountUuid(notice?.coordination)&&notice.coordination===current;}
  function selectedCurrent(generation){try{const selected=state().selected;return selected?.generation===generation;}catch{return false;}}
- return Object.freeze({state,reset:()=>transaction(()=>{remove(selectedKey);remove(pendingKey);}),begin,isPending,select,finish,cancel,logout,invalidate,noticeCurrent,selectedCurrent,epoch,denied});
+ return Object.freeze({state,pendingTarget:()=>read(pendingKey)?.id,ensure:()=>transaction(()=>{let value=epoch();if(!value){value=nonce();putCookie(epochCookie,value);}return value;}),reset:(isCurrent=()=>true)=>transaction(()=>{if(!isCurrent())fail("account-changed");remove(selectedKey);remove(pendingKey);}),begin,isPending,select,finish,cancel,logout,invalidate,noticeCurrent,selectedCurrent,epoch,denied});
 }

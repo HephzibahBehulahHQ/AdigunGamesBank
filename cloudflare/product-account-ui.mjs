@@ -12,12 +12,12 @@ async function accountRequest(data,options={}){
  const current=options.isCurrent||(()=>true),began=performance.now();let intent,before;
  if(!current())throw Error('account-changed');
  if(data.step==='begin'){
-  const plan=await accountSession.begin(current);intent=plan.pending.id;data={...data,intent};
+  const plan=await accountSession.begin(current);intent=plan.pending.id;data={...data,intent};options.onPrepared?.(plan.pending.coordination);
   if(plan.cancel)cancelEnvelope(plan.cancel);if(plan.retire){clearOwner();options.onRetire?.();retire(plan.retire);}
  }else if(data.step==='verify'){
   intent=accountSession.state().pending?.id;if(!intent)throw Error('email-code-request-required');data={...data,intent};
  }else if(data.step==='status'||data.step==='guest'){
-  before=accountSession.state();data={...data,generation:before.selected?.generation,intent:before.pending?.id};
+  await accountSession.ensure();before=accountSession.state();data={...data,generation:before.selected?.generation,intent:before.pending?.id};
  }
  let result;
  try{result=await transport(data);}catch(error){if(data.step==='begin'){void accountSession.cancel(intent).catch(()=>{});cancelEnvelope(intent);}throw error;}
@@ -26,18 +26,28 @@ async function accountRequest(data,options={}){
  }else if(data.step==='verify'){
   try{
    if(!current()||!accountSession.isPending(intent))throw Error('account-changed');
-   if(result.step==='signed-in')await accountSession.select(result,intent,current);else await accountSession.finish(result,intent,current);
-  }catch(error){if(result.step==='signed-in')retire(result.accountGeneration,result.userId);throw error;}
+   if(result.step==='signed-in'){
+    await accountSession.select(result,intent,current);
+    let confirmed;try{confirmed=await transport({step:'status',generation:result.accountGeneration});}catch{const pending=Error('account-session-confirmation-pending');pending.keepSession=true;throw pending;}
+    if(!current()||!accountSession.selectedCurrent(result.accountGeneration))throw Error('account-changed');
+    if(confirmed.step!=='signed-in'||confirmed.userId!==result.userId||confirmed.accountGeneration!==result.accountGeneration||!(confirmed.remainingMs>0)){await accountSession.invalidate();throw Error('account-session-confirmation-failed');}
+    result={...confirmed,intent};
+   }else await accountSession.finish(result,intent,current);
+  }catch(error){if(result.step==='signed-in'&&!error.keepSession)retire(result.accountGeneration,result.userId);throw error;}
  }else if(before){
   const after=accountSession.state();
-  if(before.selected?.generation!==after.selected?.generation||before.pending?.id!==after.pending?.id||before.coordination!==after.coordination)throw Error('account-changed');
+  if(before.selected?.generation!==after.selected?.generation||before.pending?.id!==after.pending?.id||((before.selected||before.pending||after.selected||after.pending)&&before.coordination!==after.coordination))throw Error('account-changed');
   if(result.step==='signed-in'&&(!after.selected||result.accountGeneration!==after.selected.generation||!accountUuid(result.noticeGeneration)))throw Error('account-changed');
+  if(before.selected&&result.step!=='signed-in'){clearOwner();const retired=await accountSession.invalidate();retire(retired.generation);cancelEnvelope(retired.cancel);}
  }
  if(typeof result.remainingMs==='number')result.remainingMs=Math.max(0,result.remainingMs-(performance.now()-began));
+ if(result.step==='signed-in'&&result.remainingMs<=0){clearOwner();const retired=await accountSession.invalidate();retire(retired.generation);return{step:'guest',remainingMs:0,trialAvailable:false};}
  return result;
 }
 
 const errors = {
+  "account-session-confirmation-pending":"Your code was verified. Select Start again to check the session without sending another code.",
+  "account-session-confirmation-failed":"The sign-in could not be confirmed. Check site cookies, then sign in again.",
   "account-changed":"The account changed in another tab. Sign in again.",
   "browser-account-storage-unavailable":"Browser account storage is unavailable. Enable site storage to sign in.",
   "browser-account-state-invalid":"Stored login metadata cannot be restored. Start again to sign in.",
@@ -142,6 +152,8 @@ export async function mountProductAccount() {
   const restart = find("[data-restart]");
   let remoteRevokePending=false;
   let verifiedMeta=null;
+  let identityChangedNotice=false;
+  let lastCoordination=accountSession.epoch();
   let openedByUser=false;
   let generation=0;
   let timer;
@@ -194,6 +206,8 @@ export async function mountProductAccount() {
   }
 
   function updateAccess(result) {
+    if(result.step==='signed-in'&&!accountSession.selectedCurrent(result.accountGeneration))throw Error('account-changed');
+    const coordination=accountSession.epoch();if(lastCoordination&&coordination!==lastCoordination)clearOwner();lastCoordination=coordination;
     applyVerifiedState(result);
     const wasLocked = workspace.inert;
     clearTimeout(timer);
@@ -201,7 +215,7 @@ export async function mountProductAccount() {
     signedIn = result.step === "signed-in";
     verifiedMeta=signedIn?{userId:result.userId,generation:result.accountGeneration,noticeGeneration:result.noticeGeneration}:null;
     if(!signedIn&&result.pendingVerification&&!verifying){mode.value=result.pendingVerification.mode;setVerification(true);message.textContent="Enter the code already sent to your email. No new code was requested.";}
-    if (signedIn) {message.textContent = "";remoteRevokePending=false;}
+    if (signedIn) {message.textContent="";remoteRevokePending=false;identityChangedNotice=false;}
     if (typeof result.trialAvailable === "boolean") trialAvailable = result.trialAvailable;
     const remaining = Math.max(0, Number(result.remainingMs) || 0);
     deadline = performance.now() + remaining;
@@ -209,7 +223,7 @@ export async function mountProductAccount() {
     checkedAt = performance.now();
     setLocked(studioActive() && remaining <= 0);
     if (workspace.inert) {
-      if (result.trialAvailable === false && !remoteRevokePending) message.textContent = wasSignedIn ? "Your session ended. Sign in to resume your workspace." : "Your guest trial ended. Sign in to resume your workspace.";
+      if (result.trialAvailable === false && !remoteRevokePending && !verifying && !identityChangedNotice) message.textContent = wasSignedIn ? "Your session ended. Sign in to resume your workspace." : "Your guest trial ended. Sign in to resume your workspace.";
       if(remoteRevokePending&&!message.textContent)message.textContent="Signed out on this browser. Remote revocation could not be confirmed.";
       showAccount(); return;
     }
@@ -238,7 +252,7 @@ export async function mountProductAccount() {
     try {
       await operation(()=>captured===generation);
     } catch (error) {
-      if(captured===generation){if(error.message==="account-changed"){clearOwner();signedIn=false;verifiedMeta=null;form.reset();setVerification(false);setLocked(studioActive());showAccount();}if(error.message==="browser-account-state-invalid")restart.hidden=false;message.textContent=errors[error.message]||"Account service unavailable. Try again.";}
+      if(captured===generation){if(error.message.startsWith("account-session-confirmation-")){clearOwner();signedIn=false;verifiedMeta=null;form.reset();setVerification(false);setLocked(studioActive());restart.hidden=false;}if(error.message==="account-changed"){identityChangedNotice=true;clearOwner();signedIn=false;verifiedMeta=null;form.reset();setVerification(false);setLocked(studioActive());showAccount();}if(error.message==="browser-account-state-invalid")restart.hidden=false;message.textContent=errors[error.message]||"Account service unavailable. Try again.";}
     } finally {
       if(captured===generation)button.disabled = false;
     }
@@ -272,7 +286,7 @@ export async function mountProductAccount() {
         updateAccess(result);
       } catch(error) {
         if(captured!==generation)return;
-        if(error.message==='account-changed'){clearOwner();signedIn=false;verifiedMeta=null;form.reset();setVerification(false);void accountSession.invalidate().then(value=>{retire(value.generation);cancelEnvelope(value.cancel);}).catch(()=>{});}
+        if(error.message==='account-changed'){identityChangedNotice=true;clearOwner();signedIn=false;verifiedMeta=null;form.reset();setVerification(false);void accountSession.invalidate().then(value=>{retire(value.generation);cancelEnvelope(value.cancel);}).catch(()=>{});}
         message.textContent = errors[error.message] || 'Account service unavailable. Your workspace is preserved; try again.';
         setLocked(studioActive());
         if (studioActive()) showAccount();
@@ -301,9 +315,9 @@ export async function mountProductAccount() {
   function peerChanged(data){
     if(data?.type!=='access-changed'||!accountSession.noticeCurrent(data))return;
     let mustLock=false;
-    try{accountSession.state();mustLock=data.reason==='signed-out'&&data.noticeGeneration===verifiedMeta?.noticeGeneration;}catch(error){mustLock=error.message==='account-changed'||error.message==='browser-account-storage-unavailable';}
+    try{const local=accountSession.state();mustLock=(!local.selected&&!local.pending&&lastCoordination!==data.coordination)||data.reason==='signed-out'&&accountUuid(data.noticeGeneration)&&data.noticeGeneration===verifiedMeta?.noticeGeneration;}catch(error){mustLock=error.message==='account-changed'||error.message==='browser-account-storage-unavailable';}
     if(!mustLock)return;
-    generation++;refreshPending=null;clearOwner();deadline=0;wallDeadline=0;signedIn=false;verifiedMeta=null;form.reset();setVerification(false);setLocked(studioActive());showAccount();
+    generation++;refreshPending=null;identityChangedNotice=true;clearOwner();deadline=0;wallDeadline=0;signedIn=false;verifiedMeta=null;form.reset();setVerification(false);setLocked(studioActive());message.textContent=errors['account-changed'];showAccount();
     void accountSession.invalidate().then(value=>{retire(value.generation);cancelEnvelope(value.cancel);return refreshAccess(true);}).catch(()=>{message.textContent=errors['browser-account-storage-unavailable'];});
   }
   channel?.addEventListener('message',event=>peerChanged(event.data));
@@ -320,7 +334,7 @@ export async function mountProductAccount() {
   });
   restart.addEventListener('click',()=>{
     generation++;refreshPending=null;setVerification(false);message.textContent='';email.focus();
-    void run(restart,async current=>{let intent;try{intent=await accountSession.cancel();}catch(error){if(error.message!=='browser-account-state-invalid')throw error;await accountSession.reset();}cancelEnvelope(intent);if(current()){restart.hidden=true;message.textContent='';}});
+    void run(restart,async current=>{let intent;try{intent=await accountSession.cancel(accountSession.pendingTarget());}catch(error){if(error.message!=='browser-account-state-invalid')throw error;await accountSession.reset(current);}cancelEnvelope(intent);if(current()){restart.hidden=true;message.textContent='';await refreshAccess(true);}});
   });
   guest.addEventListener("click", () => run(guest, async () => {
     await refreshAccess(true);
@@ -332,7 +346,7 @@ export async function mountProductAccount() {
     remoteRevokePending=true;message.textContent='Signed out on this browser. Remote revocation could not be confirmed.';showAccount();
     void run(signout,async current=>{
       let target=subject?.generation;
-      try{const plan=await accountSession.logout(target);target=plan.generation;if(plan.changed)announce('signed-out',subject,plan.coordination);}catch{if(target)retire(target,subject?.userId);if(current())message.textContent=errors['browser-account-storage-unavailable'];return;}
+      try{const plan=await accountSession.logout(target);target=plan.generation;if(plan.changed)announce('signed-out',subject,plan.coordination);}catch{announce('signed-out',subject);if(target)retire(target,subject?.userId);if(current())message.textContent=errors['browser-account-storage-unavailable'];return;}
       if(!target){remoteRevokePending=false;if(current())message.textContent='Signed out.';return;}
       try{const result=await accountRequest({step:'sign-out',generation:target,expectedOwnerId:subject?.userId});if(!current())return;remoteRevokePending=result.revocationConfirmed!==true;message.textContent=remoteRevokePending?'Signed out on this browser. Remote revocation could not be confirmed.':'Signed out.';}catch{if(!current())return;remoteRevokePending=true;message.textContent='Signed out on this browser. Remote revocation could not be confirmed.';}
       await refreshAccess(true);
@@ -343,8 +357,9 @@ export async function mountProductAccount() {
     generation++;refreshPending=null;
     void run(submit, async current => {
       if (!verifying) {
-        await accountRequest({step:"begin",mode:mode.value,email:email.value,password:password.value},{isCurrent:current,onRetire:()=>{signedIn=false;verifiedMeta=null;setLocked(studioActive());}});
+        await accountRequest({step:"begin",mode:mode.value,email:email.value,password:password.value},{isCurrent:current,onPrepared:coordination=>{if(lastCoordination&&lastCoordination!==coordination){clearOwner();setLocked(studioActive());}lastCoordination=coordination;},onRetire:()=>{signedIn=false;verifiedMeta=null;setLocked(studioActive());}});
         if(!current())return;
+        identityChangedNotice=false;
         setVerification(true);
         message.textContent = "Enter the code sent to your email.";
         return;
