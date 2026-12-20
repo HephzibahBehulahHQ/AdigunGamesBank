@@ -67,7 +67,7 @@ const errors = {
 };
 
 function pauseNativeWorkspace(workspace) {
-  const pause = workspace.querySelector('#pause, #pause-trial');
+  const pause = workspace.querySelector('#pause, #pause-trial, #pause-ride');
   if (!pause || pause.disabled || pause.hidden || pause.getAttribute('aria-pressed') === 'true') return;
   const label = pause.getAttribute('aria-label') || pause.textContent.trim();
   // The four supported interface languages must pause a running game; translated Resume labels never restart a locked game.
