@@ -40,6 +40,8 @@ async function handleRequest(request, env, origin) {
     if (!(await env.ACCOUNT_LIMITER.limit({ key: bucket + ip })).success)
       return reply(429, { error: "wait-and-retry" });
     if (body?.step === "guest") return await guestTrial(body, request, env);
+    if (body?.step === "status") return await accountStatus(request,env);
+    if (body?.step === "cancel") return reply(200,{step:"cancelled"},cookie("",0));
     if (body?.step === "sign-out")
       return await signOut(request, env);
     if (body?.step === "begin") {
@@ -89,6 +91,16 @@ async function guestTrial(body, request, env) {
     { step: "guest", remainingMs: guestDuration },
     cookie(value, guestCookieAge, guestCookieName),
   );
+}
+
+async function accountStatus(request,env){
+  const response=await guestTrial({allowStart:false},request,env);
+  const state=await response.json();
+  const challenge=await open(env,readCookie(request,cookieName));
+  if(state.step!=='signed-in'&&readCookie(request,denialCookieName)!=='1'&&challenge?.origin===new URL(request.url).origin&&['register','sign-in','reset-password'].includes(challenge.mode)&&Number.isSafeInteger(challenge.expiresAt)&&challenge.expiresAt>Date.now()){
+    state.pendingVerification={mode:challenge.mode,remainingMs:challenge.expiresAt-Date.now()};
+  }
+  return reply(response.status,state,response.headers.getSetCookie());
 }
 
 async function begin(body, env, origin) {

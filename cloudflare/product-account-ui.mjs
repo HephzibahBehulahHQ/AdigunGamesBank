@@ -161,6 +161,7 @@ export async function mountProductAccount() {
     clearTimeout(timer);
     const wasSignedIn = signedIn;
     signedIn = result.step === "signed-in";
+    if(!signedIn&&result.pendingVerification&&!verifying){mode.value=result.pendingVerification.mode;setVerification(true);message.textContent="Enter the code already sent to your email. No new code was requested.";}
     if (signedIn) message.textContent = "";
     if (typeof result.trialAvailable === "boolean") trialAvailable = result.trialAvailable;
     const remaining = Math.max(0, Number(result.remainingMs) || 0);
@@ -180,6 +181,7 @@ export async function mountProductAccount() {
           ? "Your session ended. Sign in to continue."
           : "Your guest trial ended. Sign in to continue.";
         signedIn = false;
+        form.reset();setVerification(false);
         trialAvailable = false;
         setLocked(studioActive());
         if (studioActive()) showAccount();
@@ -213,7 +215,7 @@ export async function mountProductAccount() {
       try {
         let result;
         const check = async () => {
-          let state = await accountRequest({ step: 'guest', allowStart: false });
+          let state = await accountRequest({ step: 'status' });
           if (studioActive() && state.step === 'guest' && state.remainingMs <= 0 && state.trialAvailable) {
             state = await accountRequest({ step: 'guest', allowStart: true });
             announce();
@@ -246,20 +248,21 @@ export async function mountProductAccount() {
     void refreshAccess();
   });
   addEventListener('pageshow', () => { void refreshAccess(true); });
-  addEventListener('focus', () => { if (!dialog.open) void refreshAccess(true); });
+  function revalidatePrivate(){generation++;refreshPending=null;setLocked(studioActive());void refreshAccess(true);}
+  addEventListener('focus', () => { if (!dialog.open) revalidatePrivate(); });
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState !== 'visible') return;
     if (studioActive() && !leaseActive()) setLocked(true);
-    void refreshAccess(true);
+    revalidatePrivate();
   });
   function peerChanged(data) {
     if (data?.type !== 'access-changed') return;
-    if (data.reason === 'signed-out') { generation++;refreshPending=null;conceal();deadline = 0; wallDeadline = 0; signedIn = false; setLocked(studioActive()); }
-    void refreshAccess(true);
+    if (data.reason === 'signed-out') {deadline = 0;wallDeadline = 0;signedIn=false;form.reset();setVerification(false);}
+    revalidatePrivate();
   }
   channel?.addEventListener('message',event=>peerChanged(event.data));
   addEventListener('storage',event=>{if(event.key!=='adigungamesbank.account-event')return;try{peerChanged(JSON.parse(event.newValue));}catch{}});
-  addEventListener('pagehide', () => {generation++;refreshPending=null;conceal();deadline=0;wallDeadline=0;setLocked(studioActive());});
+  addEventListener('pagehide', () => {generation++;refreshPending=null;conceal();deadline=0;wallDeadline=0;form.reset();setVerification(false);setLocked(studioActive());});
   mode.addEventListener("change", () => {
     password.autocomplete = mode.value === "sign-in" ? "current-password" : "new-password";
   });
@@ -269,9 +272,8 @@ export async function mountProductAccount() {
     if (studioActive() && workspace.inert) event.preventDefault();
   });
   restart.addEventListener("click", () => {
-    setVerification(false);
-    message.textContent = "";
-    email.focus();
+    generation++;refreshPending=null;setVerification(false);message.textContent="";email.focus();
+    void run(restart,async current=>{await accountRequest({step:"cancel"});if(current())message.textContent="";});
   });
   guest.addEventListener("click", () => run(guest, async () => {
     await refreshAccess(true);
@@ -279,7 +281,7 @@ export async function mountProductAccount() {
     announce();
   }));
   signout.addEventListener("click", () => {
-    generation++;refreshPending=null;conceal();clearTimeout(timer);deadline=0;wallDeadline=0;signedIn=false;setLocked(studioActive());
+    generation++;refreshPending=null;conceal();clearTimeout(timer);deadline=0;wallDeadline=0;signedIn=false;form.reset();setVerification(false);setLocked(studioActive());
     document.cookie='__Host-adigungamesbank-local-denial=1; Path=/; Max-Age=28800; Secure; SameSite=Lax';
     announce('signed-out');showAccount();
     void run(signout,async current=>{

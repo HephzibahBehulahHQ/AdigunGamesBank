@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { fingerprintStaticReferences } from './fingerprint-static.mjs';
+import {deferNativeEntries} from './defer-native-entries.mjs';
 const root = path.resolve(import.meta.dirname, '..'), output = path.join(root, 'dist');
 // Preserve the directory inode: the managed preview serves this directory continuously.
 await mkdir(output, { recursive: true });
@@ -50,11 +51,7 @@ if (process.env.GAMESBANK_ACCOUNT_PREVIEW === 'true') {
         }
         let nativeHtml=html;
         if (/^game(?:[1-9]|1\d|2[0-4]|26)\//.test(path.relative(output,target))) {
-          nativeHtml=nativeHtml.replace(/<script\b([^>]*?)src=["']([^"']+)["']([^>]*)><\/script>/gi,(tag,before,src,after)=>{
-            if(src.startsWith('/product-'))return tag;
-            const type=/type=["']module["']/.test(before+after)?'module':'classic';
-            return '<script type="application/x-gamesbank-native" data-gamesbank-native-type="'+type+'" data-gamesbank-native-src="'+src+'"></script>';
-          });
+          nativeHtml=deferNativeEntries(nativeHtml);
         }
         await writeFile(target, nativeHtml
           .replace(/<\/head>/i, '<script type="module" src="/private-native-bootstrap.mjs"></script><link rel="stylesheet" href="/product-account-ui.css"></head>')

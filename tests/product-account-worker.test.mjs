@@ -112,6 +112,13 @@ test("product registration and every sign-in require email OTP before releasing 
     );
     assert.equal(account, undefined);
     const challenge = cookieFrom(registration);
+    const resumed=await (await post({step:'status'},challenge)).json();
+    assert.equal(resumed.pendingVerification.mode,'register');
+    assert.ok(resumed.pendingVerification.remainingMs>0&&resumed.pendingVerification.remainingMs<=600000);
+    assert.ok(!JSON.stringify(resumed).includes(email));assert.ok(!JSON.stringify(resumed).includes(password));
+    assert.equal(sent,1);
+    assert.match((await post({step:'cancel'},challenge)).headers.get('Set-Cookie'),/Max-Age=0/);
+
     const tampered =
       challenge.slice(0, -1) + (challenge.endsWith("0") ? "1" : "0");
     assert.equal((await verify(tampered)).status, 400);

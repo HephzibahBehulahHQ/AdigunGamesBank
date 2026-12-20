@@ -1,6 +1,7 @@
 import {createAccountStorageContext} from '/shared/account-storage.js';
 const gameRoute=/^\/game(?:[1-9]|1\d|2[0-4]|26)\/(?:index\.html)?$/;
 const scriptPaths=new Map([
+ ['/game11/entry.js','/game11/entry.js'],
  ...['1','2','3','4','5','6','7','8','9','10','11','12','13','14','15','16','17','18','19','20','21','22','23','24','26'].map(id=>['/game'+id+'/app.js','/game'+id+'/app.js']),
  ...['game-levels','game10','game12','game13','game14'].map(id=>['/assets/'+id+'.js','/assets/'+id+'.js']),
 ]);
