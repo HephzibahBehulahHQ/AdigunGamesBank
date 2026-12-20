@@ -4,6 +4,9 @@ import worker from "../cloudflare/account.mjs";
 
 const origin = "https://preview.example.com";
 const email = "reader@example.com";
+const ownerId='11111111-1111-4111-8111-111111111111';
+const sessionId='22222222-2222-4222-8222-222222222222';
+const accessToken='header.'+Buffer.from(JSON.stringify({sub:ownerId,session_id:sessionId})).toString('base64url')+'.fixture';
 const password = "A GamesBank-only password";
 const env = {
   SUPABASE_URL: "https://example.supabase.co",
@@ -36,6 +39,7 @@ const cookieFrom = (response) =>
 
 test("product registration and every sign-in require email OTP before releasing a session", async () => {
   let account;
+  let activeSession=true;
   let sent = 0;
   const mocked = mock.method(globalThis, "fetch", async (url, init) => {
     const payload = JSON.parse(init.body);
@@ -50,19 +54,26 @@ test("product registration and every sign-in require email OTP before releasing 
       assert.equal(payload.email, email);
       if (payload.token !== "123456") return Response.json({}, { status: 403 });
       return Response.json({
-        access_token: "auth-access",
+        access_token: accessToken,
         refresh_token: "auth-refresh",
-        user: { id: "test", email, email_confirmed_at: "2026-11-22" },
+        user: { id: ownerId, email, email_confirmed_at: "2026-11-22" },
       });
     }
     assert.equal(init.headers["Content-Profile"], "public");
     assert.equal(payload.worker_proof, env.ACCOUNT_RPC_PROOF);
+    if (url.pathname.endsWith('/adigungamesbank_worker_session_owner')) {
+      assert.equal(init.headers.Authorization,undefined);
+      assert.equal(payload.owner_id,ownerId); assert.equal(payload.provider_session_id,sessionId);
+      const resolved=activeSession ? ownerId : null;
+      if(payload.revoke_session) activeSession=false;
+      return Response.json(resolved);
+    }
     assert.match(payload.password_proof, /^[a-f0-9]{64}$/);
     if (url.pathname.endsWith("/adigungamesbank_check_product_password")) {
       assert.equal(init.headers.Authorization, undefined);
       return Response.json(account === payload.password_proof);
     }
-    assert.equal(init.headers.Authorization, "Bearer auth-access");
+    assert.equal(init.headers.Authorization, "Bearer "+accessToken);
     if (url.pathname.endsWith("/adigungamesbank_activate_product_account")) {
       account = payload.password_proof;
       return Response.json(true);
@@ -116,13 +127,17 @@ test("product registration and every sign-in require email OTP before releasing 
     assert.match(signedIn.headers.get("Set-Cookie"), /Max-Age=0/);
     assert.deepEqual(await signedIn.json(), {
       step: "signed-in",
+      userId:ownerId,
       remainingMs: 28_800_000,
     });
     const sessionCookie = signedIn.headers.getSetCookie()[1].split(";")[0];
     assert.match(sessionCookie, /^__Host-adigungamesbank-session=/);
+    assert.ok(Buffer.byteLength(signedIn.headers.getSetCookie()[1])<=4096);
+    assert.ok(!JSON.stringify(await (await post({step:'guest'},sessionCookie)).json()).includes(accessToken));
     assert.equal((await (await post({ step: "guest" }, sessionCookie)).json()).step, "signed-in");
     assert.match((await post({ step: "sign-out" }, sessionCookie)).headers.get("Set-Cookie"),
       /^__Host-adigungamesbank-session=;.*Max-Age=0/);
+    assert.equal((await (await post({step:'guest'},sessionCookie)).json()).step,'guest');
     const replacement = "New product password 222";
     const recovery = await begin("reset-password", replacement);
     assert.deepEqual(await recovery.json(), { step: "verify" });

@@ -40,7 +40,7 @@ async function handleRequest(request, env, origin) {
       return reply(429, { error: "wait-and-retry" });
     if (body?.step === "guest") return await guestTrial(body, request, env);
     if (body?.step === "sign-out")
-      return reply(200, { step: "signed-out" }, cookie("", 0, sessionCookieName));
+      return await signOut(request, env);
     if (body?.step === "begin") {
       return await begin(body, env, origin);
     }
@@ -63,8 +63,10 @@ function readCookie(request, name) {
 
 async function guestTrial(body, request, env) {
   const session = await open(env, readCookie(request, sessionCookieName));
-  if (session?.kind === "session" && session.expiresAt > Date.now())
-    return reply(200, { step: "signed-in", remainingMs: session.expiresAt - Date.now() });
+  if (session?.kind === "session" && session.expiresAt > Date.now()) {
+    const owner = await sessionOwner(env, session);
+    if (owner) return reply(200, { step: "signed-in", userId: owner, remainingMs: session.expiresAt - Date.now() });
+  }
   const saved = readCookie(request, guestCookieName);
   const trial = saved ? await open(env, saved) : null;
   const now = Date.now();
@@ -214,13 +216,48 @@ async function verify(body, request, env, origin) {
     );
   if (registration) return reply(200, { step: "registered" }, cleared);
   if (recovery) return reply(200, { step: "password-reset" }, cleared);
+  const identity = providerIdentity(session);
+  if (!identity || await sessionOwner(env, identity) !== identity.userId)
+    return reply(503, { error: "account-unavailable" }, cleared);
   const sessionValue = await seal(env, {
-    kind: "session",
+    kind: "session", ...identity,
     expiresAt: Date.now() + sessionAge * 1000,
   });
-  return reply(200, { step: "signed-in", remainingMs: sessionAge * 1000 }, [
+  if (textEncoder.encode(cookie(sessionValue, sessionAge, sessionCookieName)).length > 4096)
+    return reply(503, { error: "account-unavailable" }, cleared);
+  return reply(200, { step: "signed-in", userId: identity.userId, remainingMs: sessionAge * 1000 }, [
     cleared,
     cookie(sessionValue, sessionAge, sessionCookieName),
+  ]);
+}
+
+const uuid = value => typeof value === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
+function providerIdentity(session) {
+  try {
+    const payload = JSON.parse(atob(session.access_token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));
+    if (!uuid(session.user?.id) || payload.sub !== session.user.id || !uuid(payload.session_id)) return null;
+    return {userId:session.user.id, providerSessionId:payload.session_id};
+  } catch { return null; }
+}
+async function sessionOwner(env, session, revoke = false) {
+  if (!uuid(session?.userId) || !uuid(session?.providerSessionId)) return null;
+  const prefix=env.PRODUCT_ACCOUNT_PREFIX ?? 'adigungamesbank';
+  if (!['adigungamesbank','adigungamesbank_preview'].includes(prefix)) throw Error('Invalid account namespace');
+  const response=await provider(env,'/rest/v1/rpc/'+prefix+'_worker_session_owner',{
+    worker_proof:env.ACCOUNT_RPC_PROOF,owner_id:session.userId,provider_session_id:session.providerSessionId,revoke_session:revoke
+  },undefined,'public');
+  if (!response.ok) throw Error('Account authorization unavailable');
+  const owner=await response.json();
+  if (owner!==null && owner!==session.userId) throw Error('Invalid owner result');
+  return owner;
+}
+async function signOut(request,env) {
+  const session=await open(env,readCookie(request,sessionCookieName));
+  let confirmed=true;
+  try { if (session?.kind==='session') await sessionOwner(env,session,true); }
+  catch { confirmed=false; }
+  return reply(200,{step:'signed-out',revocationConfirmed:confirmed},[
+    cookie('',0,sessionCookieName),cookie('',0)
   ]);
 }
 
