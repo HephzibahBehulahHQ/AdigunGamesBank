@@ -8,6 +8,7 @@ import {setTimeout as delay} from 'node:timers/promises';
 import assert from 'node:assert/strict';
 import accountWorker,{resolvePrivateAccountAuthority} from '../cloudflare/account.mjs';
 import {createNativeProgressHandler} from '../cloudflare/native-progress.mjs';
+import {exercisePrivateQuota} from '../tests/private-lab/quota.mjs';
 import {exercisePrivateNativeBrowser} from '../tests/private-lab/browser-native.mjs';
 import {validateCityNativeState} from '../docs/proposals/city-native-codec.mjs';
 async function main(){
@@ -103,7 +104,8 @@ try{
   const disabled={...A.env,GAMESBANK_PRIVATE_PROGRESS_ENABLED:undefined};const off=await A.handler.fetch(new Request(origin+'/api/native-progress',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json',Cookie:cookies(A)},body:JSON.stringify({generation:A.generation,operation:'slot-list'})}),disabled);check(off.status===503,'No activation without explicit flag');
   response=await native(A,'slot-delete',{id,operationId:crypto.randomUUID(),expectedRevision:2});check(response.status===200,'Real own deletion');response=await native(A,'slot-read',{id});check(response.status===404,'Deleted slot unavailable');
   const browser=process.env.PRIVATE_LAB_BROWSER==='true'?await exercisePrivateNativeBrowser({A,B,origin,repo,check,accountWorker,signin:()=>credentials(A,'sign-in')}):null;
-  results.push({browser,namespace:environment.prefix,status:'PASS',realProviderUsers:2,registrationAndFreshSignin:true,profileAndDirectIDCRUD:true,nativeStringsPreserved:true,revisionAndIdempotency:true,logoutAndSameUserReturn:true});
+  const quota=await exercisePrivateQuota({prefix:environment.prefix,A,B,native,sql,check});
+  results.push({quota,browser,namespace:environment.prefix,status:'PASS',realProviderUsers:2,registrationAndFreshSignin:true,profileAndDirectIDCRUD:true,nativeStringsPreserved:true,revisionAndIdempotency:true,logoutAndSameUserReturn:true});
  }
  // Distinct existing product namespaces/proofs; no production/preview fallback.
  const first=makeClient(environments[0],'scope');await credentials(first,'register');await credentials(first,'sign-in');
