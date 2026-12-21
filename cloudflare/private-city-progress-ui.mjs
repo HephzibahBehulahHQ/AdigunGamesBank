@@ -13,7 +13,7 @@ export function mountPrivateCityProgressUI({enabled=false,trigger,client,identit
  const profile=make('form'),emailLabel=make('span'),email=make('p'),nameLabel=make('label'),name=make('input'),profileSave=make('button');name.name='displayName';name.autocomplete='nickname';name.maxLength=160;nameLabel.append(name);profileSave.type='submit';profile.append(emailLabel,email,nameLabel,profileSave);
  const projects=make('section'),heading=make('h3'),description=make('p'),saveForm=make('form'),saveLabel=make('label'),saveName=make('input'),save=make('button'),fresh=make('button'),refresh=make('button'),retry=make('button'),back=make('button');saveName.name='citySaveName';saveName.maxLength=240;saveLabel.append(saveName);save.type='submit';fresh.type=refresh.type=retry.type=back.type='button';
  const list=make('ul');list.setAttribute('aria-label','Adigun City');saveForm.append(saveLabel,save,fresh);projects.append(heading,description,saveForm,refresh,list,back);dialog.append(header,status,profile,projects,retry,signout);document.body.append(dialog);
- let scope=0,profileData=null,active=null,rename=null,pending=null,busy=false;
+ let scope=0,profileData=null,active=null,rename=null,pending=null,busy=false,openedNative=null;
  const controllers=new Set();
  function current(){const state=identity();return state?.step==='signed-in'&&state.remainingMs>0?state:null;}
  function lock(value){busy=value;for(const button of dialog.querySelectorAll('button'))if(button!==close&&button!==signout)button.disabled=value||button.dataset.unavailable==='true'||(!!pending&&button!==retry&&button!==refresh);name.disabled=value||!!pending;saveName.disabled=value||!!pending;dialog.setAttribute('aria-busy',String(value));}
@@ -25,10 +25,11 @@ export function mountPrivateCityProgressUI({enabled=false,trigger,client,identit
  }
  async function load(signal,valid){const p=await client.profile({signal});if(!valid())return;profileData=p;email.textContent=p.verifiedProductEmail;name.value=p.displayName||'';await projectsList(signal,valid);}
  async function perform(job,signal,success,valid){pending={job,success};labels();const result=await job.perform({signal});if(!valid())return;pending=null;message(success);if(result.id&&active?.id===result.id)active.revision=result.revision;await load(signal,valid);return result;}
- function clear(){scope++;for(const abort of controllers)abort.abort();controllers.clear();pending=null;active=null;rename=null;profileData=null;email.textContent='';name.value='';saveName.value='';list.replaceChildren();status.textContent='';lock(false);if(dialog.open)dialog.close();}
- function open(event){if(!current())return;event?.preventDefault();event?.stopImmediatePropagation();scope++;native()?.pauseCurrent?.();labels();status.textContent='';if(!dialog.open)dialog.showModal();close.focus();void run(load);}
+ function clear(){scope++;for(const abort of controllers)abort.abort();controllers.clear();openedNative?.cancel?.();openedNative=null;pending=null;active=null;rename=null;profileData=null;email.textContent='';name.value='';saveName.value='';list.replaceChildren();status.textContent='';lock(false);if(dialog.open)dialog.close();}
+ function open(event){if(!current())return;event?.preventDefault();event?.stopImmediatePropagation();scope++;openedNative=native();openedNative?.pauseCurrent?.();labels();status.textContent='';if(!dialog.open)dialog.showModal();close.focus();void run(load);}
  signout.addEventListener('click',()=>{clear();void signOut();});
- close.addEventListener('click',()=>dialog.close());dialog.addEventListener('close',()=>{scope++;for(const abort of controllers)abort.abort();controllers.clear();native()?.cancel?.();lock(false);trigger.focus();});
+ function closeDialog(){scope++;for(const abort of controllers)abort.abort();controllers.clear();openedNative?.cancel?.();openedNative=null;lock(false);dialog.close();trigger.focus();}
+ close.addEventListener('click',closeDialog);dialog.addEventListener('cancel',event=>{event.preventDefault();closeDialog();});
  trigger.addEventListener('click',open,true);
  profile.addEventListener('submit',event=>{event.preventDefault();if(!profileData||pending)return;void run((signal,valid)=>perform(client.prepareProfile(name.value,profileData.revision),signal,'profileSaved',valid));});
  saveForm.addEventListener('submit',event=>{event.preventDefault();if(pending)return;void run((signal,valid)=>{const job=rename?client.prepareRename(rename.id,saveName.value,rename.revision):client.prepareSave(saveName.value,active?{id:active.id,expectedRevision:active.revision}:{});rename=null;return perform(job,signal,'saved',valid);});});
