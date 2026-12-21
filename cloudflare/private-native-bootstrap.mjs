@@ -107,6 +107,7 @@ if(!nativeRealm&&location.pathname==='/game26/'&&typeof privateHost?.install==='
  const preferenceStore=name=>{if(!preferenceKeys.has(name)||authority().step!=='signed-in'||authority().remainingMs<=0)throw Error('native-scope-unavailable');return ownership.createStore();};
  privateHost.install(Object.freeze({
   authority,
+  browserStore(){const value=authority();if(value.step!=='signed-in'||value.remainingMs<=0)throw Error('native-scope-unavailable');return ownership.createStore();},
   captureCurrent(){if(authority().step!=='signed-in'||authority().remainingMs<=0||!currentAdapter)throw Error('native-scope-unavailable');return currentAdapter.capture();},
   setCandidateClaimer(claimer){if(typeof claimer!=='function')throw Error('native-reopen-unavailable');candidateClaimer=claimer;},
   readPreference(name){return preferenceStore(name).getItem(name);},

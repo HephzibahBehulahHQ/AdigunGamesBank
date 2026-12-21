@@ -30,3 +30,9 @@ test('policy slot cap, unsupported format and missing locks preserve old browser
  const [key]=h.disk.keys();h.disk.set(key,'{"version":99,"opaque":"preserve this"}');await assert.rejects(h.api.list(),/unsupported-native-format/);assert.equal(h.disk.get(key),'{"version":99,"opaque":"preserve this"}');
  assert.throws(()=>createCityBrowserSlots({}),/browser-saving-unavailable/);const unlocked=createCityBrowserSlots({identity:()=>({step:'signed-in',userId:A,accountGeneration:G,remainingMs:60000}),store:()=>{throw Error('Must not touch storage');},locks:null,policy:{maxSlots:2,maxReceipts:4,maxBytes:1024}});await assert.rejects(unlocked.list(),/browser-saving-unavailable/);
 });
+
+test('browser storage handle must belong to the same selected verified UID',async()=>{
+ const context=createAccountStorageContext({storage:{getItem:()=>null,setItem:()=>{throw Error('Must not write');}}});context.transition(B);
+ const api=createCityBrowserSlots({identity:()=>({step:'signed-in',userId:A,accountGeneration:G,remainingMs:60000}),store:()=>context.createStore(),locks:{request:async(key,run)=>run()},policy:{maxSlots:2,maxReceipts:4,maxBytes:1024}});
+ await assert.rejects(api.list(),/native-scope-unavailable/);
+});

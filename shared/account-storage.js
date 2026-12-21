@@ -22,6 +22,7 @@ export function createAccountStorageContext({storage,nonce=()=>crypto.randomUUID
     const current=()=>active&&epoch===captured.epoch&&scope()===captured.scope;
     function key(value){if(typeof value!=='string'||value.length>240)throw Error('Invalid native storage key');return keyPrefix+value;}
     return Object.freeze({
+      ownerId:captured.owner,
       getItem(name) {
         if(!current())return null;
         if(dirty.has(name))return memory.get(name)??null;
