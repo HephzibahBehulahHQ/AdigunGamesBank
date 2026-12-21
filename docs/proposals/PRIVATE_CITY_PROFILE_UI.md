@@ -10,7 +10,7 @@ Delayed file reads, browser-lock waits and cloud responses cannot stage a native
 
 ## Local evidence and limits
 
--44 focused account entry/session/storage, City client/browser/device/codec/i18n tests passed. These use controlled bindings and do not certify hosted privacy.
+- 44 focused account entry/session/storage, City client/browser/device/codec/i18n tests passed. These use controlled bindings and do not certify hosted privacy.
 - Six actual Chromium component cases passed: desktop,320px English/German/French/Yoruba and short landscape. They cover default-off, compact fit, Close/Escape/focus return, unsupported saves, fixed-slot save/update selection, actual browser storage/Web Locks, native file download/import and an account change while profile preparation is pending. The native controller and cloud/profile transport are fixtures in this component test.
 - The original City engine integration passed browser save/rename, staged reopen, old-handle retirement, exact native bytes, actual device download/file reopen and canonical unavailable-service/foreground concealment. Account/profile responses are controlled fixtures; no real hosted two-account claim. The local account-fixture build was explicitly marked modified; final CI must rebuild and check the exact PR head.
 - Initial native integration exposed a genuine foreground-revalidation race. The private UI now prepares through the canonical account SDK, and Open returns to native gameplay rather than depending on a profile dialog surviving a newly focused native realm. The final outage assertion uses the same explicit foreground check and unavailable-service fixture as the original native pause test; offline mode alone is not claimed to invoke that original check.
