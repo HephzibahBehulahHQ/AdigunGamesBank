@@ -37,9 +37,18 @@ try{
  validateCityNativeState(ignored);
  const declined=await page.evaluate(async payload=>{try{await cityReopener.reopen(payload);return false;}catch(error){return error.message==='native-checkpoint-unavailable';}},ignored);assert.equal(declined,true);assert.equal(await currentFrame(),reopened);assert.equal(await reopened.evaluate(()=>GamesBankPrivateStore.isCurrent()),true);
  const cancelled=await page.evaluate(async payload=>{const pending=cityReopener.reopen(payload);cityReopener.cancel();try{await pending;return false;}catch(error){return error.message==='native-reopen-cancelled';}},payload);assert.equal(cancelled,true);assert.equal(await currentFrame(),reopened);assert.deepEqual(await browserBytes(),bytes);
+ // Hold the next candidate entry so actual logout crosses a pending import.
+ let release;const held=new Promise(resolve=>{release=resolve;});
+ const hold=async route=>{await held;try{await route.fallback();}catch{/* Candidate was retired by logout. */}};
+ await context.route('**/game26/app.js*',hold);
+ const requested=page.waitForRequest(request=>new URL(request.url()).pathname==='/game26/app.js');
+ await page.evaluate(payload=>{globalThis.pendingCityReopen=cityReopener.reopen(payload).then(()=>({success:true}),error=>({error:error.message}));},payload);await requested;
  await page.getByRole('button',{name:'Account',exact:true}).click();await page.getByRole('button',{name:'Sign out',exact:true}).click();await page.waitForFunction(()=>document.querySelector('#studio').inert);
+ const pending=await page.evaluate(()=>pendingCityReopen);assert.equal(pending.error,'native-scope-unavailable','Logout must retire a preparing candidate before it can replace the game');
+ release();await context.unroute('**/game26/app.js*',hold);
+
  assert.equal(await reopened.evaluate(()=>GamesBankPrivateStore.getItem('adigun-city-active-run')),null,'Imported state is unreadable after actual UI logout');
  assert.equal(await page.evaluate(()=>{try{cityReopener.capture();return false;}catch{return true;}}),true);
  assert.deepEqual(errors,[]);
- console.log('PASS actual City staged paused native reopen, semantic rejection before swap, session-only/no browser writes, old-epoch retirement, cancel rollback and logout denial (controlled account/controller fixtures only)');
+ console.log('PASS actual City staged paused native reopen, semantic rejection before swap, session-only/no browser writes, old-epoch retirement, cancel rollback and pending-import logout denial (controlled account/controller fixtures only)');
 }finally{await browser.close();}

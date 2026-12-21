@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {CONTRACTS,CLINIC_DRIVE,SOUTH_PLAZA,createDistrictRun,restoreDistrictContract,restoreDistrictRoam,restoreWorkshopPanel,exploreDistrict} from '../game26/engine.js';
 import {cityContractCheckpoint,cityRoamCheckpoint,cityTrialCheckpoint,cityRecordsCheckpoint,captureCityCurrentModel} from '../game26/native-progress.js';
-import {validateCityNativeState} from '../docs/proposals/city-native-codec.mjs';
+import {validateCityNativeState,cityNativeRestoreMatches} from '../docs/proposals/city-native-codec.mjs';
 function fixture(){
  const run=createDistrictRun(0);Object.assign(run,{mission:'deliver',stop:1,seconds:12.25,x:-66,z:31});
  let current=true,writes=0;const store={isCurrent:()=>current,getItem:()=>null,setItem:()=>{writes++;throw Error('Unselected browser destination');}};
@@ -36,4 +36,15 @@ test('a scope change while reading immediate driving records returns no snapshot
 test('current record versions and legacy workshop progress retain their native schema',()=>{
  const {input}=fixture();const versioned=CONTRACTS.findIndex(route=>route.recordVersion);assert.ok(versioned>=0);input.bestTimes[versioned]=10;input.legacyWorkshopPower=true;
  const snapshot=validateCityNativeState(captureCityCurrentModel(input));const record=JSON.parse(cityRecordsCheckpoint(input.bestTimes))[versioned];assert.equal(record.version,CONTRACTS[versioned].recordVersion);assert.equal(record.seconds,10);assert.equal(snapshot['adigun-city-workshop-restored'],'yes');
+});
+
+test('native reopen checks provided progress rather than accepting a valid default fallback',()=>{
+ const {input}=fixture();const actual=captureCityCurrentModel(input),requested={'adigun-city-active-run':JSON.stringify({contract:0,stop:1,x:-66,z:31,yaw:Math.PI*2,seconds:12.25})};
+ assert.equal(cityNativeRestoreMatches(requested,actual),true,'Equivalent native view angles and additional defaults preserve requested progress');
+ const wrong={...actual,'adigun-city-active-run':JSON.stringify({...JSON.parse(actual['adigun-city-active-run']),seconds:13})};assert.equal(cityNativeRestoreMatches(requested,wrong),false);
+ const ignored={...actual,'adigun-city-active-driving-trial':JSON.stringify({route:CLINIC_DRIVE.key,start:{x:26,z:50,yaw:0},stop:0,seconds:2,x:26,z:50,yaw:0})};validateCityNativeState(ignored);assert.equal(cityNativeRestoreMatches(ignored,actual),false,'A valid but unconsumed historical checkpoint cannot disappear during reopen');
+});
+test('native reopen cannot import another progress record while filling native defaults',()=>{
+ const {input}=fixture();const actual=captureCityCurrentModel(input);assert.equal(cityNativeRestoreMatches({'adigun-city-best-times':'[]'},actual),true);
+ input.bestTimes[0]=10;const unrelated=captureCityCurrentModel(input);assert.equal(cityNativeRestoreMatches({'adigun-city-best-times':'[]'},unrelated),false);
 });
