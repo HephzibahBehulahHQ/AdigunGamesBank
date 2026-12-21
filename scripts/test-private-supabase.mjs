@@ -26,7 +26,7 @@ const source=file=>readFileSync(new URL('../'+file,import.meta.url),'utf8');
 // Baseline production schema was installed exactly once by the fresh stack.
 // Preview bootstrap is its own product namespace in THIS disposable database.
 sql(source('supabase/migrations/20261123215323_adigungamesbank_product_accounts.sql').replaceAll('adigungamesbank_','adigungamesbank_preview_'),'fresh preview baseline');
-sql(source('supabase/migrations/20261220151500_adigungamesbank_worker_owner.sql').replaceAll('adigungamesbank_','adigungamesbank_preview_'),'fresh preview owner gateway');
+sql(source('docs/proposals/private-native-preview-owner-gateway.sql'),'fresh preview missing-gateway proposal');
 const environments=[];
 for(const prefix of ['adigungamesbank','adigungamesbank_preview']){
  const proof=randomBytes(36).toString('hex'),digest=createHash('sha256').update(proof).digest('hex'),preview=prefix.endsWith('_preview');
