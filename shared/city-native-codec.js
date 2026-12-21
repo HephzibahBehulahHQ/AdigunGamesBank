@@ -78,7 +78,7 @@ export function captureCityNativeState(store){
 export function cityNativeRestoreMatches(requested,actual) {
  validateCityNativeState(requested);validateCityNativeState(actual);
  function subset(before,after,key=''){
-  if(typeof before==='number'&&typeof after==='number'&&key==='yaw')return Math.abs(Math.atan2(Math.sin(before-after),Math.cos(before-after)))<1e-9;
+  if(typeof before==='number'&&typeof after==='number'&&key==='yaw')return Math.abs(Math.atan2(Math.sin(before%(Math.PI*2)-after%(Math.PI*2)),Math.cos(before%(Math.PI*2)-after%(Math.PI*2))))<1e-9;
   if(before===null||typeof before!=='object')return before===after;
   if(!after||typeof after!=='object'||Array.isArray(before)!==Array.isArray(after))return false;
   if(Array.isArray(before)&&(!Array.isArray(after)||after.length<before.length))return false;

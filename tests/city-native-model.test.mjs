@@ -48,3 +48,8 @@ test('native reopen cannot import another progress record while filling native d
  const {input}=fixture();const actual=captureCityCurrentModel(input);assert.equal(cityNativeRestoreMatches({'adigun-city-best-times':'[]'},actual),true);
  input.bestTimes[0]=10;const unrelated=captureCityCurrentModel(input);assert.equal(cityNativeRestoreMatches({'adigun-city-best-times':'[]'},unrelated),false);
 });
+
+test('native restore comparison uses the original view normalization for long-running yaw',()=>{
+ const raw=yaw=>({'adigun-city-active-run':JSON.stringify({contract:0,stop:1,x:-66,z:31,yaw,seconds:10})});
+ const yaw=1e15;assert.equal(cityNativeRestoreMatches(raw(yaw),raw(yaw%(Math.PI*2))),true);
+});
