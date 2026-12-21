@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {CONTRACTS,CLINIC_DRIVE,SOUTH_PLAZA,createDistrictRun,restoreDistrictContract,restoreDistrictRoam,restoreWorkshopPanel,exploreDistrict} from '../game26/engine.js';
-import {cityContractCheckpoint,cityRoamCheckpoint,cityTrialCheckpoint,cityRecordsCheckpoint,captureCityCurrentModel} from '../game26/native-progress.js';
+import {cityContractCheckpoint,cityRoamCheckpoint,cityTrialCheckpoint,cityRecordsCheckpoint,captureCityCurrentModel,persistCityRecovery} from '../game26/native-progress.js';
 import {cityNativeReopenURL} from '../game26/native-reopen.js';
 import {validateCityNativeState,cityNativeRestoreMatches} from '../docs/proposals/city-native-codec.mjs';
 function fixture(){
@@ -58,4 +58,13 @@ test('native restore comparison uses the original view normalization for long-ru
 test('native reopen preserves existing render/language query choices without claiming graphics certification',()=>{
  const url=cityNativeReopenURL('https://gamesbank.fixture.test/game26/?render=16k&lang=yo#map','new-native-token');
  assert.equal(url.pathname,'/game26/');assert.equal(url.searchParams.get('render'),'16k');assert.equal(url.searchParams.get('lang'),'yo');assert.equal(url.searchParams.get('__hb_native'),'new-native-token');assert.equal(url.hash,'');
+});
+
+test('original native recovery bytes persist while unsupported serializers cannot write literal null',()=>{
+ const {input}=fixture();const expected='{"contract":0,"x":-66,"z":31,"yaw":0,"pitch":0,"stop":1,"seconds":12.25,"stamina":6,"inspection":0,"cargoStress":0}';
+ assert.equal(cityContractCheckpoint(input),expected);
+ const key='adigun-city-active-run',values=new Map([[key,expected]]);let writes=0;const store={setItem:(name,value)=>{writes++;values.set(name,String(value));}};
+ const unsupported=[cityContractCheckpoint({...input,run:{...input.run,mission:'expired'}}),cityRoamCheckpoint({...input,run:{...input.run,mission:'roam',driving:true}}),cityRoamCheckpoint({...input,run:{...input.run,mission:'roam',riding:true}}),cityTrialCheckpoint({...input,run:{...input.run,mission:'roam',driving:true}})];
+ for(const value of unsupported){assert.equal(value,null);assert.equal(persistCityRecovery(store,key,value),false);assert.equal(values.get(key),expected);}
+ assert.equal(writes,0);assert.equal(persistCityRecovery(store,key,cityContractCheckpoint(input)),true);assert.equal(writes,1);assert.equal(values.get(key),expected);
 });

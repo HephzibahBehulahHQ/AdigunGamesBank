@@ -2,6 +2,10 @@
 // capture adapter. They preserve the original native key/string formats.
 import {CONTRACTS,CLINIC_DRIVE,DEPOT_DRIVE} from './engine.js';
 import {validateCityNativeState} from '../shared/city-native-codec.js';
+export function persistCityRecovery(store,key,checkpoint){
+  if(typeof checkpoint!=='string')return false;
+  store.setItem(key,checkpoint);return true;
+}
 export function cityContractCheckpoint({run,contract,yaw,pitch,boardingView,transit}) {
   if(run.mission!=='collect'&&run.mission!=='deliver')return null;
   const {stop,seconds,stamina,inspection,cargoStress,servicePanel}=run;

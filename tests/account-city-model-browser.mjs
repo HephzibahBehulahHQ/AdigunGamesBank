@@ -20,11 +20,15 @@ try{
  await page.goto(fixture.origin+'/game26/');
  await page.waitForFunction(()=>{const frame=document.querySelector('#gamesbank-owner-native:not([hidden])');return frame?.dataset.nativeReady==='true'&&frame.contentDocument?.querySelector('#district')?.dataset.renderer==='WebGL2';});
  const native=page.frames().find(frame=>frame.url().includes('__hb_native='));assert.ok(native);
- await native.evaluate(()=>new Promise(resolve=>{const frame=requestAnimationFrame.bind(window);frame(start=>{let time=start,next;window.requestAnimationFrame=callback=>{next=callback;resolve();};globalThis.advanceModelFrames=count=>{for(let index=0;index<count;index++){const callback=next;if(!callback)throw Error('Missing native callback');next=undefined;callback(time+=80);}};});}));
+ await native.evaluate(()=>new Promise(resolve=>{const frame=requestAnimationFrame.bind(window);frame(()=>{let time,next;
+  window.requestAnimationFrame=callback=>{next=callback;if(time===undefined){time=performance.now();globalThis.cityModelFrameTiming={origin:time,last:time,frames:0};resolve();}};
+  globalThis.advanceModelFrames=count=>{for(let index=0;index<count;index++){const callback=next;if(!callback)throw Error('Missing native callback');next=undefined;time+=80;cityModelFrameTiming.last=time;cityModelFrameTiming.frames++;callback(time);}};
+ });}));
  const recovery=()=>native.evaluate(()=>GamesBankPrivateStore.getItem('adigun-city-active-run'));
  const initial=await recovery();let fresh=initial;
  for(let index=0;index<30&&fresh===initial;index++){await native.evaluate(()=>advanceModelFrames(1));fresh=await recovery();}
- assert.notEqual(fresh,initial,'Original periodic writer must produce a real current recovery checkpoint');
+ const timing=await native.evaluate(()=>({...cityModelFrameTiming,hidden:document.hidden,openDialogs:[...document.querySelectorAll('dialog[open]')].map(dialog=>dialog.id)}));
+ assert.notEqual(fresh,initial,'Original periodic writer must produce a real current recovery checkpoint '+JSON.stringify(timing));
  await native.evaluate(()=>advanceModelFrames(14));assert.equal(await recovery(),fresh,'There is no periodic recovery flush inside this1.12s interval');
  assert.equal(await native.evaluate(()=>{try{cityModelCapture.capture();return false;}catch(error){return error.message==='native-pause-required';}}),true,'Active simulation cannot be manually captured without native pause');
  await native.locator('#pause-ride').click();await native.locator('#ride-pause').waitFor({state:'visible'});
