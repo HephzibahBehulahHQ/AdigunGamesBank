@@ -7,7 +7,7 @@
     "fingerprintSha256": "bfc5345990bbf2671463a58f18432fb85bdce8ec2f253013bc00741f5857ac3a"
   },
   "unit": {
-    "command": "flock /tmp/adigun-account-heavy.lock -c npm-test",
+    "command": "flock /tmp/adigun-account-heavy.lock -c 'npm test'",
     "tests": 399,
     "pass": 398,
     "fail": 0,

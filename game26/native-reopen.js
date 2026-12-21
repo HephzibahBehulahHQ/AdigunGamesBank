@@ -5,6 +5,7 @@ import {CITY_NATIVE_KEYS,CITY_NATIVE_CODEC_ID,validateCityNativeState,cityNative
 const uuid=value=>typeof value==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(value);
 const preferences=new Set(['adigun-city-graphics','adigun-city-walking-camera','adigun-city-delivery-audio']);
 const nativeKeys=new Set(CITY_NATIVE_KEYS);
+export function cityNativeReopenURL(location,token){const url=new URL(location);url.pathname='/game26/';url.hash='';url.searchParams.set('__hb_native',token);return url;}
 export function createCityNativeReopener(host,{window=globalThis.window}={}) {
   const document=window.document;let pending=null,active=null,closed=false;
   function authority(){
@@ -45,9 +46,9 @@ export function createCityNativeReopener(host,{window=globalThis.window}={}) {
     const context=createAccountStorageContext();context.transition(owner.userId);
     const seed=context.createStore({sessionOnly:true});for(const[key,value]of Object.entries(state))seed.setItem(key,value);
     const frame=document.createElement('iframe'),token=window.crypto.randomUUID();
-    frame.title='Adigun City';frame.dataset.nativeReady='false';frame.inert=true;frame.setAttribute('aria-hidden','true');
+    frame.title='Adigun City';frame.allow='fullscreen';frame.dataset.nativeReady='false';frame.inert=true;frame.setAttribute('aria-hidden','true');
     frame.style.cssText='position:fixed;inset:0;width:100vw;height:100dvh;border:0;visibility:hidden;pointer-events:none';
-    const url=new URL('/game26/',window.location.origin);url.searchParams.set('__hb_native',token);frame.src=url.href;
+    const url=cityNativeReopenURL(window.location.href,token);frame.src=url.href;
     const ticket={frame,token,context,authority:owner,deadline:window.performance.now()+owner.remainingMs,valid:true,adapter:null};
     ticket.inherited=inherited(ticket);
     const ready=new Promise((resolve,reject)=>{ticket.fail=reject;

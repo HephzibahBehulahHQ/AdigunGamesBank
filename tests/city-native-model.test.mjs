@@ -2,6 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {CONTRACTS,CLINIC_DRIVE,SOUTH_PLAZA,createDistrictRun,restoreDistrictContract,restoreDistrictRoam,restoreWorkshopPanel,exploreDistrict} from '../game26/engine.js';
 import {cityContractCheckpoint,cityRoamCheckpoint,cityTrialCheckpoint,cityRecordsCheckpoint,captureCityCurrentModel} from '../game26/native-progress.js';
+import {cityNativeReopenURL} from '../game26/native-reopen.js';
 import {validateCityNativeState,cityNativeRestoreMatches} from '../docs/proposals/city-native-codec.mjs';
 function fixture(){
  const run=createDistrictRun(0);Object.assign(run,{mission:'deliver',stop:1,seconds:12.25,x:-66,z:31});
@@ -52,4 +53,9 @@ test('native reopen cannot import another progress record while filling native d
 test('native restore comparison uses the original view normalization for long-running yaw',()=>{
  const raw=yaw=>({'adigun-city-active-run':JSON.stringify({contract:0,stop:1,x:-66,z:31,yaw,seconds:10})});
  const yaw=1e15;assert.equal(cityNativeRestoreMatches(raw(yaw),raw(yaw%(Math.PI*2))),true);
+});
+
+test('native reopen preserves existing render/language query choices without claiming graphics certification',()=>{
+ const url=cityNativeReopenURL('https://gamesbank.fixture.test/game26/?render=16k&lang=yo#map','new-native-token');
+ assert.equal(url.pathname,'/game26/');assert.equal(url.searchParams.get('render'),'16k');assert.equal(url.searchParams.get('lang'),'yo');assert.equal(url.searchParams.get('__hb_native'),'new-native-token');assert.equal(url.hash,'');
 });
