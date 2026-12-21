@@ -23,10 +23,10 @@ test('failed disk quota never acknowledges Saved and retry preserves the same na
  h.quota(false);const result=await job.perform();assert.equal(result.id,id);assert.equal(result.replayed,true);assert.equal(result.durable,true);assert.equal((await h.api.list()).slots.length,1);
 });
 test('another selected verified owner cannot adopt a pending job or list the old browser slots',async()=>{
- const h=fixture(),pending=h.api.prepareSave('A only',nativeState);h.change(B);await assert.rejects(pending.perform(),/account-authority-ended/);assert.equal((await h.api.list()).slots.length,0);h.change(A);assert.equal((await h.api.list()).slots.length,0);
+ const h=fixture(),saved=await h.api.prepareSave('A saved',nativeState).perform(),pending=h.api.prepareSave('A only',nativeState);h.change(B);await assert.rejects(pending.perform(),/account-authority-ended/);assert.equal((await h.api.list()).slots.length,0);await assert.rejects(h.api.read(saved.id),/slot-unavailable/);h.change(A);assert.equal((await h.api.list()).slots.length,1);assert.equal((await h.api.read(saved.id)).name,'A saved');await assert.rejects(pending.perform(),/account-authority-ended/);
 });
 test('policy slot cap, unsupported format and missing locks preserve old browser bytes',async()=>{
  const h=fixture();await h.api.prepareSave('One',nativeState).perform();await h.api.prepareSave('Two',nativeState).perform();const bytes=[...h.disk];await assert.rejects(h.api.prepareSave('Three',nativeState).perform(),/browser-quota-exceeded/);assert.deepEqual([...h.disk],bytes);
  const [key]=h.disk.keys();h.disk.set(key,'{"version":99,"opaque":"preserve this"}');await assert.rejects(h.api.list(),/unsupported-native-format/);assert.equal(h.disk.get(key),'{"version":99,"opaque":"preserve this"}');
- assert.throws(()=>createCityBrowserSlots({}),/browser-saving-unavailable/);
+ assert.throws(()=>createCityBrowserSlots({}),/browser-saving-unavailable/);const unlocked=createCityBrowserSlots({identity:()=>({step:'signed-in',userId:A,accountGeneration:G,remainingMs:60000}),store:()=>{throw Error('Must not touch storage');},locks:null,policy:{maxSlots:2,maxReceipts:4,maxBytes:1024}});await assert.rejects(unlocked.list(),/browser-saving-unavailable/);
 });
