@@ -8,6 +8,7 @@ import {setTimeout as delay} from 'node:timers/promises';
 import assert from 'node:assert/strict';
 import accountWorker,{resolvePrivateAccountAuthority} from '../cloudflare/account.mjs';
 import {createNativeProgressHandler} from '../cloudflare/native-progress.mjs';
+import {exercisePrivateQuota} from '../tests/private-lab/quota.mjs';
 import {exercisePrivateNativeBrowser} from '../tests/private-lab/browser-native.mjs';
 import {validateCityNativeState} from '../docs/proposals/city-native-codec.mjs';
 async function main(){
@@ -26,12 +27,15 @@ const source=file=>readFileSync(new URL('../'+file,import.meta.url),'utf8');
 // Baseline production schema was installed exactly once by the fresh stack.
 // Preview bootstrap is its own product namespace in THIS disposable database.
 sql(source('supabase/migrations/20261123215323_adigungamesbank_product_accounts.sql').replaceAll('adigungamesbank_','adigungamesbank_preview_'),'fresh preview baseline');
-sql(source('supabase/migrations/20261220151500_adigungamesbank_worker_owner.sql').replaceAll('adigungamesbank_','adigungamesbank_preview_'),'fresh preview owner gateway');
+sql(source('docs/proposals/private-native-preview-owner-gateway.sql'),'fresh preview missing-gateway proposal');
 const environments=[];
 for(const prefix of ['adigungamesbank','adigungamesbank_preview']){
  const proof=randomBytes(36).toString('hex'),digest=createHash('sha256').update(proof).digest('hex'),preview=prefix.endsWith('_preview');
  const suffix=preview?'-preview':'';
  sql(source('docs/proposals/private-native-progress'+suffix+'.sql'),'reviewed private tables '+prefix);
+ sql(source('docs/proposals/private-native-policy'+suffix+'.sql'),'proposed fail-closed policy '+prefix);
+ // Explicit disposable fixture capacities, never production policy approval.
+ sql('insert into '+prefix+'_private.native_saving_policy(singleton,owner_slots_limit,owner_receipts_limit,total_slots_limit,total_profiles_limit,total_receipts_limit,native_bytes_limit,receipt_retention_seconds) values(true,100,10000,1000,100,100000,104857600,604800)','controlled local capacities '+prefix);
  sql(source('docs/proposals/private-native-progress'+suffix+'-rpc.sql'),'reviewed private RPC '+prefix);
  sql('truncate '+prefix+"_private.account_worker_key; insert into "+prefix+"_private.account_worker_key(singleton,proof_hash) values(true,decode('"+digest+"','hex')); notify pgrst,'reload schema';",'local proof only '+prefix);
  environments.push({prefix,proof,secret:randomBytes(36).toString('hex')});
@@ -100,7 +104,8 @@ try{
   const disabled={...A.env,GAMESBANK_PRIVATE_PROGRESS_ENABLED:undefined};const off=await A.handler.fetch(new Request(origin+'/api/native-progress',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json',Cookie:cookies(A)},body:JSON.stringify({generation:A.generation,operation:'slot-list'})}),disabled);check(off.status===503,'No activation without explicit flag');
   response=await native(A,'slot-delete',{id,operationId:crypto.randomUUID(),expectedRevision:2});check(response.status===200,'Real own deletion');response=await native(A,'slot-read',{id});check(response.status===404,'Deleted slot unavailable');
   const browser=process.env.PRIVATE_LAB_BROWSER==='true'?await exercisePrivateNativeBrowser({A,B,origin,repo,check,accountWorker,signin:()=>credentials(A,'sign-in')}):null;
-  results.push({browser,namespace:environment.prefix,status:'PASS',realProviderUsers:2,registrationAndFreshSignin:true,profileAndDirectIDCRUD:true,nativeStringsPreserved:true,revisionAndIdempotency:true,logoutAndSameUserReturn:true});
+  const quota=await exercisePrivateQuota({prefix:environment.prefix,A,B,native,sql,check});
+  results.push({quota,browser,namespace:environment.prefix,status:'PASS',realProviderUsers:2,registrationAndFreshSignin:true,profileAndDirectIDCRUD:true,nativeStringsPreserved:true,revisionAndIdempotency:true,logoutAndSameUserReturn:true});
  }
  // Distinct existing product namespaces/proofs; no production/preview fallback.
  const first=makeClient(environments[0],'scope');await credentials(first,'register');await credentials(first,'sign-in');

@@ -1,0 +1,75 @@
+{
+  "status": "PASS",
+  "checks": 281,
+  "source": "f2176e05e040eb82355ebac74a6eb6a1bd0d4bbc",
+  "checkout": "f2176e05e040eb82355ebac74a6eb6a1bd0d4bbc",
+  "project": "gamesbank-private-lab",
+  "backend": "real disposable Supabase Auth/PostgREST/PostgreSQL/Mailpit",
+  "worker": "actual in-process Worker with controlled limiter bindings",
+  "results": [
+    {
+      "quota": {
+        "status": "PASS",
+        "ownerAndGlobalConcurrentCaps": true,
+        "logicalBytesAndReceiptCaps": true,
+        "exactCountersAndAtomicRollback": true,
+        "boundedReceiptCleanupPreservesNativeSlots": true,
+        "policy": "explicit disposable fixture values; not approved hosted capacities"
+      },
+      "browser": {
+        "status": "PASS",
+        "native": "original City WebGL2/capture/staged reopen",
+        "backend": "real disposable provider/Worker/Supabase",
+        "transport": "in-process browser route; not deployed",
+        "twoActualProviderUsers": true,
+        "cloudNativeSaveRenameReopen": true,
+        "logoutAndFreshSigninReturn": true
+      },
+      "namespace": "adigungamesbank",
+      "status": "PASS",
+      "realProviderUsers": 2,
+      "registrationAndFreshSignin": true,
+      "profileAndDirectIDCRUD": true,
+      "nativeStringsPreserved": true,
+      "revisionAndIdempotency": true,
+      "logoutAndSameUserReturn": true
+    },
+    {
+      "quota": {
+        "status": "PASS",
+        "ownerAndGlobalConcurrentCaps": true,
+        "logicalBytesAndReceiptCaps": true,
+        "exactCountersAndAtomicRollback": true,
+        "boundedReceiptCleanupPreservesNativeSlots": true,
+        "policy": "explicit disposable fixture values; not approved hosted capacities"
+      },
+      "browser": {
+        "status": "PASS",
+        "native": "original City WebGL2/capture/staged reopen",
+        "backend": "real disposable provider/Worker/Supabase",
+        "transport": "in-process browser route; not deployed",
+        "twoActualProviderUsers": true,
+        "cloudNativeSaveRenameReopen": true,
+        "logoutAndFreshSigninReturn": true
+      },
+      "namespace": "adigungamesbank_preview",
+      "status": "PASS",
+      "realProviderUsers": 2,
+      "registrationAndFreshSignin": true,
+      "profileAndDirectIDCRUD": true,
+      "nativeStringsPreserved": true,
+      "revisionAndIdempotency": true,
+      "logoutAndSameUserReturn": true
+    }
+  ],
+  "hostedQueries": 0,
+  "productionChanges": 0,
+  "productionEmail": 0,
+  "limitations": [
+    "Not deployed Worker or production two-account privacy",
+    "Browser uses in-process Worker routing, not deployed private services",
+    "No private feature activation"
+  ],
+  "workflowRun": 50721856646,
+  "artifact": 17405251470
+}
