@@ -30,3 +30,7 @@ test('profile mutation retains the existing revision/null-ID acknowledgement con
 test('wrong account response metadata is unavailable even when its HTTP status succeeds',async()=>{
  const h=harness(()=>Response.json({userId:B,accountGeneration:G,id:ID,acknowledged:true,revision:1}));await assert.rejects(h.client.prepareSave('City').perform(),/private-progress-unavailable/);
 });
+
+test('an owner change while the response body is still arriving also retires the action',async()=>{
+ let release;const body=new Promise(resolve=>{release=resolve;});const h=harness(()=>({ok:true,status:200,json:()=>body}));const save=h.client.prepareSave('City').perform();await new Promise(resolve=>setImmediate(resolve));h.change();release({userId:A,accountGeneration:G,id:ID,acknowledged:true,revision:1});await assert.rejects(save,/account-authority-ended/);
+});
