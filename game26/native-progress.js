@@ -1,6 +1,7 @@
 // City-owned serializers shared by automatic recovery and the dormant manual
 // capture adapter. They preserve the original native key/string formats.
 import {CONTRACTS,CLINIC_DRIVE,DEPOT_DRIVE} from './engine.js';
+import {validateCityNativeState} from '../shared/city-native-codec.js';
 export function cityContractCheckpoint({run,contract,yaw,pitch,boardingView,transit}) {
   if(run.mission!=='collect'&&run.mission!=='deliver')return null;
   const {stop,seconds,stamina,inspection,cargoStress,servicePanel}=run;
@@ -49,5 +50,5 @@ export function captureCityCurrentModel({store,run,contract,unlocked,yaw,pitch,b
     const value=store.getItem(key);if(value!==null)state[key]=value;
   }
   if(!current())throw Error('native-scope-unavailable');
-  return Object.freeze(state);
+  return validateCityNativeState(state);
 }
