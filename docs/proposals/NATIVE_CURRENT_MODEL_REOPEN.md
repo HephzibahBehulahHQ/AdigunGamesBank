@@ -51,3 +51,5 @@ build was unmodified,277files, fingerprintbfc5345990bbf2671463a58f18432fb85bdce8
 The later yaw-normalization correction is covered by nine focused model/codec
 unit tests on0432161. Final-head hosted CI and integration-owner review are still
 required; no private activation follows from these local fixtures.
+
+The laterfbb303a checkpoint also preserves the existing render/language query and fullscreen permission during candidate construction; ten focused units passed. This checks native option parity, not native16K rendering or performance. Verified main696 is included through a normal merge; conflict resolution explicitly checked that main content remained intact and the codec relocation lost no validator code.
