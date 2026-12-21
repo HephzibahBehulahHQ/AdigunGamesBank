@@ -24,10 +24,16 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:
           node-version: 24
+      - name: Prepare pinned original City browser assets
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          GAMESBANK_ACCOUNT_PREVIEW=true GAMESBANK_BUILD_VARIANT=account-fixture npm run build
       - name: Install existing pinned local Supabase CLI
         run: npm install --prefix "$RUNNER_TEMP/private-cli" --no-fund --no-audit supabase@3.7.0
       - name: Exercise actual disposable Auth, Mailpit and product-private RPCs
         env:
+          PRIVATE_LAB_BROWSER: 'true'
           PRIVATE_LAB_REVIEWED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           set -euo pipefail

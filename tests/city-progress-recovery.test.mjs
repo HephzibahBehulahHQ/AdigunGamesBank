@@ -1,0 +1,9 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {createCityProgressRecovery} from '../cloudflare/city-progress-recovery.mjs';
+const A='11111111-1111-4111-8111-111111111111',B='22222222-2222-4222-8222-222222222222',G='33333333-3333-4333-8333-333333333333';
+function fixture(){let owner={step:'signed-in',userId:A,accountGeneration:G,remainingMs:60000};return{api:createCityProgressRecovery({identity:()=>owner}),set:value=>{owner={...owner,...value};}};}
+const work=()=>({job:Object.freeze({perform:async()=>({durable:false})}),success:'saved',select:true,source:'browser'});
+test('temporary concealment hides but preserves the exact prepared job for same verified session retry',()=>{const h=fixture(),value=work();h.api.remember(value);h.set({step:'pending',remainingMs:0});assert.equal(h.api.current(),null);h.set({step:'signed-in',remainingMs:60000});assert.equal(h.api.current().job,value.job);assert.equal('durable'in h.api.current(),false);h.api.remember(value);assert.throws(()=>h.api.remember(work()),/unconfirmed-native-action/);h.api.forget(value.job);assert.equal(h.api.current(),null);});
+test('different owner, generation or logout cannot recover an old prepared action',()=>{for(const boundary of [{userId:B},{accountGeneration:crypto.randomUUID()},{step:'signed-out',remainingMs:0}]){const h=fixture(),value=work();h.api.remember(value);h.set(boundary);assert.equal(h.api.current(),null);h.set({step:'signed-in',userId:A,accountGeneration:G,remainingMs:60000});assert.equal(h.api.current(),null);}});
+test('a delayed completion cannot remove another prepared action and anonymous writes are refused',()=>{const h=fixture(),first=work(),second=work();h.api.remember(first);h.api.forget(first.job);h.api.remember(second);h.api.forget(first.job);assert.equal(h.api.current().job,second.job);h.set({step:'pending'});assert.throws(()=>h.api.remember(first),/account-authority-ended/);});

@@ -6,11 +6,11 @@ import {createAccountStorageContext} from '../shared/account-storage.js';
 import {createCityBrowserSlots} from '../shared/city-browser-slots.js';
 const A='11111111-1111-4111-8111-111111111111',B='22222222-2222-4222-8222-222222222222',G='33333333-3333-4333-8333-333333333333';
 const nativeState={'adigun-city-active-run':'{ "contract":0,"stop":1,"x":-66,"z":31,"yaw":0,"seconds":10 }'};
-function fixture(){
+function fixture(policy={maxSlots:2,maxReceipts:4,maxBytes:1024*1024}){
  const disk=new Map();let quota=false,owner={step:'signed-in',userId:A,accountGeneration:G,remainingMs:60000};
  const storage={getItem:key=>disk.get(key)??null,setItem:(key,value)=>{if(quota)throw Error('controlled-quota');disk.set(key,String(value));},removeItem:key=>disk.delete(key)};
  const context=createAccountStorageContext({storage});context.transition(A);
- const api=createCityBrowserSlots({identity:()=>owner,store:()=>context.createStore(),locks:{request:async(key,run)=>run()},policy:{maxSlots:2,maxReceipts:4,maxBytes:1024*1024}});
+ const api=createCityBrowserSlots({identity:()=>owner,store:()=>context.createStore(),locks:{request:async(key,run)=>run()},policy});
  return{api,disk,quota:value=>{quota=value;},change:id=>{owner={...owner,userId:id,accountGeneration:crypto.randomUUID()};context.transition(id);}};
 }
 test('named City browser slots keep exact native bytes and rename one stable ID',async()=>{
@@ -35,4 +35,9 @@ test('browser storage handle must belong to the same selected verified UID',asyn
  const context=createAccountStorageContext({storage:{getItem:()=>null,setItem:()=>{throw Error('Must not write');}}});context.transition(B);
  const api=createCityBrowserSlots({identity:()=>({step:'signed-in',userId:A,accountGeneration:G,remainingMs:60000}),store:()=>context.createStore(),locks:{request:async(key,run)=>run()},policy:{maxSlots:2,maxReceipts:4,maxBytes:1024}});
  await assert.rejects(api.list(),/native-scope-unavailable/);
+});
+
+test('receipt eviction cannot duplicate a previously created native browser slot',async()=>{
+ const h=fixture({maxSlots:3,maxReceipts:1,maxBytes:1024*1024}),job=h.api.prepareSave('First',nativeState),saved=await job.perform();assert.equal(saved.id,job.operationId);await h.api.prepareSave('Second',nativeState).perform();const replay=await job.perform();assert.equal(replay.id,saved.id);assert.equal(replay.replayed,true);assert.equal((await h.api.list()).slots.length,2);
+ await h.api.prepareRename(saved.id,'Changed after creation',1).perform();await assert.rejects(job.perform(),/operation-history-unavailable/);assert.equal((await h.api.list()).slots.length,2);assert.equal((await h.api.read(saved.id)).name,'Changed after creation');
 });

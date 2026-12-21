@@ -1,0 +1,78 @@
+{
+  "status": "PASS",
+  "source": "5bb54ca5d93cef3955e2133180b1204202821a2d",
+  "modified": false,
+  "url": "https://adigungamesbank.hephzibahbehulah.com",
+  "publisher": {
+    "run": 50717042328,
+    "status": "PASS",
+    "unchangedOriginal": true
+  },
+  "mainChecks": {
+    "verify": 50715326967,
+    "accountNative": 50715327088,
+    "codeQL": 50715326849,
+    "status": "PASS"
+  },
+  "approvedPR": {
+    "number": 88,
+    "head": "f2e6bd9ebadfa06e255859fc6451d57636205103",
+    "base": "c4d20a41c38e0ca2ceeb9832956a576fc32cd66b",
+    "exactChecks": "all10 PASS plus provider50713744917"
+  },
+  "assets": {
+    "downloadedBytesMatchedManifest": true,
+    "count": 14,
+    "sha256": {
+      "index.html": "3bd3ad3e7a91c08ae7702b9cc5f5e4262f38d19cc2eeb5bd364bf9a7fe968c94",
+      "product-account-ui.mjs": "2caab86a8281967cccaa88cdcdd8bec50323d68325f2472d7c42dde9daea1aa3",
+      "product-account-ui.css": "18fe099f5569dbebf2567610130a313e395c6c41ad872e30f6450f109d99eb47",
+      "account-session.mjs": "5e62b54e4060bd5712f266cd4ca9b4ae09a2ca3b85f13183c3a569e257c7b4f4",
+      "private-native-bootstrap.mjs": "82763b4217695297d62c19783d3591a40c87d3f900902fa4eb8bfef2a2b4d402",
+      "shared/account-storage.js": "0bb9d64dbae44bf46d8412de92f0202ffde543bbc588c25bca7f8e091638bfce",
+      "game15/app.js": "b8a06aaab71ef0c0b03364f0b7b3227c3855dc38c34ce03751e280e8d4c2bc65",
+      "game26/app.js": "6bcdbec01a8cbf477487f33c6de54cc638c339d619063d8ab68ac8d0536dfeaf",
+      "game26/engine.js": "518d710e863d33a882716689a8e96ce7717b1cabb67a73e583ad9aabc9be98fe",
+      "game26/native-progress.js": "8194c432adf4c57a57e5a7949812ed0401583fc702112ac4c5c65c226d88d5ca",
+      "game26/native-reopen.js": "2d1e2f8dd06abc67d9416bd00be603d97275e608875af28c0cfa77b1339448ea",
+      "shared/city-native-codec.js": "bc8acd63c691ae8a2dbec56485b5c7415231b0c1506e322157822936e49da4f5",
+      "shared/city-browser-slots.js": "9250e664f000c7de25213a325b14206946bcd195d1de48f9575f06ef29bddc80",
+      "shared/city-save-file.js": "b541c362fea2d366d60e7a6d784b422a421f70d861e27529f47326218abc1063"
+    }
+  },
+  "account": {
+    "transport": "actual canonical HTTPS; normal CA validation; no routes/provider fixtures",
+    "entry": "existing cinema Settings to Account",
+    "blankForm": "compact centred navy/gold; no in-dialog media; show/hide/Create/Forgot/Back/Close",
+    "guestIssuanceRequests": 0,
+    "mailActions": 0,
+    "screenshot": "/workspace/account-rollout-previews/gamesbank-live-account-5bb54ca.png"
+  },
+  "city": {
+    "transport": "actual canonical HTTPS; no routes/provider fixtures; real browser offline/online",
+    "native": "original City pickup/delivery, offline native pause/frozen clock, retained realm and explicit Resume",
+    "pausedClock": "41 s",
+    "resumedClock": "40 s",
+    "guestIssuanceRequests": 1,
+    "remainingMs": 187697,
+    "screenshot": "/workspace/account-rollout-previews/gamesbank-live-city-5bb54ca.png"
+  },
+  "private": {
+    "nativeProgressAPI": 404,
+    "privateUIAsset": 404,
+    "activation": false,
+    "productionSchemaActions": 0
+  },
+  "limitations": [
+    "Finite original native frame stepping, not real-time FPS/4K certification",
+    "No hosted real-email/two-account/private cloud acceptance",
+    "Genuine240s expiry was not repeated for this revision"
+  ],
+  "recordedAt": "2026-12-21T02:58:30.937Z",
+  "separateHomepageNotification": {
+    "run": 50717109364,
+    "status": "failure",
+    "step": "Request public product refresh",
+    "source": "unchanged existing workflow; product publication and canonical checks passed"
+  }
+}
