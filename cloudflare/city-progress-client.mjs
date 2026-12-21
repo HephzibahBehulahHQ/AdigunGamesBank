@@ -1,6 +1,7 @@
 // Uninstalled City/profile UI client. Production imports no module/controller.
 // Identity must come from the existing verified selected-session coordinator;
 // the server still derives UID/session from its sealed cookie and live database.
+import {reopenCityNative} from './city-native-operation.mjs';
 import {CITY_NATIVE_CODEC_ID,validateCityNativeState} from '../shared/city-native-codec.js';
 const uuid=value=>typeof value==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(value);
 const names=(value,limit)=>typeof value==='string'&&value.trim().length>0&&[...value].length<=limit&&new TextEncoder().encode(value).length<=limit*4&&!/\p{Cc}/u.test(value);
@@ -46,6 +47,6 @@ export function createCityProgressClient({identity,native=()=>null,fetcher=(...a
   },
   prepareRename(id,nameValue,expectedRevision){target(id);name(nameValue,120);revision(expectedRevision,1);return prepared('slot-rename',{id,name:nameValue,expectedRevision},{id,expectedRevision});},
   async read(id,{signal}={}){target(id);const result=await request(current(),'slot-read',{id},signal),slot=result.slot;if(!metadata(slot)||slot.id!==id)throw Error('private-progress-unavailable');if(slot.gameId!=='game26'||slot.codecId!==CITY_NATIVE_CODEC_ID)throw Error('unsupported-native-codec');return Object.freeze({...slot,nativeState:validateCityNativeState(slot.nativeState)});},
-  async open(id,options){const ticket=current(),controller=native();if(!controller)throw Error('native-scope-unavailable');const epoch=controller.authority().authorityEpoch,slot=await this.read(id,options);if(!same(ticket))throw Error('account-authority-ended');if(native()!==controller||controller.authority().authorityEpoch!==epoch)throw Error('native-scope-unavailable');await controller.reopen(slot.nativeState);if(!same(ticket))throw Error('account-authority-ended');return Object.freeze({id:slot.id,name:slot.name,revision:slot.revision,destination:'session',durable:false});}
+  async open(id,options){const ticket=current(),controller=native();if(!controller)throw Error('native-scope-unavailable');const epoch=controller.authority().authorityEpoch,slot=await this.read(id,options);if(!same(ticket))throw Error('account-authority-ended');if(native()!==controller||controller.authority().authorityEpoch!==epoch)throw Error('native-scope-unavailable');await reopenCityNative(controller,slot.nativeState,{signal:options?.signal,isCurrent:()=>same(ticket)&&native()===controller&&controller.authority().authorityEpoch===epoch});if(!same(ticket))throw Error('account-authority-ended');return Object.freeze({id:slot.id,name:slot.name,revision:slot.revision,destination:'session',durable:false});}
  });
 }
