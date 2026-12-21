@@ -94,6 +94,7 @@ function mountEmbeddedAccess(workspace) {
 
 export async function mountProductAccount() {
   await ready;
+  const privateAccountHost=globalThis.GamesBankPrivateAccountUI;
   const workspace = document.querySelector('#studio');
   if (!workspace) return;
   if(nativeRealm){mountEmbeddedAccess(workspace);return;}
@@ -327,7 +328,7 @@ export async function mountProductAccount() {
     void refreshAccess();
   });
   addEventListener('pageshow',revalidatePrivate);
-  function revalidatePrivate(){setLocked(studioActive());if(currentActions()&&dialog.open){deferredForeground=true;return;}if(!refreshPending)void refreshAccess(true);}
+  function revalidatePrivate(){if(typeof privateAccountHost?.install==='function')conceal();setLocked(studioActive());if(currentActions()&&dialog.open){deferredForeground=true;return;}if(!refreshPending)void refreshAccess(true);}
   addEventListener('focus', () => { if (!dialog.open) revalidatePrivate(); });
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState !== 'visible') return;
@@ -410,15 +411,18 @@ export async function mountProductAccount() {
       }
     });
   });
-  const privateAccountHost=globalThis.GamesBankPrivateAccountUI;
   if(typeof privateAccountHost?.install==='function')privateAccountHost.install(Object.freeze({
     trigger:accountButton,
+    openingIdentity(){return signedIn&&verifiedMeta?{userId:verifiedMeta.userId,accountGeneration:verifiedMeta.generation}:null;},
+    identity(){const state=globalThis.GamesBankOwnership.authority();if(refreshPending||!signedIn||!verifiedMeta||!leaseActive()||state.step!=='signed-in'||state.userId!==verifiedMeta.userId||state.accountGeneration!==verifiedMeta.generation)return{step:signedIn?'pending':'signed-out',remainingMs:0};return{...state,remainingMs:Math.max(0,Math.min(state.remainingMs,deadline-performance.now(),wallDeadline-Date.now()))};},
+    subscribeInvalidation:globalThis.GamesBankOwnership.subscribeInvalidation,
     async prepareOpen(expected){
       const captured=generation;
       if(!signedIn||verifiedMeta?.userId!==expected?.userId||verifiedMeta?.generation!==expected?.accountGeneration)throw Error('account-authority-ended');
-      setLocked(studioActive());
+      conceal();setLocked(studioActive());
       await refreshAccess(true);
-      if(captured!==generation||!signedIn||!leaseActive()||verifiedMeta?.userId!==expected.userId||verifiedMeta?.generation!==expected.accountGeneration||document.visibilityState!=='visible')throw Error('account-authority-ended');
+      const verified=globalThis.GamesBankOwnership.authority();
+      if(verified.step!=='signed-in'||!(verified.remainingMs>0)||verified.userId!==expected.userId||verified.accountGeneration!==expected.accountGeneration||captured!==generation||!signedIn||!leaseActive()||verifiedMeta?.userId!==expected.userId||verifiedMeta?.generation!==expected.accountGeneration||document.visibilityState!=='visible')throw Error('account-authority-ended');
     },
     signOut(){signout.click();},
     onUnauthorized(){signout.click();}
