@@ -1,0 +1,10 @@
+/* Dormant City/profile dialog; production does not load this stylesheet. */
+.city-progress{box-sizing:border-box;width:min(28rem,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;padding:18px;background:#101d33;color:#f5f7fc;border:1px solid #e6bb57;border-radius:16px;font:inherit;}
+.city-progress::backdrop{background:rgb(5 10 20 / .78)}
+.city-progress header{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:-18px;z-index:1;background:#101d33;padding:12px 0;}
+.city-progress h2{font-size:1.35rem;margin:0}.city-progress h3{font-size:1.08rem;margin:18px 0 8px}
+.city-progress form{display:grid;gap:10px;margin:12px 0}.city-progress label{display:grid;gap:6px}.city-progress input{box-sizing:border-box;width:100%;min-width:0;min-height:44px;padding:9px;color:#101827;background:white;border:1px solid #b9c9de;border-radius:6px;font:inherit;}
+.city-progress button{min-height:44px;min-width:44px;padding:9px 13px;border:1px solid #e6bb57;border-radius:7px;background:#172b44;color:#fff;font:inherit;cursor:pointer;white-space:normal;overflow-wrap:anywhere;}
+.city-progress button[type=submit]{background:#e6bb57;color:#14213a;font-weight:700}.city-progress button:disabled{opacity:.55;cursor:default}
+.city-progress :focus-visible{outline:3px solid #f4cf77;outline-offset:3px}.city-progress p{overflow-wrap:anywhere;line-height:1.4;margin:8px 0}.city-progress ul{list-style:none;padding:0;display:grid;gap:10px}.city-progress li{display:flex;flex-wrap:wrap;gap:8px;border-top:1px solid #51637b;padding:12px 0}.city-progress li strong{flex-basis:100%;overflow-wrap:anywhere;}
+@media(prefers-reduced-motion:reduce){.city-progress *{scroll-behavior:auto}}
