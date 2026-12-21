@@ -1,13 +1,14 @@
 // Actual City/UI + real disposable provider sessions/Worker/Supabase. Browser
 // transport is intercepted in-process; this is never deployed privacy proof.
-import {readFileSync} from 'node:fs';
+import {readFileSync,existsSync} from 'node:fs';
+import path from 'node:path';
 import {accountBrowserFixture} from '../account-browser-fixture.mjs';
 export async function exercisePrivateNativeBrowser({A,B,origin,repo,check,accountWorker,signin}){
  const {chromium}=await import('playwright');
  const browser=await chromium.launch({headless:true,args:['--enable-unsafe-swiftshader','--no-sandbox']});
  let routeFailures=0,realAccountCalls=0,realNativeCalls=0;
  const errors=[],contexts=[],originalUid=A.userId;
- async function actor(client){
+ async function actor(client,{studio=false}={}){
   const context=await browser.newContext({viewport:{width:640,height:480}});contexts.push(context);
   const coordination=crypto.randomUUID();
   await context.addCookies([...client.jar].map(([name,value])=>({name,value,url:origin+'/',secure:true,httpOnly:true,sameSite:'Lax'})).concat([{name:'__Host-adigungamesbank-coordination',value:coordination,url:origin+'/',secure:true,httpOnly:false,sameSite:'Lax'}]));
@@ -31,18 +32,19 @@ export async function exercisePrivateNativeBrowser({A,B,origin,repo,check,accoun
     await route.fulfill({status:response.status,headers,body:Buffer.from(await response.arrayBuffer())});
    }catch{routeFailures++;await route.abort().catch(()=>{});}
   });
-  const modules=new Set(['private-city-progress-ui.mjs','private-city-progress-ui.css','city-progress-i18n.mjs','city-progress-client.mjs','city-browser-progress-client.mjs','city-device-progress.mjs','city-native-operation.mjs','city-progress-recovery.mjs']);
+  const modules=new Set(['private-progress-install.mjs','private-city-progress-ui.mjs','private-city-progress-ui.css','city-progress-i18n.mjs','city-progress-client.mjs','city-browser-progress-client.mjs','city-device-progress.mjs','city-native-operation.mjs','city-progress-recovery.mjs']);
   await context.route(origin+'/__private/**',route=>{const name=new URL(route.request().url()).pathname.split('/').pop();if(!modules.has(name))return route.abort();return route.fulfill({contentType:name.endsWith('.css')?'text/css':'text/javascript',body:readFileSync(repo+'cloudflare/'+name)});});
-  await context.addInitScript(({generation,userId,coordination})=>{
-   globalThis.GamesBankPrivateProgressHost={install:host=>{globalThis.nativeHost=host;}};
-   globalThis.GamesBankPrivateAccountUI={install:host=>{globalThis.accountHost=host;}};
+  if(studio)await context.route(origin+'/**',route=>{const request=route.request(),url=new URL(request.url());if(!request.isNavigationRequest()||url.pathname.startsWith('/api/'))return route.fallback();const site=path.resolve(repo+'test-results/account-fixture-site');let file=path.resolve(site,'.'+url.pathname);if(file!==site&&!file.startsWith(site+path.sep))return route.abort();if(url.pathname.endsWith('/'))file=path.join(file,'index.html');if(!file.endsWith('.html')||!existsSync(file))return route.fallback();const boot='<script type="module">import {installCityPrivateProgress} from "/__private/private-progress-install.mjs";globalThis.previewProgress=installCityPrivateProgress({enabled:true,scope:"adigungamesbank_preview",browserPolicy:{maxSlots:2,maxReceipts:8,maxBytes:1048576}});</script>';return route.fulfill({contentType:'text/html',body:readFileSync(file,'utf8').replace(/<head([^>]*)>/i,match=>match+boot)});});
+  await context.addInitScript(({generation,userId,coordination,studio})=>{
+   if(!studio){globalThis.GamesBankPrivateProgressHost={install:host=>{globalThis.nativeHost=host;}};
+   globalThis.GamesBankPrivateAccountUI={install:host=>{globalThis.accountHost=host;}};}
    if(window!==top)return;
    sessionStorage.setItem('adigungamesbank.account-selector.v1',JSON.stringify({version:1,generation,coordination}));
    localStorage.setItem('adigungamesbank.private.v1.user:'+userId+'.adigun-city-active-run',JSON.stringify({contract:0,stop:1,x:-66,z:31,yaw:0,seconds:10}));
-  },{generation:client.generation,userId:client.userId,coordination});
-  const page=await context.newPage();page.on('pageerror',()=>errors.push(true));await page.goto(origin+'/game26/');
-  const ready=()=>page.waitForFunction(()=>{const frame=document.querySelector('#gamesbank-owner-native:not([hidden])');return frame?.dataset.nativeReady==='true'&&frame.contentDocument?.querySelector('#district')?.dataset.renderer==='WebGL2';});await ready();
-  await page.evaluate(async()=>{
+  },{generation:client.generation,userId:client.userId,coordination,studio});
+  const page=await context.newPage();page.on('pageerror',()=>errors.push(true));await page.goto(origin+(studio?'/#studio?game=game26':'/game26/'));
+  const ready=()=>page.waitForFunction(studio=>{const host=studio?document.querySelector('#arena-game')?.contentDocument:document,frame=host?.querySelector('#gamesbank-owner-native:not([hidden])');return frame?.dataset.nativeReady==='true'&&frame.contentDocument?.querySelector('#district')?.dataset.renderer==='WebGL2'&&(!studio||!!previewProgress.native());},studio);await ready();
+  if(!studio)await page.evaluate(async()=>{
    const {createCityNativeReopener}=await import('/game26/native-reopen.js'),{createCityProjectBinding}=await import('/shared/city-project-binding.js'),{createCityBrowserSlots}=await import('/shared/city-browser-slots.js'),{createCityProgressClient}=await import('/__private/city-progress-client.mjs'),{createCityBrowserProgressClient}=await import('/__private/city-browser-progress-client.mjs'),{createCityDeviceProgress}=await import('/__private/city-device-progress.mjs'),{createCityProgressRecovery}=await import('/__private/city-progress-recovery.mjs'),{mountPrivateCityProgressUI}=await import('/__private/private-city-progress-ui.mjs');
    const reopener=createCityNativeReopener(nativeHost),controller={...nativeHost,reopen:reopener.reopen,cancel:reopener.cancel},identity=()=>nativeHost.authority(),native=()=>controller,binding=createCityProjectBinding({authority:identity}),recovery=createCityProgressRecovery({identity});
    const client=createCityProgressClient({identity,native,binding,onUnauthorized:accountHost.onUnauthorized}),slots=createCityBrowserSlots({identity,store:()=>nativeHost.browserStore(),policy:{maxSlots:2,maxReceipts:4,maxBytes:1024*1024}}),browserClient=createCityBrowserProgressClient({identity,native,slots,binding}),device=createCityDeviceProgress({identity,native});
@@ -70,7 +72,23 @@ export async function exercisePrivateNativeBrowser({A,B,origin,repo,check,accoun
   check(await a.page.locator('input[name=displayName]').inputValue()==='','Browser logout clears private name');check(await a.page.locator('.city-progress').textContent().then(value=>!value.includes(A.email)),'Browser logout clears private email');
   await signin();check(A.userId===originalUid,'Browser fresh signin returns same provider UID');const returned=await actor(A);await returned.open();await returned.page.getByText('Real native renamed A',{exact:true}).waitFor();check((await returned.page.evaluate(()=>nativeHost.authority())).userId===originalUid,'Browser verified return preserves stable actual provider UID');
   await returned.page.getByRole('button',{name:'Open',exact:true}).click();await returned.page.waitForFunction(()=>!document.querySelector('.city-progress').open);await returned.ready();check(JSON.stringify(await returned.page.evaluate(()=>nativeHost.captureCurrent()))===JSON.stringify(captured),'Browser fresh real session reopens prior native cloud slot');
+  // Preserve every direct-City assertion above; separately exercise the dormant
+  // original catalogue/Studio/Arena composition against this same REAL backend.
+  await a.context.close();await b.context.close();await returned.context.close();
+  const studioA=await actor(A,{studio:true}),studioB=await actor(B,{studio:true});await studioA.open();await studioB.open();
+  check(await studioA.page.getByText(A.email,{exact:true}).isVisible()&&await studioB.page.getByText(B.email,{exact:true}).isVisible(),'Studio genuine A/B provider profile');
+  const studioCapture=await studioA.page.evaluate(()=>previewProgress.native().captureCurrent());
+  await studioA.page.getByRole('textbox',{name:'Name this save',exact:true}).fill('Real Studio cloud A');await studioA.page.getByRole('button',{name:'Save current progress',exact:true}).click();await studioA.page.getByText('Saved in private cloud.',{exact:true}).waitFor();
+  const studioList=()=>studioA.page.evaluate(async()=>{const result=await fetch('/api/native-progress',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({generation:GamesBankOwnership.authority().accountGeneration,operation:'slot-list'})});if(!result.ok)throw Error('Studio list unavailable');return(await result.json()).slots;});
+  const studioSlot=(await studioList()).find(slot=>slot.name==='Real Studio cloud A');check(!!studioSlot&&studioSlot.revision===1,'Studio actual cloud acknowledged revision1');
+  await studioB.page.getByRole('button',{name:'Refresh',exact:true}).click();await studioB.page.getByText('No City saves here yet.',{exact:true}).waitFor();check(await studioB.page.getByText('Real Studio cloud A',{exact:true}).count()===0,'Studio B cannot list A native metadata');
+  const studioDeny=await studioB.page.evaluate(async id=>(await fetch('/api/native-progress',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({generation:GamesBankOwnership.authority().accountGeneration,operation:'slot-read',id})})).status,studioSlot.id);check(studioDeny===404,'Studio B actual direct-ID denial');
+  const studioRow=()=>studioA.page.locator('.city-progress li').filter({has:studioA.page.getByText('Real Studio cloud A',{exact:true})});await studioRow().getByRole('button',{name:'Rename',exact:true}).click();await studioA.page.getByRole('textbox',{name:'Name this save',exact:true}).fill('Real Studio renamed A');await studioA.page.getByRole('button',{name:'Rename save',exact:true}).click();await studioA.page.getByText('Real Studio renamed A',{exact:true}).waitFor();
+  const oldStudioLeaf=await studioA.page.locator('#arena-game').evaluate(frame=>{const leaf=frame.contentDocument.querySelector('#gamesbank-owner-native');globalThis.retiredStudioStore=leaf.contentWindow.GamesBankPrivateStore;return leaf.dataset.nativeReady;});check(oldStudioLeaf==='true','Studio original native frame was ready');
+  await studioA.page.locator('.city-progress li').filter({has:studioA.page.getByText('Real Studio renamed A',{exact:true})}).getByRole('button',{name:'Open',exact:true}).click();await studioA.page.waitForFunction(()=>!document.querySelector('.city-progress').open);await studioA.ready();
+  check(await studioA.page.evaluate(()=>retiredStudioStore.isCurrent())===false,'Studio real cloud atomic reopen retires prior native handle');check(JSON.stringify(await studioA.page.evaluate(()=>previewProgress.native().captureCurrent()))===JSON.stringify(studioCapture),'Studio real cloud preserves original native bytes');
+  await studioA.open();check(await studioA.page.getByRole('textbox',{name:'Name this save',exact:true}).inputValue()==='Real Studio renamed A','Studio selected cloud slot restored after canonical check');await studioA.page.getByRole('button',{name:'Save current progress',exact:true}).click();await studioA.page.getByText('Saved in private cloud.',{exact:true}).waitFor();const studioUpdated=(await studioList()).filter(slot=>slot.id===studioSlot.id);check(studioUpdated.length===1&&studioUpdated[0].revision===3,'Studio cloud Save updates same native slot to revision3');
   check(routeFailures===0&&realAccountCalls>0&&realNativeCalls>0&&errors.length===0,'Browser actual Worker transport and native errors');
-  return{status:'PASS',native:'original City WebGL2/capture/staged reopen',backend:'real disposable provider/Worker/Supabase',transport:'in-process browser route; not deployed',twoActualProviderUsers:true,cloudNativeSaveRenameReopen:true,logoutAndFreshSigninReturn:true};
+  return{status:'PASS',native:'original City WebGL2/capture/staged reopen',backend:'real disposable provider/Worker/Supabase',transport:'in-process browser route; not deployed',twoActualProviderUsers:true,cloudNativeSaveRenameReopen:true,logoutAndFreshSigninReturn:true,studioArenaCloudRoundtrip:true,studioTwoProviderUsers:true};
  }finally{for(const context of contexts)await context.close();await browser.close();}
 }

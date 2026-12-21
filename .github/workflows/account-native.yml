@@ -17,7 +17,7 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - name: Validate controlled account/session and storage boundaries
-        run: node --test tests/product-account-worker.test.mjs tests/account-storage.test.mjs tests/account-session.test.mjs tests/account-i18n.test.mjs tests/account-entry-build.test.mjs tests/city-progress-client.test.mjs tests/city-browser-progress-client.test.mjs tests/city-device-progress.test.mjs tests/city-browser-slots.test.mjs tests/city-save-file.test.mjs tests/city-progress-i18n.test.mjs tests/city-project-binding.test.mjs tests/city-progress-recovery.test.mjs
+        run: node --test tests/product-account-worker.test.mjs tests/account-storage.test.mjs tests/account-session.test.mjs tests/account-i18n.test.mjs tests/account-entry-build.test.mjs tests/city-progress-client.test.mjs tests/city-browser-progress-client.test.mjs tests/city-device-progress.test.mjs tests/city-browser-slots.test.mjs tests/city-save-file.test.mjs tests/city-progress-i18n.test.mjs tests/city-project-binding.test.mjs tests/city-progress-recovery.test.mjs tests/private-progress-install.test.mjs
       - name: Exercise additive owner SQL with isolated PostgreSQL roles
         run: |
           npm install --prefix "$RUNNER_TEMP/gamesbank-pg" --no-audit --no-fund @electric-sql/pglite@0.6.3

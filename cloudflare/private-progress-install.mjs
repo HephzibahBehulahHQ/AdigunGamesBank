@@ -18,7 +18,8 @@ export function installCityPrivateProgress({enabled=false,scope,browserPolicy,wi
  if(window.parent!==window&&new URL(window.location.href).searchParams.has('__hb_native'))return inert;
  createCityBrowserSlots({identity:()=>null,store:()=>null,policy:browserPolicy}); // Validate explicit policy before any hook/DOM change.
  if(window.GamesBankPrivateProgressHost||window.GamesBankPrivateAccountUI)throw Error('private-progress-unavailable');
- const document=window.document;let disposed=false,account=null,ui=null,record=null,lastRecord=null,lastRawEpoch=0,worldEpoch=0,style=null,unsubscribe=null;let outerHolds=0,outerBaseline=false,heldOuter=null;const outerReleases=new Set();
+ const document=window.document;let disposed=false,account=null,ui=null,record=null,lastRecord=null,lastRawEpoch=0,worldEpoch=0,style=null,unsubscribe=null;let outerHolds=0,outerBaseline=false,heldOuter=null,observedFrame=null,observer=null;const outerReleases=new Set();
+ function observeArena(){const frame=arena();if(frame===observedFrame)return;observer?.disconnect();observedFrame?.removeEventListener('load',clearRetired);observedFrame=frame;if(frame){observer=new window.MutationObserver(clearRetired);observer.observe(frame,{attributes:true,attributeFilter:['src']});frame.addEventListener('load',clearRetired);}}
  function arena(){return document.querySelector('#arena-game');}
  function registeredCurrent(value){
   if(!value)return false;
@@ -53,7 +54,7 @@ export function installCityPrivateProgress({enabled=false,scope,browserPolicy,wi
   registerArenaHost(hostWindow,raw){if(arena()?.contentWindow!==hostWindow)throw Error('native-scope-unavailable');setHost(hostWindow,raw);}
  });
  const accountHook=Object.freeze({install(host){
-  if(disposed||account||['identity','openingIdentity','subscribeInvalidation','prepareOpen','signOut','onUnauthorized'].some(key=>typeof host?.[key]!=='function')||!host.trigger)throw Error('private-progress-unavailable');account=host;
+  if(disposed||account||['identity','openingIdentity','subscribeInvalidation','prepareOpen','signOut','onUnauthorized'].some(key=>typeof host?.[key]!=='function')||!host.trigger)throw Error('private-progress-unavailable');account=host;observeArena();
   const binding=createCityProjectBinding({authority:bindingAuthority}),recovery=createCityProgressRecovery({identity});
   const client=createCityProgressClient({identity,native,binding,onUnauthorized:host.onUnauthorized,...(fetcher?{fetcher}:{})}),slots=createCityBrowserSlots({identity,store:()=>window.GamesBankOwnership.browserStore(),policy:browserPolicy,locks:window.navigator.locks}),browserClient=createCityBrowserProgressClient({identity,native,slots,binding}),device=createCityDeviceProgress({identity,native,window});
   style=document.createElement('link');style.rel='stylesheet';const url=new URL('./private-city-progress-ui.css',import.meta.url);url.search=new URL(import.meta.url).search;style.href=url.href;document.head.append(style);
@@ -64,6 +65,6 @@ export function installCityPrivateProgress({enabled=false,scope,browserPolicy,wi
   unsubscribe=host.subscribeInvalidation(()=>{record?.reopener.cancel();});
  }});
  window.GamesBankPrivateProgressHost=progressHook;window.GamesBankPrivateAccountUI=accountHook;
- const frame=arena(),observer=frame?new window.MutationObserver(clearRetired):null;observer?.observe(frame,{attributes:true,attributeFilter:['src']});frame?.addEventListener('load',clearRetired);window.addEventListener('hashchange',clearRetired);
- return Object.freeze({native,dispose(){if(disposed)return;disposed=true;ui?.dispose();for(const release of [...outerReleases])release();unsubscribe?.();record?.stop?.();record?.reopener.cancel();observer?.disconnect();frame?.removeEventListener('load',clearRetired);window.removeEventListener('hashchange',clearRetired);style?.remove();if(window.GamesBankPrivateProgressHost===progressHook)delete window.GamesBankPrivateProgressHost;if(window.GamesBankPrivateAccountUI===accountHook)delete window.GamesBankPrivateAccountUI;}});
+ observeArena();document.addEventListener('DOMContentLoaded',observeArena,{once:true});window.addEventListener('hashchange',clearRetired);
+ return Object.freeze({native,dispose(){if(disposed)return;disposed=true;ui?.dispose();for(const release of [...outerReleases])release();unsubscribe?.();record?.stop?.();record?.reopener.cancel();observer?.disconnect();observedFrame?.removeEventListener('load',clearRetired);document.removeEventListener('DOMContentLoaded',observeArena);window.removeEventListener('hashchange',clearRetired);style?.remove();if(window.GamesBankPrivateProgressHost===progressHook)delete window.GamesBankPrivateProgressHost;if(window.GamesBankPrivateAccountUI===accountHook)delete window.GamesBankPrivateAccountUI;}});
 }
