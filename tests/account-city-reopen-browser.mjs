@@ -2,6 +2,8 @@
 // and dormant host-controller installation. No deployed/cloud privacy claim.
 import assert from 'node:assert/strict';
 import {accountBrowserFixture,accountOwnerA as A} from './account-browser-fixture.mjs';
+import {CLINIC_DRIVE} from '../game26/engine.js';
+import {validateCityNativeState} from '../shared/city-native-codec.js';
 const {chromium}=await import(process.env.GAMESBANK_PLAYWRIGHT_MODULE||'playwright');
 const browser=await chromium.launch({executablePath:process.env.GAMESBANK_TEST_CHROMIUM,headless:true,args:['--enable-unsafe-swiftshader','--no-sandbox']});
 try{
@@ -31,7 +33,8 @@ try{
  const corrupt=await page.evaluate(async payload=>{try{await cityReopener.reopen({...payload,unknown:'unsupported'});return false;}catch{return true;}},payload);assert.equal(corrupt,true);assert.equal(await currentFrame(),reopened);
  // Both checkpoints separately validate, but this historical combination would
  // be ignored by the native loader. It must not be announced as reopened.
- const ignored={...payload,'adigun-city-active-driving-trial':JSON.stringify({route:'adigun-city-best-clinic-drive',start:{x:26,z:50,yaw:0},stop:0,seconds:2,x:26,z:50,yaw:0,overhead:false,chase:false})};
+ const ignored={...payload,'adigun-city-active-driving-trial':JSON.stringify({route:CLINIC_DRIVE.key,start:{x:26,z:50,yaw:0},stop:0,seconds:2,x:26,z:50,yaw:0,overhead:false,chase:false})};
+ validateCityNativeState(ignored);
  const declined=await page.evaluate(async payload=>{try{await cityReopener.reopen(payload);return false;}catch(error){return error.message==='native-checkpoint-unavailable';}},ignored);assert.equal(declined,true);assert.equal(await currentFrame(),reopened);assert.equal(await reopened.evaluate(()=>GamesBankPrivateStore.isCurrent()),true);
  const cancelled=await page.evaluate(async payload=>{const pending=cityReopener.reopen(payload);cityReopener.cancel();try{await pending;return false;}catch(error){return error.message==='native-reopen-cancelled';}},payload);assert.equal(cancelled,true);assert.equal(await currentFrame(),reopened);assert.deepEqual(await browserBytes(),bytes);
  await page.getByRole('button',{name:'Account',exact:true}).click();await page.getByRole('button',{name:'Sign out',exact:true}).click();await page.waitForFunction(()=>document.querySelector('#studio').inert);
