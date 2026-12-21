@@ -20,6 +20,7 @@ export function createCityProgressClient({identity,native,fetcher=(...args)=>fet
  function revision(value,minimum){if(!Number.isSafeInteger(value)||value<minimum||value>=Number.MAX_SAFE_INTEGER)throw Error('invalid-request');}
  function target(value){if(!uuid(value))throw Error('invalid-request');}
  function name(value,limit){if(!names(value,limit))throw Error('invalid-name');}
+ function metadata(slot){return slot&&uuid(slot.id)&&names(slot.name,120)&&typeof slot.gameId==='string'&&typeof slot.codecId==='string'&&Number.isSafeInteger(slot.revision)&&slot.revision>0&&typeof slot.updatedAt==='string'&&Number.isFinite(Date.parse(slot.updatedAt));}
  function prepared(operation,input,{id=null,expectedRevision=0,nativeEpoch=null,nativeTarget=null}={}){
   const ticket=current(),operationId=crypto.randomUUID();
   const body=structuredClone({...input,operationId});
@@ -35,14 +36,14 @@ export function createCityProgressClient({identity,native,fetcher=(...args)=>fet
  return Object.freeze({
   async profile({signal}={}){const result=await request(current(),'profile-read',{},signal),profile=result.profile;if(!profile||!Number.isSafeInteger(profile.revision)||profile.revision<0||(profile.revision===0?profile.displayName!==null:!names(profile.displayName,80))||typeof profile.verifiedProductEmail!=='string'||!profile.verifiedProductEmail.trim())throw Error('private-progress-unavailable');return Object.freeze({...profile});},
   prepareProfile(displayName,expectedRevision){name(displayName,80);revision(expectedRevision,0);return prepared('profile-update',{displayName,expectedRevision},{expectedRevision});},
-  async list({signal}={}){const result=await request(current(),'slot-list',{},signal);if(!Array.isArray(result.slots)||result.slots.length>50)throw Error('private-progress-unavailable');return result;},
+  async list({signal,cursor=null}={}){const input={};if(cursor){target(cursor.beforeId);if(typeof cursor.beforeUpdatedAt!=='string'||!Number.isFinite(Date.parse(cursor.beforeUpdatedAt)))throw Error('invalid-request');Object.assign(input,cursor);}const result=await request(current(),'slot-list',input,signal);if(!Array.isArray(result.slots)||result.slots.length>50||result.slots.some(slot=>!metadata(slot))||(result.nextCursor&&(!uuid(result.nextCursor.beforeId)||!Number.isFinite(Date.parse(result.nextCursor.beforeUpdatedAt)))))throw Error('private-progress-unavailable');return result;},
   prepareSave(nameValue,{id=null,expectedRevision=0}={}){
    name(nameValue,120);const {state,epoch,controller}=snapshot();
    if(id!==null){target(id);revision(expectedRevision,1);return prepared('slot-update',{id,name:nameValue,expectedRevision,nativeState:state},{id,expectedRevision,nativeEpoch:epoch,nativeTarget:controller});}
    return prepared('slot-create',{gameId:'game26',codecId:CITY_NATIVE_CODEC_ID,name:nameValue,nativeState:state},{nativeEpoch:epoch,nativeTarget:controller});
   },
   prepareRename(id,nameValue,expectedRevision){target(id);name(nameValue,120);revision(expectedRevision,1);return prepared('slot-rename',{id,name:nameValue,expectedRevision},{id,expectedRevision});},
-  async read(id,{signal}={}){target(id);const result=await request(current(),'slot-read',{id},signal),slot=result.slot;if(!slot||slot.id!==id||!names(slot.name,120)||!Number.isSafeInteger(slot.revision)||slot.revision<1)throw Error('private-progress-unavailable');if(slot.gameId!=='game26'||slot.codecId!==CITY_NATIVE_CODEC_ID)throw Error('unsupported-native-codec');return Object.freeze({...slot,nativeState:validateCityNativeState(slot.nativeState)});},
+  async read(id,{signal}={}){target(id);const result=await request(current(),'slot-read',{id},signal),slot=result.slot;if(!metadata(slot)||slot.id!==id)throw Error('private-progress-unavailable');if(slot.gameId!=='game26'||slot.codecId!==CITY_NATIVE_CODEC_ID)throw Error('unsupported-native-codec');return Object.freeze({...slot,nativeState:validateCityNativeState(slot.nativeState)});},
   async open(id,options){const ticket=current(),slot=await this.read(id,options);if(!same(ticket))throw Error('account-authority-ended');const controller=native();if(!controller)throw Error('native-scope-unavailable');await controller.reopen(slot.nativeState);if(!same(ticket))throw Error('account-authority-ended');return Object.freeze({id:slot.id,name:slot.name,revision:slot.revision,destination:'session',durable:false});}
  });
 }

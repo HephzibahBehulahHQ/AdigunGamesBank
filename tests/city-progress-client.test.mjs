@@ -22,7 +22,7 @@ test('malformed/non-durable or wrong-revision acknowledgements never become Save
  for(const bad of [{acknowledged:false,revision:1,id:ID},{acknowledged:true,revision:2,id:ID},{acknowledged:true,revision:1,id:'invalid'}]){const h=harness(()=>Response.json({userId:A,accountGeneration:G,...bad}));await assert.rejects(h.client.prepareSave('City').perform(),/private-progress-unavailable/);}
 });
 test('opening native progress reports session-only and preserves exact stored native strings',async()=>{
- const h=harness(()=>Response.json({userId:A,accountGeneration:G,slot:{id:ID,name:'City',revision:2,gameId:'game26',codecId:'adigun-city-native-v1',nativeState:state}}));const opened=await h.client.open(ID);assert.equal(opened.durable,false);assert.equal(opened.destination,'session');assert.equal(h.opened()['adigun-city-active-run'],state['adigun-city-active-run']);
+ const h=harness(()=>Response.json({userId:A,accountGeneration:G,slot:{id:ID,name:'City',revision:2,gameId:'game26',codecId:'adigun-city-native-v1',updatedAt:'2026-12-21T00:00:00Z',nativeState:state}}));const opened=await h.client.open(ID);assert.equal(opened.durable,false);assert.equal(opened.destination,'session');assert.equal(h.opened()['adigun-city-active-run'],state['adigun-city-active-run']);
 });
 test('profile mutation retains the existing revision/null-ID acknowledgement contract',async()=>{
  const h=harness(()=>Response.json({userId:A,accountGeneration:G,id:null,acknowledged:true,revision:1}));const job=h.client.prepareProfile('Àdùn',0);const result=await job.perform();assert.equal(result.revision,1);assert.equal(h.requests[0].operation,'profile-update');assert.equal(h.requests[0].expectedRevision,0);assert.equal(h.requests[0].displayName,'Àdùn');
@@ -33,4 +33,9 @@ test('wrong account response metadata is unavailable even when its HTTP status s
 
 test('an owner change while the response body is still arriving also retires the action',async()=>{
  let release;const body=new Promise(resolve=>{release=resolve;});const h=harness(()=>({ok:true,status:200,json:()=>body}));const save=h.client.prepareSave('City').perform();await new Promise(resolve=>setImmediate(resolve));h.change();release({userId:A,accountGeneration:G,id:ID,acknowledged:true,revision:1});await assert.rejects(save,/account-authority-ended/);
+});
+
+test('native list pagination uses explicit cursor fields and rejects malformed save metadata',async()=>{
+ const cursor={beforeId:ID,beforeUpdatedAt:'2026-12-21T00:00:00Z'};const h=harness(()=>Response.json({userId:A,accountGeneration:G,slots:[],nextCursor:null}));await h.client.list({cursor});assert.equal(h.requests[0].beforeId,ID);assert.equal(h.requests[0].beforeUpdatedAt,cursor.beforeUpdatedAt);
+ const bad=harness(()=>Response.json({userId:A,accountGeneration:G,slots:[{id:ID,name:'City',revision:1}],nextCursor:null}));await assert.rejects(bad.client.list(),/private-progress-unavailable/);
 });
