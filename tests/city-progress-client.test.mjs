@@ -6,7 +6,7 @@ const state={'adigun-city-active-run':'{ "contract":0,"stop":1,"x":-66,"z":31,"y
 function harness(fetcher){
  let owner={step:'signed-in',userId:A,accountGeneration:G,remainingMs:60000},epoch=1,opened;
  const requests=[],controller={pauseCurrent:()=>true,authority:()=>({authorityEpoch:epoch}),captureCurrent:()=>state,reopen:async payload=>{opened=payload;epoch++;}};let selected=controller;
- const client=createCityProgressClient({identity:()=>owner,native:()=>selected,fetcher:async(url,options)=>{const body=JSON.parse(options.body);requests.push(body);return fetcher?fetcher(body):Response.json({userId:A,accountGeneration:G,id:ID,acknowledged:true,revision:1,replayed:requests.length>1});}});
+ const client=createCityProgressClient({identity:()=>owner,native:()=>selected,onUnauthorized:()=>{owner=null;},fetcher:async(url,options)=>{const body=JSON.parse(options.body);requests.push(body);return fetcher?fetcher(body):Response.json({userId:A,accountGeneration:G,id:ID,acknowledged:true,revision:1,replayed:requests.length>1});}});
  return{client,requests,change:()=>{owner={...owner,userId:B,accountGeneration:crypto.randomUUID()};},bump:()=>{epoch++;},replace:()=>{selected={...controller};},opened:()=>opened};
 }
 test('prepared City saves retry the same native bytes/operation and rely on a durable server acknowledgement',async()=>{
@@ -38,4 +38,8 @@ test('an owner change while the response body is still arriving also retires the
 test('native list pagination uses explicit cursor fields and rejects malformed save metadata',async()=>{
  const cursor={beforeId:ID,beforeUpdatedAt:'2026-12-21T00:00:00Z'};const h=harness(()=>Response.json({userId:A,accountGeneration:G,slots:[],nextCursor:null}));await h.client.list({cursor});assert.equal(h.requests[0].beforeId,ID);assert.equal(h.requests[0].beforeUpdatedAt,cursor.beforeUpdatedAt);
  const bad=harness(()=>Response.json({userId:A,accountGeneration:G,slots:[{id:ID,name:'City',revision:1}],nextCursor:null}));await assert.rejects(bad.client.list(),/private-progress-unavailable/);
+});
+
+test('private authority failure requires the canonical account invalidation callback',async()=>{
+ let cleared=0;const client=createCityProgressClient({identity:()=>({step:'signed-in',userId:A,accountGeneration:G,remainingMs:60000}),onUnauthorized:()=>{cleared++;},fetcher:async()=>Response.json({error:'account-authority-ended'},{status:401})});await assert.rejects(client.profile(),/account-authority-ended/);assert.equal(cleared,1);assert.throws(()=>createCityProgressClient({identity:()=>null}),/private-progress-unavailable/);
 });

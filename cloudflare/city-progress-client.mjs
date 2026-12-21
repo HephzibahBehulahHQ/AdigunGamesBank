@@ -4,7 +4,8 @@
 import {CITY_NATIVE_CODEC_ID,validateCityNativeState} from '../shared/city-native-codec.js';
 const uuid=value=>typeof value==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(value);
 const names=(value,limit)=>typeof value==='string'&&value.trim().length>0&&[...value].length<=limit&&new TextEncoder().encode(value).length<=limit*4&&!/\p{Cc}/u.test(value);
-export function createCityProgressClient({identity,native,fetcher=(...args)=>fetch(...args),onUnauthorized=()=>{}}){
+export function createCityProgressClient({identity,native=()=>null,fetcher=(...args)=>fetch(...args),onUnauthorized}){
+ if(typeof identity!=='function'||typeof onUnauthorized!=='function')throw Error('private-progress-unavailable');
  function current(){const state=identity();if(state?.step!=='signed-in'||!uuid(state.userId)||!uuid(state.accountGeneration)||!(state.remainingMs>0))throw Error('account-authority-ended');return{userId:state.userId,accountGeneration:state.accountGeneration};}
  function same(ticket){try{const state=current();return state.userId===ticket.userId&&state.accountGeneration===ticket.accountGeneration;}catch{return false;}}
  async function request(ticket,operation,input={},signal){
