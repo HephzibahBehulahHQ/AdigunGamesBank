@@ -1,0 +1,57 @@
+{
+  "status": "PASS focused fix validation; final-head hosted CI pending",
+  "source": "3b62723ff7de7157165616f816a02d2d780f39c7",
+  "originalFailure": {
+    "run": 50703536273,
+    "source": "1dc7538149741ccd5f43c587609eec6f811d716f",
+    "test": "account-city-model-browser.mjs",
+    "assertion": "Original periodic writer must produce a real current recovery checkpoint",
+    "observed": "Native10.75s recovery remained identical after30manual frames",
+    "previousNativeCases": "Existing account A/B/A, lifecycle races and original City outage/pause passed",
+    "diagnosis": "Driver captured an earlier controller RAF before an outstanding native RAF requeued; source ordering allowed manual time to rewind. Exact CI timestamp gap was not recorded."
+  },
+  "fix": {
+    "frameClock": "Observe actual RAF timestamps without altering them; latch the last native RAF when it requeues; add no-rewind assertion",
+    "boundsUnchanged": {
+      "recoveryFrames": 30,
+      "staleIntervalFrames": 14,
+      "frameStepMs": 80
+    },
+    "automaticRecovery": "All five serializer-backed write paths reject non-string checkpoints before WebStorage coercion; unsupported null preserves existing bytes",
+    "formatChecks": [
+      "Original fresh model omits undefined inspection",
+      "Original restored inspection=0 retains its field order",
+      "Unsupported contract/roam/trial checkpoints make zero writes"
+    ]
+  },
+  "unit": {
+    "tests": 11,
+    "pass": 11,
+    "fail": 0
+  },
+  "build": {
+    "files": 277,
+    "modified": false,
+    "fingerprintSha256": "85a2225f11c3efeaac667d9c9d016ef64465f294d61949208049b056b0f5d396"
+  },
+  "browser": {
+    "tests": 3,
+    "pass": 3,
+    "fail": 0,
+    "command": "node --test --test-concurrency=1 tests/account-city-model-browser.mjs tests/account-city-reopen-browser.mjs tests/account-city-pause-browser.mjs",
+    "sharedHeavyLock": true,
+    "currentModelMs": 26336.008448,
+    "originalPauseMs": 20489.152919,
+    "atomicReopenMs": 32978.756346,
+    "totalMs": 79816.67498,
+    "scope": "Actual City engine/renderer/native realms; controlled account/controller transport"
+  },
+  "gateChanges": false,
+  "productionActivation": false,
+  "preservation": "Fix checkpoint was pushed to separate branch so the original PR full Verify could finish without cancellation",
+  "limitations": [
+    "Not hosted private ownership/provider acceptance",
+    "Not profile/My projects/named-destination UI completion",
+    "Fresh exact-head original and added CI gates still required"
+  ]
+}
