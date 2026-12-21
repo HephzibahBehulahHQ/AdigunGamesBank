@@ -6,9 +6,10 @@ export async function exercisePrivateQuota({prefix,A,B,native,sql,check}){
   sql(`do $$begin if exists(select 1 from ${schema}.native_saving_policy p where p.used_slots<>(select count(*) from ${schema}.native_save_slots) or p.used_profiles<>(select count(*) from ${schema}.profiles) or p.used_receipts<>(select count(*) from ${schema}.native_mutation_receipts) or p.used_native_bytes<>(select coalesce(sum(octet_length(native_state::text)),0) from ${schema}.native_save_slots)) then raise exception 'counter mismatch';end if;end$$;`,'real quota counter invariant '+prefix);
   check(true,'Real exact quota counters '+prefix);
  };
- // A has one actual cloud slot from the full native/UI roundtrip. Distinct
- // creates race against the owner cap, not a coincidentally tight global cap.
- sql(`update ${schema}.native_saving_policy set owner_slots_limit=2,total_slots_limit=100,owner_receipts_limit=10000,total_receipts_limit=100000,native_bytes_limit=104857600;`,'local owner quota fixture '+prefix);
+ // Preserve every cloud slot from the direct and Studio native roundtrips.
+ // Reserve exactly ONE additional owner slot, independent of fixture count;
+ // distinct creates race against that owner cap, not a tight global cap.
+ sql(`update ${schema}.native_saving_policy set owner_slots_limit=(select count(*)+1 from ${schema}.native_save_slots where user_id='${A.userId}'),total_slots_limit=100,owner_receipts_limit=10000,total_receipts_limit=100000,native_bytes_limit=104857600;`,'local owner quota fixture '+prefix);
  const ownerInputs=[make('Concurrent owner1'),make('Concurrent owner2')],ownerResults=await Promise.all(ownerInputs.map(input=>native(A,'slot-create',input)));
  check(ownerResults.filter(result=>result.status===200).length===1&&ownerResults.filter(result=>result.status===507&&result.data.error==='private-quota-exceeded').length===1,'Actual concurrent owner slot quota '+prefix);countInvariant();
  const ownerWinner=ownerResults.findIndex(result=>result.status===200),ownerReplay=await native(A,'slot-create',ownerInputs[ownerWinner]);check(ownerReplay.status===200&&ownerReplay.data.replayed===true&&ownerReplay.data.id===ownerResults[ownerWinner].data.id,'Actual replay at owner capacity '+prefix);
