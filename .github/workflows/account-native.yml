@@ -36,3 +36,5 @@ jobs:
           node tests/account-native-browser.mjs
           node tests/account-private-lifecycle-browser.mjs
           node tests/account-city-pause-browser.mjs
+          node tests/account-city-model-browser.mjs
+          node tests/account-city-reopen-browser.mjs

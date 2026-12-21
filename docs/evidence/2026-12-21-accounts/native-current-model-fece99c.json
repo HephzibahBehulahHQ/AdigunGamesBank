@@ -1,0 +1,54 @@
+{
+  "status": "PASS",
+  "source": "fece99ce274ca6ae1420c322bd406658c55342e5",
+  "build": {
+    "modified": false,
+    "files": 277,
+    "fingerprintSha256": "bfc5345990bbf2671463a58f18432fb85bdce8ec2f253013bc00741f5857ac3a"
+  },
+  "unit": {
+    "command": "flock /tmp/adigun-account-heavy.lock -c 'npm test'",
+    "tests": 399,
+    "pass": 398,
+    "fail": 0,
+    "skipped": 1,
+    "skipReason": "Existing local Supabase email service is unconfigured for npm test; separate real local mail CI already covers it"
+  },
+  "native": {
+    "command": "node --test --test-concurrency=1 tests/account-city-model-browser.mjs tests/account-city-reopen-browser.mjs",
+    "sharedHeavyLock": true,
+    "tests": 2,
+    "pass": 2,
+    "fail": 0,
+    "captureDurationMs": 22582.275664,
+    "reopenDurationMs": 31988.644495,
+    "totalDurationMs": 54582.236067,
+    "backend": "Controlled account/controller fixtures; actual City engine/renderer/native realms",
+    "checks": [
+      "paused current-model capture newer than periodic recovery",
+      "original engine restore and unchanged native string formats",
+      "no unselected browser recovery writes",
+      "prepared real WebGL2 City native realm remains paused",
+      "session-only import explicitly durable=false",
+      "old captured epoch retired after adoption",
+      "valid but unconsumed historical checkpoint rejected before swap",
+      "explicit cancel preserves current native realm",
+      "actual UI logout while candidate entry held denies pending import and imported store reads"
+    ]
+  },
+  "originalCityPauseRegression": "PASS actual original outage/frozen mission/same-owner explicit Resume test on same build",
+  "laterFocusedCorrection": {
+    "source": "043216127a52bd71ce37ac2c481df17eea586168",
+    "tests": 9,
+    "pass": 9,
+    "scope": "Same actual restoreView yaw normalization; valid long-running yaw no longer rejected"
+  },
+  "productionControllerInstalled": false,
+  "privateRoutingChanged": false,
+  "productionDDL": false,
+  "limitations": [
+    "Not hosted provider/cloud/privacy acceptance",
+    "Not profile/My projects UI or named save destination completion",
+    "Final-head full CI/root source review pending"
+  ]
+}
