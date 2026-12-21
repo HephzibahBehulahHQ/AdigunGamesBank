@@ -1,0 +1,34 @@
+// Original City engine + actual owner storage, device transfer and staged
+// native transaction. Account transport/profile are controlled fixtures only.
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {accountBrowserFixture,accountOwnerA as A} from './account-browser-fixture.mjs';
+const {chromium}=await import(process.env.GAMESBANK_PLAYWRIGHT_MODULE||'playwright');
+const browser=await chromium.launch({executablePath:process.env.GAMESBANK_TEST_CHROMIUM,headless:true,args:['--enable-unsafe-swiftshader','--no-sandbox']});
+try{
+ const context=await browser.newContext({viewport:{width:640,height:480}}),page=await context.newPage(),errors=[];page.on('pageerror',error=>errors.push(error.message));
+ const fixture=await accountBrowserFixture(context,{site:process.env.GAMESBANK_ACCOUNT_SITE||'test-results/account-fixture-site',origin:'https://gamesbank.fixture.test',initialOwner:A});fixture.state.expired=true;await fixture.seed(page);
+ await context.route(fixture.origin+'/__private/**',route=>{const name=new URL(route.request().url()).pathname.split('/').pop();if(!['private-city-progress-ui.mjs','private-city-progress-ui.css','city-progress-i18n.mjs','city-browser-progress-client.mjs','city-device-progress.mjs'].includes(name))return route.abort();return route.fulfill({contentType:name.endsWith('.css')?'text/css':'text/javascript',body:readFileSync('cloudflare/'+name)});});
+ await context.addInitScript(A=>{globalThis.GamesBankPrivateProgressHost={install:host=>{globalThis.cityHost=host;}};if(window===top)localStorage.setItem('adigungamesbank.private.v1.user:'+A+'.adigun-city-active-run',JSON.stringify({contract:0,stop:1,x:-66,z:31,yaw:0,seconds:10}));},A);
+ await page.goto(fixture.origin+'/game26/');
+ const ready=()=>page.waitForFunction(()=>{const frame=document.querySelector('#gamesbank-owner-native:not([hidden])');return frame?.dataset.nativeReady==='true'&&frame.contentDocument?.querySelector('#district')?.dataset.renderer==='WebGL2';});await ready();
+ await page.evaluate(async()=>{
+  const {createCityNativeReopener}=await import('/game26/native-reopen.js'),{createCityBrowserSlots}=await import('/shared/city-browser-slots.js'),{createCityBrowserProgressClient}=await import('/__private/city-browser-progress-client.mjs'),{createCityDeviceProgress}=await import('/__private/city-device-progress.mjs'),{mountPrivateCityProgressUI}=await import('/__private/private-city-progress-ui.mjs');
+  const reopener=createCityNativeReopener(cityHost),controller={...cityHost,reopen:reopener.reopen,cancel:reopener.cancel},identity=()=>cityHost.authority(),native=()=>controller;
+  const slots=createCityBrowserSlots({identity,store:()=>cityHost.browserStore(),policy:{maxSlots:2,maxReceipts:4,maxBytes:1024*1024}});globalThis.cityTestSlots=slots;
+  const browserClient=createCityBrowserProgressClient({identity,native,slots}),device=createCityDeviceProgress({identity,native}),trigger=document.createElement('button');trigger.textContent='City progress fixture';trigger.style.cssText='position:fixed;top:8px;left:8px;z-index:10000';document.body.append(trigger);const css=document.createElement('link');css.rel='stylesheet';css.href='/__private/private-city-progress-ui.css';document.head.append(css);
+  globalThis.profileUI=mountPrivateCityProgressUI({enabled:true,trigger,identity,native,browserClient,device,subscribeInvalidation:cityHost.subscribeInvalidation,signOut:async()=>{throw Error('Use original account logout controls in this fixture');},client:{profile:async()=>({displayName:'Fixture owner',verifiedProductEmail:'owner@example.test',revision:1}),list:async()=>({slots:[]})}});
+ });
+ await page.getByRole('button',{name:'City progress fixture',exact:true}).click();await page.getByText('owner@example.test',{exact:true}).waitFor();await page.getByRole('combobox',{name:'Save location',exact:true}).selectOption('browser');await page.getByText('No City saves here yet.',{exact:true}).waitFor();
+ const captured=await page.evaluate(()=>cityHost.captureCurrent()),oldFrame=await page.locator('#gamesbank-owner-native').elementHandle();
+ await page.getByRole('textbox',{name:'Name this save',exact:true}).fill('Native Depot checkpoint');await page.getByRole('button',{name:'Save current progress',exact:true}).click();await page.getByText('Saved in this browser.',{exact:true}).waitFor();
+ const saved=await page.evaluate(async()=>{const result=await cityTestSlots.list();return cityTestSlots.read(result.slots[0].id);});assert.deepEqual(saved.nativeState,captured);assert.equal(saved.durable,true);
+ await page.getByRole('button',{name:'Rename',exact:true}).click();await page.getByRole('textbox',{name:'Name this save',exact:true}).fill('Renamed native Depot');await page.getByRole('button',{name:'Rename save',exact:true}).click();await page.getByText('Renamed native Depot',{exact:true}).waitFor();
+ await page.getByRole('button',{name:'Open',exact:true}).click();await page.getByText('Opened in this session. Unsaved changes are not a cloud save.',{exact:true}).waitFor();await ready();
+ assert.equal(await oldFrame.evaluate(frame=>frame.contentWindow.GamesBankPrivateStore.isCurrent()),false);assert.deepEqual(await page.evaluate(()=>cityHost.captureCurrent()),captured);const renamed=await page.evaluate(id=>cityTestSlots.read(id),saved.id);assert.equal(renamed.name,'Renamed native Depot');assert.equal(renamed.revision,2);assert.equal(renamed.durable,true);
+ await page.getByRole('textbox',{name:'Name this file',exact:true}).fill('Actual native City');const downloading=page.waitForEvent('download');await page.getByRole('button',{name:'Download City progress',exact:true}).click();const downloaded=await downloading,content=readFileSync(await downloaded.path(),'utf8');assert.deepEqual(JSON.parse(content).nativeState,captured);
+ await page.getByLabel('Open City file',{exact:true}).setInputFiles({name:'City.adigun-city.json',mimeType:'application/json',buffer:Buffer.from(content)});await page.getByText('Opened in this session. Unsaved changes are not a cloud save.',{exact:true}).waitFor();await ready();assert.deepEqual(await page.evaluate(()=>cityHost.captureCurrent()),captured);
+ await context.setOffline(true);await page.waitForFunction(()=>!document.querySelector('.city-progress').open&&document.querySelector('#studio').inert);assert.equal(await page.locator('input[name=displayName]').inputValue(),'');assert.equal(await page.locator('input[name=cityFileName]').inputValue(),'');assert.equal(await page.locator('.city-progress').textContent().then(value=>value.includes('owner@example.test')),false);assert.deepEqual(errors,[]);
+ console.log('PASS original City profile UI/browser save/rename/staged reopen/device roundtrip and canonical suspension concealment (controlled account/profile fixture; real native/storage/Web Locks, no hosted privacy claim)');
+ await context.close();
+}finally{await browser.close();}
