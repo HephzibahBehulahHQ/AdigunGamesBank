@@ -61,8 +61,9 @@ test('native reopen preserves existing render/language query choices without cla
 });
 
 test('original native recovery bytes persist while unsupported serializers cannot write literal null',()=>{
- const {input}=fixture();const expected='{"contract":0,"x":-66,"z":31,"yaw":0,"pitch":0,"stop":1,"seconds":12.25,"stamina":6,"inspection":0,"cargoStress":0}';
- assert.equal(cityContractCheckpoint(input),expected);
+ const {input}=fixture();const expected='{"contract":0,"x":-66,"z":31,"yaw":0,"pitch":0,"stop":1,"seconds":12.25,"stamina":6,"cargoStress":0}';
+ assert.equal(cityContractCheckpoint(input),expected,'Original JSON omits an undefined inspection field on a fresh native model');
+ input.run.inspection=0;assert.equal(cityContractCheckpoint(input),expected.replace('"cargoStress":0','"inspection":0,"cargoStress":0'),'Original restored-model inspection field keeps its exact native order');delete input.run.inspection;
  const key='adigun-city-active-run',values=new Map([[key,expected]]);let writes=0;const store={setItem:(name,value)=>{writes++;values.set(name,String(value));}};
  const unsupported=[cityContractCheckpoint({...input,run:{...input.run,mission:'expired'}}),cityRoamCheckpoint({...input,run:{...input.run,mission:'roam',driving:true}}),cityRoamCheckpoint({...input,run:{...input.run,mission:'roam',riding:true}}),cityTrialCheckpoint({...input,run:{...input.run,mission:'roam',driving:true}})];
  for(const value of unsupported){assert.equal(value,null);assert.equal(persistCityRecovery(store,key,value),false);assert.equal(values.get(key),expected);}
