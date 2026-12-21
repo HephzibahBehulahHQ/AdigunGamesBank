@@ -1892,8 +1892,10 @@ graphicsExitNative.addEventListener('click', switchNativeRenderMode);
 // No production bridge is installed. A later reviewed private controller may
 // register this adapter; controlled native tests install their own bridge.
 if(globalThis.GamesBankPrivateProgressBridge?.register&&typeof globalThis.GamesBankPrivateStore?.isCurrent==='function') {
+  if(globalThis.GamesBankPrivateProgressBridge.preparePaused===true)openPause();
   globalThis.GamesBankPrivateProgressBridge.register(Object.freeze({
     gameId:'game26',codecId:'adigun-city-native-v1',
+    ready:()=>Boolean(scene&&!scene.preparingLighting&&!graphicsRecovery.open&&ridePause.open),
     capture(){
       if(!scene||scene.preparingLighting||graphicsRecovery.open||!modalOpen())throw Error('native-pause-required');
       const view={x:run.x,z:run.z,yaw:run.mission==='roam'?yaw%(Math.PI*2):yaw,pitch};

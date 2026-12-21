@@ -73,3 +73,25 @@ export function captureCityNativeState(store){
  const state={};for(const key of CITY_NATIVE_KEYS){if(!store.isCurrent())throw Error('native-scope-unavailable');const value=store.getItem(key);if(value!==null)state[key]=value;}
  const validated=validateCityNativeState(state);if(!store.isCurrent())throw Error('native-scope-unavailable');return validated;
 }
+// A valid stored native map can still contain mutually competing historical
+// checkpoints. Never announce reopen if the actual engine ignored one of them.
+export function cityNativeRestoreMatches(requested,actual) {
+ validateCityNativeState(requested);validateCityNativeState(actual);
+ function subset(before,after,key=''){
+  if(typeof before==='number'&&typeof after==='number'&&key==='yaw')return Math.abs(Math.atan2(Math.sin(before-after),Math.cos(before-after)))<1e-9;
+  if(before===null||typeof before!=='object')return before===after;
+  if(!after||typeof after!=='object'||Array.isArray(before)!==Array.isArray(after))return false;
+  if(Array.isArray(before)&&(!Array.isArray(after)||after.length<before.length))return false;
+  return Object.keys(before).every(name=>Object.hasOwn(after,name)&&subset(before[name],after[name],name));
+ }
+ for(const[key,value]of Object.entries(requested)){
+  if(!Object.hasOwn(actual,key))return false;
+  if(['adigun-city-contract',CLINIC_DRIVE.key,DEPOT_DRIVE.key].includes(key)){if(Number(value)!==Number(actual[key]))return false;continue;}
+  if(key==='adigun-city-workshop-restored'){if(value!==actual[key])return false;continue;}
+  const before=JSON.parse(value),after=JSON.parse(actual[key]);
+  if(key==='adigun-city-discoveries'){if(before.length!==after.length||before.some(name=>!after.includes(name)))return false;continue;}
+  if(!subset(before,after))return false;
+  if(key==='adigun-city-best-times'&&after.slice(before.length).some(value=>value!==null))return false;
+ }
+ return true;
+}

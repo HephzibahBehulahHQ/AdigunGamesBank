@@ -1,7 +1,7 @@
 // Dormant City-only native transaction. No production controller installs it.
 // A reviewed host supplies verified session state; this is not server authority.
 import {createAccountStorageContext} from '../shared/account-storage.js';
-import {CITY_NATIVE_KEYS,CITY_NATIVE_CODEC_ID,validateCityNativeState} from '../shared/city-native-codec.js';
+import {CITY_NATIVE_KEYS,CITY_NATIVE_CODEC_ID,validateCityNativeState,cityNativeRestoreMatches} from '../shared/city-native-codec.js';
 const uuid=value=>typeof value==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(value);
 const preferences=new Set(['adigun-city-graphics','adigun-city-walking-camera','adigun-city-delivery-audio']);
 const nativeKeys=new Set(CITY_NATIVE_KEYS);
@@ -55,7 +55,7 @@ export function createCityNativeReopener(host,{window=globalThis.window}={}) {
       const finish=error=>{window.clearTimeout(timer);window.clearInterval(poll);window.removeEventListener('message',message);if(error)reject(error);else resolve();};
       const check=()=>{if(!current(ticket)){finish(Error('native-scope-unavailable'));return;}
         try{if(frame.dataset.nativeReady==='true'&&ticket.adapter?.ready()===true&&frame.contentDocument?.querySelector('#district')?.dataset.renderer==='WebGL2'){
-          validateCityNativeState(ticket.adapter.capture());finish();
+          if(!cityNativeRestoreMatches(state,ticket.adapter.capture()))throw Error('native-checkpoint-unavailable');finish();
         }}catch{finish(Error('native-checkpoint-unavailable'));}
       };
       const message=event=>{if(event.origin===window.location.origin&&event.source===frame.contentWindow&&event.data?.type==='gamesbank:native-ready'){frame.dataset.nativeReady='true';check();}};
