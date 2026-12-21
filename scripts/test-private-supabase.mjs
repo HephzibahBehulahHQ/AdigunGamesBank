@@ -1,5 +1,5 @@
 // Real disposable Supabase Auth/PostgREST/PostgreSQL/Mailpit only. No hosted URL,
-// service-role client, production email, browser UI or deployed-private claim.
+// service-role client, production email or deployed-private claim.
 import {execFileSync,spawnSync} from 'node:child_process';
 import {randomBytes,createHash} from 'node:crypto';
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
@@ -8,6 +8,7 @@ import {setTimeout as delay} from 'node:timers/promises';
 import assert from 'node:assert/strict';
 import accountWorker,{resolvePrivateAccountAuthority} from '../cloudflare/account.mjs';
 import {createNativeProgressHandler} from '../cloudflare/native-progress.mjs';
+import {exercisePrivateNativeBrowser} from '../tests/private-lab/browser-native.mjs';
 import {validateCityNativeState} from '../docs/proposals/city-native-codec.mjs';
 async function main(){
 const project='gamesbank-private-lab',origin='https://gamesbank-preview.example.test';
@@ -98,12 +99,13 @@ try{
   await credentials(A,'sign-in');response=await native(A,'slot-read',{id});check(response.status===200&&response.data.slot.revision===2,'Verified return to A preserves actual slot');
   const disabled={...A.env,GAMESBANK_PRIVATE_PROGRESS_ENABLED:undefined};const off=await A.handler.fetch(new Request(origin+'/api/native-progress',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json',Cookie:cookies(A)},body:JSON.stringify({generation:A.generation,operation:'slot-list'})}),disabled);check(off.status===503,'No activation without explicit flag');
   response=await native(A,'slot-delete',{id,operationId:crypto.randomUUID(),expectedRevision:2});check(response.status===200,'Real own deletion');response=await native(A,'slot-read',{id});check(response.status===404,'Deleted slot unavailable');
-  results.push({namespace:environment.prefix,status:'PASS',realProviderUsers:2,registrationAndFreshSignin:true,profileAndDirectIDCRUD:true,nativeStringsPreserved:true,revisionAndIdempotency:true,logoutAndSameUserReturn:true});
+  const browser=process.env.PRIVATE_LAB_BROWSER==='true'?await exercisePrivateNativeBrowser({A,B,origin,repo,check,accountWorker,signin:()=>credentials(A,'sign-in')}):null;
+  results.push({browser,namespace:environment.prefix,status:'PASS',realProviderUsers:2,registrationAndFreshSignin:true,profileAndDirectIDCRUD:true,nativeStringsPreserved:true,revisionAndIdempotency:true,logoutAndSameUserReturn:true});
  }
  // Distinct existing product namespaces/proofs; no production/preview fallback.
  const first=makeClient(environments[0],'scope');await credentials(first,'register');await credentials(first,'sign-in');
  const second=makeClient(environments[1],'scope-check');second.jar=first.jar;second.generation=first.generation;const cross=await native(second,'profile-read');check(cross.status===401,'A different product-environment envelope cannot restore authority');
- const report={status:'PASS',checks,source:process.env.PRIVATE_LAB_REVIEWED_HEAD??null,checkout:execFileSync('git',['rev-parse','HEAD'],{cwd:repo,encoding:'utf8'}).trim(),project,backend:'real disposable Supabase Auth/PostgREST/PostgreSQL/Mailpit',worker:'actual in-process Worker with controlled limiter bindings',results,hostedQueries:0,productionChanges:0,productionEmail:0,limitations:['Not deployed Worker or production two-account privacy','Not native browser current-model serialization/atomic reopen','No private feature activation']};
+ const report={status:'PASS',checks,source:process.env.PRIVATE_LAB_REVIEWED_HEAD??null,checkout:execFileSync('git',['rev-parse','HEAD'],{cwd:repo,encoding:'utf8'}).trim(),project,backend:'real disposable Supabase Auth/PostgREST/PostgreSQL/Mailpit',worker:'actual in-process Worker with controlled limiter bindings',results,hostedQueries:0,productionChanges:0,productionEmail:0,limitations:['Not deployed Worker or production two-account privacy',...(process.env.PRIVATE_LAB_BROWSER==='true'?['Browser uses in-process Worker routing, not deployed private services']:['No native browser phase requested']),'No private feature activation']};
  const output=repo+'test-results';mkdirSync(output,{recursive:true});writeFileSync(output+'/private-supabase-lab.json',JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify({status:'PASS',checks,environments:results.map(item=>item.namespace),scope:'real disposable local backend/in-process Worker; no production changes/mail/activation'}));
 }catch(error){const location=error?.stack?.match(/test-private-supabase\.mjs:\d+:\d+/)?.[0]??'setup';console.error('FAIL isolated native lab at '+location+(error instanceof LabCheckFailure?' ['+error.message+']':'')+'; credentials/message bodies withheld');process.exitCode=1;}
 finally{globalThis.fetch=realFetch;}
