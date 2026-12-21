@@ -2,9 +2,9 @@
 // A reviewed host must supply canonical account invalidation, verified identity,
 // the real client and City native controller. Missing activation stays inert.
 import {cityProgressDictionary} from './city-progress-i18n.mjs';
-export function mountPrivateCityProgressUI({enabled=false,trigger,client,browserClient,device,identity,native,subscribeInvalidation,signOut,document=globalThis.document,locale=()=>document.documentElement.lang}){
+export function mountPrivateCityProgressUI({enabled=false,trigger,client,browserClient,device,identity,native,subscribeInvalidation,signOut,prepareOpen,document=globalThis.document,locale=()=>document.documentElement.lang}){
  if(enabled!==true)return Object.freeze({dispose(){}});
- if(typeof subscribeInvalidation!=='function'||typeof signOut!=='function')throw Error('private-progress-unavailable');
+ if(typeof subscribeInvalidation!=='function'||typeof signOut!=='function'||typeof prepareOpen!=='function')throw Error('private-progress-unavailable');
  const text=()=>cityProgressDictionary(locale()),make=(tag,content)=>{const el=document.createElement(tag);if(content!==undefined)el.textContent=content;return el;};
  const dialog=make('dialog');dialog.className='product-account city-progress';dialog.setAttribute('aria-labelledby','city-profile-title');
  const header=make('header'),title=make('h2'),close=make('button');title.id='city-profile-title';close.type='button';header.append(title,close);
@@ -15,7 +15,7 @@ export function mountPrivateCityProgressUI({enabled=false,trigger,client,browser
  const more=make('button');more.type='button';more.hidden=true;
  const sourceLabel=make('label'),source=make('select'),cloudOption=make('option'),browserOption=make('option');cloudOption.value='cloud';browserOption.value='browser';source.append(cloudOption,browserOption);sourceLabel.append(source);sourceLabel.hidden=!browserClient;const records=()=>source.value==='browser'?browserClient:client;
  const list=make('ul');list.setAttribute('aria-label','Adigun City');saveForm.append(saveLabel,save,fresh);projects.append(heading,description,sourceLabel,saveForm,refresh,list,more,back);const deviceSection=make('section'),deviceHeading=make('h3'),deviceForm=make('form'),deviceLabel=make('label'),deviceName=make('input'),download=make('button'),fileLabel=make('label'),file=make('input');deviceName.name='cityFileName';deviceName.maxLength=240;deviceLabel.append(deviceName);download.type='submit';file.type='file';file.accept='.adigun-city.json,application/json';fileLabel.append(file);deviceForm.append(deviceLabel,download);deviceSection.append(deviceHeading,deviceForm,fileLabel);deviceSection.hidden=!device;dialog.append(header,status,profile,projects,deviceSection,retry,signout);document.body.append(dialog);
- let scope=0,profileData=null,active=null,rename=null,pending=null,busy=false,openedNative=null,cursor=null;
+ let openSerial=0,disposed=false,scope=0,profileData=null,active=null,rename=null,pending=null,busy=false,openedNative=null,cursor=null;
  const controllers=new Set();
  function current(){const state=identity();return state?.step==='signed-in'&&state.remainingMs>0?state:null;}
  function lock(value){busy=value;for(const button of dialog.querySelectorAll('button'))if(button!==close&&button!==signout)button.disabled=value||button.dataset.unavailable==='true'||(!!pending&&button!==retry&&button!==refresh);name.disabled=value||!!pending;saveName.disabled=value||!!pending;source.disabled=value||!!pending;deviceName.disabled=value||!!pending;file.disabled=value||!!pending;dialog.setAttribute('aria-busy',String(value));}
@@ -28,9 +28,9 @@ export function mountPrivateCityProgressUI({enabled=false,trigger,client,browser
  async function load(signal,valid){const p=await client.profile({signal});if(!valid())return;profileData=p;email.textContent=p.verifiedProductEmail;name.value=p.displayName||'';await projectsList(signal,valid);}
  async function perform(job,signal,success,valid,select=false){pending={job,success,select};labels();const result=await job.perform({signal});if(!valid())return;pending=null;message(success);if(select)active={id:result.id,revision:result.revision};else if(result.id&&active?.id===result.id)active.revision=result.revision;if(success==='profileSaved')await load(signal,valid);else await projectsList(signal,valid);return result;}
  function clear(){scope++;for(const abort of controllers)abort.abort();controllers.clear();openedNative?.cancel?.();openedNative=null;pending=null;active=null;rename=null;profileData=null;cursor=null;source.value='cloud';more.hidden=true;email.textContent='';name.value='';saveName.value='';deviceName.value='';file.value='';list.replaceChildren();status.textContent='';lock(false);if(dialog.open)dialog.close();}
- function open(event){if(!current())return;event?.preventDefault();event?.stopImmediatePropagation();scope++;openedNative=native();openedNative?.pauseCurrent?.();labels();status.textContent='';if(!dialog.open)dialog.showModal();close.focus();void run(load);}
+ async function open(event){const expected=current();if(!expected)return;event?.preventDefault();event?.stopImmediatePropagation();const intent=++openSerial;try{await prepareOpen({userId:expected.userId,accountGeneration:expected.accountGeneration});const state=current();if(disposed||intent!==openSerial||!state||state.userId!==expected.userId||state.accountGeneration!==expected.accountGeneration)return;scope++;openedNative=native();openedNative?.pauseCurrent?.();labels();status.textContent='';if(!dialog.open)dialog.showModal();close.focus();void run(load);}catch{/* Canonical account UI owns expired-session/recovery feedback. */}}
  signout.addEventListener('click',()=>{clear();void signOut();});
- function closeDialog(){scope++;for(const abort of controllers)abort.abort();controllers.clear();openedNative?.cancel?.();openedNative=null;lock(false);dialog.close();trigger.focus();}
+ function closeDialog(){openSerial++;scope++;for(const abort of controllers)abort.abort();controllers.clear();openedNative?.cancel?.();openedNative=null;lock(false);dialog.close();trigger.focus();}
  close.addEventListener('click',closeDialog);dialog.addEventListener('cancel',event=>{event.preventDefault();closeDialog();});
  trigger.addEventListener('click',open,true);
  profile.addEventListener('submit',event=>{event.preventDefault();if(!profileData||pending)return;void run((signal,valid)=>perform(client.prepareProfile(name.value,profileData.revision),signal,'profileSaved',valid));});
@@ -41,5 +41,5 @@ export function mountPrivateCityProgressUI({enabled=false,trigger,client,browser
  file.addEventListener('change',()=>{const selected=file.files?.[0];file.value='';if(!selected||!device||pending)return;void run(async(signal,valid)=>{const result=await device.open(selected);if(!valid())return;active=null;rename=null;saveName.value=result.name;deviceName.value=result.name;labels();message('opened');},'deviceUnavailable');});
  source.addEventListener('change',()=>{active=null;rename=null;cursor=null;saveName.value='';status.textContent='';labels();void run((signal,valid)=>projectsList(signal,valid));});
  const unsubscribe=subscribeInvalidation(clear),observer=new MutationObserver(labels);observer.observe(document.documentElement,{attributes:true,attributeFilter:['lang']});labels();
- return Object.freeze({clear,dispose(){clear();unsubscribe?.();observer.disconnect();trigger.removeEventListener('click',open,true);dialog.remove();}});
+ return Object.freeze({clear,dispose(){disposed=true;openSerial++;clear();unsubscribe?.();observer.disconnect();trigger.removeEventListener('click',open,true);dialog.remove();}});
 }

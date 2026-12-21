@@ -410,6 +410,19 @@ export async function mountProductAccount() {
       }
     });
   });
+  const privateAccountHost=globalThis.GamesBankPrivateAccountUI;
+  if(typeof privateAccountHost?.install==='function')privateAccountHost.install(Object.freeze({
+    trigger:accountButton,
+    async prepareOpen(expected){
+      const captured=generation;
+      if(!signedIn||verifiedMeta?.userId!==expected?.userId||verifiedMeta?.generation!==expected?.accountGeneration)throw Error('account-authority-ended');
+      setLocked(studioActive());
+      await refreshAccess(true);
+      if(captured!==generation||!signedIn||!leaseActive()||verifiedMeta?.userId!==expected.userId||verifiedMeta?.generation!==expected.accountGeneration||document.visibilityState!=='visible')throw Error('account-authority-ended');
+    },
+    signOut(){signout.click();},
+    onUnauthorized(){signout.click();}
+  }));
   void refreshAccess();
 }
 
