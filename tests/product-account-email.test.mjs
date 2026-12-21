@@ -30,6 +30,10 @@ async function emailCode(email, seen) {
     if (message) {
       seen.add(message.ID);
       const detail = await (await fetch(new URL("/api/v1/message/" + message.ID, mailpit))).json();
+      if(!detail.HTML?.includes('<strong>')) {
+        const format = (detail.HTML||'').includes('href=') ? 'link-only' : detail.HTML ? 'other-html' : 'no-html';
+        throw Error('Disposable mail format: '+format);
+      }
       const code = detail.HTML?.match(/<strong>\s*(\d{6,10})\s*<\/strong>/i)?.[1];
       assert.ok(code, "the delivered message must contain a numeric code");
       return code;
@@ -41,15 +45,19 @@ async function emailCode(email, seen) {
 
 test("local Supabase delivers separate registration and password sign-in codes", {
   skip: !mailpit || !env.SUPABASE_URL || !env.SUPABASE_PUBLISHABLE_KEY || !env.ACCOUNT_RPC_PROOF,
-  timeout: 25_000,
+  timeout: 60_000,
 }, async () => {
-  const email = process.env.GAMESBANK_TEST_EMAIL || "gamesbank-" + randomUUID() + "@example.com";
-  const password = "An isolated GamesBank preview password";
+  assert.ok(mailpit==="http://127.0.0.1:54324" && env.SUPABASE_URL==="http://127.0.0.1:54321","Only disposable loopback services are allowed");
+  const email = "gamesbank-" + randomUUID() + "@example.com";
+  let password = randomUUID();
   const seen = new Set();
+  const owners = new Set();
   const cookies=new Map();
   function absorb(response){for(const header of response.headers.getSetCookie()){const pair=header.split(";",1)[0],split=pair.indexOf("=");if(split<0)continue;const name=pair.slice(0,split),value=pair.slice(split+1);if(value)cookies.set(name,value);else cookies.delete(name);}}
   const jar=()=>[...cookies].map(([name,value])=>name+"="+value).join("; ");
-  for (const mode of ["register", "sign-in"]) {
+  for (const mode of ["register", "sign-in", "reset-password", "sign-in"]) {
+    if (seen.size) await delay(1100);
+    if (mode==="reset-password") password=randomUUID();
     const intent=randomUUID();
     const start = await post({ step: "begin", mode, email, password, intent },jar());
     const begun=await start.json();
@@ -59,12 +67,12 @@ test("local Supabase delivers separate registration and password sign-in codes",
     assert.equal((await pending.json()).pendingVerification.intent,intent);
     const finish = await post({ step: "verify", code, intent }, jar());
     const result = await finish.json();
-    assert.equal(result.step, mode === "register" ? "registered" : "signed-in");
+    assert.equal(result.step, mode === "register" ? "registered" : mode === "reset-password" ? "password-reset" : "signed-in");
     absorb(finish);
-    if (mode === "register") {
+    if (mode !== "sign-in") {
       assert.equal((await (await post({step:"status"},jar())).json()).step,"guest");
     } else {
-      assert.ok(result.userId);assert.ok(result.accountGeneration);
+      owners.add(result.userId);assert.ok(result.userId);assert.ok(result.accountGeneration);
       const restored=await post({step:"status",generation:result.accountGeneration},jar());
       const state=await restored.json();assert.equal(state.step,"signed-in");assert.equal(state.userId,result.userId);
       assert.equal((await (await post({step:"status"},jar())).json()).step,"guest");
@@ -72,4 +80,6 @@ test("local Supabase delivers separate registration and password sign-in codes",
       assert.equal((await (await post({step:"status",generation:result.accountGeneration},jar())).json()).step,"guest");
     }
   }
+  assert.equal(owners.size,1);
+  assert.equal(seen.size,4);
 });
