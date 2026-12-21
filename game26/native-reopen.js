@@ -68,7 +68,7 @@ export function createCityNativeReopener(host,{window=globalThis.window}={}) {
       // Host checks/rebinds one verified owner/generation in the same JS turn as
       // the native-frame swap. No native state is written to browser storage.
       const previous=active;
-      host.adoptCandidate({frame,token,stores:ticket.inherited,expectedAuthority:ticket.authority,rebind(next){
+      host.adoptCandidate({frame,token,stores:ticket.inherited,adapter:ticket.adapter,expectedAuthority:ticket.authority,rebind(next){
         if(next.userId!==owner.userId||next.accountGeneration!==owner.accountGeneration)throw Error('native-scope-unavailable');
         ticket.authority=next;
       }});
@@ -80,5 +80,5 @@ export function createCityNativeReopener(host,{window=globalThis.window}={}) {
     }
   }
   host.setCandidateClaimer(claimNativeWindow);
-  return Object.freeze({reopen,cancel(){rejectPending('native-reopen-cancelled');},dispose(){rejectPending('native-reopen-cancelled');closed=true;if(active){active.valid=false;active.context.suspend();active.frame.hidden=true;active.frame.inert=true;}}});
+  return Object.freeze({reopen,capture(){authority();return validateCityNativeState(host.captureCurrent());},cancel(){rejectPending('native-reopen-cancelled');},dispose(){rejectPending('native-reopen-cancelled');closed=true;if(active){active.valid=false;active.context.suspend();active.frame.hidden=true;active.frame.inert=true;}}});
 }

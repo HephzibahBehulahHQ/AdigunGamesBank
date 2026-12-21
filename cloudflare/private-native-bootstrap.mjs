@@ -9,7 +9,7 @@ let storage;try{storage=localStorage;}catch{}
 const ownership=createAccountStorageContext({storage});
 let verifiedState={step:'pending',remainingMs:0},hostFrame,hostToken,visibleEpoch=-1;
 const retainedFrames=[];
-let importedStores=null,candidateClaimer=null,leaseMonotonic=0,leaseWall=0;
+let importedStores=null,candidateClaimer=null,currentAdapter=null,leaseMonotonic=0,leaseWall=0;
 const privateHost=globalThis.GamesBankPrivateProgressHost;
 const whenDom=()=>document.readyState==='loading'?new Promise(resolve=>document.addEventListener('DOMContentLoaded',resolve,{once:true})):Promise.resolve();
 const requestedToken=new URL(location.href).searchParams.get('__hb_native');
@@ -26,6 +26,7 @@ function pauseNative(ended=false){
  hostFrame.contentWindow?.postMessage({type:'gamesbank:access',allowed:false},location.origin);
 }
 function hideNative(){
+ currentAdapter=null;
  if(hostFrame){pauseNative(true);hostFrame.removeAttribute('id');retainedFrames.push(hostFrame);hostFrame=null;}
 }
 
@@ -91,7 +92,10 @@ globalThis.GamesBankOwnership=Object.freeze({
  claimNativeWindow(candidate,token){
   const staged=candidateClaimer?.(candidate,token);if(staged)return staged;
   if(!hostFrame||hostFrame.contentWindow!==candidate||token!==hostToken||hostFrame.hidden||verifiedState.remainingMs<=0)return null;
-  return importedStores??{store:ownership.createStore(),sessionStore:ownership.createStore({sessionOnly:true})};
+  if(importedStores)return importedStores;
+  return {store:ownership.createStore(),sessionStore:ownership.createStore({sessionOnly:true}),...(typeof privateHost?.install==='function'?{progressBridge:{register(adapter){
+   if(hostFrame?.contentWindow===candidate&&verifiedState.step==='signed-in'&&adapter?.gameId==='game26'&&adapter.codecId==='adigun-city-native-v1')currentAdapter=adapter;
+  }}}:{})};
  }
 });
 
@@ -103,6 +107,7 @@ if(!nativeRealm&&location.pathname==='/game26/'&&typeof privateHost?.install==='
  const preferenceStore=name=>{if(!preferenceKeys.has(name)||authority().step!=='signed-in'||authority().remainingMs<=0)throw Error('native-scope-unavailable');return ownership.createStore();};
  privateHost.install(Object.freeze({
   authority,
+  captureCurrent(){if(authority().step!=='signed-in'||authority().remainingMs<=0||!currentAdapter)throw Error('native-scope-unavailable');return currentAdapter.capture();},
   setCandidateClaimer(claimer){if(typeof claimer!=='function')throw Error('native-reopen-unavailable');candidateClaimer=claimer;},
   readPreference(name){return preferenceStore(name).getItem(name);},
   writePreference(name,value){preferenceStore(name).setItem(name,value);},
@@ -112,11 +117,11 @@ if(!nativeRealm&&location.pathname==='/game26/'&&typeof privateHost?.install==='
    const doc=hostFrame.contentDocument;doc.querySelector('#pause-ride')?.click();
    return!!doc.querySelector('dialog[open]');
   },
-  adoptCandidate({frame,token,stores,expectedAuthority,rebind}){
+  adoptCandidate({frame,token,stores,adapter,expectedAuthority,rebind}){
    const current=authority(),url=new URL(frame.src);
    if(current.step!=='signed-in'||current.remainingMs<=0||current.userId!==expectedAuthority.userId||current.accountGeneration!==expectedAuthority.accountGeneration||current.authorityEpoch!==expectedAuthority.authorityEpoch||url.origin!==location.origin||url.pathname!=='/game26/'||url.searchParams.get('__hb_native')!==token||frame.dataset.nativeReady!=='true'||!stores.store.isCurrent())throw Error('native-scope-unavailable');
    hideNative();ownership.transition(current.userId);importedStores=stores;
-   rebind(authority());hostFrame=frame;hostToken=token;visibleEpoch=ownership.state().epoch;
+   rebind(authority());currentAdapter=adapter;hostFrame=frame;hostToken=token;visibleEpoch=ownership.state().epoch;
    frame.id='gamesbank-owner-native';frame.inert=false;frame.removeAttribute('aria-hidden');
    frame.style.cssText='display:block;width:100%;height:100dvh;border:0;background:transparent';
   }
