@@ -34,6 +34,7 @@ begin
   if adigungamesbank_preview_private.progress_session_authorized(worker_proof,owner_id,provider_session_id) is not true then
     return pg_catalog.jsonb_build_object('error','account-authority-ended');
   end if;
+  if not exists(select 1 from adigungamesbank_preview_private.native_saving_policy where singleton) then return pg_catalog.jsonb_build_object('error','private-progress-unavailable'); end if;
   allowed=case operation
     when 'profile-read' then array[]::text[]
     when 'profile-update' then array['operationId','expectedRevision','displayName']
@@ -145,6 +146,8 @@ exception
   when sqlstate 'GB002' or invalid_text_representation or datetime_field_overflow or invalid_datetime_format or numeric_value_out_of_range then return pg_catalog.jsonb_build_object('error','invalid-request');
   when sqlstate 'GB003' then return pg_catalog.jsonb_build_object('error','slot-unavailable');
   when sqlstate 'GB004' then return pg_catalog.jsonb_build_object('error','revision-conflict');
+  when sqlstate 'GB006' then return pg_catalog.jsonb_build_object('error','private-quota-exceeded');
+  when sqlstate 'GB007' then return pg_catalog.jsonb_build_object('error','private-progress-unavailable');
   when sqlstate 'GB005' then return pg_catalog.jsonb_build_object('error','operation-conflict');
   when check_violation or not_null_violation then return pg_catalog.jsonb_build_object('error','invalid-native-or-profile-data');
   when unique_violation then return pg_catalog.jsonb_build_object('error','revision-conflict');

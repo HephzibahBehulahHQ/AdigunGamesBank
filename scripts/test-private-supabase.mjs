@@ -32,6 +32,9 @@ for(const prefix of ['adigungamesbank','adigungamesbank_preview']){
  const proof=randomBytes(36).toString('hex'),digest=createHash('sha256').update(proof).digest('hex'),preview=prefix.endsWith('_preview');
  const suffix=preview?'-preview':'';
  sql(source('docs/proposals/private-native-progress'+suffix+'.sql'),'reviewed private tables '+prefix);
+ sql(source('docs/proposals/private-native-policy'+suffix+'.sql'),'proposed fail-closed policy '+prefix);
+ // Explicit disposable fixture capacities, never production policy approval.
+ sql('insert into '+prefix+'_private.native_saving_policy(singleton,owner_slots_limit,owner_receipts_limit,total_slots_limit,total_profiles_limit,total_receipts_limit,native_bytes_limit,receipt_retention_seconds) values(true,100,10000,1000,100,100000,104857600,604800)','controlled local capacities '+prefix);
  sql(source('docs/proposals/private-native-progress'+suffix+'-rpc.sql'),'reviewed private RPC '+prefix);
  sql('truncate '+prefix+"_private.account_worker_key; insert into "+prefix+"_private.account_worker_key(singleton,proof_hash) values(true,decode('"+digest+"','hex')); notify pgrst,'reload schema';",'local proof only '+prefix);
  environments.push({prefix,proof,secret:randomBytes(36).toString('hex')});

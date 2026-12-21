@@ -23,6 +23,10 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/gamesbank-pg" --no-audit --no-fund @electric-sql/pglite@0.6.3
           GAMESBANK_PGLITE_MODULE="file://$RUNNER_TEMP/gamesbank-pg/node_modules/@electric-sql/pglite/dist/index.js" node scripts/test-account-owner-sql.mjs
           GAMESBANK_PGLITE_MODULE="file://$RUNNER_TEMP/gamesbank-pg/node_modules/@electric-sql/pglite/dist/index.js" node scripts/test-preview-owner-proposal.mjs
+          GAMESBANK_PGLITE_MODULE="file://$RUNNER_TEMP/gamesbank-pg/node_modules/@electric-sql/pglite/dist/index.js" node scripts/test-native-progress-proposal-rpc.mjs
+          GAMESBANK_PGLITE_MODULE="file://$RUNNER_TEMP/gamesbank-pg/node_modules/@electric-sql/pglite/dist/index.js" GAMESBANK_PROPOSAL_PREVIEW=true node scripts/test-native-progress-proposal-rpc.mjs
+          GAMESBANK_PGLITE_MODULE="file://$RUNNER_TEMP/gamesbank-pg/node_modules/@electric-sql/pglite/dist/index.js" node scripts/test-native-policy-proposal.mjs
+          GAMESBANK_PGLITE_MODULE="file://$RUNNER_TEMP/gamesbank-pg/node_modules/@electric-sql/pglite/dist/index.js" GAMESBANK_PROPOSAL_PREVIEW=true node scripts/test-native-policy-proposal.mjs
       - name: Build and verify actual account-enabled native game lifecycle
         run: |
           set -euo pipefail
