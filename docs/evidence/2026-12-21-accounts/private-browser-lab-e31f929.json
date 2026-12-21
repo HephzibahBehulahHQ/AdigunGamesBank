@@ -1,0 +1,57 @@
+{
+  "status": "PASS",
+  "checks": 249,
+  "source": "e31f929316306c2a80ba39def148232da81500af",
+  "checkout": "e31f929316306c2a80ba39def148232da81500af",
+  "project": "gamesbank-private-lab",
+  "backend": "real disposable Supabase Auth/PostgREST/PostgreSQL/Mailpit",
+  "worker": "actual in-process Worker with controlled limiter bindings",
+  "results": [
+    {
+      "browser": {
+        "status": "PASS",
+        "native": "original City WebGL2/capture/staged reopen",
+        "backend": "real disposable provider/Worker/Supabase",
+        "transport": "in-process browser route; not deployed",
+        "twoActualProviderUsers": true,
+        "cloudNativeSaveRenameReopen": true,
+        "logoutAndFreshSigninReturn": true
+      },
+      "namespace": "adigungamesbank",
+      "status": "PASS",
+      "realProviderUsers": 2,
+      "registrationAndFreshSignin": true,
+      "profileAndDirectIDCRUD": true,
+      "nativeStringsPreserved": true,
+      "revisionAndIdempotency": true,
+      "logoutAndSameUserReturn": true
+    },
+    {
+      "browser": {
+        "status": "PASS",
+        "native": "original City WebGL2/capture/staged reopen",
+        "backend": "real disposable provider/Worker/Supabase",
+        "transport": "in-process browser route; not deployed",
+        "twoActualProviderUsers": true,
+        "cloudNativeSaveRenameReopen": true,
+        "logoutAndFreshSigninReturn": true
+      },
+      "namespace": "adigungamesbank_preview",
+      "status": "PASS",
+      "realProviderUsers": 2,
+      "registrationAndFreshSignin": true,
+      "profileAndDirectIDCRUD": true,
+      "nativeStringsPreserved": true,
+      "revisionAndIdempotency": true,
+      "logoutAndSameUserReturn": true
+    }
+  ],
+  "hostedQueries": 0,
+  "productionChanges": 0,
+  "productionEmail": 0,
+  "limitations": [
+    "Not deployed Worker or production two-account privacy",
+    "Browser uses in-process Worker routing, not deployed private services",
+    "No private feature activation"
+  ]
+}
