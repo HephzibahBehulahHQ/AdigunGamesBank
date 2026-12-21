@@ -1897,6 +1897,7 @@ if(globalThis.GamesBankPrivateProgressBridge?.register&&typeof globalThis.GamesB
     gameId:'game26',codecId:'adigun-city-native-v1',
     ready:()=>Boolean(scene&&!scene.preparingLighting&&!graphicsRecovery.open&&ridePause.open),
     capture(){
+      if(!globalThis.GamesBankPrivateStore.isCurrent())throw Error('native-scope-unavailable');
       if(!scene||scene.preparingLighting||graphicsRecovery.open||!modalOpen())throw Error('native-pause-required');
       const view={x:run.x,z:run.z,yaw:run.mission==='roam'?yaw%(Math.PI*2):yaw,pitch};
       return captureCityCurrentModel({store:globalThis.GamesBankPrivateStore,run,contract,unlocked,yaw,pitch,boardingView,
@@ -1905,3 +1906,9 @@ if(globalThis.GamesBankPrivateProgressBridge?.register&&typeof globalThis.GamesB
     }
   }));
 }
+
+addEventListener('gamesbank:owner-ended',()=>{
+  // Retired realms retain their fenced JS handles for safety, but no longer
+  // need a WebGL scene or animation work. Transient suspension keeps the scene.
+  cancelAnimationFrame(frameRequest);scene?.dispose();scene=null;
+});
