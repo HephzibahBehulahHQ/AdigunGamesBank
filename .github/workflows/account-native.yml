@@ -46,3 +46,4 @@ jobs:
           node tests/city-progress-ui-browser.mjs
           node tests/city-browser-slots-browser.mjs
           node tests/account-city-profile-browser.mjs
+          GAMESBANK_ACCOUNT_SITE=dist node tests/account-studio-progress-browser.mjs

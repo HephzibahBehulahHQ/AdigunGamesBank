@@ -57,7 +57,10 @@ export function installCityPrivateProgress({enabled=false,scope,browserPolicy,wi
   const binding=createCityProjectBinding({authority:bindingAuthority}),recovery=createCityProgressRecovery({identity});
   const client=createCityProgressClient({identity,native,binding,onUnauthorized:host.onUnauthorized,...(fetcher?{fetcher}:{})}),slots=createCityBrowserSlots({identity,store:()=>window.GamesBankOwnership.browserStore(),policy:browserPolicy,locks:window.navigator.locks}),browserClient=createCityBrowserProgressClient({identity,native,slots,binding}),device=createCityDeviceProgress({identity,native,window});
   style=document.createElement('link');style.rel='stylesheet';const url=new URL('./private-city-progress-ui.css',import.meta.url);url.search=new URL(import.meta.url).search;style.href=url.href;document.head.append(style);
-  ui=mountPrivateCityProgressUI({enabled:true,trigger:host.trigger,client,browserClient,device,binding,recovery,identity,openingIdentity:host.openingIdentity,native,subscribeInvalidation:host.subscribeInvalidation,prepareOpen:async expected=>{const releaseInteraction=holdOuter();try{await host.prepareOpen(expected);return{releaseInteraction};}catch(error){releaseInteraction();throw error;}},signOut:host.signOut,document});
+  ui=mountPrivateCityProgressUI({enabled:true,trigger:host.trigger,client,browserClient,device,binding,recovery,identity,openingIdentity:host.openingIdentity,native,subscribeInvalidation:host.subscribeInvalidation,// Pause/focus before canonical verification: native modal autofocus must not
+  // trigger a second foreground check after the private dialog opens. The
+  // ordinary focus handler still runs, conceals and verifies the real session.
+  prepareOpen:async expected=>{const releaseInteraction=holdOuter();try{native()?.pauseCurrent();host.trigger.focus();await host.prepareOpen(expected);return{releaseInteraction};}catch(error){releaseInteraction();throw error;}},signOut:host.signOut,document});
   unsubscribe=host.subscribeInvalidation(()=>{record?.reopener.cancel();});
  }});
  window.GamesBankPrivateProgressHost=progressHook;window.GamesBankPrivateAccountUI=accountHook;
