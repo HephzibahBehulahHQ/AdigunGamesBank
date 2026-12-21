@@ -17,7 +17,8 @@ export function createCityBrowserSlots({identity,store,locks=globalThis.navigato
  function commit(storage,value,scope){if(!same(scope)||!storage.isCurrent())throw Error('account-authority-ended');const raw=JSON.stringify(value);if(new TextEncoder().encode(raw).length>policy.maxBytes)throw Error('browser-quota-exceeded');storage.setItem(key,raw);if(!same(scope)||!storage.isCurrent()||storage.getItem(key)!==raw||!storage.isDurable(key))throw Error('browser-save-unconfirmed');}
  async function locked(scope,action){if(!locks?.request)throw Error('browser-saving-unavailable');return locks.request('adigungamesbank-city-slots:'+scope.userId,()=>{const storage=capture(scope);return action(storage);});}
  function prepared(operation,input){const scope=owner(),operationId=crypto.randomUUID(),body=structuredClone(input),fingerprint=JSON.stringify({operation,input:body});
-  return Object.freeze({operationId,async perform(){return locked(scope,storage=>{
+  return Object.freeze({operationId,async perform({checkCurrent}={}){return locked(scope,storage=>{
+   if(checkCurrent!==undefined){if(typeof checkCurrent!=='function')throw Error('invalid-request');checkCurrent();}
    const value=read(storage),prior=value.receipts.find(item=>item.operationId===operationId);
    if(prior){if(prior.fingerprint!==fingerprint)throw Error('operation-conflict');if(!storage.isDurable(key))commit(storage,value,scope);return Object.freeze({...prior.result,replayed:true,destination:'browser',durable:true});}
    if(storage.getItem(key)!==null&&!storage.isDurable(key))throw Error('browser-save-unconfirmed');
