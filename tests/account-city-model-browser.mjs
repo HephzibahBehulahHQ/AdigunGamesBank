@@ -11,6 +11,8 @@ try{
  page.on('pageerror',error=>errors.push(error.message));
  const fixture=await accountBrowserFixture(context,{site:process.env.GAMESBANK_ACCOUNT_SITE||'dist',origin:'https://gamesbank.fixture.test',initialOwner:A});fixture.state.expired=true;await fixture.seed(page);
  await context.addInitScript(A=>{
+  const realFrame=requestAnimationFrame.bind(window);
+  window.requestAnimationFrame=callback=>realFrame(timestamp=>{globalThis.cityModelLastRealFrame=timestamp;callback(timestamp);});
   // Production installs no bridge; this fixture obtains the actual native
   // closure adapter without replacing the engine or its current model.
   globalThis.GamesBankPrivateProgressBridge={register:adapter=>{globalThis.cityModelCapture=adapter;}};
@@ -20,10 +22,11 @@ try{
  await page.goto(fixture.origin+'/game26/');
  await page.waitForFunction(()=>{const frame=document.querySelector('#gamesbank-owner-native:not([hidden])');return frame?.dataset.nativeReady==='true'&&frame.contentDocument?.querySelector('#district')?.dataset.renderer==='WebGL2';});
  const native=page.frames().find(frame=>frame.url().includes('__hb_native='));assert.ok(native);
- await native.evaluate(()=>new Promise(resolve=>{const frame=requestAnimationFrame.bind(window);frame(()=>{let time,next;
-  window.requestAnimationFrame=callback=>{next=callback;if(time===undefined){time=performance.now();globalThis.cityModelFrameTiming={origin:time,last:time,frames:0};resolve();}};
+ await native.evaluate(()=>new Promise(resolve=>{const frame=requestAnimationFrame.bind(window);frame(start=>{let time,next;
+  window.requestAnimationFrame=callback=>{next=callback;if(time===undefined){time=cityModelLastRealFrame;globalThis.cityModelFrameTiming={earlierOrigin:start,origin:time,last:time,frames:0};resolve();}};
   globalThis.advanceModelFrames=count=>{for(let index=0;index<count;index++){const callback=next;if(!callback)throw Error('Missing native callback');next=undefined;time+=80;cityModelFrameTiming.last=time;cityModelFrameTiming.frames++;callback(time);}};
  });}));
+ const origin=await native.evaluate(()=>cityModelFrameTiming);assert.ok(origin.origin>=origin.earlierOrigin,'Manual driver cannot rewind an outstanding real native RAF');
  const recovery=()=>native.evaluate(()=>GamesBankPrivateStore.getItem('adigun-city-active-run'));
  const initial=await recovery();let fresh=initial;
  for(let index=0;index<30&&fresh===initial;index++){await native.evaluate(()=>advanceModelFrames(1));fresh=await recovery();}
