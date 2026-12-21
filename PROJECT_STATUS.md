@@ -12,6 +12,7 @@ STATUS
 - Pending: root must separately review/apply additive product-owned Supabase provisioning before activation; no installed migration replay or replacement provider. Current-model native serialization, atomic fenced native reopen, accessible four-language profile/My projects UI, honest named destinations, quota/retention decisions and real hosted two-account acceptance remain unfinished and private capabilities stay OFF.
 - ESTIMATED FINISH TIME: unknown until root schema/provisioning review and native integration/real acceptance finish.
 - ETA: pending.
+- Native follow-up WIP: separate branch codex/gamesbank-native-reopen shares original City recovery serializers with a dormant fenced current-model adapter. Six engine/codec unit tests and actual City browser capture passed: newer than periodic recovery, no unselected browser write, original engine restore and retired-owner denial. Account/bridge transports are controlled fixtures; no production bridge, cloud route, schema activation or atomic native importer is installed. New browser assertion is added to native CI; full final-head checks/review remain pending.
 - Next: preserve the verified publisher/native behavior, push this additive proposal/evidence checkpoint with latest main and repeat original exact-head checks, and obtain exact provisioning/native integration review without enabling incomplete private services.
 
 ## Earlier release history
