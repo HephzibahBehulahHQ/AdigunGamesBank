@@ -1,0 +1,43 @@
+{
+  "status": "PASS",
+  "source": "4255e273519ae9923e553ca2f00e76f39fb0fbfc",
+  "actualPRMergeCheckout": "baf9356617137ee51689d23212347ee9303ffe59",
+  "workflowRun": 50697497417,
+  "observedSanitizedPassLogAt": "2026-12-20T23:58:07.8371212Z",
+  "checks": 195,
+  "namespaces": [
+    "adigungamesbank",
+    "adigungamesbank_preview"
+  ],
+  "backend": "Real disposable Supabase Auth/PostgreSQL/PostgREST/Mailpit",
+  "worker": "Actual in-process Worker with controlled limiter bindings",
+  "coverage": [
+    "separate real delivered registration and fresh sign-in verification",
+    "two actual provider users per namespace",
+    "stable verified UID/session and selected sealed envelope",
+    "profile own read/update and cross-owner denial",
+    "native named slot create/list/read/rename/delete",
+    "publishable-only authority and direct authenticated RPC grants deny",
+    "direct-ID cross-owner denial for read/update/rename/delete",
+    "native string bytes preserved through actual PostgreSQL",
+    "CAS revision conflicts and idempotent durable retry",
+    "real product logout prevents old sealed-cookie read",
+    "fresh verified return preserves own native slot",
+    "cross-namespace envelope denied",
+    "absent private flag returns unavailable"
+  ],
+  "productionChanges": 0,
+  "productionEmail": 0,
+  "privateActivation": false,
+  "evidenceSource": "Successful workflow conclusion and sanitized PASS log; uploaded artifact metadata observed, download unavailable",
+  "artifact": {
+    "id": 17395280805,
+    "name": "isolated-private-native-baf9356617137ee51689d23212347ee9303ffe59",
+    "downloaded": false
+  },
+  "limitations": [
+    "Not deployed Worker or production two-account privacy",
+    "Not native browser current-model serialization/atomic reopen",
+    "No production schema installation or private feature activation"
+  ]
+}
