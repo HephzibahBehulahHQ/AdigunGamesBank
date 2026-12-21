@@ -1,0 +1,39 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {CONTRACTS,CLINIC_DRIVE,SOUTH_PLAZA,createDistrictRun,restoreDistrictContract,restoreDistrictRoam,restoreWorkshopPanel,exploreDistrict} from '../game26/engine.js';
+import {cityContractCheckpoint,cityRoamCheckpoint,cityTrialCheckpoint,cityRecordsCheckpoint,captureCityCurrentModel} from '../game26/native-progress.js';
+import {validateCityNativeState} from '../docs/proposals/city-native-codec.mjs';
+function fixture(){
+ const run=createDistrictRun(0);Object.assign(run,{mission:'deliver',stop:1,seconds:12.25,x:-66,z:31});
+ let current=true,writes=0;const store={isCurrent:()=>current,getItem:()=>null,setItem:()=>{writes++;throw Error('Unselected browser destination');}};
+ const input={store,run,contract:0,unlocked:0,yaw:0,pitch:0,parkedShuttle:{x:SOUTH_PLAZA.x+3,z:56.5,yaw:Math.PI/2},workshopPowered:false,freeWorkshopPanel:restoreWorkshopPanel(),legacyWorkshopPower:false,bestTimes:CONTRACTS.map(()=>null),discoveries:new Set()};
+ return{input,end:()=>{current=false;},writes:()=>writes};
+}
+test('current City model becomes the original playable native contract without writing recovery storage',()=>{
+ const {input,writes}=fixture();const snapshot=validateCityNativeState(captureCityCurrentModel(input)),saved=JSON.parse(snapshot['adigun-city-active-run']);
+ const restored=createDistrictRun(0);assert.equal(restoreDistrictContract(restored,saved),true);assert.equal(restored.seconds,12.25);assert.equal(restored.stop,1);assert.equal(restored.x,-66);assert.equal(writes(),0);
+ input.run.seconds=13.5;const newer=JSON.parse(captureCityCurrentModel(input)['adigun-city-active-run']);assert.equal(newer.seconds,13.5,'Manual capture must read current model, not an earlier recovery record');
+});
+test('the exact original native format preserves boarding pose and active transit independently',()=>{
+ const {input}=fixture();const boarding={x:-66,z:31,yaw:0,pitch:0,seconds:10};
+ const raw=cityContractCheckpoint({...input,boardingView:boarding,transit:{x:-66,z:31,yaw:0,seconds:12.25,remaining:2,speed:0,arrivalPause:.35}});
+ const saved=JSON.parse(raw);assert.equal(saved.seconds,10);assert.equal(saved.transit.seconds,12.25);assert.equal(saved.x,-66);assert.equal(cityContractCheckpoint({...input,run:{...input.run,mission:'expired'}}),null);
+});
+test('native roam and driving trials preserve the original restart codecs',()=>{
+ const {input}=fixture();exploreDistrict(input.run);input.run.x=SOUTH_PLAZA.x;input.run.z=SOUTH_PLAZA.z;
+ const roam=cityRoamCheckpoint(input);const restored=createDistrictRun(0);assert.equal(restoreDistrictRoam(restored,JSON.parse(roam)),true);assert.equal(restored.mission,'roam');
+ Object.assign(input.run,{driving:true,riding:true,drivingTrial:{route:CLINIC_DRIVE,start:input.parkedShuttle,stop:0,seconds:3},x:input.parkedShuttle.x,z:input.parkedShuttle.z});input.roamRecovery=roam;
+ const snapshot=validateCityNativeState(captureCityCurrentModel(input));assert.equal(snapshot['adigun-city-roam'],roam);assert.equal(JSON.parse(snapshot['adigun-city-active-driving-trial']).seconds,3);assert.equal(cityTrialCheckpoint({...input,run:{...input.run,drivingTrial:undefined}}),null);
+});
+test('manual capture refuses uncheckpointed free driving and stale or raw legacy stores',()=>{
+ const {input,end}=fixture();assert.throws(()=>captureCityCurrentModel({...input,store:{getItem:()=>null}}),/native-scope-unavailable/);
+ exploreDistrict(input.run);input.run.driving=true;assert.throws(()=>captureCityCurrentModel(input),/native-save-requires-parking/);
+ input.run.driving=false;end();assert.throws(()=>captureCityCurrentModel(input),/native-scope-unavailable/);
+});
+test('a scope change while reading immediate driving records returns no snapshot',()=>{
+ const {input,end}=fixture();input.store.getItem=()=>{end();return '5';};assert.throws(()=>captureCityCurrentModel(input),/native-scope-unavailable/);
+});
+test('current record versions and legacy workshop progress retain their native schema',()=>{
+ const {input}=fixture();const versioned=CONTRACTS.findIndex(route=>route.recordVersion);assert.ok(versioned>=0);input.bestTimes[versioned]=10;input.legacyWorkshopPower=true;
+ const snapshot=validateCityNativeState(captureCityCurrentModel(input));const record=JSON.parse(cityRecordsCheckpoint(input.bestTimes))[versioned];assert.equal(record.version,CONTRACTS[versioned].recordVersion);assert.equal(record.seconds,10);assert.equal(snapshot['adigun-city-workshop-restored'],'yes');
+});

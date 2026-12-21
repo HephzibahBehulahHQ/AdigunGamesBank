@@ -1,5 +1,6 @@
 import { acceptDistrictContract, advanceDistrictDrive, canAdvanceDistrictWalkingCue, confirmWorkshopStage, CLINIC_DRIVE, CONTRACTS, createDistrictRun, CROSSINGS, DEPOT, DEPOT_DRIVE, DISTRICT, districtCanSprint, districtDeliveryAction, districtDrivingTarget, districtLandmarkAt, districtShuttleClearance, districtShuttleRoutes, districtShuttleExit, districtSurface, districtTarget, districtWalkingRoute, driveDistrictVehicle, exploreDistrict, inWorkshopBay, interactInDistrict, LANDMARKS, moveInDistrict, nearbyContracts, nearbyLandmark, NORTH_CROSSING, OVERLOOK_PAVING, PARK_BEDS, PLAZA_BORDER_BEDS, PLAZA_FOUNTAIN, PLAZA_PASSAGE, PLAZA_PAVING, PLAZA_PLANTERS, restoreDistrictContract, restoreDistrictRoam, restoreWorkshopPanel, SHUTTLE_ROUTES, SHUTTLE_STOPS, SOUTH_PLAZA, SPRINT_RESERVE, toggleWorkshopCircuit, validDrivingPose, validParkedShuttle, WEST_CORRIDOR_WALK, WEST_DEPOT_SHELTER, WORKSHOP, WORKSHOP_BAY, WORKSHOP_SERVICE_POINT, WORKSHOP_CIRCUITS, WORKSHOP_LIMIT, workshopLoad } from './engine.js';
 import { createDistrictScene } from './scene.js';
+import {cityContractCheckpoint,cityRoamCheckpoint,cityTrialCheckpoint,cityWorkshopCheckpoint,cityRecordsCheckpoint,captureCityCurrentModel} from './native-progress.js';
 
 const byId = id => document.getElementById(id);
 const canvas = byId('district');
@@ -50,7 +51,7 @@ let resultActionPending = false;
 let workshopPowered = legacyWorkshopPower || savedWorkshop?.powered === true || freeWorkshopPanel.step === 2;
 
 function saveWorkshop() {
-  try { (globalThis.GamesBankPrivateStore||globalThis.localStorage).setItem(workshopStateKey, JSON.stringify({ powered: workshopPowered, panel: freeWorkshopPanel })); } catch {}
+  try { (globalThis.GamesBankPrivateStore||globalThis.localStorage).setItem(workshopStateKey, cityWorkshopCheckpoint(workshopPowered, freeWorkshopPanel)); } catch {}
   if (panel !== freeWorkshopPanel) saveProgress();
 }
 function syncWorkshopCircuits() {
@@ -148,12 +149,8 @@ function saveProgress() {
   }
   try {
     if (run.mission === 'collect' || run.mission === 'deliver') {
-      const { stop, seconds, stamina, inspection, cargoStress, servicePanel } = run;
       const view = { x: run.x, z: run.z, yaw, pitch };
-      (globalThis.GamesBankPrivateStore||globalThis.localStorage).setItem(runKey, JSON.stringify({
-        contract, ...view, stop, seconds, stamina, inspection, cargoStress, servicePanel,
-        ...boardingView, transit: automaticRideCheckpoint(view)
-      }));
+      (globalThis.GamesBankPrivateStore||globalThis.localStorage).setItem(runKey, cityContractCheckpoint({run,contract,yaw,pitch,boardingView,transit:automaticRideCheckpoint(view)}));
     } else (globalThis.GamesBankPrivateStore||globalThis.localStorage).removeItem(runKey);
   } catch {}
 }
@@ -171,16 +168,13 @@ function saveRoam() {
     const trial = run.drivingTrial;
     try {
       if (!trial || trial.result) (globalThis.GamesBankPrivateStore||globalThis.localStorage).removeItem(drivingTrialKey);
-      else (globalThis.GamesBankPrivateStore||globalThis.localStorage).setItem(drivingTrialKey, JSON.stringify({
-        route: trial.route.key, start: trial.start, stop: trial.stop, seconds: trial.seconds,
-        x: run.x, z: run.z, yaw, overhead: Boolean(run.overhead), chase: Boolean(run.chase)
-      }));
+      else (globalThis.GamesBankPrivateStore||globalThis.localStorage).setItem(drivingTrialKey, cityTrialCheckpoint({run,yaw}));
     } catch {}
     return;
   }
   if (run.riding && !ride) return;
   const view = { x: run.x, z: run.z, yaw: yaw % (Math.PI * 2), pitch };
-  const data = JSON.stringify({ ...view, ...boardingView, waypoint: run.waypoint?.name, transit: automaticRideCheckpoint(view) });
+  const data = cityRoamCheckpoint({run,yaw,pitch,boardingView,transit:automaticRideCheckpoint(view)});
   if (data === savedRoam) return;
   try {
     (globalThis.GamesBankPrivateStore||globalThis.localStorage).setItem(roamKey, data);
@@ -1251,11 +1245,7 @@ function conclude(title) {
     const elapsed = run.seconds;
     if (bestTimes[contract] === null || elapsed < bestTimes[contract]) {
       bestTimes[contract] = elapsed;
-      const records = bestTimes.map((seconds, index) => {
-        const version = CONTRACTS[index].recordVersion;
-        return version && seconds !== null ? { version, seconds } : seconds;
-      });
-      try { (globalThis.GamesBankPrivateStore||globalThis.localStorage).setItem(bestTimesKey, JSON.stringify(records)); } catch {}
+      try { (globalThis.GamesBankPrivateStore||globalThis.localStorage).setItem(bestTimesKey, cityRecordsCheckpoint(bestTimes)); } catch {}
     }
     showText('result-time', `Time ${elapsed.toFixed(1)} s · Best ${bestTimes[contract].toFixed(1)} s`);
     const medals = run.route.medalTimes;
@@ -1898,3 +1888,18 @@ function switchNativeRenderMode() {
 }
 nativeRenderMode.addEventListener('click', switchNativeRenderMode);
 graphicsExitNative.addEventListener('click', switchNativeRenderMode);
+
+// No production bridge is installed. A later reviewed private controller may
+// register this adapter; controlled native tests install their own bridge.
+if(globalThis.GamesBankPrivateProgressBridge?.register&&typeof globalThis.GamesBankPrivateStore?.isCurrent==='function') {
+  globalThis.GamesBankPrivateProgressBridge.register(Object.freeze({
+    gameId:'game26',codecId:'adigun-city-native-v1',
+    capture(){
+      if(!scene||scene.preparingLighting||graphicsRecovery.open||!modalOpen())throw Error('native-pause-required');
+      const view={x:run.x,z:run.z,yaw:run.mission==='roam'?yaw%(Math.PI*2):yaw,pitch};
+      return captureCityCurrentModel({store:globalThis.GamesBankPrivateStore,run,contract,unlocked,yaw,pitch,boardingView,
+        transit:automaticRideCheckpoint(view),parkedShuttle,workshopPowered,freeWorkshopPanel,legacyWorkshopPower,
+        bestTimes,discoveries,roamRecovery:savedRoam});
+    }
+  }));
+}
