@@ -7,6 +7,8 @@ on:
       - scripts/test-private-supabase.mjs
       - cloudflare/account.mjs
       - cloudflare/native-progress.mjs
+      - shared/city-native-codec.js
+      - game26/engine.js
       - docs/proposals/**
   workflow_dispatch:
 permissions:
