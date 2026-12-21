@@ -1,0 +1,38 @@
+{
+  "verifiedAtUtc": "2026-12-20T23:29:55.691754+00:00",
+  "source": "b61554c5e38c1d82c59a6b2f055750f5a1f4b86a",
+  "modified": false,
+  "site": "https://adigungamesbank.hephzibahbehulah.com",
+  "publisher": {
+    "run": 50694131200,
+    "result": "SUCCESS"
+  },
+  "servedAssets": "PASS: seven owned account/native files match deployed build evidence",
+  "hostedNative": {
+    "result": "PASS",
+    "transport": "actual canonical HTTPS, no routes/provider fixtures; normal TLS with existing NSS trust; real browser offline/online",
+    "actions": [
+      "native forward movement to Depot",
+      "Pick up original delivery",
+      "offline native Pause/frozen clock",
+      "online same native realm",
+      "explicit native Resume"
+    ],
+    "pausedClock": "41 s",
+    "resumedClock": "40 s",
+    "guestIssuanceRequests": 1,
+    "remainingGuestMs": 196608
+  },
+  "limitations": [
+    "Not real-email acceptance",
+    "Not two-account hosted privacy certification",
+    "Not genuine 240-second expiry certification",
+    "Not 4K or native16K evidence"
+  ],
+  "nonReleaseNotification": {
+    "run": 50694239206,
+    "result": "FAILURE",
+    "step": "Request public product refresh",
+    "annotation": "Process completed with exit code 1; publisher/deployment successful; existing hook unchanged"
+  }
+}

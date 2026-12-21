@@ -1,0 +1,73 @@
+// Actual isolated PostgreSQL/roles. No hosted connection or migration installation.
+import {readFile} from 'node:fs/promises';import assert from 'node:assert/strict';
+import {validateCityNativeState,cityNativeStorageBytes} from '../docs/proposals/city-native-codec.mjs';
+const {PGlite}=await import(process.env.GAMESBANK_PGLITE_MODULE||'@electric-sql/pglite');
+const preview=process.env.GAMESBANK_PROPOSAL_PREVIEW==='true',prefix=preview?'adigungamesbank_preview':'adigungamesbank',schema=prefix+'_private';
+const db=new PGlite();let assertions=0;
+const A='11111111-1111-4111-8111-111111111111',B='22222222-2222-4222-8222-222222222222',SA='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',SB='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+const proof='isolated-'+prefix,op=()=>crypto.randomUUID(),native=validateCityNativeState({'adigun-city-contract':'2','adigun-city-best-times':'[null, 12.5]'});
+async function call(owner,session,operation,input={},token=proof){await db.exec('set role anon');try{return(await db.query('select public.'+prefix+'_native_progress($1,$2,$3,$4,$5) as result',[token,owner,session,operation,JSON.stringify(input)])).rows[0].result;}finally{await db.exec('reset role');}}
+async function check(promise,verify){const value=await promise;verify(value);assertions++;return value;}
+const error=code=>value=>assert.equal(value.error,code);
+try{
+ await db.exec(`create role anon;create role authenticated;create schema auth;create schema ${schema};
+ create table auth.users(id uuid primary key,email_confirmed_at timestamptz,is_anonymous boolean);
+ create table auth.sessions(id uuid primary key,user_id uuid,not_after timestamptz);
+ create table ${schema}.product_accounts(user_id uuid primary key,login_email text);
+ create table ${schema}.verified_sessions(session_id uuid primary key,user_id uuid,expires_at timestamptz);
+ create function ${schema}.worker_is_authorized(worker_proof text) returns boolean language sql as $$select worker_proof='${proof}'$$;
+ insert into auth.users values('${A}',now(),false),('${B}',now(),false);
+ insert into auth.sessions values('${SA}','${A}',null),('${SB}','${B}',now()+interval '1 hour');
+ insert into ${schema}.product_accounts values('${A}','a@example.test'),('${B}','b@example.test');
+ insert into ${schema}.verified_sessions values('${SA}','${A}',now()+interval '1 hour'),('${SB}','${B}',now()+interval '1 hour');`);
+ await db.exec(await readFile(new URL('../docs/proposals/private-native-progress'+(preview?'-preview':'')+'.sql',import.meta.url),'utf8'));
+ await db.exec(await readFile(new URL('../docs/proposals/private-native-progress'+(preview?'-preview':'')+'-rpc.sql',import.meta.url),'utf8'));
+ await check(call(A,SA,'profile-read',{},'wrong'),error('account-authority-ended'));
+ await check(call(A,SA,'profile-read',{},'isolated-'+(preview?'adigungamesbank':'adigungamesbank_preview')),error('account-authority-ended'));
+ await check(call(A,SB,'profile-read'),error('account-authority-ended'));
+ await check(call(A,SA,'profile-read'),x=>{assert.equal(x.profile.revision,0);assert.equal(x.profile.displayName,null);assert.equal(x.profile.verifiedProductEmail,'a@example.test');});
+ const profileRequest={operationId:op(),expectedRevision:0,displayName:'Ọ̀nà Ìlú'};
+ await check(call(A,SA,'profile-update',profileRequest),x=>assert.equal(x.revision,1));
+ await check(call(A,SA,'profile-update',profileRequest),x=>assert.equal(x.replayed,true));
+ await check(call(A,SA,'profile-update',{...profileRequest,displayName:'changed'}),error('operation-conflict'));
+ await check(call(A,SA,'profile-update',{operationId:op(),expectedRevision:0,displayName:'stale'}),error('revision-conflict'));
+ await check(call(B,SB,'profile-read'),x=>assert.equal(x.profile.displayName,null));
+ await check(call(A,SA,'profile-update',{operationId:op(),expectedRevision:1,displayName:'Ìrìn tuntun'}),x=>assert.equal(x.revision,2));
+ await check(call(A,SA,'profile-read'),x=>{assert.equal(x.profile.revision,2);assert.equal(x.profile.displayName,'Ìrìn tuntun');});
+ await check(call(A,SA,'profile-read',{user_id:B}),error('invalid-request'));
+ const create={operationId:op(),gameId:'game26',codecId:'adigun-city-native-v1',name:'Ọ̀nà Ìlú',nativeState:native};
+ const made=await check(call(A,SA,'slot-create',create),x=>{assert.equal(x.acknowledged,true);assert.equal(x.revision,1);assert.ok(x.id);});
+ const storedBytes=await db.query('select pg_catalog.octet_length(native_state::text) as bytes from '+schema+'.native_save_slots where id=$1',[made.id]);assert.equal(storedBytes.rows[0].bytes,cityNativeStorageBytes(native));assertions++;
+ await check(call(A,SA,'slot-create',create),x=>{assert.equal(x.id,made.id);assert.equal(x.replayed,true);});
+ await check(call(A,SA,'slot-create',{...create,name:'changed'}),error('operation-conflict'));
+ await check(call(A,SA,'slot-list'),x=>assert.equal(x.slots.length,1));
+ await check(call(B,SB,'slot-list'),x=>assert.equal(x.slots.length,0));
+ await check(call(A,SA,'slot-read',{id:made.id}),x=>{assert.deepEqual(x.slot.nativeState,native);assert.deepEqual(validateCityNativeState(x.slot.nativeState),native);});
+ await check(call(B,SB,'slot-read',{id:made.id}),error('slot-unavailable'));
+ for(const operation of ['slot-update','slot-rename','slot-delete'])await check(call(B,SB,operation,{operationId:op(),id:made.id,expectedRevision:1,...(operation==='slot-delete'?{}:{name:'wrong'}),...(operation==='slot-update'?{nativeState:{}}:{})}),error('slot-unavailable'));
+ await check(call(A,SA,'slot-rename',{operationId:op(),id:made.id,expectedRevision:8,name:'stale'}),error('revision-conflict'));
+ const rename={operationId:op(),id:made.id,expectedRevision:1,name:'Ìrìn tuntun'};
+ await check(call(A,SA,'slot-rename',rename),x=>{assert.equal(x.id,made.id);assert.equal(x.revision,2);});
+ await check(call(A,SA,'slot-read',{id:made.id}),x=>{assert.equal(x.slot.name,'Ìrìn tuntun');assert.deepEqual(x.slot.nativeState,native);});
+ await check(call(A,SA,'slot-update',{operationId:op(),id:made.id,expectedRevision:2,name:'copy?',nativeState:{unknown:'not accepted'}}),error('invalid-native-or-profile-data'));
+ await check(call(A,SA,'slot-read',{id:made.id}),x=>{assert.equal(x.slot.revision,2);assert.equal(x.slot.name,'Ìrìn tuntun');});
+ const failedId=op();await check(call(A,SA,'slot-create',{...create,operationId:failedId,name:'   '}),error('invalid-native-or-profile-data'));
+ const independent=await check(call(A,SA,'slot-create',{...create,operationId:failedId,name:'Separate native copy'}),x=>assert.notEqual(x.id,made.id));
+ await check(call(A,SA,'slot-read',{id:independent.id}),x=>assert.deepEqual(x.slot.nativeState,native));
+ const update={operationId:op(),id:made.id,expectedRevision:2,name:'Ibi tuntun',nativeState:{'adigun-city-contract':'3'}};
+ await check(call(A,SA,'slot-update',update),x=>assert.equal(x.revision,3));
+ await check(call(A,SA,'slot-update',update),x=>{assert.equal(x.replayed,true);assert.equal(x.revision,3);});
+ await check(call(A,SA,'slot-read',{id:made.id}),x=>assert.deepEqual(x.slot.nativeState,update.nativeState));
+ await db.exec(`update auth.users set is_anonymous=true where id='${A}'`);await check(call(A,SA,'slot-list'),error('account-authority-ended'));
+ await db.exec(`update auth.users set is_anonymous=false,email_confirmed_at=null where id='${A}'`);await check(call(A,SA,'profile-read'),error('account-authority-ended'));
+ await db.exec(`update auth.users set email_confirmed_at=now() where id='${A}';update auth.sessions set not_after=now()-interval '1 second' where id='${SA}'`);await check(call(A,SA,'slot-list'),error('account-authority-ended'));
+ await db.exec(`update auth.sessions set not_after=null where id='${SA}';update ${schema}.verified_sessions set expires_at=now()-interval '1 second' where session_id='${SA}'`);await check(call(A,SA,'slot-list'),error('account-authority-ended'));
+ await db.exec(`update ${schema}.verified_sessions set expires_at=now()+interval '1 hour' where session_id='${SA}'`);
+ const remove={operationId:op(),id:made.id,expectedRevision:3};await check(call(A,SA,'slot-delete',remove),x=>assert.equal(x.revision,4));
+ await check(call(A,SA,'slot-delete',remove),x=>assert.equal(x.replayed,true));
+ await check(call(A,SA,'slot-read',{id:made.id}),error('slot-unavailable'));
+ await check(call(B,SB,'profile-update',{operationId:op(),expectedRevision:0,displayName:'B own'}),x=>assert.equal(x.revision,1));
+ await db.exec(`delete from ${schema}.verified_sessions where session_id='${SA}'`);await check(call(A,SA,'profile-read'),error('account-authority-ended'));await check(call(B,SB,'profile-read'),x=>assert.equal(x.profile.displayName,'B own'));
+ await db.exec('set role authenticated');try{await assert.rejects(db.query('select public.'+prefix+'_native_progress($1,$2,$3,$4,$5)',[proof,B,SB,'profile-read','{}']));assertions++;}finally{await db.exec('reset role');}
+ console.log(JSON.stringify({status:'PASS',schema,assertions,engine:'isolated PGlite/PostgreSQL',hostedQueries:0,provisioning:0,scope:'Proposed proof/session-bound CRUD/profile/revision/idempotency/role fixtures only; native codec/importer and hosted privacy NOT CERTIFIED'}));
+}finally{await db.close();}

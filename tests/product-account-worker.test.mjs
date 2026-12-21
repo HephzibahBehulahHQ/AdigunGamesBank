@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test, mock } from "node:test";
-import worker from "../cloudflare/account.mjs";
+import worker, {resolvePrivateAccountAuthority} from "../cloudflare/account.mjs";
 
 const origin = "https://preview.example.com";
 const email = "reader@example.com";
@@ -148,6 +148,10 @@ test("product registration and every sign-in require email OTP before releasing 
     assert.ok(Buffer.byteLength(signedIn.headers.getSetCookie()[1])<=4096);
     assert.ok(!JSON.stringify(await(await post({step:'status',generation:signedState.accountGeneration},sessionCookie)).json()).includes(accessToken));
     assert.equal((await(await post({step:'status',generation:signedState.accountGeneration},sessionCookie)).json()).step,'signed-in');
+    const authority=await resolvePrivateAccountAuthority(new Request(origin,{headers:{Cookie:sessionCookie}}),env,signedState.accountGeneration);
+    assert.equal(authority.userId,ownerId);assert.equal(authority.providerSessionId,sessionId);assert.equal(authority.accountGeneration,signedState.accountGeneration);assert.ok(authority.expiresAtMs>Date.now()&&authority.expiresAtMs<=Date.now()+28_800_000);
+    assert.equal(await resolvePrivateAccountAuthority(new Request(origin,{headers:{Cookie:sessionCookie}}),env,crypto.randomUUID()),null);
+    assert.equal(await resolvePrivateAccountAuthority(new Request(origin,{headers:{Cookie:sessionCookie+'; '+denial}}),env,signedState.accountGeneration),null);
     const fullSessions=Array.from({length:8},()=> '__Host-adigungamesbank-session-'+crypto.randomUUID()+'=fixture').join('; ');
     const beforeLimit=sent;
     assert.equal((await post({step:'begin',mode:'sign-in',email,password,intent:crypto.randomUUID()},fullSessions)).status,409);assert.equal(sent,beforeLimit);
@@ -156,6 +160,7 @@ test("product registration and every sign-in require email OTP before releasing 
     const logout=await post({step:'sign-out',generation:signedState.accountGeneration,expectedOwnerId:ownerId},sessionCookie);
     assert.ok(logout.headers.getSetCookie()[0].startsWith('__Host-adigungamesbank-session-'+signedState.accountGeneration+'=;'));
     assert.equal((await(await post({step:'status',generation:signedState.accountGeneration},sessionCookie)).json()).step,'guest');
+    assert.equal(await resolvePrivateAccountAuthority(new Request(origin,{headers:{Cookie:sessionCookie}}),env,signedState.accountGeneration),null);
     activeSession=true; ownerDuration=30_000;
     providerToken='header.'+Buffer.from(JSON.stringify({sub:ownerId,session_id:sessionId,exp:Math.floor(Date.now()/1000)+15})).toString('base64url')+'.fixture';
     const shortLogin=await begin('sign-in');

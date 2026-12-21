@@ -398,3 +398,16 @@ async function open(env, value) {
     return null;
   }
 }
+
+// Server-only consumer of the existing selected, sealed generation protocol.
+// This grants no browser authority and is unused by the current public router.
+export async function resolvePrivateAccountAuthority(request,env,generation){
+  const began=Date.now();
+  if(!uuid(generation)||readCookie(request,denialPrefix+generation))return null;
+  const session=await open(env,readCookie(request,sessionPrefix+generation));
+  if(session?.kind!=='session'||session.accountGeneration!==generation||!uuid(session.noticeGeneration)||!(session.expiresAt>Date.now()))return null;
+  const owner=await sessionOwner(env,session);if(!owner)return null;
+  const remainingMs=Math.floor(Math.min(session.expiresAt-Date.now(),owner.expiresAtMs-owner.serverNowMs-(Date.now()-began)));
+  if(!(remainingMs>0))return null;
+  return Object.freeze({userId:owner.userId,providerSessionId:session.providerSessionId,accountGeneration:generation,expiresAtMs:Date.now()+remainingMs});
+}

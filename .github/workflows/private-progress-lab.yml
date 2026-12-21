@@ -1,0 +1,78 @@
+name: Validate private native backend in disposable Supabase
+on:
+  pull_request:
+    paths:
+      - .github/workflows/private-progress-lab.yml
+      - tests/private-lab/**
+      - scripts/test-private-supabase.mjs
+      - cloudflare/account.mjs
+      - cloudflare/native-progress.mjs
+      - docs/proposals/**
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  private-native-lab:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 24
+      - name: Install existing pinned local Supabase CLI
+        run: npm install --prefix "$RUNNER_TEMP/private-cli" --no-fund --no-audit supabase@3.7.0
+      - name: Exercise actual disposable Auth, Mailpit and product-private RPCs
+        env:
+          PRIVATE_LAB_REVIEWED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          export PATH="$RUNNER_TEMP/private-cli/node_modules/.bin:$PATH"
+          lab_repo="$PWD"
+          lab_stage="$(mktemp -d)"
+          mkdir -p "$lab_stage/supabase/migrations"
+          cp tests/private-lab/{config.json,otp.html} "$lab_stage/supabase/"
+          cp supabase/migrations/{20261123215323_adigungamesbank_product_accounts,20261220151500_adigungamesbank_worker_owner}.sql "$lab_stage/supabase/migrations/"
+          chmod 644 "$lab_stage/supabase/otp.html"
+          cd "$lab_stage"
+          lab_network=""
+          lab_owned=false
+          cleanup() {
+            if [ "$lab_owned" = true ]; then supabase stop --project-id gamesbank-private-lab --no-backup >/dev/null 2>&1 || true; fi
+            if [ -n "$lab_network" ]; then docker network rm "$lab_network" >/dev/null 2>&1 || true; fi
+            rm -rf "$lab_stage"
+          }
+          trap cleanup EXIT
+          # Refuse reuse of any preexisting local project, even in a disposable runner.
+          if docker ps -a --format '{{.Names}}' | rg -Fxq supabase_db_gamesbank-private-lab; then
+            echo '::error::Disposable project already exists; refusing to reuse or erase it.'
+            exit 1
+          fi
+          supabase start --help >/dev/null
+          supabase stop --help >/dev/null
+          lab_network=$(docker network create --opt com.docker.network.bridge.host_binding_ipv4=127.0.0.1 "gamesbank-private-lab-$GITHUB_RUN_ID")
+          lab_owned=true
+          if ! supabase start --network-id "$lab_network" --exclude realtime,storage-api,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor >"$RUNNER_TEMP/private-stack-start.log" 2>&1; then
+            echo '::error::Disposable Supabase did not start. Raw generated credentials/service logs are withheld.'
+            exit 1
+          fi
+          for template in confirmation magic_link recovery; do
+            docker exec supabase_kong_gamesbank-private-lab cat "/home/kong/templates/email/$template.html" | cmp - supabase/otp.html
+          done
+          docker restart supabase_auth_gamesbank-private-lab >/dev/null
+          for attempt in {1..30}; do
+            if [ "$(docker inspect --format '{{.State.Health.Status}}' supabase_auth_gamesbank-private-lab)" = healthy ]; then break; fi
+            sleep 1
+          done
+          test "$(docker inspect --format '{{.State.Health.Status}}' supabase_auth_gamesbank-private-lab)" = healthy
+          node "$lab_repo/scripts/test-private-supabase.mjs"
+      - name: Preserve sanitized verification receipt
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: isolated-private-native-${{ github.sha }}
+          path: test-results/private-supabase-lab.json
+          if-no-files-found: ignore
+          retention-days: 1

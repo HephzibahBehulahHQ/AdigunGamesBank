@@ -1,0 +1,56 @@
+{
+  "status": "PASS",
+  "source": "2b6cff6eff3ef08bd4dd66bf06865e3e929434c1",
+  "url": "https://adigungamesbank.hephzibahbehulah.com",
+  "publisher": 50697990967,
+  "freshMainVerify": 50696450643,
+  "freshMainNative": 50696450489,
+  "freshMainCodeQL": 50696449857,
+  "servedEvidence": {
+    "baseCommit": "2b6cff6eff3ef08bd4dd66bf06865e3e929434c1",
+    "modified": false,
+    "matchingAssets": [
+      "index.html",
+      "product-account-ui.mjs",
+      "product-account-ui.css",
+      "account-session.mjs",
+      "private-native-bootstrap.mjs",
+      "shared/account-storage.js",
+      "game15/app.js",
+      "game26/app.js",
+      "game26/engine.js"
+    ],
+    "guestNoStartRoute": "PASS"
+  },
+  "native": {
+    "transport": "Normal TLS; actual canonical site; no HTTP/provider fixtures",
+    "game": "Adigun City game26",
+    "renderer": "WebGL2",
+    "viewport": [
+      640,
+      360
+    ],
+    "checks": [
+      "original forward movement to Depot pickup and delivery",
+      "real browser offline suspends native/inerts studio",
+      "clock frozen at 41 s under original native frame controller",
+      "online revalidation retains exact native realm",
+      "explicit native Resume advances to 40 s"
+    ],
+    "guestIssuanceRequests": 1,
+    "remainingMs": 193392,
+    "screenshotInspected": true,
+    "screenshot": "/workspace/account-rollout-previews/gamesbank-live-city-2b6cff6.png"
+  },
+  "separateHomepageNotification": {
+    "run": 50698078843,
+    "status": "failure",
+    "step": "Request public product refresh",
+    "hookChanged": false
+  },
+  "limitations": [
+    "Finite original native frame stepping does not certify real-time FPS or 4K",
+    "Not genuine 240-second expiry acceptance",
+    "Not real-email/two-account hosted privacy or private native cloud acceptance"
+  ]
+}

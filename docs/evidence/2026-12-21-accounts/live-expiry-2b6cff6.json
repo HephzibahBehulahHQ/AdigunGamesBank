@@ -1,0 +1,20 @@
+{
+  "status": "PASS",
+  "source": "2b6cff6eff3ef08bd4dd66bf06865e3e929434c1",
+  "url": "https://adigungamesbank.hephzibahbehulah.com",
+  "transport": "Actual canonical HTTPS; no HTTP/provider fixtures",
+  "clock": "Real unmodified wall/monotonic clocks; no frame controller or clock mocks",
+  "initialLeaseMs": 240000,
+  "observedWallElapsedMs": 241217,
+  "tabs": 2,
+  "checks": [
+    "actual City WebGL2 realms paused with native controls",
+    "second tab retained original sealed guest cookie",
+    "both native surfaces concealed/inert after genuine four-minute expiry",
+    "reachable closeable expiry dialog",
+    "reload remains locked",
+    "server denies a new guest trial after expiry",
+    "sealed guest cookie remains unchanged"
+  ],
+  "limitation": "Guest expiry only; not verified-account logout/expiry, hosted private ownership or native cloud reopen"
+}
