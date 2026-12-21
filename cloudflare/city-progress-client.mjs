@@ -12,9 +12,10 @@ export function createCityProgressClient({identity,native=()=>null,fetcher=(...a
   if(!same(ticket))throw Error('account-authority-ended');
   const response=await fetcher('/api/native-progress',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({generation:ticket.accountGeneration,operation,...input}),signal});
   if(!same(ticket))throw Error('account-authority-ended');
+  if(response.status===401){onUnauthorized();throw Error('account-authority-ended');}
   let result;try{result=await response.json();}catch{throw Error('private-progress-unavailable');}
   if(!same(ticket))throw Error('account-authority-ended');
-  if(!response.ok){if(response.status===401){onUnauthorized();throw Error('account-authority-ended');}throw Error(['slot-unavailable','revision-conflict','operation-conflict','wait-and-retry','invalid-native-state','invalid-name','unsupported-native-codec'].includes(result?.error)?result.error:'private-progress-unavailable');}
+  if(!response.ok){throw Error(['slot-unavailable','revision-conflict','operation-conflict','wait-and-retry','invalid-native-state','invalid-name','unsupported-native-codec'].includes(result?.error)?result.error:'private-progress-unavailable');}
   if(result?.userId!==ticket.userId||result.accountGeneration!==ticket.accountGeneration)throw Error('private-progress-unavailable');
   return result;
  }
@@ -45,6 +46,6 @@ export function createCityProgressClient({identity,native=()=>null,fetcher=(...a
   },
   prepareRename(id,nameValue,expectedRevision){target(id);name(nameValue,120);revision(expectedRevision,1);return prepared('slot-rename',{id,name:nameValue,expectedRevision},{id,expectedRevision});},
   async read(id,{signal}={}){target(id);const result=await request(current(),'slot-read',{id},signal),slot=result.slot;if(!metadata(slot)||slot.id!==id)throw Error('private-progress-unavailable');if(slot.gameId!=='game26'||slot.codecId!==CITY_NATIVE_CODEC_ID)throw Error('unsupported-native-codec');return Object.freeze({...slot,nativeState:validateCityNativeState(slot.nativeState)});},
-  async open(id,options){const ticket=current(),slot=await this.read(id,options);if(!same(ticket))throw Error('account-authority-ended');const controller=native();if(!controller)throw Error('native-scope-unavailable');await controller.reopen(slot.nativeState);if(!same(ticket))throw Error('account-authority-ended');return Object.freeze({id:slot.id,name:slot.name,revision:slot.revision,destination:'session',durable:false});}
+  async open(id,options){const ticket=current(),controller=native();if(!controller)throw Error('native-scope-unavailable');const epoch=controller.authority().authorityEpoch,slot=await this.read(id,options);if(!same(ticket))throw Error('account-authority-ended');if(native()!==controller||controller.authority().authorityEpoch!==epoch)throw Error('native-scope-unavailable');await controller.reopen(slot.nativeState);if(!same(ticket))throw Error('account-authority-ended');return Object.freeze({id:slot.id,name:slot.name,revision:slot.revision,destination:'session',durable:false});}
  });
 }

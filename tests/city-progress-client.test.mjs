@@ -43,3 +43,11 @@ test('native list pagination uses explicit cursor fields and rejects malformed s
 test('private authority failure requires the canonical account invalidation callback',async()=>{
  let cleared=0;const client=createCityProgressClient({identity:()=>({step:'signed-in',userId:A,accountGeneration:G,remainingMs:60000}),onUnauthorized:()=>{cleared++;},fetcher:async()=>Response.json({error:'account-authority-ended'},{status:401})});await assert.rejects(client.profile(),/account-authority-ended/);assert.equal(cleared,1);assert.throws(()=>createCityProgressClient({identity:()=>null}),/private-progress-unavailable/);
 });
+
+
+test('unauthorized status retires canonical authority without waiting for a body',async()=>{
+ let cleared=0;const client=createCityProgressClient({identity:()=>({step:'signed-in',userId:A,accountGeneration:G,remainingMs:60000}),onUnauthorized:()=>{cleared++;},fetcher:async()=>({ok:false,status:401,json(){throw Error('body must not be read');}})});await assert.rejects(client.profile(),/account-authority-ended/);assert.equal(cleared,1);
+});
+test('a delayed Open cannot replace a different or advanced native world',async()=>{
+ for(const boundary of ['bump','replace']){let release;const wait=new Promise(resolve=>{release=resolve;});const h=harness(async()=>{await wait;return Response.json({userId:A,accountGeneration:G,slot:{id:ID,name:'City',revision:2,gameId:'game26',codecId:'adigun-city-native-v1',updatedAt:'2026-12-21T00:00:00Z',nativeState:state}});});const open=h.client.open(ID);h[boundary]();release();await assert.rejects(open,/native-scope-unavailable/);assert.equal(h.opened(),undefined);}
+});
