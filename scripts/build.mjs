@@ -12,7 +12,7 @@ const output=path.join(root,variant==='account-fixture'?'test-results/account-fi
 await mkdir(output, { recursive: true });
 // Remove obsolete output while keeping the directory used by the preview server.
 for (const name of await readdir(output)) await rm(path.join(output, name), { recursive: true, force: true });
-const files = ['index.html', 'style.css', 'script.js', 'manifest.webmanifest', 'app-icon-192.png', 'app-icon-512.png', '_headers', 'CNAME', '.nojekyll'];
+const files = ['index.html', 'style.css', 'script.js', 'manifest.webmanifest', 'sitemap.xml', 'robots.txt', 'app-icon-192.png', 'app-icon-512.png', '_headers', 'CNAME', '.nojekyll'];
 const folders = ['.well-known', 'assets', 'shared', 'vendor', 'data', ...(await readdir(root)).filter(name => /^game\d+$/.test(name))];
 for (const name of [...files, ...folders]) {
   try { await cp(path.join(root, name), path.join(output, name), { recursive: true }); }
