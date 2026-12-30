@@ -7,6 +7,13 @@ on:
       - scripts/test-private-supabase.mjs
       - cloudflare/account.mjs
       - cloudflare/native-progress.mjs
+      - cloudflare/*progress*
+      - cloudflare/city-native-operation.mjs
+      - cloudflare/city-device-progress.mjs
+      - cloudflare/city-browser-progress-client.mjs
+      - cloudflare/private-city-progress-ui*
+      - shared/city-*
+      - game26/native-*
       - shared/city-native-codec.js
       - game26/engine.js
       - docs/proposals/**

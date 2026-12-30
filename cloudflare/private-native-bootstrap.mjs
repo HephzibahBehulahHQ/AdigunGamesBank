@@ -13,6 +13,9 @@ let importedStores=null,candidateClaimer=null,currentAdapter=null,leaseMonotonic
 const privateHost=globalThis.GamesBankPrivateProgressHost;
 const privateInvalidationListeners=new Set(),privateInteractionHolds=new Set();
 function invalidatePrivateProgress(){for(const listener of privateInvalidationListeners){try{listener();}catch{/* A private UI callback must never block native concealment. */}}}
+const verifiedAuthority=()=>({...verifiedState,authorityEpoch:ownership.state().epoch,remainingMs:Math.max(0,Math.min(verifiedState.remainingMs,leaseMonotonic-performance.now(),leaseWall-Date.now()))});
+function subscribePrivateInvalidation(listener){if(typeof listener!=='function')throw Error('private-progress-unavailable');privateInvalidationListeners.add(listener);return()=>privateInvalidationListeners.delete(listener);}
+function ownedBrowserStore(){const value=verifiedAuthority();if(nativeRealm||value.step!=='signed-in'||value.remainingMs<=0||ownership.state().owner!==value.userId)throw Error('native-scope-unavailable');return ownership.createStore();}
 const whenDom=()=>document.readyState==='loading'?new Promise(resolve=>document.addEventListener('DOMContentLoaded',resolve,{once:true})):Promise.resolve();
 const requestedToken=new URL(location.href).searchParams.get('__hb_native');
 let inherited;
@@ -90,7 +93,7 @@ export const ready=(async()=>{
  }
 })();
 globalThis.GamesBankOwnership=Object.freeze({
- nativeRealm,ready,
+ nativeRealm,ready,authority:verifiedAuthority,browserStore:ownedBrowserStore,subscribeInvalidation:subscribePrivateInvalidation,
  state:()=>({...verifiedState,authorityEpoch:ownership.state().epoch}),
  claimNativeWindow(candidate,token){
   const staged=candidateClaimer?.(candidate,token);if(staged)return staged;
@@ -106,13 +109,13 @@ globalThis.GamesBankOwnership=Object.freeze({
 // installs this seam; reviewed future private UI must keep activation explicit.
 if(!nativeRealm&&location.pathname==='/game26/'&&typeof privateHost?.install==='function') {
  const preferenceKeys=new Set(['adigun-city-graphics','adigun-city-walking-camera','adigun-city-delivery-audio']);
- const authority=()=>({...verifiedState,authorityEpoch:ownership.state().epoch,remainingMs:Math.max(0,Math.min(verifiedState.remainingMs,leaseMonotonic-performance.now(),leaseWall-Date.now()))});
+ const authority=verifiedAuthority;
  const preferenceStore=name=>{if(!preferenceKeys.has(name)||authority().step!=='signed-in'||authority().remainingMs<=0)throw Error('native-scope-unavailable');return ownership.createStore();};
  privateHost.install(Object.freeze({
   authority,
   holdInteraction(){const captured=authority();if(captured.step!=='signed-in'||captured.remainingMs<=0)throw Error('native-scope-unavailable');const token={};privateInteractionHolds.add(token);if(hostFrame)hostFrame.inert=true;let released=false;return()=>{if(released)return;released=true;privateInteractionHolds.delete(token);const current=authority();if(!privateInteractionHolds.size&&current.step==='signed-in'&&current.remainingMs>0&&current.userId===captured.userId&&current.accountGeneration===captured.accountGeneration&&hostFrame&&!hostFrame.hidden)hostFrame.inert=false;};},
-  subscribeInvalidation(listener){if(typeof listener!=='function')throw Error('private-progress-unavailable');privateInvalidationListeners.add(listener);return()=>privateInvalidationListeners.delete(listener);},
-  browserStore(){const value=authority();if(value.step!=='signed-in'||value.remainingMs<=0)throw Error('native-scope-unavailable');return ownership.createStore();},
+  subscribeInvalidation:subscribePrivateInvalidation,
+  browserStore:ownedBrowserStore,
   captureCurrent(){if(authority().step!=='signed-in'||authority().remainingMs<=0||!currentAdapter)throw Error('native-scope-unavailable');return currentAdapter.capture();},
   setCandidateClaimer(claimer){if(typeof claimer!=='function')throw Error('native-reopen-unavailable');candidateClaimer=claimer;},
   readPreference(name){return preferenceStore(name).getItem(name);},

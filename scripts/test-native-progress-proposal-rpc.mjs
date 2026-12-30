@@ -21,7 +21,10 @@ try{
  insert into ${schema}.product_accounts values('${A}','a@example.test'),('${B}','b@example.test');
  insert into ${schema}.verified_sessions values('${SA}','${A}',now()+interval '1 hour'),('${SB}','${B}',now()+interval '1 hour');`);
  await db.exec(await readFile(new URL('../docs/proposals/private-native-progress'+(preview?'-preview':'')+'.sql',import.meta.url),'utf8'));
+ await db.exec(await readFile(new URL('../docs/proposals/private-native-policy'+(preview?'-preview':'')+'.sql',import.meta.url),'utf8'));
  await db.exec(await readFile(new URL('../docs/proposals/private-native-progress'+(preview?'-preview':'')+'-rpc.sql',import.meta.url),'utf8'));
+ await check(call(A,SA,'profile-read'),error('private-progress-unavailable'));
+ await db.exec(`insert into ${schema}.native_saving_policy(singleton,owner_slots_limit,owner_receipts_limit,total_slots_limit,total_profiles_limit,total_receipts_limit,native_bytes_limit,receipt_retention_seconds) values(true,100,10000,1000,100,100000,104857600,604800)`);
  await check(call(A,SA,'profile-read',{},'wrong'),error('account-authority-ended'));
  await check(call(A,SA,'profile-read',{},'isolated-'+(preview?'adigungamesbank':'adigungamesbank_preview')),error('account-authority-ended'));
  await check(call(A,SB,'profile-read'),error('account-authority-ended'));

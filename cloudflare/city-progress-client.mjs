@@ -16,7 +16,7 @@ export function createCityProgressClient({identity,native=()=>null,fetcher=(...a
   if(response.status===401){onUnauthorized();throw Error('account-authority-ended');}
   let result;try{result=await response.json();}catch{throw Error('private-progress-unavailable');}
   if(!same(ticket))throw Error('account-authority-ended');
-  if(!response.ok){throw Error(['slot-unavailable','revision-conflict','operation-conflict','wait-and-retry','invalid-native-state','invalid-name','unsupported-native-codec'].includes(result?.error)?result.error:'private-progress-unavailable');}
+  if(!response.ok){throw Error(['private-quota-exceeded','slot-unavailable','revision-conflict','operation-conflict','wait-and-retry','invalid-native-state','invalid-name','unsupported-native-codec'].includes(result?.error)?result.error:'private-progress-unavailable');}
   if(result?.userId!==ticket.userId||result.accountGeneration!==ticket.accountGeneration)throw Error('private-progress-unavailable');
   return result;
  }

@@ -1,7 +1,7 @@
 // Unwired/OFF source proposal. The public router and Wrangler configuration do
 // not import/expose this handler. Root review/provisioning/real acceptance first.
 import {resolvePrivateAccountAuthority} from './account.mjs';
-import {validateCityNativeState,CITY_NATIVE_CODEC_ID} from '../docs/proposals/city-native-codec.mjs';
+import {validateCityNativeState,CITY_NATIVE_CODEC_ID} from '../shared/city-native-codec.js';
 const uuid=value=>typeof value==='string'&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(value);
 const fields={
  'profile-read':[], 'profile-update':['operationId','expectedRevision','displayName'],
@@ -11,7 +11,7 @@ const fields={
  'slot-rename':['operationId','id','expectedRevision','name'], 'slot-delete':['operationId','id','expectedRevision']
 };
 const mutations=new Set(['profile-update','slot-create','slot-update','slot-rename','slot-delete']);
-const errors={'account-authority-ended':401,'slot-unavailable':404,'revision-conflict':409,'operation-conflict':409,'invalid-request':400,'invalid-native-or-profile-data':422};
+const errors={'account-authority-ended':401,'slot-unavailable':404,'revision-conflict':409,'operation-conflict':409,'private-quota-exceeded':507,'invalid-request':400,'invalid-native-or-profile-data':422};
 const reply=(status,data)=>Response.json(data,{status,headers:{'Cache-Control':'no-store','Pragma':'no-cache','X-Content-Type-Options':'nosniff'}});
 function named(value,limit){return typeof value==='string'&&value.trim().length>0&&[...value].length<=limit&&new TextEncoder().encode(value).length<=limit*4&&!/\p{Cc}/u.test(value);}
 async function boundedJSON(request){
@@ -40,7 +40,7 @@ export function createNativeProgressHandler({resolveAuthority=resolvePrivateAcco
   if(request.headers.get('Origin')!==url.origin)return reply(403,{error:'origin-required'});
   if(request.method!=='POST')return reply(405,{error:'method-not-allowed'});
   if(env.GAMESBANK_PRIVATE_PROGRESS_ENABLED!=='true')return reply(503,{error:'private-progress-unavailable'});
-  const prefix=env.PRODUCT_ACCOUNT_PREFIX??'adigungamesbank';
+  const prefix=env.PRODUCT_ACCOUNT_PREFIX;
   if(!['adigungamesbank','adigungamesbank_preview'].includes(prefix)||!env.SUPABASE_URL||!env.SUPABASE_PUBLISHABLE_KEY||!env.ACCOUNT_RPC_PROOF||!env.ACCOUNT_SECRET||!env.PRIVATE_PROGRESS_READ_LIMITER||!env.PRIVATE_PROGRESS_WRITE_LIMITER)return reply(503,{error:'private-progress-unavailable'});
   if(!request.headers.get('Content-Type')?.startsWith('application/json'))return reply(415,{error:'json-required'});
   try{

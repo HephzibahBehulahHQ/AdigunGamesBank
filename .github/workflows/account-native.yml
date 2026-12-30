@@ -17,11 +17,16 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - name: Validate controlled account/session and storage boundaries
-        run: node --test tests/product-account-worker.test.mjs tests/account-storage.test.mjs tests/account-session.test.mjs tests/account-i18n.test.mjs tests/account-entry-build.test.mjs tests/city-progress-client.test.mjs tests/city-browser-progress-client.test.mjs tests/city-device-progress.test.mjs tests/city-browser-slots.test.mjs tests/city-save-file.test.mjs tests/city-progress-i18n.test.mjs tests/city-project-binding.test.mjs tests/city-progress-recovery.test.mjs
+        run: node --test tests/product-account-worker.test.mjs tests/account-storage.test.mjs tests/account-session.test.mjs tests/account-i18n.test.mjs tests/account-entry-build.test.mjs tests/city-progress-client.test.mjs tests/city-browser-progress-client.test.mjs tests/city-device-progress.test.mjs tests/city-browser-slots.test.mjs tests/city-save-file.test.mjs tests/city-progress-i18n.test.mjs tests/city-project-binding.test.mjs tests/city-progress-recovery.test.mjs tests/private-progress-install.test.mjs
       - name: Exercise additive owner SQL with isolated PostgreSQL roles
         run: |
           npm install --prefix "$RUNNER_TEMP/gamesbank-pg" --no-audit --no-fund @electric-sql/pglite@0.6.3
           GAMESBANK_PGLITE_MODULE="file://$RUNNER_TEMP/gamesbank-pg/node_modules/@electric-sql/pglite/dist/index.js" node scripts/test-account-owner-sql.mjs
+          GAMESBANK_PGLITE_MODULE="file://$RUNNER_TEMP/gamesbank-pg/node_modules/@electric-sql/pglite/dist/index.js" node scripts/test-preview-owner-proposal.mjs
+          GAMESBANK_PGLITE_MODULE="file://$RUNNER_TEMP/gamesbank-pg/node_modules/@electric-sql/pglite/dist/index.js" node scripts/test-native-progress-proposal-rpc.mjs
+          GAMESBANK_PGLITE_MODULE="file://$RUNNER_TEMP/gamesbank-pg/node_modules/@electric-sql/pglite/dist/index.js" GAMESBANK_PROPOSAL_PREVIEW=true node scripts/test-native-progress-proposal-rpc.mjs
+          GAMESBANK_PGLITE_MODULE="file://$RUNNER_TEMP/gamesbank-pg/node_modules/@electric-sql/pglite/dist/index.js" node scripts/test-native-policy-proposal.mjs
+          GAMESBANK_PGLITE_MODULE="file://$RUNNER_TEMP/gamesbank-pg/node_modules/@electric-sql/pglite/dist/index.js" GAMESBANK_PROPOSAL_PREVIEW=true node scripts/test-native-policy-proposal.mjs
       - name: Build and verify actual account-enabled native game lifecycle
         run: |
           set -euo pipefail
@@ -41,3 +46,4 @@ jobs:
           node tests/city-progress-ui-browser.mjs
           node tests/city-browser-slots-browser.mjs
           node tests/account-city-profile-browser.mjs
+          GAMESBANK_ACCOUNT_SITE=dist node tests/account-studio-progress-browser.mjs

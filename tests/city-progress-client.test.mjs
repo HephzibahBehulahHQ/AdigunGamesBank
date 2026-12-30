@@ -54,3 +54,5 @@ test('a delayed Open cannot replace a different or advanced native world',async(
 });
 
 test('Close abort still prevents native adoption when a transport ignores cancellation',async()=>{let release;const wait=new Promise(resolve=>{release=resolve;}),h=harness(async()=>{await wait;return Response.json({userId:A,accountGeneration:G,slot:{id:ID,name:'City',revision:2,gameId:'game26',codecId:'adigun-city-native-v1',updatedAt:'2026-12-21T00:00:00Z',nativeState:state}});}),abort=new AbortController(),open=h.client.open(ID,{signal:abort.signal});abort.abort();release();await assert.rejects(open,/native-reopen-cancelled/);assert.equal(h.opened(),undefined);});
+
+test('authoritative quota refusal does not bind or acknowledge a cloud native save',async()=>{const h=harness(()=>Response.json({error:'private-quota-exceeded'},{status:507}));await assert.rejects(h.client.prepareSave('Native slot').perform(),/private-quota-exceeded/);assert.equal(h.binding.current(),null);});
