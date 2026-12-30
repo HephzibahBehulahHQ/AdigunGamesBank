@@ -18,7 +18,8 @@ for (const file of ['index.html', ...catalog.games.map(g => `${g.path}index.html
   for (const match of text.matchAll(/(?:src|href)=["']([^"']+)["']/g)) {
     const url = match[1]; if (/^(https?:|data:|mailto:|#|\/\/)/i.test(url)) continue;
     const clean = decodeURIComponent(url.split(/[?#]/)[0]); if (!clean) continue;
-    try { await access(path.resolve(root, path.dirname(file), clean)); } catch { failures.push(`${file}: broken local link ${url}`); }
+    const target=clean.startsWith('/')?path.resolve(root,clean.replace(/^\/+/,'')):path.resolve(root,path.dirname(file),clean);
+    try { await access(target); } catch { failures.push(`${file}: broken local link ${url}`); }
   }
 }
 const logo = await readFile(path.join(root, 'assets/corporate/hephzibah-behulah-official.jpg'));
